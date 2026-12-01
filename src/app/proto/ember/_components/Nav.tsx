@@ -8,6 +8,7 @@ import { SHOPIFY_APP_LISTING } from "@/components/proto/actions";
 import { useModal } from "@/components/proto/useModal";
 import { ChevronIcon, CloseIcon } from "./icons";
 import { NAV_ITEMS, TOOLS, href } from "./data";
+import { REEL_TOOLS, isReel, rememberReelHome, reelHref, useReelHome } from "./reel";
 import s from "../ember.module.css";
 
 type Tone = "poster" | "bone" | "ink";
@@ -24,6 +25,9 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [sheet, setSheet] = useState(false);
   const closeSheet = useCallback(() => setSheet(false), []);
+  const reel = isReel(pathname);
+  const reelHome = useReelHome(pathname);
+  useEffect(() => rememberReelHome(pathname), [pathname]);
 
   // Close the sheet on navigation.
   const [lastPath, setLastPath] = useState(pathname);
@@ -71,32 +75,49 @@ export default function Nav() {
       <header className={s.nav} data-tone={sheet ? "poster" : tone} data-scrolled={scrolled && !sheet}>
         <div className={s.navBg} aria-hidden />
         <div className={s.navIn}>
-          <Link href={href.home} aria-label="Growmerce home" className={s.brand}>
+          <Link href={reel ? reelHome : href.home} aria-label="Growmerce home" className={s.brand}>
             <GrowmerceMark className={s.brandMark} />
             Growmerce
           </Link>
 
-          <nav aria-label="Main" className={s.links}>
-            {NAV_ITEMS.slice(0, 2).map((it) => (
-              <Link key={it.href} href={it.href} className={`${s.link} ${current(it.href) ? s.linkCur : ""}`} aria-current={current(it.href) ? "page" : undefined}>
-                {it.label}
-              </Link>
-            ))}
-            <ToolsMenu />
-            {NAV_ITEMS.slice(2).map((it) => (
-              <Link key={it.href} href={it.href} className={`${s.link} ${current(it.href) ? s.linkCur : ""}`} aria-current={current(it.href) ? "page" : undefined}>
-                {it.label}
-              </Link>
-            ))}
-          </nav>
+          {reel ? (
+            <nav aria-label="Main" className={s.links}>
+              {[{ label: "Home", href: reelHome }, ...REEL_TOOLS.map((t) => ({ label: t.name, href: t.href })), { label: "About", href: reelHref.about }].map((it) => (
+                <Link key={it.label} href={it.href} className={`${s.link} ${current(it.href) ? s.linkCur : ""}`} aria-current={current(it.href) ? "page" : undefined}>
+                  {it.label}
+                </Link>
+              ))}
+            </nav>
+          ) : (
+            <nav aria-label="Main" className={s.links}>
+              {NAV_ITEMS.slice(0, 2).map((it) => (
+                <Link key={it.href} href={it.href} className={`${s.link} ${current(it.href) ? s.linkCur : ""}`} aria-current={current(it.href) ? "page" : undefined}>
+                  {it.label}
+                </Link>
+              ))}
+              <ToolsMenu />
+              {NAV_ITEMS.slice(2).map((it) => (
+                <Link key={it.href} href={it.href} className={`${s.link} ${current(it.href) ? s.linkCur : ""}`} aria-current={current(it.href) ? "page" : undefined}>
+                  {it.label}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           <div className={s.navEnd}>
-            <a href={SHOPIFY_APP_LISTING} target="_blank" rel="noopener noreferrer" className={s.navCta}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/logos/shopify-bag.svg" alt="" width={15} height={17} />
-              <span className={s.navCtaShort}>Install</span>
-              <span className={s.navCtaLong}>Install on Shopify</span>
-            </a>
+            {reel ? (
+              <Link href={reelHref.contact} className={s.navCta}>
+                <span className={s.navCtaShort}>Early access</span>
+                <span className={s.navCtaLong}>Get early access</span>
+              </Link>
+            ) : (
+              <a href={SHOPIFY_APP_LISTING} target="_blank" rel="noopener noreferrer" className={s.navCta}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/img/logos/shopify-bag.svg" alt="" width={15} height={17} />
+                <span className={s.navCtaShort}>Install</span>
+                <span className={s.navCtaLong}>Install on Shopify</span>
+              </a>
+            )}
             <button type="button" className={s.burger} aria-label={sheet ? "Close menu" : "Open menu"} aria-expanded={sheet} aria-controls="em-sheet" onClick={() => setSheet((v) => !v)}>
               {sheet ? (
                 <CloseIcon />
@@ -110,7 +131,7 @@ export default function Nav() {
         </div>
       </header>
 
-      {sheet ? <Sheet onClose={closeSheet} /> : null}
+      {sheet ? reel ? <ReelSheet home={reelHome} onClose={closeSheet} /> : <Sheet onClose={closeSheet} /> : null}
     </>
   );
 }
@@ -245,6 +266,38 @@ function ToolsMenu() {
           ))}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** The mobile menu for the round 4 pages: home, the two tools, about. */
+function ReelSheet({ home, onClose }: { home: string; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useModal(ref, onClose);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+  }, []);
+  const items = [{ label: "Home", href: home, tag: "" }, ...REEL_TOOLS.map((t) => ({ label: t.name, href: t.href, tag: t.status })), { label: "About", href: reelHref.about, tag: "" }];
+  return (
+    <div ref={ref} id="em-sheet" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
+      <ul className={s.sheetList}>
+        {items.map((it, i) => (
+          <li key={it.label}>
+            <Link href={it.href} className={s.sheetItem} onClick={onClose}>
+              {it.label}
+              {it.tag ? <span className={`${s.menuTag} ${it.tag === "Live" ? s.menuLive : ""}`}>{it.tag}</span> : <span className={s.mono}>0{i + 1}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className={s.sheetFoot}>
+        <Link href={reelHref.contact} className={s.pill} onClick={onClose}>
+          Get early access
+        </Link>
+        <div className={s.meta}>
+          <b>Growmerce</b>AI for online stores
+        </div>
+      </div>
     </div>
   );
 }

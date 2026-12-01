@@ -1,0 +1,1072 @@
+/* Growsearch, the Search Reel in daylight. The frame (slates, scenes, rail,
+   type) is in ../_tools/tools.module.css. The staging of each scene is the
+   Search Reel's (../../v3/v3.module.css), relit: paper instead of night,
+   white cards instead of dark glass, plum ink, ember underlines. */
+
+/* ------------------------------------------------------------------ */
+/* Opening shot                                                        */
+/* ------------------------------------------------------------------ */
+
+/* The hand runs off the bottom of the frame: a third taller than the shot. */
+.heroShot {
+  position: absolute;
+  z-index: 1;
+  top: 5%;
+  right: -3vw;
+  height: 132%;
+  display: flex;
+  animation: gsHand 1.5s var(--ease) 0.1s both;
+}
+.hand {
+  flex: none;
+  height: 100%;
+}
+/* What the search understood, on glass, in the light beside the phone. */
+.heard {
+  position: absolute;
+  left: 69%;
+  top: 15%;
+  width: 224px;
+  padding: 16px 18px 18px;
+  border-radius: 22px;
+  background: rgba(255, 253, 250, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 30px 50px -28px rgba(122, 21, 18, 0.5);
+  backdrop-filter: blur(16px) saturate(140%);
+  color: var(--tx);
+}
+.heardK {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.heardList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  min-height: 92px;
+  align-content: start;
+}
+.heardList li {
+  font-size: 14.5px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  animation: gsRise 0.5s var(--ease) both;
+}
+.heardList b {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--deep);
+}
+.heardWait {
+  margin: 0;
+  min-height: 92px;
+  font-size: 14.5px;
+  color: var(--tx-3);
+}
+
+/* ------------------------------------------------------------------ */
+/* The four searches                                                   */
+/* ------------------------------------------------------------------ */
+
+.scene_typo {
+  --lx: 86%;
+  --ly: 60%;
+}
+.scene_not {
+  --lx: 10%;
+  --ly: 60%;
+  --la: 0.34;
+}
+.scene_plain {
+  --lx: 80%;
+  --ly: 52%;
+}
+.scene_gap {
+  --lx: 70%;
+  --ly: 54%;
+  --la: 0;
+}
+.sceneHead {
+  container-type: inline-size;
+}
+.sceneHead > p:first-child {
+  margin-bottom: 22px;
+}
+
+/* The bar is the headline. Its type is sized so the whole sentence fits
+   the column on a desk (--n is the number of letters) and wraps on a phone. */
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.36em 0.5em 0.4em 0.56em;
+  border-radius: 1.2em;
+  font-size: clamp(27px, calc(76cqw / (var(--n) * 0.5)), 74px);
+  background: linear-gradient(180deg, #fff, #fffaf4);
+  border: 1px solid rgba(42, 11, 18, 0.08);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 6px rgba(255, 122, 51, 0.1),
+    0 44px 70px -44px rgba(185, 46, 20, 0.6),
+    0 10px 24px -14px rgba(42, 11, 18, 0.18);
+}
+.barIcon {
+  flex: none;
+  width: 0.62em;
+  height: 0.62em;
+  color: var(--vermilion);
+}
+.q {
+  margin: 0;
+  min-width: 0;
+  font-size: 1em;
+  line-height: 1.12;
+  font-weight: 450;
+  letter-spacing: -0.035em;
+  font-variation-settings: "wdth" 90;
+  color: var(--tx);
+}
+.ch {
+  opacity: 0;
+}
+.sceneHead[data-on] .ch {
+  animation: gsType 20ms linear calc(200ms + var(--i) * 30ms) forwards;
+}
+.caret {
+  display: inline-block;
+  width: 0.05em;
+  min-width: 2px;
+  height: 0.82em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: var(--vermilion);
+  opacity: 0;
+}
+.sceneHead[data-on] .caret {
+  animation: gsBlink 1.05s steps(2) var(--typed) 5;
+}
+/* The words it understood: a line draws under each once the typing stops. */
+.seg {
+  position: relative;
+  display: inline-block;
+  --u: rgba(42, 11, 18, 0.22);
+}
+.seg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.02em;
+  height: max(2.5px, 0.05em);
+  border-radius: 2px;
+  background: var(--u);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s var(--ease) calc(var(--typed) + 60ms);
+}
+.sceneHead[data-on] .seg::after {
+  transform: none;
+}
+.seg[data-kind="fix"],
+.seg[data-kind="intent"] {
+  --u: var(--ember);
+}
+.seg[data-kind="price"] {
+  --u: var(--vermilion);
+}
+.seg[data-kind="exclude"],
+.seg[data-kind="unstocked"] {
+  --u: var(--oxblood);
+}
+.barCount {
+  flex: none;
+  margin-left: 0.5em;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--tx);
+  color: var(--bone);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.86);
+  transition:
+    opacity 0.5s var(--ease) calc(var(--typed) + 420ms),
+    transform 0.5s var(--ease) calc(var(--typed) + 420ms);
+}
+.sceneHead[data-on] .barCount {
+  opacity: 1;
+  transform: none;
+}
+
+.notes {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.note {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 253, 250, 0.7);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: var(--tx);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.6s var(--ease) calc(var(--typed) + 200ms + var(--k) * 110ms),
+    transform 0.6s var(--ease) calc(var(--typed) + 200ms + var(--k) * 110ms);
+}
+.sceneHead[data-on] .note {
+  opacity: 1;
+  transform: none;
+}
+.note b {
+  margin-right: 9px;
+  font-weight: 500;
+  color: var(--deep);
+}
+.note[data-kind="exclude"] b,
+.note[data-kind="unstocked"] b {
+  color: var(--oxblood);
+}
+
+.sceneBody {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(20px, 2.4vw, 32px);
+  align-items: center;
+  margin-top: clamp(40px, 4vw, 60px);
+}
+.sceneCopy {
+  grid-column: 1 / span 4;
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease);
+}
+.sceneBody[data-on] .sceneCopy {
+  opacity: 1;
+  transform: none;
+}
+.sceneArt {
+  grid-column: 6 / -1;
+  min-width: 0;
+}
+/* Scene two is mirrored: the rail leads, the words follow. */
+.scene_not .sceneCopy {
+  grid-column: 10 / -1;
+  order: 2;
+}
+.scene_not .sceneArt {
+  grid-column: 1 / span 8;
+}
+.scene_gap .sceneCopy {
+  grid-column: 1 / span 5;
+}
+
+/* Product cards: a cream window in a white frame. */
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(10px, 1.2vw, 18px);
+}
+.card {
+  position: relative;
+  padding: 9px 9px 14px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid rgba(42, 11, 18, 0.07);
+  box-shadow: var(--lift);
+  opacity: 0;
+  transform: translateY(44px);
+  transition:
+    opacity 0.8s var(--ease) calc(120ms + var(--k) * 90ms),
+    transform 1s var(--ease) calc(120ms + var(--k) * 90ms);
+}
+.sceneBody[data-on] .card {
+  opacity: 1;
+  transform: translateY(var(--y, 0)) rotate(var(--r, 0deg));
+}
+.cardImg {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: var(--tile);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.cardImg img {
+  width: 82%;
+  height: auto;
+}
+.cardText {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  align-items: baseline;
+  padding: 12px 5px 0;
+}
+.cardName {
+  font-size: clamp(13px, 1.05vw, 15.5px);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+.cardPrice {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--deep);
+}
+.cardSub {
+  grid-column: 1 / -1;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--tx-3);
+  text-transform: capitalize;
+}
+
+/* Scene one: four cards held like a hand of cards. */
+.fan {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block: 10px 6px;
+}
+.fan .card:nth-child(1) {
+  --r: -4deg;
+  --y: 14px;
+}
+.fan .card:nth-child(2) {
+  --r: -1.5deg;
+}
+.fan .card:nth-child(3) {
+  --r: 1.5deg;
+}
+.fan .card:nth-child(4) {
+  --r: 4deg;
+  --y: 14px;
+}
+.shelf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px dashed rgba(42, 11, 18, 0.22);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--tx-2);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease) 0.7s;
+}
+.sceneBody[data-on] .shelf {
+  opacity: 1;
+}
+.shelfK {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.shelf ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+.shelf li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.shelf img {
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(42, 11, 18, 0.07);
+  filter: grayscale(1);
+}
+.shelf s {
+  color: var(--tx-3);
+}
+
+/* Scene two: five shirts on a rail; the white one is switched off. */
+.hang {
+  position: relative;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-top: 26px;
+}
+.hang::before {
+  content: "";
+  position: absolute;
+  left: -3%;
+  right: -3%;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(42, 11, 18, 0.5) 12%, rgba(42, 11, 18, 0.5) 88%, transparent);
+}
+.hang .card {
+  transform-origin: 50% -26px;
+  transform: rotate(7deg);
+}
+.hang .card::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -27px;
+  width: 2px;
+  height: 26px;
+  margin-left: -1px;
+  background: rgba(42, 11, 18, 0.5);
+}
+.sceneBody[data-on] .hang .card.ghost {
+  opacity: 0.5;
+  box-shadow: none;
+}
+.ghost .cardImg img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.ghost .cardName,
+.ghost .cardPrice {
+  text-decoration: line-through;
+}
+.cardOut {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--vermilion);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Scene three: three answers, each with its reasons. */
+.trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.trio .card:nth-child(2) {
+  --y: 26px;
+}
+.why {
+  list-style: none;
+  margin: 10px 5px 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.why li {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 122, 51, 0.15);
+  color: var(--deep);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Scene four: the phone, and the note the owner gets. */
+.gapArt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 0.9s var(--ease) 0.1s,
+    transform 1.1s var(--ease) 0.1s;
+}
+.sceneBody[data-on] .gapArt {
+  opacity: 1;
+  transform: none;
+}
+.gapGlow {
+  position: absolute;
+  left: -14%;
+  top: 4%;
+  width: 76%;
+  height: 92%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 183, 107, 0.95), rgba(255, 122, 51, 0.42) 52%, rgba(255, 122, 51, 0) 100%);
+}
+.gapPhone {
+  flex: none;
+  width: clamp(250px, 23.5vw, 330px);
+  filter: drop-shadow(0 40px 34px rgba(122, 21, 18, 0.3));
+}
+.gapPhone li {
+  animation: none;
+}
+.memo {
+  width: min(100%, 270px);
+  padding: 18px 20px 20px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid rgba(42, 11, 18, 0.07);
+  box-shadow: var(--lift);
+}
+.memoK {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.memoQ {
+  margin: 16px 0 6px;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 88;
+  color: var(--vermilion);
+}
+.memoLine {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--tx-2);
+}
+
+/* On a desk scene four is staged around the phone: the bar and the words
+   share the left, the phone stands the full height of the scene on the
+   right, and the owner's note leans on its corner. */
+@media (min-width: 900px) {
+  .scene_gap > div {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(20px, 2.4vw, 32px);
+  }
+  .scene_gap .sceneHead {
+    grid-column: 1 / span 7;
+    grid-row: 1;
+    position: relative;
+    z-index: 1;
+  }
+  .scene_gap .sceneBody {
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+    align-items: end;
+  }
+  .scene_gap .sceneCopy {
+    grid-column: 1 / span 5;
+    padding-bottom: 28px;
+  }
+  .scene_gap .sceneArt {
+    grid-column: 8 / -1;
+  }
+  .gapArt {
+    justify-content: center;
+  }
+  .gapPhone {
+    width: clamp(270px, min(23.5vw, 38svh), 340px);
+  }
+  .memo {
+    position: absolute;
+    left: -112px;
+    bottom: 9%;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Cut to: the owner's side                                            */
+/* ------------------------------------------------------------------ */
+
+.ledger {
+  --lx: 78%;
+}
+.ledger > div > div:last-child {
+  grid-column: 7 / -1;
+}
+.ledger > div > div:first-child {
+  grid-column: 1 / span 5;
+}
+.log {
+  padding: 8px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 236, 216, 0.11), rgba(255, 236, 216, 0.035));
+  border: 1px solid rgba(255, 236, 216, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 50px 80px -44px rgba(0, 0, 0, 0.95);
+}
+.logTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sand-60);
+}
+.logTop span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logTop span:first-child {
+  color: var(--sand);
+}
+.logRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.logRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 168px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-top: 1px solid rgba(246, 231, 216, 0.13);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.6s var(--ease) calc(250ms + var(--k) * 70ms),
+    transform 0.6s var(--ease) calc(250ms + var(--k) * 70ms);
+}
+.ledger[data-on] .logRow {
+  opacity: 1;
+  transform: none;
+}
+.logQ {
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+.logTag {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 183, 107, 0.16);
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.logRes {
+  grid-column: 3;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--sand-78);
+  white-space: nowrap;
+}
+/* The one row a shop owner would act on. */
+.logGap {
+  border-top-color: transparent;
+  border-radius: 20px;
+  background: linear-gradient(90deg, rgba(232, 67, 31, 0.34), rgba(232, 67, 31, 0.14));
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 51, 0.5);
+}
+.logGap .logTag {
+  background: var(--vermilion);
+  color: #fff;
+}
+.logGap .logRes {
+  color: var(--sand);
+}
+
+/* ------------------------------------------------------------------ */
+/* The price                                                           */
+/* ------------------------------------------------------------------ */
+
+.cost {
+  --lx: 50%;
+  --ly: 46%;
+  --la: 0.42;
+}
+.costIn {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.figure {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(8px, 1.4vw, 20px);
+  margin: clamp(8px, 2vw, 24px) 0 clamp(4px, 1vw, 12px);
+  opacity: 0;
+  transform: translateY(40px) scale(0.94);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 1.2s var(--ease);
+}
+.cost[data-on] .figure {
+  opacity: 1;
+  transform: none;
+}
+.figFrom,
+.figPer {
+  padding-bottom: clamp(18px, 4.4vw, 62px);
+  font-family: var(--mono);
+  font-size: clamp(12px, 1.2vw, 16px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.figNum {
+  display: flex;
+  align-items: flex-start;
+  font-size: clamp(150px, 27vw, 400px);
+  font-weight: 700;
+  font-variation-settings: "wdth" 78;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: var(--vermilion);
+  background: linear-gradient(180deg, var(--ember) 8%, var(--vermilion) 52%, var(--oxblood) 108%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding: 0.08em 0.04em 0.04em;
+}
+.figNum sup {
+  margin: 0.1em 0.06em 0 0;
+  font-size: 0.42em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.cost .costIn > h2 {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.8s var(--ease) 0.25s,
+    transform 0.9s var(--ease) 0.25s;
+}
+.cost[data-on] .costIn > h2 {
+  opacity: 1;
+  transform: none;
+}
+.facts {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.facts li {
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 30px -20px rgba(122, 21, 18, 0.45);
+  backdrop-filter: blur(10px);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s var(--ease) calc(450ms + var(--k) * 120ms),
+    transform 0.7s var(--ease) calc(450ms + var(--k) * 120ms);
+}
+.cost[data-on] .facts li {
+  opacity: 1;
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Last frame                                                          */
+/* ------------------------------------------------------------------ */
+
+.endIcon {
+  display: block;
+  width: min(60vw, 320px);
+  height: auto;
+  margin: clamp(10px, 2vw, 24px) 0 6px;
+  filter: drop-shadow(0 30px 30px rgba(122, 21, 18, 0.3));
+  transform: translateY(30%) rotate(-10deg);
+  transition: transform 1.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;
+}
+.end[data-on] .endIcon {
+  transform: rotate(-6deg);
+}
+.sibPlush {
+  background: var(--brand);
+  transform: scale(1.42);
+}
+
+/* ------------------------------------------------------------------ */
+/* Small screens                                                       */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 899px) {
+  /* The same photograph, sized so the phone alone nearly fills the width
+     and the wrist leaves by the bottom edge. */
+  .heroShot {
+    --hw: min(206vw, 880px);
+    position: relative;
+    inset: auto;
+    height: calc(var(--hw) * 0.68);
+    margin: 18px calc(var(--gutter) * -1) 0;
+    display: block;
+    overflow: hidden;
+  }
+  .hand {
+    position: absolute !important;
+    width: var(--hw);
+    height: auto;
+    left: 50%;
+    top: calc(var(--hw) * -0.105);
+    margin-left: calc(var(--hw) * -0.508);
+  }
+  .heard {
+    display: none;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 0.4em;
+    width: auto;
+    padding: 18px 18px 18px 16px;
+    border-radius: 26px;
+  }
+  .barIcon {
+    margin-top: 0.26em;
+  }
+  .barCount {
+    grid-column: 2;
+    justify-self: start;
+    margin-left: 0;
+  }
+  .sceneBody {
+    display: block;
+    margin-top: 40px;
+  }
+  .sceneArt {
+    margin-top: 34px;
+  }
+  .fan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Scene three on a phone: three rows, picture on the left. */
+  .trio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trio .card {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: 8px;
+    padding: 8px;
+  }
+  .trio .cardImg {
+    grid-row: 1 / -1;
+  }
+  .trio .cardText {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    padding: 0 5px;
+  }
+  .trio .why {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .fan .card:nth-child(n) {
+    --y: 0px;
+  }
+  .fan .card:nth-child(odd) {
+    --r: -2deg;
+  }
+  .fan .card:nth-child(even) {
+    --r: 2deg;
+  }
+  .trio .card:nth-child(2) {
+    --y: 0px;
+  }
+  .hang {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 40px;
+  }
+  .hang::before {
+    left: 0;
+    right: 0;
+  }
+  .hang .card {
+    border-radius: 16px;
+    padding: 6px 6px 10px;
+  }
+  .hang .cardText {
+    grid-template-columns: 1fr;
+    padding: 8px 3px 0;
+  }
+  .hang .cardImg {
+    border-radius: 11px;
+  }
+  .cardOut {
+    font-size: 9.5px;
+    padding: 5px 7px;
+  }
+  .gapArt {
+    flex-direction: column;
+    align-items: center;
+  }
+  .gapGlow {
+    left: 5%;
+    width: 90%;
+    height: 70%;
+  }
+  .gapPhone {
+    width: min(78vw, 320px);
+  }
+  .memo {
+    width: 100%;
+  }
+  .logTop span:last-child {
+    display: none;
+  }
+  .logRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 13px 14px;
+  }
+  .logRes {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  .logQ {
+    font-size: 15px;
+  }
+}
+
+/* A narrow desk: the hand steps further out of frame so the words keep their room. */
+@media (min-width: 900px) and (max-width: 1180px) {
+  .heroShot {
+    right: -12vw;
+  }
+  .heard {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes gsHand {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+@keyframes gsRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes gsType {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes gsBlink {
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroShot,
+  .heardList li,
+  .caret {
+    animation: none;
+  }
+  .sceneHead[data-on] .ch,
+  .ch {
+    animation: none;
+    opacity: 1;
+  }
+  .seg::after,
+  .barCount,
+  .note,
+  .sceneCopy,
+  .card,
+  .shelf,
+  .gapArt,
+  .logRow,
+  .figure,
+  .cost .costIn > h2,
+  .facts li,
+  .endIcon {
+    transition: none;
+    opacity: 1;
+  }
+  .seg::after,
+  .barCount,
+  .note,
+  .sceneCopy,
+  .gapArt,
+  .logRow,
+  .figure,
+  .cost .costIn > h2,
+  .facts li {
+    transform: none;
+  }
+  .sceneBody .card {
+    transform: translateY(var(--y, 0)) rotate(var(--r, 0deg));
+  }
+  .sceneBody .hang .card.ghost {
+    opacity: 0.5;
+  }
+  .endIcon {
+    transform: rotate(-6deg);
+  }
+}

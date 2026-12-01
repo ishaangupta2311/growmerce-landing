@@ -1,0 +1,101 @@
+/* Every word on the Growmerce Agent page. The claims are the App Store
+   listing's (digital-salesman-app/docs/app-store-submission/
+   growmerce-agent-listing.md): shoppers tap to talk or type; it finds
+   products from a description, answers from the product details and points
+   to what it mentions; when asked it adds to the cart and shares current
+   offers; signed-in customers can ask about orders; the owner picks its
+   name, look and instructions and reads every conversation.
+
+   The shop and its products are the demo catalogue the Growsearch demo uses
+   (src/components/proto/catalog.ts). What the assistant says about a product
+   is that product's own blurb and price, nothing more. The offer in the
+   owner's settings is the example the listing's own settings slide shows. */
+
+import { PRODUCTS, type Product } from "@/components/proto/catalog";
+
+/** The chat header and pill label. The mascot has no name; the owner gives it one (scene 6). */
+export const ASSISTANT = "Shop assistant";
+
+const pick = (id: string): Product => {
+  const p = PRODUCTS.find((x) => x.id === id);
+  if (!p) throw new Error(`No demo product "${id}"`);
+  return p;
+};
+
+/** The two the visit is about. */
+export const HEADPHONES = pick("headphones-black");
+export const EARBUDS = pick("earbuds-white");
+
+/** The shop's shelf, in page order. */
+export const SHELF: Product[] = [HEADPHONES, pick("speaker-sand"), EARBUDS, pick("leather-backpack-tan"), pick("travel-tumbler-black"), pick("sunglasses-tortoise")];
+
+export const HERO = {
+  line: "It helps them choose the right thing, and buy it.",
+  cta: "Get early access",
+  cue: "One shopper’s visit",
+};
+
+/** What the shopper says, in order. */
+export const ASKS = {
+  need: "I need headphones for the train.",
+  which: "Which is better on a loud train?",
+  add: "Add the headphones to my cart.",
+};
+
+/** What the assistant answers. Facts are the catalogue's blurbs and prices. */
+export const SAYS = {
+  first: "These block out the noise. 30 hours on a charge.",
+  second: `Or these earbuds: sweat resistant, and $${EARBUDS.price}.`,
+  both: "Want me to compare them?",
+  verdict: `On a loud train, the headphones cut the noise. The earbuds cost $${HEADPHONES.price - EARBUDS.price} less.`,
+};
+
+/** Two plain facts each, from the blurbs ("30-hour battery, adaptive ANC." and "Sweat resistant, 8 h + case."). */
+export const COMPARE: { product: Product; facts: [string, string] }[] = [
+  { product: HEADPHONES, facts: ["Blocks out noise", "30-hour battery"] },
+  { product: EARBUDS, facts: ["Sweat resistant", "8 hours, plus the case"] },
+];
+
+/** The listing's own example offer (settings slide, "Current offers"). */
+export const OFFER = { code: "FREESHIPPING", big: "Free shipping", small: "on orders over $100" };
+
+export type SceneKey = "tap" | "point" | "choice" | "cart" | "read" | "yours";
+
+export const SCENES: Record<SceneKey, { id: string; name: string; title: string; line?: string; dark?: boolean }> = {
+  tap: { id: "scene-tap", name: "The tap", title: "One tap. Then they just ask.", line: "Out loud, or typed." },
+  point: { id: "scene-point", name: "The answer", title: "It points to the right ones.", line: "Right there on the page." },
+  choice: { id: "scene-choice", name: "The choice", title: "Stuck between two? It explains.", line: "In plain words, from your product details." },
+  cart: { id: "scene-cart", name: "The cart", title: "They say “add it”. It’s added." },
+  read: { id: "scene-read", name: "Your side", title: "You read every conversation.", dark: true },
+  yours: { id: "scene-yours", name: "Make it yours", title: "Its name. Its look. Your rules." },
+};
+export const ORDER: SceneKey[] = ["tap", "point", "choice", "cart", "read", "yours"];
+
+/** The owner's list. The first row is the visit above; the rest are the kinds of question the listing shows, with no invented people. */
+export const CONVERSATIONS: { q: string; how: "Voice" | "Typed"; when: string }[] = [
+  { q: "Headphones for the train", how: "Voice", when: "Just now" },
+  { q: "Do you have this shirt in black?", how: "Typed", when: "15 min ago" },
+  { q: "Any offers right now?", how: "Voice", when: "1 hr ago" },
+  { q: "Where is my order?", how: "Typed", when: "Yesterday" },
+];
+
+/** The first row, opened: the visit, as the owner reads it. */
+export const TRANSCRIPT: { who: "Shopper" | "Assistant"; text: string; note?: string }[] = [
+  { who: "Shopper", text: ASKS.need },
+  { who: "Assistant", text: SAYS.first, note: "Pointed to 2 products" },
+  { who: "Shopper", text: ASKS.which },
+  { who: "Assistant", text: SAYS.verdict },
+  { who: "Shopper", text: ASKS.add },
+  { who: "Assistant", text: "Done. It’s in your cart.", note: "Added to cart" },
+];
+
+/** Names the settings scene tries out, one per loop: the owner's choice, not the mascot's name. */
+export const NAMES = ["Mira", "Otto", "Juno"];
+export const LOOKS = [
+  { name: "Charcoal", bg: "#18202a" },
+  { name: "Plum", bg: "#4a1420" },
+  { name: "Forest", bg: "#1f4a3a" },
+];
+export const INSTRUCTIONS = "Keep answers short and friendly.";
+
+export const END = { title: "Want it on your store?" };
