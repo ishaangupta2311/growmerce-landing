@@ -77,7 +77,7 @@ export default function Hero() {
             height={534}
             priority
             sizes="(min-width: 1024px) 44vw, 100vw"
-            className="hero-enter-scale absolute h-auto [filter:drop-shadow(0_14px_26px_rgba(96,44,14,0.13))]"
+            className="hero-enter-scale absolute h-auto [filter:drop-shadow(0_14px_26px_color-mix(in_srgb,var(--color-shadow-warm)_13%,transparent))]"
             style={{
               left: `${PHOTO.left}cqw`,
               top: `${TOP + BAR_H + GUTTER}cqw`,
@@ -238,7 +238,7 @@ export default function Hero() {
                 width={712}
                 height={534}
                 sizes="100vw"
-                className="h-full w-full object-cover object-bottom [filter:drop-shadow(0_14px_24px_rgba(96,44,14,0.16))]"
+                className="h-full w-full object-cover object-bottom [filter:drop-shadow(0_14px_24px_color-mix(in_srgb,var(--color-shadow-warm)_16%,transparent))]"
               />
             </div>
 

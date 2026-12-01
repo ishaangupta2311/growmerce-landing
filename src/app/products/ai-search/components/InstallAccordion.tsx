@@ -195,7 +195,7 @@ export default function InstallAccordion() {
             shown, so the panel never changes height as the rows switch. */}
         <div
           aria-hidden
-          className="grid min-h-[340px] place-items-center overflow-hidden rounded-[24px] bg-[linear-gradient(140deg,#fff6f1,#ffe4d6)] p-4 sm:min-h-[420px]"
+          className="grid min-h-[340px] place-items-center overflow-hidden rounded-[24px] bg-[linear-gradient(140deg,var(--color-cream-soft),var(--color-peach))] p-4 sm:min-h-[420px]"
         >
           {ITEMS.map((item, i) => (
             <div

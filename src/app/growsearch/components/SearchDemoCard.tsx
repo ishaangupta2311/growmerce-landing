@@ -133,7 +133,7 @@ export default function SearchDemoCard() {
       <div className={styles.awningBox}>
         <div
           aria-hidden
-          className={`${styles.awning} ${styles.scallop} h-11 rounded-t-[32px] shadow-[0_10px_20px_-16px_rgba(96,44,14,0.9)] sm:h-12`}
+          className={`${styles.awning} ${styles.scallop} h-11 rounded-t-[32px] shadow-[0_10px_20px_-16px_color-mix(in_srgb,var(--color-shadow-warm)_90%,transparent)] sm:h-12`}
         />
 
       <div className="rounded-b-[32px] border-x border-b border-line bg-white px-5 pt-8 pb-9 shadow-glow-lg sm:px-7 sm:pt-9 sm:pb-7">

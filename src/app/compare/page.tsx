@@ -120,7 +120,7 @@ export default function ComparePage() {
               <ol className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:mt-16 lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:gap-4">
                 {JOURNEY.map((step, i) => (
                   <li key={step.title} className="relative text-center">
-                    <span className="mx-auto grid size-[74px] place-items-center rounded-full bg-white text-brand shadow-[0_16px_36px_-18px_rgba(255,90,31,0.6)]">
+                    <span className="mx-auto grid size-[74px] place-items-center rounded-full bg-white text-brand shadow-[0_16px_36px_-18px_color-mix(in_srgb,var(--color-brand)_60%,transparent)]">
                       <step.icon className="size-9" />
                     </span>
                     <p className="mt-5 font-poppins text-[clamp(1.125rem,1.8vw,1.5rem)] leading-tight font-extrabold text-charcoal">

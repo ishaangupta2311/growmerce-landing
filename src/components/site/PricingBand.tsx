@@ -8,7 +8,7 @@ export default function PricingBand() {
   return (
     <section
       id="pricing"
-      className="relative mt-24 overflow-hidden bg-[#ff5a1f] py-20 text-white"
+      className="relative mt-24 overflow-hidden bg-brand py-20 text-white"
     >
       {/* Soft light blooms so the band isn't a flat fill. */}
       <div
@@ -17,7 +17,7 @@ export default function PricingBand() {
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-40 left-[30%] size-[420px] rounded-full bg-[#ffd2b0]/20 blur-[110px]"
+        className="pointer-events-none absolute -bottom-40 left-[30%] size-[420px] rounded-full bg-apricot/20 blur-[110px]"
       />
 
       {/* Connected-icon web from Figma, right side — arcs redrawn as geometry

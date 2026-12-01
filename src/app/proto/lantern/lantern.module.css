@@ -1,0 +1,617 @@
+/* Concept 1, "Lantern": one blue hue from the page to the button, ember as
+   the single warm accent, glass on dark. Tokens live on `.root` so nothing
+   leaks into the live site; shared primitives are `:global(.ln-*)` and sit
+   in Tailwind's `components` layer so utilities beside them still win. */
+
+:global(html.lenis),
+:global(html.lenis body) {
+  height: auto;
+}
+:global(html.lenis.lenis-smooth) {
+  scroll-behavior: auto !important;
+}
+
+@layer components {
+.root {
+  --ink: #070a1f;
+  --indigo: #141a4d;
+  --indigo-2: #1b2168;
+  --electric: #4f6bff;
+  --electric-2: #3f55e8;
+  --glow: #8fa4ff;
+  --ice: #e8edff;
+  --mist: rgba(232, 237, 255, 0.66);
+  --mist-2: rgba(232, 237, 255, 0.4);
+  --ember: #ffb15c;
+  --ember-2: #ffd39b;
+  --paper: #f4f6ff;
+  --slate: #2a2f55;
+  --slate-l: #c9d1f2;
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-b: rgba(255, 255, 255, 0.16);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Text roles that paper sections flip. */
+  --on: var(--ice);
+  --on-2: var(--mist);
+  --on-3: var(--mist-2);
+  --hair: rgba(232, 237, 255, 0.12);
+
+  background: var(--ink);
+  color: var(--ice);
+  font-family: var(--font-ln-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+.root :global(::selection) {
+  background: var(--electric);
+  color: #fff;
+}
+
+.root :global(a),
+.root :global(button) {
+  -webkit-tap-highlight-color: transparent;
+}
+.root :global(:focus-visible) {
+  outline: 2px solid var(--electric);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------------------------------------------------------------- type --- */
+
+.root :global(.ln-h1) {
+  font-weight: 700;
+  font-size: clamp(44px, 5.97vw, 86px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: var(--on);
+}
+.root :global(.ln-h2) {
+  font-weight: 700;
+  font-size: clamp(36px, 4.45vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: var(--on);
+}
+.root :global(.ln-h3) {
+  font-weight: 600;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--on);
+}
+.root :global(.ln-body) {
+  font-weight: 300;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.5;
+  color: var(--on-2);
+}
+.root :global(.ln-ai) {
+  background: linear-gradient(100deg, #b6c4ff, #ffffff 50%, #ffd39b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.root :global(.ln-mono) {
+  font-family: var(--font-ln-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.root :global(.ln-label) {
+  font-family: var(--font-ln-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.root :global(.ln-ui) {
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.005em;
+}
+
+/* ------------------------------------------------------------- layout --- */
+
+.root :global(.ln-wrap) {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4.45vw, 64px);
+}
+.root :global(.ln-paper) {
+  background: var(--paper);
+  color: var(--ink);
+  --on: var(--ink);
+  --on-2: rgba(7, 10, 31, 0.64);
+  --on-3: rgba(7, 10, 31, 0.42);
+  --hair: var(--slate-l);
+}
+
+/* -------------------------------------------------------------- glass --- */
+
+.root :global(.ln-glass) {
+  position: relative;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset -1px 0 0 rgba(255, 177, 92, 0.06),
+    0 30px 60px -24px rgba(0, 0, 0, 0.7);
+  color: var(--ice);
+}
+.root :global(.ln-paper .ln-glass) {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.52));
+  border-color: rgba(20, 26, 77, 0.1);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 30px 60px -30px rgba(20, 26, 77, 0.28);
+  color: var(--ink);
+}
+
+/* -------------------------------------------------------------- pills --- */
+
+.root :global(.ln-pill) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(180deg, #5f79ff, #3f55e8);
+  box-shadow:
+    0 10px 30px -10px rgba(79, 107, 255, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition:
+    transform 220ms var(--ease-quart),
+    box-shadow 220ms var(--ease-quart),
+    filter 220ms var(--ease-quart),
+    background-color 220ms var(--ease-quart),
+    border-color 220ms var(--ease-quart);
+}
+.root :global(.ln-pill:hover) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 16px 36px -12px rgba(79, 107, 255, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.root :global(.ln-pill:active) {
+  transform: translateY(0);
+  filter: brightness(0.98);
+}
+.root :global(.ln-pill-sm) {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+.root :global(.ln-pill-ghost) {
+  background: var(--glass);
+  border: 1px solid var(--glass-b);
+  box-shadow: none;
+  color: var(--ice);
+  backdrop-filter: blur(12px);
+}
+.root :global(.ln-pill-ghost:hover) {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: none;
+  filter: none;
+}
+.root :global(.ln-paper .ln-pill-ghost) {
+  background: rgba(20, 26, 77, 0.05);
+  border-color: rgba(20, 26, 77, 0.14);
+  color: var(--ink);
+}
+.root :global(.ln-paper .ln-pill-ghost:hover) {
+  background: rgba(20, 26, 77, 0.09);
+  border-color: rgba(20, 26, 77, 0.22);
+}
+.root :global(.ln-pill:disabled) {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+/* ------------------------------------------------------------ bits ------ */
+
+.root :global(.ln-dot) {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 12px var(--ember);
+  flex: none;
+}
+.root :global(.ln-dot-blue) {
+  background: var(--electric);
+  box-shadow: 0 0 10px var(--electric);
+}
+.root :global(.ln-dot-off) {
+  background: rgba(232, 237, 255, 0.35);
+  box-shadow: none;
+}
+.root :global(.ln-paper .ln-dot-off) {
+  background: rgba(7, 10, 31, 0.25);
+}
+
+.root :global(.ln-status) {
+  font-family: var(--font-ln-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--hair);
+  color: var(--on-2);
+  white-space: nowrap;
+}
+.root :global(.ln-status.is-live) {
+  color: var(--ember-2);
+  border-color: rgba(255, 177, 92, 0.45);
+}
+.root :global(.ln-paper .ln-status.is-live) {
+  color: #8a5a1e;
+  border-color: rgba(255, 177, 92, 0.7);
+  background: #fff3e1;
+}
+
+.root :global(.ln-eyebrow) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-b);
+  backdrop-filter: blur(10px);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--mist);
+  letter-spacing: 0.01em;
+}
+.root :global(.ln-paper .ln-eyebrow) {
+  background: rgba(20, 26, 77, 0.05);
+  border-color: rgba(20, 26, 77, 0.12);
+  color: var(--on-2);
+}
+
+/* The white search bar every card uses. */
+.root :global(.ln-bar) {
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  color: var(--indigo);
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgba(7, 10, 31, 0.06);
+}
+.root :global(.ln-bar svg) {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.root :global(.ln-go) {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--electric);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.root :global(.ln-go svg) {
+  width: 14px;
+  height: 14px;
+}
+
+.root :global(.ln-chip) {
+  font-family: var(--font-ln-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  padding: 7px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--ice);
+  white-space: nowrap;
+}
+.root :global(.ln-chip.is-x) {
+  border-color: rgba(255, 177, 92, 0.5);
+  color: var(--ember-2);
+}
+.root :global(.ln-chip.is-fix) {
+  border-color: rgba(143, 164, 255, 0.55);
+  color: #c9d3ff;
+}
+.root :global(.ln-chip.is-quiet) {
+  background: none;
+  border-color: transparent;
+  color: var(--mist);
+}
+.root :global(.ln-paper .ln-chip) {
+  background: rgba(20, 26, 77, 0.06);
+  border-color: rgba(20, 26, 77, 0.1);
+  color: var(--indigo);
+}
+.root :global(.ln-paper .ln-chip.is-x) {
+  border-color: rgba(255, 177, 92, 0.8);
+  color: #8a5a1e;
+  background: #fff3e1;
+}
+.root :global(.ln-paper .ln-chip.is-fix) {
+  border-color: rgba(79, 107, 255, 0.4);
+  color: var(--electric-2);
+}
+.root :global(.ln-paper .ln-chip.is-quiet) {
+  background: none;
+  border-color: transparent;
+  color: var(--on-2);
+}
+
+/* A product tile: cut-out on a white→ice gradient. */
+.root :global(.ln-tile) {
+  position: relative;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff, #e9edff);
+  aspect-ratio: 1 / 1.02;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgba(7, 10, 31, 0.06);
+}
+.root :global(.ln-tile img) {
+  position: absolute;
+  top: 4%;
+  left: 8%;
+  width: 84%;
+  height: auto;
+  filter: drop-shadow(0 6px 8px rgba(20, 26, 77, 0.18));
+}
+.root :global(.ln-tile .ln-price) {
+  position: relative;
+  font-family: var(--font-ln-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--indigo);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 3px 5px;
+  border-radius: 5px;
+}
+
+/* Form fields on glass. */
+.root :global(.ln-field) {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--ice);
+  font: inherit;
+  font-weight: 400;
+  font-size: 15px;
+  transition: border-color 160ms var(--ease-quart), background-color 160ms var(--ease-quart), box-shadow 160ms var(--ease-quart);
+}
+.root :global(textarea.ln-field) {
+  height: auto;
+  padding: 12px 14px;
+  resize: vertical;
+  min-height: 120px;
+}
+.root :global(.ln-field::placeholder) {
+  color: var(--mist-2);
+}
+.root :global(.ln-field:focus) {
+  outline: none;
+  border-color: rgba(143, 164, 255, 0.7);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 3px rgba(79, 107, 255, 0.25);
+}
+.root :global(.ln-field[aria-invalid="true"]) {
+  border-color: rgba(255, 177, 92, 0.8);
+}
+.root :global(.ln-error) {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ember-2);
+}
+.root :global(select.ln-field) {
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23E8EDFF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='m3 4.5 3 3 3-3'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+.root :global(select.ln-field option) {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------- stage ---- */
+
+/* The indigo stage: ink → indigo radial, brightest low and central. */
+.root :global(.ln-stage) {
+  position: relative;
+  background:
+    radial-gradient(900px 520px at 50% 92%, rgba(79, 107, 255, calc(0.42 * var(--ln-curtain, 1))), transparent 70%),
+    radial-gradient(1200px 700px at 50% 60%, #1b2168 0%, #0e1340 45%, #070a1f 100%);
+  overflow: hidden;
+}
+.root :global(.ln-curtain) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--ln-curtain, 1);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 17px, rgba(120, 140, 255, 0.1) 17px 25px, transparent 25px 46px),
+    repeating-linear-gradient(90deg, transparent 0 63px, rgba(120, 140, 255, 0.14) 63px 77px, transparent 77px 112px),
+    repeating-linear-gradient(90deg, transparent 0 141px, rgba(160, 176, 255, 0.08) 141px 189px, transparent 189px 231px);
+  -webkit-mask-image: radial-gradient(70% 90% at 50% 100%, #000 10%, rgba(0, 0, 0, 0.55) 45%, transparent 85%);
+  mask-image: radial-gradient(70% 90% at 50% 100%, #000 10%, rgba(0, 0, 0, 0.55) 45%, transparent 85%);
+  animation: lnDrift 48s linear infinite;
+}
+.root :global(.ln-curtain-b) {
+  background: repeating-linear-gradient(90deg, transparent 0 29px, rgba(255, 255, 255, 0.035) 29px 31px, transparent 31px 58px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 70%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 70%);
+  animation-duration: 70s;
+  animation-direction: reverse;
+}
+/* The bands near the pointer brighten. */
+.root :global(.ln-curtain-pointer) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(260px 70% at calc(var(--ln-px, 0.5) * 100%) 100%, rgba(143, 164, 255, 0.16), transparent 70%);
+  -webkit-mask-image: repeating-linear-gradient(90deg, transparent 0 17px, #000 17px 25px, transparent 25px 46px);
+  mask-image: repeating-linear-gradient(90deg, transparent 0 17px, #000 17px 25px, transparent 25px 46px);
+  transition: opacity 400ms var(--ease-quart);
+}
+.root :global(.ln-floor) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 260px;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(79, 107, 255, 0.18), transparent);
+}
+.root :global(.ln-vignette) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(1100px 700px at 50% 45%, transparent 55%, rgba(7, 10, 31, 0.75) 100%);
+}
+@keyframes lnDrift {
+  to {
+    background-position: 46px 0, 112px 0, 231px 0;
+  }
+}
+
+/* ------------------------------------------------------------- motion --- */
+
+:global(html.js) .root :global(.ln-reveal) {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 900ms var(--ease-out),
+    transform 900ms var(--ease-out);
+  transition-delay: var(--ln-delay, 0ms);
+}
+:global(html.js) .root :global(.ln-reveal.is-in) {
+  opacity: 1;
+  transform: none;
+}
+
+.root :global(.ln-rise) {
+  animation: lnRise 900ms var(--ease-out) both;
+  animation-delay: var(--ln-delay, 0ms);
+}
+@keyframes lnRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+.root :global(.ln-fade) {
+  animation: lnFade 360ms var(--ease-quart) both;
+}
+@keyframes lnFade {
+  from {
+    opacity: 0;
+  }
+}
+.root :global(.ln-pop) {
+  animation: lnPop 220ms var(--ease-quart) both;
+}
+@keyframes lnPop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.root :global(.ln-float) {
+  animation: lnFloat 6s ease-in-out infinite;
+}
+@keyframes lnFloat {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.root :global(.ln-caret) {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: var(--electric);
+  vertical-align: -0.18em;
+  margin-left: 1px;
+  animation: lnCaret 1s steps(1) infinite;
+}
+@keyframes lnCaret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes lnPulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root :global(*) {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  :global(html.js) .root :global(.ln-reveal) {
+    transform: none;
+  }
+}
+}

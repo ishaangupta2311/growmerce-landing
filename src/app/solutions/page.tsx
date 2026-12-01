@@ -224,7 +224,7 @@ export default function SolutionsPage() {
           </Reveal>
 
           <Reveal delay={80} className="mt-10">
-            <div className="rounded-[20px] bg-[#fff8f4] px-7 py-6 ring-1 ring-brand/25">
+            <div className="rounded-[20px] bg-cream-soft px-7 py-6 ring-1 ring-brand/25">
               <p className="text-[15px] leading-relaxed text-body-mute">
                 <span className="font-bold text-charcoal">
                   What the category already shows.

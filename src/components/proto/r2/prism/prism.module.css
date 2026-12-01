@@ -1,0 +1,19 @@
+.root{position:relative;width:100%;height:100%;min-height:280px;isolation:isolate;color:#554e76;overflow:hidden;touch-action:pan-y}
+.root canvas{display:block;touch-action:pan-y;mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+.poster{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 72% 30%,#cbc2ff99,transparent 48%),radial-gradient(ellipse at 40% 75%,#ffc89a88,transparent 45%);background-size:contain;background-position:center;background-repeat:no-repeat;transition:opacity .9s cubic-bezier(.22,1,.36,1);animation:prismFloat 9s ease-in-out infinite}
+.stageLabels{position:absolute;left:5%;right:5%;bottom:48px;display:flex;justify-content:center;gap:24px;font:10px/1.5 monospace;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.stageLabels strong{display:block;font:600 22px/1.5 system-ui;letter-spacing:-.02em;color:#5546e0;text-align:center}
+.root[data-ready=true] .stageLabels{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.tools{position:absolute;bottom:12px;left:10px;right:10px;display:flex;justify-content:center;gap:8px}
+.tools:not(:focus-within){clip-path:inset(50%);width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;white-space:nowrap}
+.tools button,.tools>span{font:10px/1.4 monospace;letter-spacing:.04em;color:#554e76;border:1px solid #ffffffb3;border-radius:30px;padding:8px 12px;background:#ffffff70;backdrop-filter:blur(10px)}
+.tools button{cursor:pointer}.tools button:hover{background:#fff;color:#5546e0}.tools button:focus-visible{outline:2px solid #5546e0;outline-offset:3px}
+.label{white-space:nowrap;font:10px/1.4 monospace;letter-spacing:.065em;text-transform:uppercase;color:#655b85;pointer-events:none;user-select:none;text-align:center}
+.count{display:block;font:600 13px/1.4 system-ui;letter-spacing:0;color:#5546e0}
+.tooltip{padding:8px 11px;background:#fffffff0;border:1px solid white;border-radius:8px;color:#5546e0;box-shadow:0 5px 24px #5b438522}
+.cubeTooltip{padding:6px 7px}
+.live{display:inline-block;border-radius:20px;padding:3px 7px;background:#ffc89a;color:#5a3a1a;font:9px monospace;letter-spacing:.04em;margin-bottom:7px}
+.root[data-reduced-motion=true] .poster{animation:none;transition:none}
+@keyframes prismFloat{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.poster{animation:none;transition:none}}
+@media(max-width:899px){.stageLabels{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;bottom:58px}.tools{flex-wrap:wrap}.tools button,.tools>span{font-size:9px;padding:6px 9px}}

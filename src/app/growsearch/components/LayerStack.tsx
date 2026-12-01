@@ -47,22 +47,22 @@ const JOBS: Layer[] = [
     id: "conversation",
     label: "Refines in conversation",
     detail: "Narrowing, switching and filtering, read out of the question",
-    face: "#ffe4d6",
+    face: "var(--color-peach)",
     edge: "#efbfa6",
   },
   {
     id: "recovery",
     label: "Never dead-ends",
     detail: "Typos fixed, close alternatives ranked in, no empty result page",
-    face: "#ffb188",
+    face: "var(--color-brand-pale)",
     edge: "#e88a59",
   },
   {
     id: "analytics",
     label: "Proves the revenue",
     detail: "Every search, click and cart add, attributed to the product",
-    face: "#ff5a1f",
-    edge: "#d4400c",
+    face: "var(--color-brand)",
+    edge: "var(--color-brand-deep)",
   },
 ];
 

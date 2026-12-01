@@ -33,7 +33,7 @@ export default function InAction() {
               const Icon = feature.icon;
               return (
                 <li key={feature.title} className="flex items-start gap-4">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-white text-brand shadow-[0_14px_30px_-20px_rgba(255,90,31,0.7)]">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-white text-brand shadow-[0_14px_30px_-20px_color-mix(in_srgb,var(--color-brand)_70%,transparent)]">
                     <Icon aria-hidden className="size-6" strokeWidth={1.8} />
                   </span>
                   <span>

@@ -80,7 +80,7 @@ function FeatureReelCard({ row, delay }: { row: FeatureRowData; delay: number })
           {row.eyebrow}
         </p>
         <article
-          className="content-auto group relative aspect-[9/14] w-full rounded-[34px] border-2 border-brand bg-peach p-5 shadow-[0_24px_60px_-36px_rgba(255,90,31,0.8)] transition-transform duration-300 hover-lift [--lift:4px] sm:p-7"
+          className="content-auto group relative aspect-[9/14] w-full rounded-[34px] border-2 border-brand bg-peach p-5 shadow-[0_24px_60px_-36px_color-mix(in_srgb,var(--color-brand)_80%,transparent)] transition-transform duration-300 hover-lift [--lift:4px] sm:p-7"
           style={{ maxHeight: MAX_H }}
         >
           <div className="@container relative h-full w-full overflow-hidden rounded-[26px] border-2 border-brand bg-white">

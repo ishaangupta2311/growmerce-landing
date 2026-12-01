@@ -205,7 +205,7 @@ function SegmentArt() {
       {chips.map((chip) => (
         <div
           key={chip.label}
-          className="absolute grid size-[21%] place-items-center rounded-[26%] bg-white text-brand shadow-[0_8px_18px_-10px_rgba(96,44,14,0.55)] ring-1 ring-peach"
+          className="absolute grid size-[21%] place-items-center rounded-[26%] bg-white text-brand shadow-[0_8px_18px_-10px_color-mix(in_srgb,var(--color-shadow-warm)_55%,transparent)] ring-1 ring-peach"
           style={{ left: chip.left, top: chip.top }}
         >
           {chip.label === "chart" ? (

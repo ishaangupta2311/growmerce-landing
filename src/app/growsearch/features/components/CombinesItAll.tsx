@@ -106,7 +106,7 @@ export default function CombinesItAll() {
         <div className="mx-auto mt-10 max-w-[620px]">
           <p
             aria-hidden
-            className="flex items-center gap-3 rounded-full border-2 border-brand bg-white px-6 py-4 text-[15px] font-medium text-charcoal shadow-[0_24px_50px_-30px_rgba(255,90,31,0.8)]"
+            className="flex items-center gap-3 rounded-full border-2 border-brand bg-white px-6 py-4 text-[15px] font-medium text-charcoal shadow-[0_24px_50px_-30px_color-mix(in_srgb,var(--color-brand)_80%,transparent)]"
           >
             <SearchGlyph />
             <span className="min-w-0 truncate">

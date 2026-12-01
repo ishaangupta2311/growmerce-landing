@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction B — Instrument (hero mock, CSS 3D stand-in)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --stage:#0E0F11; --stage2:#15171A; --surface:#1C1F23; --border:#2A2E34; --hair:#22262B;
+    --t1:#F2F1ED; --t2:#A7ABB3; --t3:#6E737C;
+    --signal:#F5D547; --signal-hover:#FFE066; --signal-tint:rgba(245,213,71,.12);
+    --mint:#7FD6A8; --coral:#F0614A;
+    --display:"Archivo", system-ui, sans-serif; --sans:"Inter", system-ui, sans-serif; --mono:"JetBrains Mono", ui-monospace, monospace;
+    --ease-quart:cubic-bezier(.25,1,.5,1); --ease-expo:cubic-bezier(.16,1,.3,1); --spring:cubic-bezier(.22,1.25,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--stage);color:var(--t1);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+  header{height:64px;display:flex;align-items:center;padding:0 40px;gap:36px;border-bottom:1px solid var(--hair);position:sticky;top:0;background:rgba(14,15,17,.8);backdrop-filter:blur(10px);z-index:10}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+  .brand svg{width:24px;height:24px}
+  nav{display:flex;gap:26px;font-size:14px;color:var(--t2)}
+  nav span:hover{color:var(--t1)}
+  .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:8px;font:500 14.5px var(--sans);letter-spacing:.005em;border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s,transform .15s var(--ease-quart)}
+  .btn.primary{background:var(--signal);color:var(--stage)}
+  .btn.primary:hover{background:var(--signal-hover)}
+  .btn.secondary{border-color:var(--border);color:var(--t1)}
+  .btn.secondary:hover{border-color:#3A3F47;background:var(--stage2)}
+  header .btn{height:38px;padding:0 14px}
+
+  /* hero */
+  .hero{position:relative;min-height:max(100vh,760px);overflow:hidden;
+    background-image:radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);background-size:8px 8px}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(640px 520px at 22% 42%, var(--stage) 0%, rgba(14,15,17,.92) 45%, rgba(14,15,17,0) 100%);pointer-events:none;z-index:2}
+  .copy{position:absolute;left:80px;top:50%;transform:translateY(-58%);width:560px;z-index:3}
+  .kicker{color:var(--signal)}
+  h1{font-family:var(--display);font-variation-settings:"wdth" 95;font-weight:600;font-size:clamp(40px,5.6vw,76px);line-height:1;letter-spacing:-.02em;margin-top:16px}
+  .sub{margin-top:18px;font-size:18px;line-height:1.55;color:var(--t2);max-width:48ch}
+  .ctas{display:flex;gap:12px;margin-top:28px}
+  .proof{margin-top:16px;color:var(--t3);font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+
+  /* wall (CSS 3D stand-in for the r3f scene) */
+  .wall-wrap{position:absolute;right:-40px;top:0;bottom:0;width:62%;perspective:1400px;perspective-origin:38% 46%;z-index:1}
+  .wall{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(-120px) rotateY(-14deg) rotateX(2deg)}
+  .back{position:absolute;left:-10%;right:-10%;top:-10%;bottom:-10%;background:#131417;transform:translateZ(-200px)}
+  .shelf{position:absolute;left:4%;right:0;height:7px;background:#1A1C20;transform-origin:50% 100%;transform:rotateX(-90deg) translateZ(0);box-shadow:0 -2px 6px rgba(0,0,0,.6);border-radius:1px}
+  .shelf-face{position:absolute;left:4%;right:0;height:6px;background:#202328;border-bottom:1px solid #0a0b0c}
+  .slab{position:absolute;width:118px;height:148px;border-radius:7px;overflow:visible;background:#EDE9E1;transform-style:preserve-3d;
+    transition:transform .72s var(--spring),filter .4s,opacity .4s;cursor:pointer;
+    box-shadow:0 18px 22px -12px rgba(0,0,0,.75), 0 1px 0 rgba(255,255,255,.08) inset}
+  .slab img{display:block;width:100%;height:100%;object-fit:cover;border-radius:7px}
+  .slab::after{content:"";position:absolute;inset:0;border-radius:7px;background:linear-gradient(135deg, rgba(255,242,220,.22), rgba(255,242,220,0) 45%, rgba(0,0,0,.18) 100%);pointer-events:none}
+  .slab.dim{filter:brightness(.55) saturate(.7)}
+  .slab.front{z-index:5;box-shadow:0 40px 50px -24px rgba(0,0,0,.9)}
+  .slab .lbl{position:absolute;left:0;right:0;bottom:-44px;display:flex;align-items:center;justify-content:space-between;gap:6px;opacity:0;transition:opacity .2s;font-size:12px;color:var(--t1);padding:0 2px}
+  .slab.front .lbl{opacity:1;transition-delay:.3s}
+  .slab .lbl b{font-family:var(--mono);font-weight:500;color:var(--t2);font-size:11.5px}
+  .slab .lbl span{display:inline-block;background:var(--signal);color:var(--stage);font:500 11px var(--sans);padding:5px 8px;border-radius:5px}
+  .keylight{position:absolute;inset:0;background:radial-gradient(900px 600px at 20% 0%, rgba(255,242,220,.10), transparent 60%);pointer-events:none;z-index:2}
+
+  /* bar + tags */
+  .bar-area{position:absolute;left:50%;transform:translateX(-50%);bottom:120px;width:720px;z-index:6}
+  .bar{position:relative;height:60px;background:var(--surface);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;padding:0 8px 0 18px;gap:12px;box-shadow:0 30px 80px -40px rgba(0,0,0,.8);transition:border-color .15s}
+  .bar:focus-within{border-color:rgba(245,213,71,.4)}
+  .bar .caret{width:2px;height:22px;background:var(--signal);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .bar input{flex:1;background:transparent;border:0;outline:0;color:var(--t1);font:500 16px var(--mono);letter-spacing:.01em}
+  .bar input::placeholder{color:var(--t3)}
+  .bar button{height:40px;padding:0 14px;border-radius:8px;border:0;background:var(--signal);color:var(--stage);font:500 14px var(--sans);cursor:pointer}
+  .tags{display:flex;gap:8px;margin-top:12px;min-height:26px;flex-wrap:wrap}
+  .tagc{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--signal);background:var(--signal-tint);border:1px solid rgba(245,213,71,.25);border-radius:4px;padding:5px 8px;transform:scale(.9);opacity:0;animation:pop .18s var(--ease-quart) forwards}
+  .tagc b{font-weight:500;color:rgba(245,213,71,.7);text-transform:uppercase;margin-right:6px}
+  .tagc.coral{color:var(--coral);background:rgba(240,97,74,.12);border-color:rgba(240,97,74,.3)}
+  .tagc.coral b{color:rgba(240,97,74,.7)}
+  @keyframes pop{to{transform:none;opacity:1}}
+  .chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .chip{font:500 12.5px var(--sans);color:var(--t2);border:1px solid var(--border);background:rgba(14,15,17,.6);border-radius:8px;padding:7px 11px;cursor:pointer}
+  .chip:hover{color:var(--t1);border-color:#3A3F47}
+
+  /* ticker */
+  .ticker{position:absolute;left:0;right:0;bottom:0;height:36px;border-top:1px solid var(--hair);background:rgba(14,15,17,.85);overflow:hidden;z-index:6;display:flex;align-items:center}
+  .ticker .track{white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--t3);letter-spacing:.04em;animation:scroll 40s linear infinite;padding-left:100%}
+  .ticker:hover .track{animation-play-state:paused}
+  .ticker .track i{font-style:normal;color:var(--t2)}
+  .ticker .track em{font-style:normal;color:var(--signal)}
+  @keyframes scroll{to{transform:translateX(-100%)}}
+
+  .rise{opacity:0;transform:translateY(16px);animation:rise .6s var(--ease-expo) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .xray{border-top:1px solid var(--hair);background:var(--stage2);padding:96px 40px}
+  .xray .sentence{font-family:var(--display);font-variation-settings:"wdth" 95;font-weight:600;font-size:56px;line-height:1.15;letter-spacing:-.015em;max-width:1000px}
+  .xray u{text-decoration:none;position:relative;padding-bottom:6px;border-bottom:1.5px solid var(--signal)}
+  .xray u::after{content:attr(data-tag);position:absolute;left:0;top:100%;margin-top:8px;font:500 11px var(--mono);letter-spacing:.14em;color:var(--signal);background:var(--signal-tint);padding:4px 6px;border-radius:4px;white-space:nowrap}
+  .xray p{margin-top:70px;color:var(--t3);font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+  @media (max-width:1100px){.copy{position:static;transform:none;width:auto;padding:72px 20px 0}.wall-wrap{opacity:.45;right:-30%;width:100%}.bar-area{position:static;transform:none;width:auto;padding:40px 20px 80px}header{padding:0 20px}nav{display:none}.xray .sentence{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#F2F1ED" d="M50 8a42 42 0 1 0 42 42v-8H52v14h24A26 26 0 1 1 50 24c7 0 13 3 18 7l10-10A42 42 0 0 0 50 8z"/><path fill="#F2F1ED" d="M80 10h8v8h8v8h-8v8h-8v-8h-8v-8h8z"/></svg>Growmerce</a>
+  <nav><span>Growsearch ▾</span><span>Pricing</span><span>Compare</span><span>Resources ▾</span></nav>
+  <div class="spacer"></div>
+  <a class="btn secondary" href="#">Try it on your store</a>
+  <a class="btn primary" href="#">Install on Shopify</a>
+</header>
+
+<section class="hero">
+  <div class="wall-wrap" id="wallwrap"><div class="wall" id="wall"><div class="back"></div></div><div class="keylight"></div></div>
+
+  <div class="copy">
+    <p class="mono kicker rise">Growsearch — AI search for Shopify</p>
+    <h1 class="rise" style="animation-delay:.07s">Search that understands shoppers, and shows you the receipts.</h1>
+    <p class="sub rise" style="animation-delay:.14s">Shoppers type sentences. Growsearch reads the price, the colour, the “not white”, fixes the typo, and when you don't stock it, offers the nearest thing you do. Then it shows you which searches became orders.</p>
+    <div class="ctas rise" style="animation-delay:.21s"><a class="btn primary" href="#">Install on Shopify</a><a class="btn secondary" href="#">Try it on your store</a></div>
+    <p class="proof rise" style="animation-delay:.28s">LIVE ON THE SHOPIFY APP STORE · 14-DAY TRIAL, NO CARD · FROM $49/MO</p>
+  </div>
+
+  <div class="bar-area rise" style="animation-delay:.35s">
+    <form class="bar" id="form"><span class="caret"></span><input id="q" autocomplete="off" placeholder="" aria-label="Search" /><button type="submit">Search →</button></form>
+    <div class="tags" id="tags"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="ticker"><div class="track" id="track"></div></div>
+</section>
+
+<section class="xray">
+  <p class="mono" style="color:var(--t3);margin-bottom:28px">How it reads a sentence</p>
+  <div class="sentence">something <u data-tag="intent · warm">warm</u> for a <u data-tag="context · rain">rainy</u> <u data-tag="context · commute">commute</u>, <u data-tag="price · ≤ 40">under $40</u></div>
+  <p>The x-ray section continues (see directions.md, B4 S2). Brackets draw in on scroll; five buttons swap the sentence.</p>
+</section>
+
+<script>
+  const T='../../public/img/demos/tiles/';
+  const P=[
+    {n:'Sage Linen Shirt',p:34.99,img:'shirt-sage',c:'shirts',col:'green',t:['shirt','linen']},
+    {n:'Dusty Blue Linen Shirt',p:34.99,img:'shirt-blue',c:'shirts',col:'blue',t:['shirt','linen']},
+    {n:'Beige Linen Shirt',p:32.99,img:'shirt-beige',c:'shirts',col:'beige',t:['shirt','linen']},
+    {n:'Wooden-Handle Umbrella',p:29,img:'umbrella',c:'outdoor',col:'cream',t:['umbrella','rain','rainy','commute','gift']},
+    {n:'Merino Scarf',p:39,img:'scarf',c:'knitwear',col:'oatmeal',t:['scarf','warm','wool','commute','winter','gift']},
+    {n:'Wool Beanie',p:24,img:'beanie',c:'knitwear',col:'charcoal',t:['beanie','warm','wool','commute','winter']},
+    {n:'Travel Mug',p:28,img:'mug',c:'kitchen',col:'black',t:['mug','warm','commute','coffee','gift']},
+    {n:'Cedar Candle',p:22,img:'candle',c:'home',col:'cream',t:['candle','cosy','gift','warm']},
+    {n:'Moon Lamp',p:39,img:'moon-lamp',c:'home',col:'white',t:['lamp','light','gift']},
+    {n:'Kratom Seltzer, Ginger Lime',p:3.99,img:'kava-ginger-lime',c:'drinks',col:'green',t:['kratom','seltzer','drink','drinks','relaxing']},
+    {n:'Kratom Seltzer, Tropical',p:3.99,img:'kava-tropical-punch',c:'drinks',col:'teal',t:['kratom','seltzer','drink','drinks','relaxing']},
+    {n:'Kratom Shot, Noble Roots',p:4.49,img:'kava-noble-roots',c:'drinks',col:'brown',t:['kratom','shot','drink','drinks','relaxing']},
+  ];
+  const STOP=new Set(['a','an','the','for','something','someone','who','loves','love','but','and','of','with','in','on','to','me','i']);
+  const COLS=6, ROWS=4, CW=136, RH=190, X0=120, Y0=90;
+  const wall=document.getElementById('wall'), tags=document.getElementById('tags'), track=document.getElementById('track'), q=document.getElementById('q');
+  const slabs=[]; let autoplay=true;
+
+  // shelves
+  for(let r=0;r<ROWS;r++){ const s=document.createElement('div'); s.className='shelf'; s.style.top=(Y0+r*RH+150)+'px'; s.style.transform=`rotateX(-90deg) translateZ(0)`; wall.appendChild(s);
+    const f=document.createElement('div'); f.className='shelf-face'; f.style.top=(Y0+r*RH+150)+'px'; wall.appendChild(f); }
+  // slabs (24 slots; 12 products repeated so the wall is full)
+  function rest(i){ const r=Math.floor(i/COLS), c=i%COLS; const jx=((i*37)%7-3)*1.2, jy=((i*53)%5-2)*.6; return `translate3d(${X0+c*CW+jx}px,${Y0+r*RH+jy}px,0px) rotateX(-6deg) rotateY(${((i*19)%7-3)}deg)`; }
+  for(let i=0;i<COLS*ROWS;i++){ const p=P[i%P.length]; const el=document.createElement('div'); el.className='slab'; el.dataset.i=i;
+    el.innerHTML=`<img src="${T}${p.img}.webp" alt=""><div class="lbl"><div>${p.n}<br><b>$${p.p.toFixed(2)}</b></div><span>Add</span></div>`;
+    el.style.transform=rest(i)+' translateY(-60px)'; el.style.opacity='0'; wall.appendChild(el); slabs.push({el,p,i});
+    setTimeout(()=>{ el.style.opacity='1'; el.style.transform=rest(i); }, 18*((i%COLS)*ROWS+Math.floor(i/COLS))+120);
+  }
+  function parse(text){ const words=text.toLowerCase().replace(/[^\w$. ]/g,' ').split(/\s+/).filter(Boolean); const neg=new Set(); let max=null; const out=[];
+    for(let i=0;i<words.length;i++){ const w=words[i]; if(w==='not'||w==='no'||w==='without'){ if(words[i+1]){neg.add(words[i+1]); out.push(['not',words[i+1]]);} } if((w==='under'||w==='below')&&words[i+1]){ const m=+words[i+1].replace('$',''); if(!isNaN(m)){max=m; out.push(['price','≤ '+m]);} } }
+    const toks=words.filter(w=>!STOP.has(w)&&!neg.has(w)&&w!=='not'&&w!=='under'&&isNaN(+w.replace('$','')));
+    const cats=new Set(P.map(p=>p.c)); toks.forEach(t=>{ const s=t.replace(/s$/,''); if(cats.has(t)||cats.has(s+'s')) out.push(['category',t]); else if(['green','blue','beige','white','black','cream'].includes(t)) out.push(['colour',t]); else if(['linen','wool'].includes(t)) out.push(['material',t]); else out.push(['intent',t]); });
+    return {toks,neg,max,out}; }
+  function score(p,{toks,neg,max}){ if(max!=null&&p.p>max) return 0; for(const n of neg){ if(p.col===n||p.t.includes(n)||p.n.toLowerCase().includes(n)) return 0; } let s=0; for(const t of toks){ const sg=t.replace(/s$/,''); if(p.c===t||p.c===sg+'s') s+=3; if(p.t.includes(t)||p.t.includes(sg)) s+=2; if(p.n.toLowerCase().includes(t)) s+=1; if(p.col===t) s+=1; } return s; }
+  function showTags(list){ tags.innerHTML=''; list.forEach(([k,v],i)=>{ const c=document.createElement('span'); c.className='tagc'+(k==='no match'?' coral':''); c.style.animationDelay=(i*70)+'ms'; c.innerHTML=`<b>${k}</b>${v}`; tags.appendChild(c); }); }
+  function front(matches){ // unique products, max 6, to front slots
+    const chosen=[]; const seen=new Set(); for(const s of slabs){ if(matches.has(s.p.n)&&!seen.has(s.p.n)){ seen.add(s.p.n); chosen.push(s); if(chosen.length===6) break; } }
+    slabs.forEach(s=>{ const k=chosen.indexOf(s); if(k>=0){ s.el.classList.add('front'); s.el.classList.remove('dim'); const col=k%3,row=Math.floor(k/3); s.el.style.transition='transform .72s var(--spring) '+(k*35)+'ms, filter .4s, opacity .4s'; s.el.style.transform=`translate3d(${400+col*150}px,${235+row*212}px,200px) rotateX(0) rotateY(0) scale(1.12)`; } else { s.el.classList.remove('front'); s.el.style.transition='transform .6s var(--spring), filter .4s, opacity .4s'; s.el.style.transform=rest(s.i); s.el.classList.toggle('dim', matches.size>0); } });
+  }
+  function log(text,n,extra){ const now=new Date().toTimeString().slice(0,8); track.innerHTML+=`&nbsp;&nbsp;&nbsp;<i>${now}</i>&nbsp; SEARCH <i>"${text}"</i> → <em>${n} RESULTS</em>${extra?' → '+extra:''}&nbsp;&nbsp;&nbsp;·`; }
+  function search(text){ const pr=parse(text); const ranked=P.map(p=>({p,s:score(p,pr)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.p);
+    if(ranked.length){ showTags(pr.out); front(new Set(ranked.map(p=>p.n))); log(text,ranked.length,'CLICK '+ranked[0].n); }
+    else { showTags([['no match',text]]); front(new Set()); slabs.forEach(s=>s.el.classList.add('dim')); setTimeout(()=>{ showTags([['no match',text],['nearest','kratom seltzers']]); const near=P.filter(p=>p.c==='drinks'); front(new Set(near.map(p=>p.n))); log(text,0,'<em>NEAREST SHELF kratom seltzers</em> → LOGGED FOR MERCHANT'); }, 900); }
+  }
+  const QUERIES=['linen shirt but not white','something warm for a rainy commute','kava drinks','gift for someone who loves coffee'];
+  QUERIES.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=t; b.onclick=()=>{ autoplay=false; q.value=t; search(t); }; document.getElementById('chips').appendChild(b); });
+  document.getElementById('form').addEventListener('submit',e=>{ e.preventDefault(); autoplay=false; if(q.value.trim()) search(q.value.trim()); });
+  q.addEventListener('focus',()=>{ autoplay=false; q.placeholder='type what a shopper would type…'; });
+  track.innerHTML='<i>12:04:31</i>&nbsp; SEARCH <i>"linen shirt but not white"</i> → <em>5 RESULTS</em> → CLICK Sage Linen Shirt → ADD TO CART $34.99 → <em>CHECKOUT</em>&nbsp;&nbsp;&nbsp;·';
+  // mouse parallax on the wall
+  const ww=document.getElementById('wallwrap'); document.addEventListener('mousemove',e=>{ const x=(e.clientX/innerWidth-.5), y=(e.clientY/innerHeight-.5); wall.style.transform=`translateZ(-120px) rotateY(${-14+x*4}deg) rotateX(${2-y*2.5}deg)`; });
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  (async()=>{ await sleep(1500); let i=0; while(autoplay){ const t=QUERIES[i%QUERIES.length]; q.value=''; for(const ch of t){ if(!autoplay) return; q.value+=ch; await sleep(38);} if(!autoplay) return; search(t); await sleep(4200); q.value=''; i++; } })();
+</script>
+</body>
+</html>

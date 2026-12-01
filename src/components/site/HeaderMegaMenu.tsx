@@ -97,7 +97,7 @@ function Panel({
           <Link
             href="/blog"
             onClick={onNavigate}
-            className="group block overflow-hidden rounded-[12px] border border-line bg-white p-2 transition-shadow duration-200 hover:shadow-[0_16px_34px_-22px_rgba(255,90,31,0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="group block overflow-hidden rounded-[12px] border border-line bg-white p-2 transition-shadow duration-200 hover:shadow-[0_16px_34px_-22px_color-mix(in_srgb,var(--color-brand)_70%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <span className="relative block aspect-[2/1] overflow-hidden rounded-[8px] bg-cream">
               <Image
@@ -154,7 +154,7 @@ export default function HeaderMegaMenu({
       aria-label={`${LABELS[variant]} menu`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className="mega-menu-enter fixed top-[84px] left-1/2 z-60 grid w-[calc(100vw-64px)] max-w-[1300px] rounded-b-[24px] border-x border-b border-line/80 bg-cream font-bricolage shadow-[0_30px_70px_-30px_rgba(73,28,8,0.32)]"
+      className="mega-menu-enter fixed top-[84px] left-1/2 z-60 grid w-[calc(100vw-64px)] max-w-[1300px] rounded-b-[24px] border-x border-b border-line/80 bg-cream font-bricolage shadow-[0_30px_70px_-30px_color-mix(in_srgb,var(--color-shadow-menu)_32%,transparent)]"
     >
       {VARIANTS.map((v) => (
         <div

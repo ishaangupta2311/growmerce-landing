@@ -1,0 +1,409 @@
+/* Home sections after the hero. */
+@layer components {
+.section {
+  padding-block: clamp(88px, 9vw, 136px);
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+/* 2 · The lineup */
+.tiles {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  perspective: 1200px;
+}
+@media (max-width: 1023px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px;
+  min-height: 260px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg));
+  transition: transform 500ms var(--ease-out), box-shadow 300ms var(--ease-out);
+  will-change: transform;
+}
+.tile:hover {
+  transition-duration: 120ms;
+}
+/* The live tile is lit from inside; `.ln-paper .ln-glass` sets the same
+   properties, so this outranks it on purpose. */
+:global(.ln-paper) .tile.live {
+  background:
+    radial-gradient(140% 90% at 50% -10%, rgba(79, 107, 255, 0.2), transparent 60%),
+    linear-gradient(160deg, #ffffff, rgba(255, 255, 255, 0.8));
+  border-color: rgba(79, 107, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgba(79, 107, 255, 0.12),
+    0 30px 60px -30px rgba(20, 26, 77, 0.4),
+    0 0 80px -10px rgba(79, 107, 255, 0.45);
+}
+.tile.live .icon svg {
+  filter: drop-shadow(0 0 12px rgba(79, 107, 255, 0.85));
+}
+.tile.live .iconImg img {
+  filter: drop-shadow(0 0 22px rgba(79, 107, 255, 0.7)) drop-shadow(0 18px 22px rgba(20, 26, 77, 0.35));
+}
+.icon {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(closest-side at 50% 62%, rgba(79, 107, 255, 0.32), transparent),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(232, 237, 255, 0.55));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset -2px 0 6px -4px rgba(255, 177, 92, 0.5),
+    0 18px 30px -16px rgba(20, 26, 77, 0.35);
+  transition: transform 400ms var(--ease-out);
+  transform: translateZ(24px);
+}
+.tile:hover .icon {
+  transform: translateZ(24px) translateY(-8px);
+}
+.icon svg {
+  width: 30px;
+  height: 30px;
+  color: var(--electric-2);
+  filter: drop-shadow(0 0 8px rgba(79, 107, 255, 0.5));
+}
+.iconImg {
+  width: 112px;
+  height: 112px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  margin: -10px 0 -6px -10px;
+}
+.iconImg img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 22px rgba(20, 26, 77, 0.35));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.frost .icon {
+  background:
+    radial-gradient(closest-side at 50% 62%, rgba(79, 107, 255, 0.14), transparent),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(232, 237, 255, 0.45));
+  backdrop-filter: blur(4px);
+}
+.frost .icon svg {
+  color: rgba(42, 47, 85, 0.7);
+  filter: none;
+}
+/* Rendered icons sit on nothing; after `.frost .icon` so the square goes. */
+.frost .iconImg {
+  background: none;
+  backdrop-filter: none;
+}
+.frost .iconImg img {
+  filter: saturate(0.35) opacity(0.72) drop-shadow(0 18px 22px rgba(20, 26, 77, 0.3));
+}
+.tileName {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tileLine {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--on-2);
+  font-weight: 300;
+}
+.platforms {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--on-2);
+}
+/* Phones: one column of row tiles. After the base rules so it wins. */
+@media (max-width: 479px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .tile {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    min-height: 0;
+    padding: 16px;
+  }
+  .icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    flex: none;
+  }
+  .icon svg {
+    width: 24px;
+    height: 24px;
+  }
+  .iconImg,
+  .iconImg img {
+    width: 72px;
+    height: 72px;
+  }
+  .iconImg {
+    margin: -8px 0 -8px -8px;
+  }
+  .tileName {
+    font-size: 18px;
+  }
+  .tileLine {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+}
+
+/* 3 · Meet Growsearch */
+.meet {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 500px at 50% 0%, rgba(79, 107, 255, 0.16), transparent 70%),
+    var(--ink);
+}
+.cards {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 1023px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.depth {
+  transform: translateY(calc(var(--d, 0) * 1px));
+  animation: lnDepth linear both;
+  animation-timeline: view();
+  animation-range: entry 0% exit 100%;
+}
+@keyframes lnDepth {
+  from {
+    transform: translateY(calc(var(--d, 0) * 1px + 24px * var(--k, 1)));
+  }
+  to {
+    transform: translateY(calc(var(--d, 0) * 1px - 24px * var(--k, 1)));
+  }
+}
+@media (max-width: 1023px) {
+  .depth {
+    transform: none;
+    animation: none;
+  }
+}
+.meetCard {
+  padding: 16px;
+}
+.top {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.topRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.topRow b {
+  font-family: var(--font-ln-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--mist);
+}
+.topRow b:last-child {
+  color: var(--ember-2);
+}
+.topBar {
+  grid-column: 1 / -1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.topBar i {
+  display: block;
+  height: 100%;
+  width: calc(var(--w) * 1%);
+  background: linear-gradient(90deg, var(--electric), var(--glow));
+  border-radius: 2px;
+}
+.wide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff, #e9edff);
+  color: var(--indigo);
+}
+.wide img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(20, 26, 77, 0.18));
+}
+.wideName {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.widePrice {
+  margin-left: auto;
+  font-family: var(--font-ln-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+/* 4 · Live in minutes */
+.path {
+  position: relative;
+  margin-top: 40px;
+}
+.pathSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pathSvg .dash {
+  fill: none;
+  stroke: rgba(79, 107, 255, 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 9;
+}
+.pathSvg .draw {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1800ms var(--ease-out) 200ms;
+}
+:global(.is-in) .pathSvg .draw {
+  stroke-dashoffset: 0;
+}
+.pathSvg .spark {
+  color: var(--electric);
+  filter: drop-shadow(0 0 10px rgba(79, 107, 255, 0.9)) drop-shadow(0 0 2px #fff);
+}
+.nodes {
+  position: absolute;
+  inset: 0;
+}
+.node {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  transform: translateX(-50%);
+  width: 220px;
+  text-align: center;
+}
+@media (max-width: 1023px) {
+  .node {
+    width: 160px;
+  }
+}
+.nodeDot {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-ln-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--electric-2);
+  background: linear-gradient(160deg, #fff, rgba(232, 237, 255, 0.7));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 16px 30px -16px rgba(20, 26, 77, 0.4),
+    0 0 0 6px rgba(244, 246, 255, 1);
+}
+.nodeText {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--on);
+}
+.steps {
+  display: none;
+}
+@media (max-width: 767px) {
+  .path {
+    display: none;
+  }
+  .steps {
+    margin-top: 40px;
+    display: grid;
+    gap: 14px;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+  .step .nodeDot {
+    width: 40px;
+    height: 40px;
+    box-shadow: inset 0 1px 0 #fff, 0 10px 20px -12px rgba(20, 26, 77, 0.4);
+  }
+}
+
+/* 5 · Final CTA */
+.cta {
+  padding-block: 120px 140px;
+  text-align: center;
+}
+.ctaBag {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.ctaRow {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+}

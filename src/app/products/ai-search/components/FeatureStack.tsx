@@ -34,7 +34,7 @@ const THEMES: Record<"white" | "peach" | "dark" | "orange", Theme> = {
     note: "text-brand",
   },
   peach: {
-    card: "bg-[linear-gradient(135deg,#fff4ee_0%,#ffe0cf_100%)] ring-1 ring-brand/10",
+    card: "bg-[linear-gradient(135deg,var(--color-cream)_0%,var(--color-peach-deep)_100%)] ring-1 ring-brand/10",
     title: "text-charcoal",
     accent: "text-brand",
     body: "text-body-mute",
@@ -45,14 +45,14 @@ const THEMES: Record<"white" | "peach" | "dark" | "orange", Theme> = {
   dark: {
     card: "bg-charcoal ring-1 ring-white/5",
     title: "text-white",
-    accent: "text-[#ff8a5c]",
+    accent: "text-brand-glow",
     body: "text-white/70",
     pill: "bg-white/10 text-white",
     query: "bg-white/10 text-white ring-white/15",
-    note: "text-[#ffb18f]",
+    note: "text-brand-pale",
   },
   orange: {
-    card: "bg-[linear-gradient(135deg,#ff5a1f_0%,#ff7c45_100%)]",
+    card: "bg-[linear-gradient(135deg,var(--color-brand)_0%,var(--color-brand-2)_100%)]",
     title: "text-white",
     accent: "text-charcoal",
     body: "text-white/90",

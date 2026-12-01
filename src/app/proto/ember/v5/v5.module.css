@@ -1,0 +1,1069 @@
+/* Ember home v5, "Poster". Five flat-colour posters, pasted one over the
+   other: ember orange, deep red, ink. Type is Archivo at the two ends of its
+   width axis: 62 (condensed, the shout) and 125 (wide, the signature).
+   Cards and stickers are paper with hard ink shadows, as if screen-printed.
+   Everything that moves is transform or opacity. Tokens come from .root in
+   ember.module.css; the ones below are this page's own. */
+
+.page {
+  --o: #ff5a26;
+  --o-hi: #ff8b3d;
+  --o-lo: #ea4216;
+  --r: #8f1612;
+  --r-lo: #6b0f0e;
+  --k: #141010;
+  --s: #f6e7d8;
+  --paper: #fbf5ee;
+  --pe: cubic-bezier(0.22, 1, 0.36, 1);
+  --slap: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --top-pad: 92px;
+  background: var(--k);
+}
+
+/* ------------------------------------------------------------------ */
+/* The stack                                                           */
+/* ------------------------------------------------------------------ */
+
+.poster {
+  position: sticky;
+  top: var(--v5-top, 0px);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  overflow: clip;
+}
+.poster + .poster {
+  box-shadow: 0 -16px 44px rgba(20, 16, 16, 0.4);
+}
+/* Print grain: the Ember tile, static, normal blend. */
+.poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  background-image: var(--grain-img);
+  background-size: 220px 220px;
+}
+.orange {
+  background: var(--o);
+  color: var(--k);
+}
+.orange :focus-visible {
+  outline-color: var(--k);
+}
+.red {
+  background: var(--r);
+  color: var(--s);
+}
+.ink {
+  background: var(--k);
+  color: var(--s);
+}
+
+/* ------------------------------------------------------------------ */
+/* Type                                                                */
+/* ------------------------------------------------------------------ */
+
+.cond {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 62%;
+  font-variation-settings: "wdth" 62;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.008em;
+  margin: 0;
+}
+.wide {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+}
+.accentRed {
+  color: var(--r);
+}
+.accentOrange {
+  color: var(--o);
+}
+
+/* A headline line rises out of its own baseline when its poster is seen. */
+.ln {
+  display: block;
+  overflow: clip;
+  padding-top: 0.05em;
+  margin-top: -0.05em;
+}
+.lnIn {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 1s var(--pe);
+  transition-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+.poster[data-seen="true"] .lnIn {
+  transform: none;
+}
+
+/* Stickers land with a slap. */
+.slap {
+  opacity: 0;
+  transform: rotate(calc(var(--rot, 0deg) + 16deg)) scale(1.6);
+  transition:
+    transform 0.55s var(--slap) var(--d, 0ms),
+    opacity 0.16s linear var(--d, 0ms);
+}
+.poster[data-seen="true"] .slap {
+  opacity: 1;
+  transform: rotate(var(--rot, 0deg));
+}
+
+.burst {
+  --size: 132px;
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  flex: none;
+}
+.burst svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--burst-bg, var(--k));
+}
+.burst span {
+  position: relative;
+  font-weight: 900;
+  font-stretch: 62%;
+  font-variation-settings: "wdth" 62;
+  text-transform: uppercase;
+  font-size: calc(var(--size) * 0.2);
+  line-height: 0.9;
+  max-width: 70%;
+  color: var(--burst-fg, var(--s));
+}
+
+/* The numbered strip at the top of posters 2 to 5. */
+.plate {
+  padding: var(--top-pad) var(--gutter) 0;
+  position: relative;
+  z-index: 2;
+}
+.plateIn {
+  display: flex;
+  align-items: baseline;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 2px solid currentColor;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.plateIn b {
+  font-weight: 500;
+}
+.plateTitle {
+  font-weight: 500;
+}
+.plateH {
+  font: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+  display: inline;
+}
+.plateRight {
+  margin-left: auto;
+  text-align: right;
+}
+
+.ctaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. Hero                                                             */
+/* ------------------------------------------------------------------ */
+
+.heroWrap {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+/* A deep-red header band, so the sand nav reads on the orange poster. */
+.band {
+  flex: none;
+  height: var(--nav-h);
+  background: var(--r);
+}
+.heroMain {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gutter);
+}
+.heroHead {
+  position: relative;
+  z-index: 1;
+  margin-top: 22px;
+  font-size: 18.2vw;
+}
+.heroH {
+  font-size: 1em;
+  white-space: nowrap;
+}
+.hero .lnIn {
+  transform: none;
+  animation: v5Rise 1s var(--pe) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+.hero .slap {
+  opacity: 1;
+  transform: rotate(var(--rot, 0deg));
+  animation: v5Slap 0.55s var(--slap) var(--d, 0ms) both;
+}
+.heroArt {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 1.12;
+  margin-top: -3vw;
+}
+.heroImg {
+  position: absolute;
+  left: -11%;
+  top: -12%;
+  width: 122%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  animation: v5Fade 0.9s var(--pe) 0.2s both;
+}
+.poster[data-live="false"] .heroArt {
+  display: none;
+}
+/* The sticker sits in the gap after "SHOPS.", sized off the headline. */
+.heroBurst {
+  --size: 1.08em;
+  position: absolute;
+  z-index: 4;
+  left: 3.3em;
+  bottom: -0.34em;
+}
+.heroBurst span {
+  font-size: 0.215em;
+}
+.heroSide {
+  position: relative;
+  z-index: 3;
+  max-width: 440px;
+  animation: v5Rise 0.9s var(--pe) 0.42s both;
+}
+.heroLede {
+  margin: 0 0 20px;
+  font-size: clamp(17px, 1.42vw, 22px);
+  line-height: 1.28;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+/* The search ticket: paper, ink outline, hard shadow. */
+.ticket {
+  position: relative;
+  z-index: 4;
+  width: 248px;
+  margin: 30px 0 30px auto;
+  padding: 10px;
+  background: var(--paper);
+  color: var(--k);
+  border: 2px solid var(--k);
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 var(--k);
+  transform: rotate(3deg);
+  animation: v5Ticket 0.8s var(--pe) 0.6s both;
+}
+.ticketBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1.5px solid var(--k);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ticketBar svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--o-lo);
+}
+.ticketFix {
+  margin: 8px 2px 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--r);
+}
+.ticketRow {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.ticketRow li {
+  position: relative;
+}
+.ticketRow span {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--k);
+  color: var(--s);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.tape {
+  position: relative;
+  z-index: 5;
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--k);
+  color: var(--s);
+}
+.tapeIn {
+  display: flex;
+  width: max-content;
+  animation: v5Tape 38s linear infinite;
+}
+.tapeIn span {
+  display: flex;
+}
+.tapeIn i {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding-left: 28px;
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tapeIn i::after {
+  content: "+";
+  color: var(--o);
+  font-size: 18px;
+  line-height: 1;
+}
+.poster[data-live="false"] .tapeIn {
+  animation-play-state: paused;
+}
+
+@media (min-width: 1000px) {
+  .heroHead {
+    margin-top: clamp(10px, 2.6svh, 34px);
+    font-size: min(13.7vw, 24.5svh);
+  }
+  .heroArt {
+    position: absolute;
+    right: -4.5vw;
+    top: 7svh;
+    bottom: 0;
+    margin: auto 0;
+    width: min(56vw, 100svh);
+    aspect-ratio: 1.29;
+  }
+  /* Same placement as the scene's own loading frame (ember.module.css). */
+  .heroImg {
+    left: 50%;
+    top: 46%;
+    width: min(100%, 640px);
+    translate: -50% -50%;
+  }
+  .heroBurst {
+    --size: 0.74em;
+    left: 3em;
+    bottom: 0.1em;
+  }
+  .heroBurst span {
+    font-size: 0.148em;
+  }
+  .heroSide {
+    margin-top: auto;
+    padding-bottom: clamp(18px, 3.4svh, 36px);
+  }
+  .ticket {
+    position: absolute;
+    right: var(--gutter);
+    bottom: clamp(18px, 3.4svh, 36px);
+    margin: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Growsearch                                                       */
+/* ------------------------------------------------------------------ */
+
+.gsIn {
+  flex: 1;
+  display: grid;
+  gap: 40px;
+  padding: clamp(22px, 3.6svh, 44px) var(--gutter) clamp(34px, 5.4svh, 60px);
+}
+.gsH {
+  font-size: 24.5vw;
+}
+.gsLede {
+  max-width: 35ch;
+  margin: 22px 0 18px;
+  font-size: clamp(17px, 1.36vw, 21px);
+  line-height: 1.34;
+  color: rgba(246, 231, 216, 0.88);
+  text-wrap: pretty;
+}
+.demo {
+  position: relative;
+  min-width: 0;
+}
+.demoBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1vw, 14px);
+  height: clamp(56px, 5.2vw, 78px);
+  padding: 0 clamp(14px, 1.5vw, 22px);
+  background: var(--paper);
+  color: var(--k);
+  border: 2px solid var(--k);
+  border-radius: 18px;
+  box-shadow: 8px 8px 0 var(--k);
+  font-size: clamp(15.5px, 1.62vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+.demoBar svg {
+  width: clamp(20px, 1.7vw, 26px);
+  height: auto;
+  flex: none;
+  color: var(--o-lo);
+}
+.demoQ {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.14em;
+  background: var(--o-lo);
+  animation: v5Blink 1s steps(1) infinite;
+}
+.demoCount {
+  position: absolute;
+  right: -10px;
+  top: -20px;
+  padding: 8px 13px 6px;
+  border: 2px solid var(--k);
+  border-radius: 999px;
+  background: var(--o);
+  color: var(--k);
+  font-weight: 900;
+  font-stretch: 62%;
+  font-variation-settings: "wdth" 62;
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  --rot: 6deg;
+  animation: v5Slap 0.45s var(--slap) both;
+}
+.demoDid {
+  margin: 24px 2px 16px;
+  min-height: 1em;
+  font-weight: 900;
+  font-stretch: 62%;
+  font-variation-settings: "wdth" 62;
+  text-transform: uppercase;
+  font-size: clamp(24px, 2.4vw, 36px);
+  line-height: 1;
+  color: var(--o);
+}
+.demoDid span {
+  display: inline-block;
+  animation: v5RiseS 0.5s var(--pe) both;
+}
+.demoWait {
+  animation: none !important;
+}
+.demoCards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  transition: opacity 0.3s;
+}
+.demoDim {
+  opacity: 0.4;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 10px;
+  background: var(--paper);
+  color: var(--k);
+  border: 2px solid var(--k);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--k);
+  transform: rotate(var(--rot, 0deg));
+  animation: v5Card 0.55s var(--pe) var(--d, 0ms) both;
+}
+.cardImg {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fff, #f3e4d6);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.cardImg img {
+  width: 86%;
+  height: auto;
+}
+.cardName {
+  margin-top: 8px;
+  min-height: 2.3em;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+}
+.cardPrice {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+.tab {
+  height: 44px;
+  padding: 0 17px;
+  border-radius: 999px;
+  border: 2px solid var(--s);
+  background: transparent;
+  color: var(--s);
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    transform 0.12s ease-out,
+    background-color 0.2s,
+    color 0.2s;
+}
+.tab:hover {
+  background: rgba(246, 231, 216, 0.14);
+}
+.tab:active {
+  transform: scale(0.95);
+}
+.tabOn,
+.tabOn:hover {
+  background: var(--s);
+  color: var(--r);
+}
+
+@media (min-width: 1000px) {
+  .gsIn {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 5vw;
+  }
+  .gsH {
+    font-size: min(10.6vw, 17.6svh);
+  }
+  .demoCards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.1vw, 16px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. The shelf                                                        */
+/* ------------------------------------------------------------------ */
+
+.shelfIn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3.6svh, 40px);
+  padding: clamp(20px, 3.2svh, 40px) var(--gutter) clamp(26px, 4svh, 44px);
+}
+.shelfH {
+  font-size: 13vw;
+}
+.minis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+.miniSlot {
+  opacity: 0;
+  transform: translateY(44px);
+  transition:
+    opacity 0.5s linear var(--d, 0ms),
+    transform 0.9s var(--pe) var(--d, 0ms);
+}
+.poster[data-seen="true"] .miniSlot {
+  opacity: 1;
+  transform: rotate(var(--rot, 0deg));
+}
+.mini {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px 18px 20px;
+  border-radius: 4px;
+  color: var(--k);
+  transition: transform 0.5s var(--pe);
+}
+a.mini:hover {
+  transform: rotate(calc(var(--rot, 0deg) * -1)) translateY(-6px) scale(1.02);
+}
+a.mini:active {
+  transform: scale(0.98);
+  transition-duration: 0.1s;
+}
+.miniOrange {
+  background: var(--o);
+}
+.miniRed {
+  background: var(--r);
+  color: var(--s);
+}
+.miniSand {
+  background: var(--s);
+}
+.miniTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.miniLive,
+.miniSoon {
+  padding: 6px 11px 4px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 62%;
+  font-variation-settings: "wdth" 62;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.miniLive {
+  background: var(--k);
+  border-color: var(--k);
+  color: var(--s);
+}
+.miniIcon {
+  width: 38%;
+  height: auto;
+  margin: 10px auto;
+  filter: drop-shadow(0 16px 14px rgba(20, 16, 16, 0.3));
+}
+.miniName {
+  font-size: clamp(44px, 4.5vw, 70px);
+  line-height: 0.88;
+}
+.miniLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+.miniLine svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.plats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 30px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(246, 231, 216, 0.66);
+}
+.plats b {
+  font-weight: 500;
+  color: var(--s);
+}
+.platLive::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--o);
+}
+
+@media (min-width: 1000px) {
+  .shelfH {
+    font-size: min(8.4vw, 12.6svh);
+  }
+  .minis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(22px, 2.8vw, 48px);
+    padding-inline: 0.6vw;
+  }
+  .mini {
+    min-height: clamp(270px, 42svh, 520px);
+  }
+  .miniIcon {
+    width: min(50%, 24svh);
+    margin: auto;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. House rules                                                      */
+/* ------------------------------------------------------------------ */
+
+.rulesMark {
+  position: absolute;
+  z-index: 0;
+  right: -9vw;
+  bottom: -16vw;
+  width: 66vw;
+  height: auto;
+  color: var(--o-lo);
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+.rulesList {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: clamp(8px, 1.6svh, 22px) var(--gutter) clamp(26px, 4.4svh, 52px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ruleRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 18px 0 20px;
+  border-bottom: 2px solid var(--k);
+  transition: color 0.25s;
+}
+.ruleRow:last-child {
+  border-bottom: 0;
+}
+.ruleNo {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.rule {
+  font-size: 15.6vw;
+}
+.ruleNote {
+  max-width: 31ch;
+  text-wrap: balance;
+  font-size: 15px;
+  line-height: 1.34;
+  font-weight: 500;
+}
+
+@media (min-width: 1000px) {
+  .ruleRow {
+    grid-template-columns: 54px minmax(0, 1fr) clamp(200px, 22vw, 320px);
+    align-items: baseline;
+    gap: 0 20px;
+    padding: clamp(8px, 1.5svh, 18px) 0 clamp(6px, 1.1svh, 14px);
+  }
+  .ruleRow:hover {
+    color: var(--r);
+  }
+  .rule {
+    font-size: min(8.2vw, 15svh);
+    white-space: nowrap;
+  }
+  .ruleNote {
+    justify-self: end;
+    text-align: right;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. The deal                                                         */
+/* ------------------------------------------------------------------ */
+
+.dealIn {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  gap: 30px;
+  padding: clamp(16px, 2.6svh, 36px) var(--gutter) 0;
+}
+.dealH {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-weight: inherit;
+}
+.dealFrom {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dealNum {
+  font-size: 33vw;
+  line-height: 0.84;
+  margin-left: -0.04em;
+}
+.dealPer {
+  font-size: 19vw;
+  color: var(--o);
+}
+.dealSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 30px;
+}
+.dealFacts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+}
+.dealBurst {
+  --size: clamp(118px, 10.6vw, 170px);
+  --burst-bg: var(--o);
+  --burst-fg: var(--k);
+}
+.stamp {
+  padding: 11px 16px 8px;
+  border-radius: 8px;
+  background: var(--s);
+  color: var(--r);
+  font-weight: 900;
+  font-stretch: 62%;
+  font-variation-settings: "wdth" 62;
+  text-transform: uppercase;
+  font-size: clamp(24px, 2.3vw, 34px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.stampInk {
+  background: var(--k);
+  color: var(--s);
+}
+/* The wordmark signs the wall, cut off by the poster's bottom edge. */
+.sign {
+  position: relative;
+  margin-top: clamp(22px, 4svh, 48px);
+  height: 8.6vw;
+  overflow: clip;
+  display: flex;
+  justify-content: center;
+}
+.signWord {
+  display: block;
+  color: var(--o);
+  font-size: 14vw;
+  line-height: 0.74;
+  letter-spacing: 0;
+  white-space: nowrap;
+  user-select: none;
+}
+
+@media (min-width: 1000px) {
+  .dealIn {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6vw;
+  }
+  .dealNum {
+    font-size: min(24.5vw, 42svh);
+  }
+  .dealPer {
+    font-size: min(8.4vw, 14.4svh);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes v5Rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes v5RiseS {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes v5Fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes v5Slap {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--rot, 0deg) + 16deg)) scale(1.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg));
+  }
+}
+@keyframes v5Ticket {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotate(0deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(3deg);
+  }
+}
+@keyframes v5Card {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg));
+  }
+}
+@keyframes v5Tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes v5Blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: no pasting-over, no rises, no slaps, no tape. The posters
+   become a plain column and everything is simply there. */
+@media (prefers-reduced-motion: reduce) {
+  .poster {
+    position: relative;
+    top: auto;
+  }
+  .lnIn,
+  .hero .lnIn,
+  .heroSide,
+  .heroImg,
+  .demoDid span,
+  .tapeIn,
+  .caret {
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+  .slap,
+  .hero .slap,
+  .demoCount,
+  .card,
+  .miniSlot,
+  .poster[data-seen="true"] .miniSlot {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg));
+    transition: none;
+    animation: none;
+  }
+  .ticket {
+    animation: none;
+  }
+}

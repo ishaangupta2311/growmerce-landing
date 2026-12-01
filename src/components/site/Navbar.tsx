@@ -126,7 +126,7 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-cream font-bricolage shadow-[0_1px_0_rgba(23,23,23,0.07)]">
+    <header className="sticky top-0 z-50 bg-cream font-bricolage shadow-[0_1px_0_color-mix(in_srgb,var(--color-charcoal)_7%,transparent)]">
       <div
         ref={navRef}
         className="relative mx-auto flex h-[84px] w-full max-w-[1440px] items-center justify-between px-5 sm:px-8"
@@ -192,7 +192,7 @@ export default function Navbar({
         <div className="flex shrink-0 items-center gap-2.5">
           <Link
             href={GET_STARTED}
-            className="hidden items-center justify-center rounded-[10px] bg-brand px-5 py-2 font-poppins text-[15px] font-bold text-white shadow-[0_10px_24px_-14px_rgba(255,90,31,0.9)] transition-transform duration-200 hover-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:inline-flex"
+            className="hidden items-center justify-center rounded-[10px] bg-brand px-5 py-2 font-poppins text-[15px] font-bold text-on-brand shadow-[0_10px_24px_-14px_color-mix(in_srgb,var(--color-brand)_90%,transparent)] transition-transform duration-200 hover-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:inline-flex"
           >
             Get started
           </Link>
@@ -236,7 +236,7 @@ export default function Navbar({
                   <p className="px-1 pb-2 font-poppins text-[11px] font-bold tracking-[0.18em] text-brand uppercase">
                     {group.label}
                   </p>
-                  <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_10px_24px_-20px_rgba(23,23,23,0.5)]">
+                  <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_10px_24px_-20px_color-mix(in_srgb,var(--color-charcoal)_50%,transparent)]">
                     {group.items.map((item, i) => {
                       const row = `flex items-center justify-between gap-3 px-4 py-3.5 ${i ? "border-t border-line" : ""}`;
                       const text = (
@@ -276,7 +276,7 @@ export default function Navbar({
                   key={entry.label}
                   href={entry.href!}
                   onClick={() => setMobile(false)}
-                  className="flex items-center justify-between gap-3 rounded-[18px] bg-white px-4 py-4 font-poppins text-[17px] font-semibold text-charcoal shadow-[0_10px_24px_-20px_rgba(23,23,23,0.5)]"
+                  className="flex items-center justify-between gap-3 rounded-[18px] bg-white px-4 py-4 font-poppins text-[17px] font-semibold text-charcoal shadow-[0_10px_24px_-20px_color-mix(in_srgb,var(--color-charcoal)_50%,transparent)]"
                 >
                   {entry.label}
                   <Chevron />

@@ -29,7 +29,7 @@
 -------------------------------------------------------------------------- */
 
 .valance {
-  filter: drop-shadow(0 10px 14px rgba(96, 44, 14, 0.18));
+  filter: drop-shadow(0 10px 14px color-mix(in srgb,var(--color-shadow-warm) 18%,transparent));
 }
 
 /* --------------------------------------------------------------------------
@@ -39,15 +39,15 @@
 .shutter {
   background-image: repeating-linear-gradient(
     180deg,
-    #fdf4ef 0 2px,
+    var(--color-cream-pale) 0 2px,
     #f3ded2 2px 11px,
     #dcbfae 11px 14px
   );
   /* Barrel shading, so the slats read as metal rather than as stripes. */
   box-shadow:
-    inset 0 0 60px rgba(96, 44, 14, 0.12),
-    inset 22px 0 40px -30px rgba(96, 44, 14, 0.5),
-    inset -22px 0 40px -30px rgba(96, 44, 14, 0.5);
+    inset 0 0 60px color-mix(in srgb,var(--color-shadow-warm) 12%,transparent),
+    inset 22px 0 40px -30px color-mix(in srgb,var(--color-shadow-warm) 50%,transparent),
+    inset -22px 0 40px -30px color-mix(in srgb,var(--color-shadow-warm) 50%,transparent);
   transform: translateY(calc(var(--open, 0) * -101%));
 }
 

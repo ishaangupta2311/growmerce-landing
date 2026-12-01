@@ -23,7 +23,7 @@ function ListenScene() {
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-charcoal text-white ring-2 ring-white">
           <User className="size-4" strokeWidth={2} />
         </span>
-        <p className="rounded-[12px] rounded-bl-[4px] bg-peach px-3 py-2 text-[12.5px] leading-snug font-medium text-charcoal shadow-[0_12px_24px_-16px_rgba(255,90,31,0.6)]">
+        <p className="rounded-[12px] rounded-bl-[4px] bg-peach px-3 py-2 text-[12.5px] leading-snug font-medium text-charcoal shadow-[0_12px_24px_-16px_color-mix(in_srgb,var(--color-brand)_60%,transparent)]">
           Search relevance is our biggest issue
         </p>
       </div>
@@ -85,7 +85,7 @@ function ImproveScene() {
         <span className="rounded-[5px] bg-cream px-1.5 py-0.5 text-[10px] text-body-mute">Last 30 days</span>
       </div>
       <svg viewBox="0 0 200 70" className="mt-2 h-16 w-full" fill="none">
-        <path d="M2 62 C 30 58, 40 50, 62 52 S 100 40, 120 38 S 160 30, 198 6" stroke="#ff5a1f" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M2 62 C 30 58, 40 50, 62 52 S 100 40, 120 38 S 160 30, 198 6" style={{ stroke: "var(--color-brand)" }} strokeWidth="2.5" strokeLinecap="round" />
       </svg>
       <p className="mt-1 text-[11px] text-body-mute">Search driven revenue</p>
       <p className="flex items-baseline gap-1.5">

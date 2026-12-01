@@ -1,0 +1,269 @@
+/* The nav: transparent over the hero, a floating glass pill after 80px. */
+@layer components {
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding-inline: clamp(12px, 4.45vw, 64px);
+  pointer-events: none;
+}
+.bar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1312px;
+  height: 92px;
+  margin-top: 0;
+  padding-inline: 0;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition:
+    height 450ms var(--ease-out),
+    margin-top 450ms var(--ease-out),
+    max-width 450ms var(--ease-out),
+    padding 450ms var(--ease-out),
+    background-color 450ms var(--ease-out),
+    border-color 450ms var(--ease-out),
+    box-shadow 450ms var(--ease-out);
+}
+.scrolled .bar {
+  height: 56px;
+  margin-top: 12px;
+  max-width: 1180px;
+  padding-inline: 10px 6px;
+  background: rgba(7, 10, 31, 0.74);
+  border-color: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 50px -24px rgba(0, 0, 0, 0.8);
+}
+@media (max-width: 899px) {
+  .bar {
+    height: 72px;
+  }
+  .scrolled .bar {
+    margin-top: 10px;
+    padding-inline: 8px 6px;
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  color: var(--ice);
+  padding: 6px 10px 6px 6px;
+  border-radius: 999px;
+  flex: none;
+}
+.brand svg {
+  width: 30px;
+  height: 30px;
+  color: var(--ice);
+  filter: drop-shadow(0 0 10px rgba(143, 164, 255, 0.6));
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline: auto;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mist);
+  transition: color 160ms var(--ease-quart), background-color 160ms var(--ease-quart);
+}
+.link:hover,
+.link[aria-expanded="true"] {
+  color: var(--ice);
+  background: rgba(255, 255, 255, 0.06);
+}
+.link.current {
+  color: var(--ice);
+}
+.chev {
+  width: 12px;
+  height: 12px;
+  transition: transform 200ms var(--ease-quart);
+}
+.link[aria-expanded="true"] .chev {
+  transform: rotate(180deg);
+}
+
+.menuWrap {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-top: 12px;
+  width: 300px;
+}
+.menuInner {
+  padding: 8px;
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 10px;
+  border-radius: 14px;
+  color: var(--ice);
+  transition: background-color 160ms var(--ease-quart);
+  text-align: left;
+}
+.menuItem:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.menuIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  flex: none;
+}
+.menuIcon svg {
+  width: 17px;
+  height: 17px;
+  color: var(--ice);
+  opacity: 0.85;
+}
+.menuItem.live .menuIcon svg {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.7));
+}
+.menuName {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.menuLine {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--mist);
+  font-weight: 300;
+}
+
+.cta {
+  flex: none;
+}
+.burger {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  place-items: center;
+  color: var(--ice);
+  background: var(--glass);
+  border: 1px solid var(--glass-b);
+  flex: none;
+}
+.burger svg {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 899px) {
+  .header .bar .links,
+  .header .bar .cta {
+    display: none;
+  }
+  .header .bar .burger {
+    display: grid;
+  }
+}
+
+/* The mobile sheet is the header's sibling: a blurred header would become
+   the containing block for anything `fixed` inside it. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  padding: 14px clamp(12px, 4.45vw, 64px) 28px;
+  background: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheetTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  position: relative;
+  z-index: 1;
+}
+.sheetList {
+  position: relative;
+  z-index: 1;
+  margin-top: 36px;
+  display: grid;
+  gap: 4px;
+}
+.sheetItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 6px;
+  border-bottom: 1px solid rgba(232, 237, 255, 0.1);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ice);
+}
+.sheetItem.current {
+  color: var(--ember-2);
+}
+.sheetTools {
+  display: grid;
+  gap: 2px;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid rgba(232, 237, 255, 0.1);
+}
+.sheetTool {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  font-size: 17px;
+  color: var(--ice);
+}
+.sheetTool .menuIcon {
+  width: 36px;
+  height: 36px;
+}
+.sheetCta {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 28px;
+  display: grid;
+  gap: 10px;
+}
+}

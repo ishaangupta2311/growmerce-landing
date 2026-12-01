@@ -162,7 +162,7 @@ export default function StorefrontReveal() {
             <div className="relative mx-auto mt-5 flex w-full max-w-[1120px] flex-col">
               {/* Awning: a header rail and twelve scallops hanging off it. */}
               <div aria-hidden className={`${styles.valance} shrink-0`}>
-                <div className="h-3.5 rounded-t-[10px] bg-[#d4400c]" />
+                <div className="h-3.5 rounded-t-[10px] bg-brand-deep" />
                 {/* Each stripe runs the full drop and rounds off at the foot,
                     so the canopy and its scalloped fringe are one piece. */}
                 <div className="flex h-[58px] gap-[1px] px-[3px]">
@@ -171,7 +171,7 @@ export default function StorefrontReveal() {
                       key={i}
                       className="h-full flex-1 rounded-b-[999px]"
                       style={{
-                        background: i % 2 === 0 ? "#ff5a1f" : "#fffaf6",
+                        background: i % 2 === 0 ? "var(--color-brand)" : "var(--color-cream-pale)",
                       }}
                     />
                   ))}
@@ -179,7 +179,7 @@ export default function StorefrontReveal() {
               </div>
 
               {/* Window: the shutter slides up out of it. */}
-              <div className="relative -mt-5 overflow-hidden rounded-b-[22px] border-x-[6px] border-b-[6px] border-[#f0d3c1] bg-[#fffaf6]">
+              <div className="relative -mt-5 overflow-hidden rounded-b-[22px] border-x-[6px] border-b-[6px] border-blush bg-cream-pale">
                 <div className="px-5 pt-10 pb-6 sm:px-8 sm:pt-11 sm:pb-7">
                   <div
                     className="grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-8"
@@ -195,11 +195,11 @@ export default function StorefrontReveal() {
                       >
                         <div
                           aria-hidden
-                          className={`${styles.boxTop} rounded-t-[6px] bg-[#ffcdb5]`}
+                          className={`${styles.boxTop} rounded-t-[6px] bg-brand-mist`}
                         />
                         <div
                           aria-hidden
-                          className={`${styles.boxSide} flex items-center justify-center bg-[#d4400c]`}
+                          className={`${styles.boxSide} flex items-center justify-center bg-brand-deep`}
                         >
                           <span
                             className="font-poppins text-[12px] font-bold tracking-[0.2em] text-white/90 uppercase"
@@ -209,7 +209,7 @@ export default function StorefrontReveal() {
                           </span>
                         </div>
 
-                        <div className="relative rounded-[6px] bg-white shadow-[0_30px_60px_-34px_rgba(96,44,14,0.85)] ring-1 ring-brand/15">
+                        <div className="relative rounded-[6px] bg-white shadow-[0_30px_60px_-34px_color-mix(in_srgb,var(--color-shadow-warm)_85%,transparent)] ring-1 ring-brand/15">
                           <div className="flex items-center justify-between rounded-t-[6px] bg-brand px-4 py-2 font-poppins text-[10px] font-bold tracking-[0.22em] text-white uppercase">
                             <span>Growmerce</span>
                             {/* Sits under the starburst once the box is
@@ -277,7 +277,7 @@ export default function StorefrontReveal() {
                       <div className="mx-auto mt-5 w-full max-w-[420px]">
                         <div
                           aria-hidden
-                          className="h-2.5 rounded-[3px] bg-[#f0d3c1] shadow-[0_10px_18px_-14px_rgba(96,44,14,0.9)]"
+                          className="h-2.5 rounded-[3px] bg-blush shadow-[0_10px_18px_-14px_color-mix(in_srgb,var(--color-shadow-warm)_90%,transparent)]"
                         />
                         <div className="mt-4 flex justify-center">
                           <Link href={GROWSEARCH_FEATURES} className="cta-primary">
