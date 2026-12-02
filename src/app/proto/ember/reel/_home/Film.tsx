@@ -254,6 +254,8 @@ export default function Player({
                   viewBox="0 0 24 24"
                   style={{ "--cx": `${b.cursor[0]}%`, "--cy": `${b.cursor[1]}%`, "--nx": `${(b.cursorNarrow ?? b.cursor)[0]}%`, "--ny": `${(b.cursorNarrow ?? b.cursor)[1]}%` } as CSSProperties}
                 >
+                  {/* Its shadow is drawn, not filtered: Safari redraws a filtered element on every move. */}
+                  <path d="M5 3l13.5 9.2-6 1.2 3.5 6.6-2.6 1.4-3.5-6.7L5 19.2z" transform="translate(0 1.2)" fill="rgba(0,0,0,0.28)" stroke="rgba(0,0,0,0.28)" strokeWidth="2.6" strokeLinejoin="round" />
                   <path d="M5 3l13.5 9.2-6 1.2 3.5 6.6-2.6 1.4-3.5-6.7L5 19.2z" fill="#1b1a19" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
                 </svg>
               ) : null}

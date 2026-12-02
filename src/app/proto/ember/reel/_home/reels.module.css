@@ -634,7 +634,6 @@
   height: auto;
   margin-left: -38cqw;
   pointer-events: none;
-  filter: drop-shadow(0 -1cqw 5cqw rgba(122, 21, 18, 0.2));
 }
 .slot[data-live] .pop {
   animation: popUp 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
@@ -792,7 +791,6 @@
   bottom: -4cqw;
   width: 60cqw;
   margin-left: 0;
-  filter: drop-shadow(0 -1cqw 4cqw rgba(24, 32, 42, 0.28));
 }
 
 /* ------------------------------------------------------------------ */
@@ -1133,14 +1131,25 @@
 .plats li[data-now] {
   opacity: 1;
 }
+.platLogo {
+  display: block;
+  width: fit-content;
+}
 .plats img {
+  display: block;
   width: auto;
   height: 4.6cqw;
-  filter: grayscale(1) brightness(0.25);
 }
 .plats li[data-now] img {
   height: 5.4cqw;
-  filter: none;
+}
+/* Not yet: the logo as a dark silhouette, painted through the logo as a mask. */
+.plats li:not([data-now]) .platLogo {
+  background: #1f1c1b;
+  mask: var(--logo) center / contain no-repeat;
+}
+.plats li:not([data-now]) img {
+  visibility: hidden;
 }
 .plats span {
   font-family: var(--mono);

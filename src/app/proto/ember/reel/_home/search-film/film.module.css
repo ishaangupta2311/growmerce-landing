@@ -215,7 +215,7 @@
 }
 @keyframes sfPress {
   40% {
-    filter: brightness(0.78);
+    transform: scale(0.95);
   }
 }
 @keyframes sfRing {
@@ -624,18 +624,19 @@
   font-size: 0.8em;
   font-weight: 600;
 }
+/* The things stand on soft painted shadows, not filtered ones: Safari
+   redraws a filtered image whenever anything near it moves. */
 .heroArt {
   position: relative;
-  background: radial-gradient(
-    circle at 50% 110%,
-    #d9c6a3 0 62%,
-    transparent 62.5%
-  );
+  background:
+    radial-gradient(22% 5% at 50% 96%, rgba(60, 40, 20, 0.26), transparent),
+    radial-gradient(10% 3.5% at 14% 97%, rgba(60, 40, 20, 0.24), transparent),
+    radial-gradient(12% 4% at 86% 97%, rgba(60, 40, 20, 0.24), transparent),
+    radial-gradient(circle at 50% 110%, #d9c6a3 0 62%, transparent 62.5%);
 }
 .heroArt img {
   position: absolute;
   width: auto;
-  filter: drop-shadow(0 0.8em 0.8em rgba(60, 40, 20, 0.22));
 }
 .heroArt img:nth-child(1) {
   left: 50%;
@@ -1184,13 +1185,14 @@
   justify-content: center;
   height: 25em;
   border-radius: 1.1em;
-  background: var(--k-tint);
+  background:
+    radial-gradient(28% 5% at 50% 90%, rgba(60, 40, 20, 0.22), transparent),
+    var(--k-tint);
 }
 .pdpArt img {
   width: auto;
   height: 78%;
   object-fit: contain;
-  filter: drop-shadow(0 1em 1em rgba(60, 40, 20, 0.2));
 }
 .pdpInfo {
   display: flex;
@@ -1429,14 +1431,17 @@
   position: relative;
   height: 10em;
   border-radius: 0.9em;
-  background: #e8dbc2;
+  background:
+    radial-gradient(16% 6% at 50% 95%, rgba(60, 40, 20, 0.24), transparent),
+    radial-gradient(9% 5% at 12% 96%, rgba(60, 40, 20, 0.22), transparent),
+    radial-gradient(9% 5% at 88% 96%, rgba(60, 40, 20, 0.22), transparent),
+    #e8dbc2;
   overflow: hidden;
 }
 .blogArt img {
   position: absolute;
   bottom: 5%;
   width: auto;
-  filter: drop-shadow(0 0.5em 0.5em rgba(60, 40, 20, 0.2));
 }
 .blogArt img:nth-child(1) {
   left: 50%;

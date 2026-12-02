@@ -249,8 +249,11 @@ export function SetupReel({ beat }: { beat: number }) {
         <ul className={r.plats} aria-label="Platforms">
           {PLATFORMS.map((p) => (
             <li key={p.name} data-now={p.when === "Today" ? "" : undefined}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.logo} alt={p.name} width={p.w} height={p.h} loading="lazy" />
+              {/* The logo's ink silhouette (not yet) is the logo used as a mask, not a filter. */}
+              <b className={r.platLogo} style={{ "--logo": `url(${p.logo})` } as CSSProperties}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.logo} alt={p.name} width={p.w} height={p.h} loading="lazy" />
+              </b>
               <span>{p.when}</span>
             </li>
           ))}

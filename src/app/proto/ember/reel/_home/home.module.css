@@ -607,7 +607,6 @@
   border-radius: 0.8em;
   object-fit: contain;
   background: rgba(255, 255, 255, 0.07);
-  filter: grayscale(1) brightness(0.85);
   opacity: 0.5;
 }
 .shopSign {
@@ -649,11 +648,13 @@
   content: "";
   position: absolute;
   inset: 100% 0 auto;
-  height: 0.8em;
+  height: calc(0.8em + 2px);
   background:
     radial-gradient(circle at 50% 0, var(--hot) 0 0.78em, transparent 0.82em) -0.8em 0 / 3.2em 100%,
-    radial-gradient(circle at 50% 0, #fff 0 0.78em, transparent 0.82em) 0.8em 0 / 3.2em 100%;
-  filter: drop-shadow(0 1px 1px rgba(42, 11, 18, 0.16));
+    radial-gradient(circle at 50% 0, #fff 0 0.78em, transparent 0.82em) 0.8em 0 / 3.2em 100%,
+    /* Its shadow: the same scallops a pixel lower, in a faint ink, under both. */
+    radial-gradient(circle at 50% 0, rgba(42, 11, 18, 0.16) 0 0.78em, transparent 0.86em) -0.8em 1px / 3.2em 100%,
+    radial-gradient(circle at 50% 0, rgba(42, 11, 18, 0.16) 0 0.78em, transparent 0.86em) 0.8em 1px / 3.2em 100%;
 }
 .strip[data-lit] .shopSearch {
   background: #fff;
@@ -662,7 +663,6 @@
 }
 .strip[data-lit] .shopShelf img {
   background: #f8efe4;
-  filter: none;
   opacity: 1;
 }
 .strip[data-lit] .shopSign {
@@ -1117,7 +1117,7 @@
   width: 1.5em;
   height: 1.5em;
   pointer-events: none;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  overflow: visible;
   transition:
     left 0.9s var(--ease),
     top 0.9s var(--ease);
@@ -1897,7 +1897,6 @@
   height: auto;
   transform: translateY(-70%) rotate(-3deg);
   transform-origin: 50% 100%;
-  filter: drop-shadow(0 18px 18px rgba(122, 21, 18, 0.25));
   animation: aPeek 5.5s var(--ease) infinite alternate;
   pointer-events: none;
 }
@@ -2194,7 +2193,19 @@ a.credit:hover .creditFoot svg {
   right: 2%;
   top: 4%;
   width: min(48%, 230px);
-  filter: drop-shadow(0 26px 22px rgba(122, 21, 18, 0.25));
+}
+/* Its shadow on the card: a soft ellipse under it, not a filter (Safari
+   redraws filtered images whenever anything near them moves). */
+.creditSearch .creditArt::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  bottom: -9%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(122, 21, 18, 0.3), transparent);
 }
 .creditArt img {
   width: 100%;
@@ -2332,12 +2343,10 @@ a.credit:hover .creditFoot svg {
 @keyframes aSlam {
   from {
     opacity: 0;
-    filter: blur(14px);
     transform: scale(3.2);
   }
   55% {
     opacity: 1;
-    filter: blur(0);
   }
 }
 @keyframes aFlash {

@@ -11,6 +11,10 @@ import { HERO } from "./copy";
 import a from "./home.module.css";
 
 const PLUSH = "/r2/reel/plush";
+/* The lights-off windows use greyscale, dimmed copies of the thumbnails, made
+   once (public/proto/catalog/256-dark): a CSS filter on sixty drifting images
+   made Safari redraw them every frame. */
+const darkThumb = (id: string) => `/proto/catalog/256-dark/${id}.webp`;
 
 /* The shops on the film: one per shelf of the demo catalogue, three things in
    each window. Their signs are the catalogue's own shelf names, not anybody's
@@ -128,7 +132,7 @@ function Strip({ lit = false }: { lit?: boolean }) {
           <span className={a.shopShelf}>
             {s.goods.map((p) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={p.id} src={productThumb(p.id)} alt="" width={256} height={256} loading="eager" decoding="async" />
+              <img key={p.id} src={lit ? productThumb(p.id) : darkThumb(p.id)} alt="" width={256} height={256} loading="eager" decoding="async" />
             ))}
           </span>
           <span className={a.shopSign}>{lit ? "Staffed" : "Nobody in"}</span>
