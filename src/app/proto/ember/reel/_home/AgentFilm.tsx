@@ -2,59 +2,53 @@
 
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { PRODUCTS, productThumb, type Product } from "@/components/proto/catalog";
-import { ArrowIcon, SearchIcon } from "../../_components/icons";
-import { money } from "../../_components/ui";
-import { useScene } from "../_tools/hooks";
+import { ArrowIcon } from "../../_components/icons";
 import { AGENT_FILM as F, LINKS } from "./copy";
-import Player from "./Film";
+import Player, { type Cue, type FilmSource, type OverlayProps } from "./Film";
 import Shot from "./Shot";
 import Slate from "./Slate";
 import a from "./home.module.css";
 
-const byId = (id: string) => PRODUCTS.find((p) => p.id === id) ?? PRODUCTS[0];
-const EAR = byId("earbuds-white");
-const HEAD = byId("headphones-black");
-const SPEAKER = byId("speaker-sand");
+/* A line is on screen from when it is said until a breath after. A line in
+   two parts gives each part its share of the time, by length. */
+const LINGER = 0.35;
+const CUES: (Cue & { abs: number })[] = F.lines.flatMap((l) => {
+  const all = l.text.reduce((s, x) => s + x.length, 0);
+  let at = l.at;
+  return l.text.map((text, k) => {
+    const dur = (l.dur * text.length) / all;
+    const cue = { abs: at, at: 0, end: 0, text, gloss: l.gloss, last: k === l.text.length - 1, dur };
+    at += dur;
+    return cue;
+  });
+}).map(({ last, dur, ...c }) => ({ ...c, end: c.abs + dur + (last ? LINGER : 0) }));
 
-/* The beats, in order. `p` is which of the five problems the beat belongs
-   to; a problem's first beat opens with its numbered card. */
-const BEATS = [
-  { p: 0, ms: 3200, cursor: [72, 20] },
-  { p: 1, ms: 3200, cursor: [22, 58] },
-  { p: 2, ms: 3000, cursor: [58, 52] },
-  { p: 2, ms: 2400, cursor: [70, 44] },
-  { p: 2, ms: 2200, cursor: [60, 66] },
-  { p: 2, ms: 2600, cursor: [64, 48] },
-  { p: 2, ms: 2400, cursor: [80, 8] },
-  { p: 3, ms: 3200, cursor: [40, 46] },
-  { p: 3, ms: 2600, cursor: [66, 60] },
-  { p: 4, ms: 3200, cursor: [50, 66] },
-] as const;
-const MS = BEATS.map((b) => b.ms);
-const OPENS = BEATS.map((b, i) => i === 0 || BEATS[i - 1].p !== b.p);
+const FILM: FilmSource = {
+  kind: "video",
+  chapters: F.problems.map((p, k) => ({
+    title: p.title,
+    src: `${F.dir}/p${k + 1}.mp4`,
+    poster: `${F.dir}/p${k + 1}.jpg`,
+    secs: p.to - p.from,
+    cues: CUES.filter((c) => c.abs >= p.from && c.abs < p.to).map((c) => ({ at: c.abs - p.from, end: c.end - p.from, text: c.text, gloss: c.gloss })),
+  })),
+  Overlay,
+};
 
 /**
- * Scene 01: Growmerce Agent, by way of the problems it is for. A short film
- * of one shopper trying to buy earbuds in a store with nobody in it, cut
- * down from the studio's own problem-statement film. Five numbered problems:
- *   1  Too many results          211 for "earbuds"
- *   2  Filters fail              271 options, 2 results, one a speaker
- *   3  Choosing is exhausting    look-alikes, jargon, ratings that disagree,
- *                                the fine print, 20 tabs and nothing bought
- *   4  The store doesn't speak   the shopper mutters in Hinglish; the page
- *      your language             and its bot only know English and orders
- *   5  No one to ask             and it stops there
- * The store is staged (its counts are its own UI, not claims about the
- * world) and stocked from the demo catalogue. The answer is on the Agent's page.
+ * Scene 01: Growmerce Agent, by way of the problems it is for. The film is
+ * the studio's own problem-statement film, one chapter per problem, with its
+ * narration (sound is off until asked for; the words are always subtitled):
+ *   1  Too many results
+ *   2  Filters fail
+ *   3  Choosing is exhausting
+ *   4  The store doesn't speak your language
+ *   5  No one to ask
+ * It stops there. The answer is on the Agent's page.
  */
 export default function AgentFilm() {
-  const { ref, beat, loop, attrs } = useScene<HTMLElement>(MS, F.still);
-  const at = BEATS[beat];
-  const prob = F.problems[at.p];
-  const line = F.subs[beat];
   return (
-    <section ref={ref} id="sc-agent" className={`${a.agent} ${a.pfilm}`} data-em-tone="bone" {...attrs}>
+    <section id="sc-agent" className={`${a.agent} ${a.pfilm}`} data-em-tone="bone">
       <div className={`${a.wrap} ${a.filmIn}`}>
         <Shot className={`${a.filmCopy} ${a.cut}`}>
           <Slate n="01" tag={F.status}>
@@ -79,220 +73,114 @@ export default function AgentFilm() {
         </Shot>
 
         <Player
-          title={`Problem ${at.p + 1}/${F.problems.length} · ${prob}`}
-          moreTabs={beat === 6 ? 19 : 0}
-          url={beat === 0 || beat === 1 || beat === 2 ? "yourstore.com/search?q=earbuds" : beat >= 7 ? "yourstore.com/collections/audio" : `yourstore.com/products/${EAR.id}`}
-          beats={MS}
-          beat={beat}
-          loop={loop}
-          live={attrs["data-live"]}
-          sub={line.text}
-          gloss={"gloss" in line ? line.gloss : undefined}
-          cursor={at.cursor}
-          alt={`A short film of five problems a shopper meets buying earbuds online. ${F.problems.map((t, i) => `${i + 1}: ${t}.`).join(" ")} It ends with nobody to ask.`}
-        >
-          <Frame key={`${loop}-${beat}`} beat={beat} />
-          {OPENS[beat] ? (
-            <div key={`slam-${loop}-${beat}`} className={a.slam}>
-              <span>Problem</span>
-              <b>
-                {at.p + 1}
-                <i>/{F.problems.length}</i>
-              </b>
-              <strong>{prob}</strong>
-            </div>
-          ) : null}
-        </Player>
+          film={FILM}
+          alt={`A short film, with narration, of five problems a shopper meets buying earbuds online. ${F.problems.map((p, i) => `${i + 1}: ${p.title}.`).join(" ")} It ends with nobody to ask.`}
+        />
       </div>
     </section>
   );
 }
 
-/** What the store's page shows on each beat. */
-function Frame({ beat }: { beat: number }) {
-  switch (beat) {
+/* ------------------------------------------------------------------ */
+/* What is drawn over the footage                                      */
+/* ------------------------------------------------------------------ */
+
+const lerp = (T: number, a0: number, a1: number, v0: number, v1: number) => Math.round(v0 + (v1 - v0) * Math.min(1, Math.max(0, (T - a0) / (a1 - a0))));
+const num = (v: number) => v.toLocaleString("en-US");
+
+/* The shopper's patience through problem 3, as (second, percent) points. */
+const PATIENCE = [
+  [23.53, 100],
+  [31.78, 78],
+  [35, 52],
+  [43, 26],
+  [50, 13],
+  [53.66, 6],
+  [56, 0],
+] as const;
+function patience(T: number) {
+  for (let k = 1; k < PATIENCE.length; k++) if (T < PATIENCE[k][0]) return lerp(T, PATIENCE[k - 1][0], PATIENCE[k][0], PATIENCE[k - 1][1], PATIENCE[k][1]);
+  return 0;
+}
+
+/**
+ * The film's running count, redrawn for a light page: the number the
+ * narration is on, top right of the footage, and through problem 3 the
+ * shopper's patience running out. The two moments the film itself leaves the
+ * store for a dark title (the tabs tally, and the last line) are set here as
+ * light cards instead. `T` is the film's own clock.
+ */
+function Overlay({ chapter, t }: OverlayProps) {
+  const T = F.problems[chapter].from + t;
+  /* The last problem has no footage of a store at all, only its two lines; a still frame (t < 0) has both. */
+  if (chapter === 4)
+    return (
+      <div className={a.askCard}>
+        {t < 0 || T >= 77.4 ? <p>In a shop, you’d just ask.</p> : null}
+        {t < 0 || T >= 79.8 ? <p data-hot="">Online, there’s no one to ask.</p> : null}
+      </div>
+    );
+  if (t <= 0) return null;
+  switch (chapter) {
     case 0:
-      return (
-        <div className={a.srp}>
-          <Bar q="earbuds" />
-          <p className={a.srpCount}>
-            <b>{F.results} results</b> for “earbuds”
-          </p>
-          <div className={a.wall}>
-            <Grid items={Array.from({ length: 12 }, (_, i) => ({ p: EAR, price: EAR.price + ((i * 7) % 5) * 3 }))} />
-          </div>
-        </div>
-      );
+      if (T < 6.63) return T >= 3.2 ? <Stat label="One search" n={`${num(lerp(T, 3.2, 5.4, 0, 50000))}+`} cap="results" /> : null;
+      return T >= 7.6 ? <Stat label="One brand’s own store" n={num(lerp(T, 7.6, 9.2, 0, 211))} cap="wireless earbuds" /> : null;
     case 1:
-      return (
-        <div className={a.flt}>
-          <div className={a.fltSide}>
-            <b>
-              Filters <span>· {F.filters} options</span>
-            </b>
-            {F.picked.map((label, i) => (
-              <span key={label} className={a.fltRow} data-on="" style={{ "--i": i } as CSSProperties}>
-                <i />
-                {label}
+      if (T < 15.1) return T >= 11 ? <Stat label="Filters" n={num(lerp(T, 11, 14.8, 79, 271))} cap="options in the sidebar" /> : null;
+      return T >= 16.4 ? (
+        <Stat label="Filters on" n={T >= 20.2 ? "2" : undefined} cap={T >= 20.2 ? "results left" : undefined}>
+          <span className={a.statTicks}>
+            <i>Brand</i>
+            {T >= 17.8 ? <i>4★ & up</i> : null}
+            {T >= 19.9 ? <i>Noise cancelling</i> : null}
+          </span>
+        </Stat>
+      ) : null;
+    case 2: {
+      if (T >= 56.75)
+        return (
+          <div className={a.gone}>
+            <div className={a.goneStats}>
+              <span>
+                <b>20</b>
+                tabs open
               </span>
-            ))}
-            {[0, 1, 2, 3, 4].map((k) => (
-              <span key={k} className={a.fltRow}>
-                <i />
-                <u />
+              <span data-zero="">
+                <b>0</b>
+                items in cart
               </span>
-            ))}
-          </div>
-          <div className={a.fltMain}>
-            <p className={a.srpCount}>
-              <b>2 results</b>
-            </p>
-            <Grid two items={[{ p: EAR }, { p: SPEAKER, flag: "Not earbuds" }]} />
-          </div>
-        </div>
-      );
-    case 2:
-      return (
-        <div className={a.srp}>
-          <p className={a.srpCount}>
-            <b>Compare</b> · 4 of {F.results}
-          </p>
-          <Grid items={[0, 3, 6, 10].map((d) => ({ p: EAR, price: EAR.price + d, stars: true }))} />
-        </div>
-      );
-    case 3:
-      return (
-        <div className={a.sheetP}>
-          <b>{EAR.name} · Specifications</b>
-          {F.jargon.map((j, i) => (
-            <p key={j} className={a.spec} style={{ "--i": i } as CSSProperties}>
-              <span>{j}</span>
-              <u />
-              <em>?</em>
-            </p>
-          ))}
-        </div>
-      );
-    case 4:
-      return (
-        <div className={a.rev}>
-          <div className={a.revScore}>
-            <b>4.3</b>
-            <strong>{F.ratings}</strong>
-            <span>ratings</span>
-          </div>
-          <div className={a.revBars}>
-            {[46, 12, 8, 9, 25].map((w, i) => (
-              <span key={i} className={a.revBar} style={{ "--i": i, "--w": `${w * 2}%` } as CSSProperties}>
-                {5 - i}★
-                <u>
-                  <i />
-                </u>
-              </span>
-            ))}
-          </div>
-        </div>
-      );
-    case 5:
-      return (
-        <div className={a.fine}>
-          <b>About this item</b>
-          <i />
-          <i />
-          <p>
-            Built-in microphones with noise cancellation <mark>for voice calls only</mark>. Does not reduce outside sound while listening.
-          </p>
-          <i />
-          <i />
-          <i />
-        </div>
-      );
-    case 6:
-      return (
-        <div className={a.gone}>
-          <div className={a.goneStats}>
-            <span>
-              <b>20</b>
-              tabs open
-            </span>
-            <span data-zero="">
-              <b>0</b>
-              items in cart
-            </span>
-          </div>
-          <em>Session ended.</em>
-        </div>
-      );
-    case 7:
-    case 8:
-      return (
-        <Shelf>
-          {beat === 8 ? (
-            <div className={a.bot}>
-              <b>Store bot</b>
-              <p>I can help with:</p>
-              <span>Order status</span>
-              <span>Warranty</span>
             </div>
-          ) : null}
-        </Shelf>
+            <em>Session ended.</em>
+          </div>
+        );
+      const p = patience(T);
+      const meter = (
+        <span className={a.meter} data-low={p < 30 ? "" : undefined} style={{ "--p": p / 100 } as CSSProperties}>
+          Shopper’s patience <b>{p}%</b>
+          <i>
+            <u />
+          </i>
+        </span>
       );
+      if (T < 25) return <Stat label="To pick one pair">{meter}</Stat>;
+      if (T < 31.78) return <Stat label="To pick one pair" n="4" cap="look-alike pairs">{meter}</Stat>;
+      if (T < 39.07) return <Stat label="To pick one pair" n={num(lerp(T, 31.9, 38.6, 0, 1164))} cap="words of specs">{meter}</Stat>;
+      if (T < 47.4) return <Stat label="To pick one pair" n={num(lerp(T, 39.6, 41.6, 0, 127278))} cap="ratings to read">{meter}</Stat>;
+      if (T < 53.66) return <Stat label="To pick one pair" n="1" cap="line of fine print">{meter}</Stat>;
+      return <Stat label="To pick one pair" n={num(lerp(T, 53.8, 56.4, 1, 20))} cap="tabs open">{meter}</Stat>;
+    }
     default:
-      return (
-        <>
-          <Shelf dim />
-          <p className={a.askLine}>In a real shop, you’d just ask someone.</p>
-        </>
-      );
+      return T >= 72.3 ? <Stat label="The store’s own chatbot" cap="Orders and warranties only." /> : null;
   }
 }
 
-/** The store's audio shelf: everything on it is in English. */
-function Shelf({ dim = false, children }: { dim?: boolean; children?: ReactNode }) {
+function Stat({ label, n, cap, children }: { label: string; n?: string; cap?: string; children?: ReactNode }) {
   return (
-    <div className={a.lang} data-dim={dim ? "" : undefined}>
-      <p className={a.langNav}>
-        <span>New arrivals</span>
-        <span>Best sellers</span>
-        <span>Deals</span>
-        <span>Support</span>
-      </p>
-      <Grid items={[{ p: EAR }, { p: HEAD }, { p: SPEAKER }, { p: EAR, price: EAR.price + 10 }]} blurb />
+    <div className={a.stat}>
+      <span>{label}</span>
+      {n ? <b>{n}</b> : null}
+      {cap ? <em>{cap}</em> : null}
       {children}
     </div>
-  );
-}
-
-function Bar({ q }: { q: string }) {
-  return (
-    <div className={a.srpBar}>
-      <SearchIcon />
-      <span>{q}</span>
-    </div>
-  );
-}
-
-type Item = { p: Product; price?: number; flag?: string; stars?: boolean };
-
-/** A grid of result tiles. Photos, names and blurbs are the catalogue's; a look-alike's price is nudged for the scene. */
-function Grid({ items, two = false, blurb = false }: { items: Item[]; two?: boolean; blurb?: boolean }) {
-  return (
-    <ul className={a.srpGrid} data-two={two ? "" : undefined}>
-      {items.map(({ p, price, flag, stars }, i) => (
-        <li key={i} style={{ "--i": i } as CSSProperties}>
-          <div className={a.srpImg}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={productThumb(p.id)} alt="" width={256} height={256} loading="lazy" />
-          </div>
-          <span className={a.srpName}>{p.name}</span>
-          {blurb ? <span className={a.srpBlurb}>{p.blurb}</span> : null}
-          <span className={a.srpPrice}>
-            {money(price ?? p.price)}
-            {stars ? <i> · ★ 4.3</i> : null}
-          </span>
-          {flag ? <span className={a.srpFlag}>{flag}</span> : null}
-        </li>
-      ))}
-    </ul>
   );
 }

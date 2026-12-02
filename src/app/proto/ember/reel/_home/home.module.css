@@ -894,7 +894,7 @@
   transform: translateX(3px);
 }
 
-/* The player. */
+/* The player: a title bar, the stage, and the controls. */
 .player {
   position: relative;
   container-type: inline-size;
@@ -936,6 +936,24 @@
 .playerBar em {
   display: none;
   font-style: normal;
+}
+/* The stage: a clip, or a browser drawn in the page. Everything on it is
+   sized in em, and 1em follows the player's width. */
+.stage {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--ui);
+  font-size: clamp(11px, 2.1cqw, 15.5px);
+  line-height: 1.3;
+  color: #2b2a29;
+  background: #f3f0ec;
+}
+.clip {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1152 / 828;
+  object-fit: cover;
+  background: #f3f0ec;
 }
 /* What the film shows: an ordinary store, in an ordinary browser. Its
    colours are flat and a little grey on purpose; ours come back outside. */
@@ -987,18 +1005,6 @@
   margin-left: 1.6em;
   opacity: 0.55;
 }
-/* The other tabs the shopper has opened, squeezed in beside the first. */
-.tabMini {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 2em;
-  height: 1.8em;
-  border-radius: 0.5em 0.5em 0 0;
-  background: #e6e0d8;
-  box-shadow: inset 0 0 0 1px #cbc2b7;
-  animation: aTab 0.25s var(--ease) both;
-  animation-delay: calc(var(--i) * 45ms);
-}
 .url {
   flex: none;
   display: flex;
@@ -1023,22 +1029,23 @@
 }
 .view {
   position: relative;
+  container-type: inline-size;
   flex: 1;
   min-height: 0;
   overflow: hidden;
   background: #f3f0ec;
 }
-/* The shopper's own words, as a film's subtitles; a translation sits under them, smaller. */
+/* The words being said, as a film's subtitles; a translation sits under them, smaller. */
 .subWrap {
   position: absolute;
-  z-index: 4;
+  z-index: 8;
   left: 4%;
   right: 4%;
   bottom: 1.1em;
   display: flex;
   justify-content: center;
   pointer-events: none;
-  animation: aSub 0.4s var(--ease) both;
+  animation: aSub 0.3s var(--ease) both;
 }
 .sub {
   margin: 0;
@@ -1047,7 +1054,7 @@
   background: rgba(24, 20, 20, 0.88);
   color: #fff;
   font-family: var(--display);
-  font-size: 1.32em;
+  font-size: 1.12em;
   line-height: 1.2;
   font-weight: 500;
   letter-spacing: -0.005em;
@@ -1057,13 +1064,15 @@
 .sub small {
   display: block;
   margin-top: 0.25em;
-  font-size: 0.76em;
+  font-size: 0.78em;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.74);
+  color: rgba(255, 255, 255, 0.76);
 }
 .cursor {
   position: absolute;
   z-index: 5;
+  left: var(--cx);
+  top: var(--cy);
   width: 1.5em;
   height: 1.5em;
   pointer-events: none;
@@ -1072,35 +1081,278 @@
     left 0.9s var(--ease),
     top 0.9s var(--ease);
 }
-/* The progress bar: one segment per beat. */
-.playerSegs {
-  display: flex;
-  gap: 4px;
-  padding: 12px 14px 14px;
+/* The rendered film's phone layout starts under 520px; its pointer targets move with it. */
+@container (max-width: 520px) {
+  .cursor {
+    left: var(--nx);
+    top: var(--ny);
+  }
 }
-.playerSegs span {
+/* A chapter's card: its number and its name, over the stage for a moment. */
+.slam {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5em;
+  padding: 1.5em;
+  background: radial-gradient(120% 90% at 50% 40%, #ff8242, var(--hot) 55%, #f24c14);
+  color: #fff;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.4s var(--ease),
+    visibility 0s 0.4s;
+}
+.slam[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s var(--ease);
+}
+.slam > * {
+  transform: scale(1.08);
+  transition: transform 0.6s var(--ease);
+}
+.slam[data-on] > * {
+  transform: none;
+}
+.slam span {
+  font-family: var(--mono);
+  font-size: 0.95em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.slam b {
+  font-family: var(--display);
+  font-size: 6.4em;
+  line-height: 0.85;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variation-settings: "wdth" 84;
+}
+.slam b i {
+  font-style: normal;
+  font-size: 0.42em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  opacity: 0.8;
+}
+.slam strong {
+  max-width: 11em;
+  margin-top: 0.15em;
+  font-family: var(--display);
+  font-size: 2.3em;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+/* With reduced motion the film waits to be asked. */
+.bigPlay {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 24px 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--plum);
+  color: var(--bone);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 16px 30px -12px rgba(42, 11, 18, 0.7);
+}
+.bigPlay svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The controls. One chip per chapter, each with its share of the progress
+   bar; under them, back and next, play and pause, and the sound switch. */
+.ctl {
+  display: grid;
+  gap: 10px;
+  padding: 10px 14px 14px;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+}
+.chip {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--ink-70);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+.chip b {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.22);
+  font-weight: 500;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.chip:hover b {
+  box-shadow: inset 0 0 0 1.5px var(--vermilion);
+}
+.chip[data-s="done"] b {
+  background: rgba(42, 11, 18, 0.1);
+  box-shadow: none;
+  color: var(--plum);
+}
+.chip[data-s="on"] b {
+  background: var(--vermilion);
+  box-shadow: none;
+  color: #fff;
+}
+.chip i {
   flex: 1;
   height: 3px;
   border-radius: 2px;
   overflow: hidden;
   background: rgba(42, 11, 18, 0.12);
 }
-.playerSegs i {
+.chip u {
   display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--vermilion);
-  transform: scaleX(0);
+  transform: scaleX(var(--p, 0));
   transform-origin: 0 50%;
+  transition: transform 0.12s linear;
 }
-.playerSegs span[data-s="done"] i {
+/* A chip's name, on hover or focus. */
+.chip::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  top: calc(100% + 4px);
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--plum);
+  color: var(--bone);
+  font-family: var(--ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease);
+}
+.chip:nth-child(n + 4)::after {
+  left: auto;
+  right: 0;
+}
+.chip:focus-visible::after {
+  opacity: 1;
   transform: none;
 }
-.playerSegs span[data-s="on"] i {
-  animation: aFill linear both;
+@media (hover: hover) {
+  .chip:hover::after {
+    opacity: 1;
+    transform: none;
+  }
 }
-/* Nothing in a film moves unless it is in the middle of the screen. */
-.pfilm[data-live="off"] .player * {
+.ctlRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.step,
+.tog {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(42, 11, 18, 0.07);
+  color: var(--plum);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.step:hover,
+.tog:hover {
+  background: rgba(42, 11, 18, 0.13);
+}
+.step svg {
+  width: 13px;
+  height: 13px;
+}
+.step[data-dir="back"] svg {
+  transform: rotate(180deg);
+}
+.step span[data-long] {
+  display: none;
+}
+.tog svg {
+  width: 15px;
+  height: 15px;
+}
+.tog[data-push] {
+  margin-left: auto;
+  width: 36px;
+  padding: 0;
+}
+.tog[data-push] span {
+  display: none;
+}
+.tog[data-sound="on"] {
+  background: var(--plum);
+  color: var(--bone);
+}
+.chip:focus-visible,
+.step:focus-visible,
+.tog:focus-visible,
+.bigPlay:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 2px;
+}
+/* Nothing in a film moves unless it is playing. */
+.player[data-live="off"] .stage * {
   animation-play-state: paused !important;
 }
 
@@ -1210,15 +1462,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.srpBlurb {
-  margin: 0.1em 0.3em 0;
-  font-size: 0.8em;
-  line-height: 1.25;
-  color: #6f6a64;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .srpPrice {
   margin: 0.1em 0.3em 0;
   font-size: 0.92em;
@@ -1243,301 +1486,105 @@
   animation: aPop 0.35s var(--ease) 0.5s both;
 }
 
-/* Film 01, the Agent's: five numbered problems. Each one opens with its
-   card, slammed over the page for a moment. It is an animation and nothing
-   else, so a still frame never has it. */
-.slam {
+/* Film 01, the Agent's, is footage. Over it, top right: the number the
+   narration is on, and through problem 3 the shopper's patience. */
+.stat {
   position: absolute;
-  z-index: 7;
-  inset: 0;
+  z-index: 2;
+  top: 9%;
+  right: 2.5%;
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.5em;
-  padding: 1.5em;
-  background: radial-gradient(120% 90% at 50% 40%, #ff8242, var(--hot) 55%, #f24c14);
-  color: #fff;
-  text-align: center;
-  opacity: 0;
-  pointer-events: none;
-  animation: aSlam 1.25s var(--ease) both;
+  gap: 0.15em;
+  min-width: 13em;
+  max-width: 15em;
+  padding: 0.8em 1em 0.9em;
+  border-radius: 0.9em;
+  background: rgba(255, 253, 249, 0.97);
+  box-shadow:
+    0 0 0 1px rgba(42, 11, 18, 0.1),
+    0 1.2em 2.4em -1em rgba(42, 11, 18, 0.55);
+  animation: aPop 0.35s var(--ease) both;
 }
-.slam span {
+.stat > span:first-child {
   font-family: var(--mono);
-  font-size: 0.95em;
-  letter-spacing: 0.2em;
+  font-size: 0.7em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--vermilion);
 }
-.slam b {
+.stat b {
   font-family: var(--display);
-  font-size: 6.4em;
-  line-height: 0.85;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  font-variation-settings: "wdth" 84;
-}
-.slam b i {
-  font-style: normal;
-  font-size: 0.42em;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  opacity: 0.8;
-}
-.slam strong {
-  max-width: 11em;
-  margin-top: 0.15em;
-  font-family: var(--display);
-  font-size: 2.3em;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-/* 1 · Too many results: the page scrolls and scrolls. */
-.wall {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-.wall .srpGrid {
-  animation: aWall 3.4s linear 0.9s both;
-}
-
-/* 2 · Filters fail: a long panel of them, three ticked, two results. */
-.flt {
-  display: grid;
-  grid-template-columns: 40% 1fr;
-  height: 100%;
-}
-.fltSide {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75em;
-  padding: 1.2em 1em 0 1.3em;
-  background: #fff;
-  border-right: 1px solid #e0dbd4;
-}
-.fltSide > b {
-  margin-bottom: 0.2em;
-  font-size: 1.05em;
-  font-weight: 600;
-}
-.fltSide > b span {
-  display: block;
-  font-size: 0.82em;
-  font-weight: 400;
-  color: #c8341b;
-}
-.fltRow {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  font-size: 0.92em;
-  white-space: nowrap;
-}
-.fltRow i {
-  flex: none;
-  width: 1.05em;
-  height: 1.05em;
-  border-radius: 0.25em;
-  box-shadow: inset 0 0 0 1.5px #b7aea3;
-}
-.fltRow u {
-  flex: 1;
-  max-width: 7em;
-  height: 0.6em;
-  border-radius: 99px;
-  background: #e6e1da;
-}
-.fltRow:nth-child(2n) u {
-  max-width: 5em;
-}
-.fltRow[data-on] {
-  font-weight: 600;
-}
-.fltRow[data-on] i {
-  background: #2b2a29
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 80% no-repeat;
-  box-shadow: none;
-  animation: aTick 0.25s var(--ease) both;
-  animation-delay: calc(1.15s + var(--i) * 0.3s);
-}
-.fltMain {
-  min-width: 0;
-  padding: 0.3em 1.1em 0;
-  animation: aWord 0.35s 2.1s both;
-}
-.srpGrid[data-two] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-/* 3 · Choosing is exhausting: the spec sheet nobody explains… */
-.sheetP {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75em;
-  padding: 1.5em 1.6em 0;
-}
-.sheetP > b {
-  margin-bottom: 0.3em;
-  font-size: 0.86em;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6f6a64;
-}
-.spec {
-  display: flex;
-  align-items: center;
-  gap: 0.8em;
-  margin: 0;
-  padding: 0.6em 0.8em;
-  border-radius: 0.6em;
-  background: #fff;
-  box-shadow: 0 0 0 1px #e0dbd4;
-  font-size: 1.15em;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.spec span {
-  padding: 0.05em 0.3em;
-  border-radius: 0.25em;
-  background: linear-gradient(#ffd9a8, #ffd9a8) 0 0 / 100% 100% no-repeat;
-  animation: aMark 0.35s var(--ease) both;
-  animation-delay: calc(0.25s + var(--i) * 0.3s);
-}
-.spec u {
-  flex: 1;
-  height: 0.55em;
-  border-radius: 99px;
-  background: #ece7e0;
-}
-.spec em {
-  flex: none;
-  display: grid;
-  place-content: center;
-  width: 1.5em;
-  height: 1.5em;
-  border-radius: 50%;
-  background: #c8341b;
-  color: #fff;
-  font-style: normal;
-  font-size: 0.9em;
-  animation: aPop 0.3s var(--ease) both;
-  animation-delay: calc(0.45s + var(--i) * 0.3s);
-}
-/* …the ratings that pull both ways… */
-.rev {
-  display: grid;
-  gap: 1.4em;
-  align-content: start;
-  padding: 1.6em 1.6em 0;
-}
-.revScore {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 0.5em;
-}
-.revScore b {
-  margin-right: 0.3em;
-  font-size: 3.6em;
+  font-size: 2.7em;
   line-height: 1;
   font-weight: 700;
   letter-spacing: -0.03em;
-}
-.revScore b::after {
-  content: "★";
-  margin-left: 0.1em;
-  font-size: 0.5em;
-  color: #e3a008;
-}
-.revScore strong {
-  font-size: 1.7em;
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.revScore span {
-  font-size: 1.05em;
-  color: #6f6a64;
-}
-.revBars {
-  display: grid;
-  gap: 0.65em;
-}
-.revBar {
-  display: flex;
-  align-items: center;
-  gap: 0.8em;
+.stat em {
+  font-style: normal;
   font-size: 0.95em;
-  font-variant-numeric: tabular-nums;
   color: #57524c;
 }
-.revBar u {
-  flex: 1;
-  height: 0.85em;
+.statTicks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  margin-top: 0.35em;
+}
+.statTicks i {
+  padding: 0.25em 0.65em;
+  border-radius: 99px;
+  background: #2b2a29;
+  color: #fff;
+  font-style: normal;
+  font-size: 0.8em;
+  font-weight: 600;
+  animation: aPop 0.3s var(--ease) both;
+}
+.meter {
+  display: block;
+  margin-top: 0.7em;
+  padding-top: 0.7em;
+  border-top: 1px solid rgba(42, 11, 18, 0.1);
+  font-family: var(--mono);
+  font-size: 0.68em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #57524c;
+}
+.meter b {
+  float: right;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 500;
+  letter-spacing: inherit;
+}
+.meter i {
+  display: block;
+  height: 0.6em;
+  margin-top: 0.6em;
   border-radius: 99px;
   overflow: hidden;
   background: #e6e1da;
 }
-.revBar u i {
+.meter u {
   display: block;
-  width: var(--w);
   height: 100%;
   border-radius: inherit;
-  background: #e3a008;
+  background: #3fae6a;
+  transform: scaleX(var(--p));
   transform-origin: 0 50%;
-  animation: aGrow 0.6s var(--ease) both;
-  animation-delay: calc(0.2s + var(--i) * 0.1s);
+  transition:
+    transform 0.2s linear,
+    background 0.5s;
 }
-.revBar:last-child u i {
+.meter[data-low] u {
   background: #c8341b;
-}
-/* …and the fine print. */
-.fine {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75em;
-  padding: 1.5em 1.6em 0;
-}
-.fine > b {
-  margin-bottom: 0.2em;
-  font-size: 0.86em;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6f6a64;
-}
-.fine > i {
-  display: block;
-  height: 0.62em;
-  border-radius: 99px;
-  background: #e1dcd5;
-}
-.fine > i:nth-of-type(2n) {
-  width: 78%;
-}
-.fine > i:nth-of-type(3n) {
-  width: 62%;
-}
-.fine p {
-  margin: 0.2em 0;
-  font-size: 1.2em;
-  line-height: 1.45;
-}
-.fine mark {
-  padding: 0.05em 0.25em;
-  border-radius: 0.25em;
-  color: inherit;
-  font-weight: 600;
-  background: linear-gradient(#ffb9a8, #ffb9a8) 0 0 / 100% 100% no-repeat;
-  animation: aMark 0.5s var(--ease) 0.7s both;
 }
 /* Where it ends up: a row of tabs, an empty cart, and the shopper gone. */
 .gone {
   position: absolute;
+  z-index: 2;
   inset: 0;
   display: grid;
   place-content: center;
@@ -1589,87 +1636,33 @@
   animation: aWord 0.4s 1.2s both;
 }
 
-/* 4 · The store doesn't speak your language: a shelf, all of it in English, and a bot that only does orders. */
-.lang {
-  height: 100%;
-  padding: 0 1.4em;
-  transition:
-    opacity 0.5s,
-    filter 0.5s;
-}
-.langNav {
-  display: flex;
-  gap: 1.4em;
-  margin: 0 -1.4em;
-  padding: 0.85em 1.4em;
-  background: #fff;
-  border-bottom: 1px solid #e0dbd4;
-  font-size: 0.9em;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-}
-.lang .srpGrid li {
-  animation: none;
-}
-.bot {
+/* The last problem is two lines and nothing else. */
+.askCard {
   position: absolute;
-  z-index: 3;
-  right: 1.1em;
-  top: 3.6em;
-  display: grid;
-  gap: 0.45em;
-  width: 13em;
-  padding: 0.9em 1em 1em;
-  border-radius: 1em;
-  background: #fff;
-  box-shadow:
-    0 0 0 1px #d3cabf,
-    0 1.2em 2.4em -0.8em rgba(0, 0, 0, 0.45);
-  animation: aPop 0.4s var(--ease) 0.25s both;
-}
-.bot b {
-  font-size: 0.8em;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6f6a64;
-}
-.bot p {
-  margin: 0;
-  font-size: 1em;
-}
-.bot span {
-  padding: 0.5em 0.8em;
-  border-radius: 0.6em;
-  box-shadow: inset 0 0 0 1px #cfc9c1;
-  font-size: 0.95em;
-  font-weight: 600;
-}
-
-/* 5 · No one to ask: the shelf falls back and one line is left on it. */
-.lang[data-dim] {
-  opacity: 0.16;
-  filter: grayscale(1);
-}
-.askLine {
-  position: absolute;
-  z-index: 3;
-  inset: 0 8% 4.5em;
+  z-index: 2;
+  inset: 0;
   display: grid;
   place-content: center;
+  gap: 0.35em;
+  padding: 0 8% 3.5em;
+  background:
+    radial-gradient(70% 60% at 50% 45%, rgba(255, 183, 107, 0.4), transparent 75%),
+    #f7efe6;
+  text-align: center;
+}
+.askCard p {
   margin: 0;
-  padding-inline: max(0px, (100% - 9.5em) / 2);
   font-family: var(--display);
   font-size: 2.7em;
-  line-height: 1.02;
+  line-height: 1.04;
   font-weight: 600;
   letter-spacing: -0.025em;
   font-variation-settings: "wdth" 84;
-  text-align: center;
   text-wrap: balance;
-  color: #2b2a29;
-  animation: aPop 0.5s var(--ease) 1.3s both;
+  animation: aPop 0.5s var(--ease) both;
+}
+.askCard p[data-hot] {
+  color: var(--vermilion);
 }
 
 /* Film 02, Growsearch's, ends in a new tab: the shopper takes the same words to a web search. */
@@ -1716,28 +1709,37 @@
   .playerBar em {
     display: inline;
   }
-  .playerSegs {
-    gap: 5px;
-    padding: 12px 16px 14px;
+  .ctl {
+    padding: 12px 16px 16px;
+  }
+  .ctlRow {
+    gap: 8px;
+  }
+  .step,
+  .tog {
+    padding: 0 15px;
+  }
+  .step span[data-long] {
+    display: inline;
+  }
+  .step span[data-short] {
+    display: none;
+  }
+  .tog[data-push] {
+    width: auto;
+    padding: 0 15px;
+  }
+  .tog[data-push] span {
+    display: inline;
   }
   .screen {
     aspect-ratio: 16 / 11;
   }
   .sub {
-    font-size: 1.22em;
+    font-size: 1.24em;
   }
   .srpGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .flt {
-    grid-template-columns: 32% 1fr;
-  }
-  .fltMain {
-    padding-inline: 1.4em;
-  }
-  .bot {
-    top: auto;
-    bottom: 7.2em;
   }
 }
 @media (min-width: 1000px) {
@@ -1983,53 +1985,6 @@ a.credit:hover .creditFoot svg {
   from {
     opacity: 0;
     transform: translateY(0.6em);
-  }
-}
-@keyframes aSlam {
-  0% {
-    opacity: 0;
-    transform: scale(1.12);
-  }
-  12%,
-  82% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes aWall {
-  to {
-    transform: translateY(-42%);
-  }
-}
-@keyframes aTick {
-  from {
-    background-color: transparent;
-    background-size: 0;
-    box-shadow: inset 0 0 0 1.5px #b7aea3;
-  }
-}
-@keyframes aMark {
-  from {
-    background-size: 0 100%;
-  }
-}
-@keyframes aGrow {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes aTab {
-  from {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-}
-@keyframes aFill {
-  to {
-    transform: none;
   }
 }
 @keyframes aSun {
