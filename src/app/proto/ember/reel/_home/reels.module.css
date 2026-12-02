@@ -62,13 +62,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  margin: 0 var(--gutter) 14px;
+  margin: 0;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--plum-60);
+  color: var(--plum);
 }
 .slate b {
   font-weight: 500;
@@ -176,78 +176,97 @@
   transform: none;
 }
 
-/* Which reel is playing, and the way to another. */
-.rail {
+/* The scene's header: what it is, big, and the four reels as tabs. */
+.intro {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  display: grid;
+  gap: 18px;
+  margin: 0 var(--gutter) 18px;
 }
-.rail ol {
+.title {
+  margin: 10px 0 0;
+  font-size: clamp(30px, min(3vw, 4.6vh), 46px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  color: var(--plum);
+  text-wrap: balance;
+}
+.title em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08em;
+  color: var(--vermilion);
+}
+.tabs ol {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.railItem {
-  position: relative;
-  display: flex;
+.tab {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
-  padding: 10px 14px 10px 0;
-  margin-right: 14px;
+  height: 40px;
+  padding: 0 16px 0 12px;
   border: 0;
-  background: none;
-  color: var(--plum-60);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.14);
+  color: var(--plum);
   font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  transition: color 0.3s;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
 }
-.railItem span {
+.tab span {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
   color: var(--vermilion);
-  opacity: 0.55;
 }
-.railItem::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 14px;
-  bottom: 4px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--vermilion);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  transition: transform 0.6s var(--ease);
+.tab:hover {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.3);
 }
-.railItem:hover,
-.railItem[aria-current] {
-  color: var(--ink);
+.tab[aria-current] {
+  background: var(--plum);
+  box-shadow: none;
+  color: #fff;
 }
-.railItem[aria-current] span {
-  opacity: 1;
+.tab[aria-current] span {
+  color: #ffb48a;
 }
-.railItem[aria-current]::after {
-  transform: none;
+.tab:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 2px;
 }
-.hint {
-  display: none;
-  margin: 0;
-  color: var(--plum-60);
-}
+/* Phone: the four tabs on one line, without their numbers. */
 @media (max-width: 899px) {
-  /* On a phone only the playing reel is named; the others are their numbers. */
-  .railItem:not([aria-current]) em {
+  .tabs ol {
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .tab span {
     display: none;
   }
-}
-.railItem em {
-  font-style: normal;
 }
 
 /* ------------------------------------------------------------------ */
@@ -263,25 +282,27 @@
   .stage {
     --k: 0.74; /* an idle frame's scale */
     --gap: 24px;
-    --fh: max(380px, min(calc(100vh - var(--nav-h) - 124px), calc((100vw - 2 * var(--gutter) - 3 * var(--gap)) / (1 + 3 * var(--k)) * 16 / 9)));
+    --fh: max(380px, min(calc(100vh - var(--nav-h) - 172px), calc((100vw - 2 * var(--gutter) - 3 * var(--gap)) / (1 + 3 * var(--k)) * 16 / 9)));
     --fw: calc(var(--fh) * 9 / 16);
     position: sticky;
     top: 0;
     height: 100vh;
     min-height: 600px;
     display: grid;
-    grid-template-rows: 40px 1fr 60px;
+    grid-template-rows: auto 1fr;
     justify-items: center;
     align-items: center;
-    padding: var(--nav-h) 0 0;
+    padding: calc(var(--nav-h) + 20px) 0 28px;
   }
-  .slate,
-  .row,
-  .rail {
+  .intro,
+  .row {
     width: calc(var(--fw) * (1 + 3 * var(--k)) + 3 * var(--gap));
   }
-  .slate {
-    margin: 0;
+  /* Words on the left, the tabs on the right, on one baseline. */
+  .intro {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    margin: 0 0 28px;
   }
   .row {
     display: block;
@@ -302,12 +323,6 @@
     transform-origin: 0 50%;
     transform: translateX(calc(var(--i) * (var(--fw) * var(--k) + var(--gap)) + var(--after) * var(--fw) * (1 - var(--k)))) scale(var(--s));
     transition: transform 0.9s var(--ease);
-  }
-  .rail {
-    justify-content: space-between;
-  }
-  .hint {
-    display: block;
   }
 }
 

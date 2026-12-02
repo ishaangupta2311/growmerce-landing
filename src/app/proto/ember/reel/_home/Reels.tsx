@@ -127,20 +127,36 @@ export default function Reels() {
   }, [onScreen, next, prev]);
 
   const still = reduced;
-  const meta = REELS[pos.reel];
   return (
     <section id="sc-reels" ref={track} className={r.track} data-em-tone="bone" aria-labelledby="sc-reels-h">
       <div className={r.stage}>
         <div className={r.sunlight} aria-hidden />
 
-        <h2 id="sc-reels-h" className={r.slate}>
-          <i className={r.clap} aria-hidden />
-          <b>03</b>
-          <span>The showreel</span>
-          <span aria-hidden>
-            · Reel 0{pos.reel + 1} · {meta.name === "Growmerce" ? meta.status : meta.name}
-          </span>
-        </h2>
+        {/* What the scene is, said once and big; beside it, the four reels as tabs. */}
+        <header className={r.intro}>
+          <div>
+            <p className={r.slate}>
+              <i className={r.clap} aria-hidden />
+              <b>03</b>
+              <span>The showreel</span>
+            </p>
+            <h2 id="sc-reels-h" className={r.title}>
+              What you get, in <em>four</em> short reels.
+            </h2>
+          </div>
+          <nav className={r.tabs} aria-label="Reels">
+            <ol>
+              {REELS.map((m, i) => (
+                <li key={m.key}>
+                  <button type="button" className={r.tab} aria-current={i === pos.reel ? "true" : undefined} onClick={() => goTo(i)}>
+                    <span>0{i + 1}</span>
+                    {m.rail}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </header>
 
         <div ref={row} className={r.row} style={{ "--a": pos.reel } as CSSProperties}>
           {REELS.map((m, i) => {
@@ -157,22 +173,6 @@ export default function Reels() {
             );
           })}
         </div>
-
-        <nav className={r.rail} aria-label="Reels">
-          <ol>
-            {REELS.map((m, i) => (
-              <li key={m.key}>
-                <button type="button" className={r.railItem} aria-current={i === pos.reel ? "true" : undefined} onClick={() => goTo(i)}>
-                  <span>0{i + 1}</span>
-                  <em>{m.rail}</em>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <p className={r.hint} aria-hidden>
-            Scroll, or press ← →
-          </p>
-        </nav>
       </div>
     </section>
   );

@@ -115,7 +115,7 @@ export type ReelMeta = {
 export const REELS: ReelMeta[] = [
   { key: "ask", name: "Growmerce Agent", status: "Launching soon", rail: "Agent", skin: "orange", beats: [3800, 3800, 3800], poster: 2 },
   { key: "search", name: "Growsearch", status: "Live", rail: "Growsearch", skin: "sand", beats: [5600, 5600], poster: 0 },
-  { key: "owner", name: "Growmerce", status: "For the owner", rail: "Owner", skin: "bone", beats: [4200, 4600], poster: 1 },
+  { key: "owner", name: "Growmerce", status: "For the owner", rail: "For you", skin: "bone", beats: [4200, 4600], poster: 1 },
   { key: "setup", name: "Growmerce", status: "The studio", rail: "Setup", skin: "gold", beats: [3600, 3600], poster: 0 },
 ];
 
