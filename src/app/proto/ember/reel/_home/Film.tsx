@@ -121,6 +121,12 @@ export default function Player({
     [n],
   );
 
+  /* Every clip's still is fetched as the film comes near, so a jump never cuts to an empty frame while its clip loads. */
+  useEffect(() => {
+    if (!near || film.kind !== "video") return;
+    for (const c of film.chapters) new Image().src = c.poster;
+  }, [near, film]);
+
   /* The card, then the chapter. */
   useEffect(() => {
     if (!on || phase === "run") return;

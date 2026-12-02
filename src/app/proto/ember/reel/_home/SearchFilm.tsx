@@ -14,8 +14,6 @@ import a from "./home.module.css";
    search has, in a store with a look of its own. */
 const FILM: FilmSource = { kind: "rendered", chapters: CHAPTERS, Screen };
 
-/* What drifts across each problem's card. */
-const GHOSTS = ["Search…", "cofee", "say it", "ask?", "+ cart", "blog", "who?"];
 
 /**
  * Scene 02: Growsearch, by way of the problems it is for. The film runs
@@ -54,7 +52,6 @@ export default function SearchFilm() {
           <Player
             className={a.filePlayer}
             film={FILM}
-            ghosts={GHOSTS}
             alt="A short film of seven problems with an ordinary store search: a grey search box that doesn’t match the store; typos, budgets and “not white” misread; no way to just say what you want; a chatbot that can’t filter or sort; no Add to cart in the results; blog posts search never reads; and an owner who can’t see what anyone searched."
           />
           <i className={a.lens} aria-hidden />
