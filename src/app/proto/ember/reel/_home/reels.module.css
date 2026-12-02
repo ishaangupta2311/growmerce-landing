@@ -1,4 +1,4 @@
-/* Scene 04 of the home page, the showreel: four short vertical reels.
+/* Scene 03 of the home page, the showreel: four short vertical reels.
    Tokens (--bone, --sand, --ember, --ease, --mono, --nav-h …) come from
    ../../ember.module.css. Everything inside a reel is sized in cqw, so a
    frame is one drawing that scales: 100cqw is the frame's width.

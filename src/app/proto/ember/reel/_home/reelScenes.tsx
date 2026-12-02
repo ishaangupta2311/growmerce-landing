@@ -18,9 +18,8 @@ import r from "./reels.module.css";
 const ASK_FACE = ["talk", "happy", "wink"] as const;
 
 /**
- * Scene 02 of the page already showed the Agent finding a product, pointing
- * at it and adding it to the cart. This reel is the rest of its listing, one
- * cut each: it shares the store's offers, looks up a signed-in customer's
+ * The Agent's film earlier on the page only showed the problem. This reel is
+ * part of what the Agent does about it, one cut each: it shares the store's offers, looks up a signed-in customer's
  * order, and opens a page. The shopper's words are on the dark caption; the
  * list says what the Agent does about them. No answers are made up.
  */
@@ -80,8 +79,9 @@ const TYPE_MS = 52;
 const LEAD_MS = 420;
 
 /**
- * Scene 03 of the page showed typos and budgets. This reel shows the other
- * half: a search for something the shop doesn't stock, then a "not". Each
+ * Growsearch's film earlier on the page showed a search that can't read a
+ * typo, a budget or a "not". This reel shows what Growsearch does with two
+ * more: a search for something the shop doesn't stock, then a "not". Each
  * cut is one sentence a shopper might really type; the answer is whatever
  * the demo engine returns for it, and the glass card says what was understood.
  */

@@ -224,7 +224,6 @@
 }
 
 /* A strip of sprocket holes along the top of a scene: the film's edge. */
-.nobody::before,
 .agent::before,
 .search::before,
 .studio::before {
@@ -800,140 +799,15 @@
 
 
 /* ------------------------------------------------------------------ */
-/* 01 · The empty shop                                                 */
-/* ------------------------------------------------------------------ */
-
-.nobody {
-  position: relative;
-  background: var(--sand);
-  padding-block: clamp(56px, 8vh, 80px) clamp(80px, 12vh, 120px);
-}
-.shelves {
-  position: relative;
-  height: clamp(300px, 44vh, 430px);
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-}
-.shelvesIn {
-  position: absolute;
-  inset: -4% -6% 0;
-  display: grid;
-  align-content: center;
-  gap: 18px;
-  transform: perspective(1400px) rotateX(16deg) rotateZ(-2.5deg);
-  opacity: 0;
-  transition: opacity 1.2s;
-}
-.shelves[data-on] .shelvesIn {
-  opacity: 1;
-}
-.shelfRow {
-  display: flex;
-  gap: 18px;
-  width: max-content;
-  margin: 0;
-  padding: 0 0 14px;
-  list-style: none;
-  border-bottom: 2px solid var(--line);
-  animation: aDrift 70s linear infinite;
-  animation-play-state: paused;
-}
-.shelfRow:nth-child(2) {
-  animation-direction: reverse;
-  animation-duration: 84s;
-}
-.shelves[data-live] .shelfRow {
-  animation-play-state: running;
-}
-.shelfRow li {
-  width: clamp(92px, 9.6vw, 136px);
-  aspect-ratio: 1;
-  border-radius: 20px;
-  background: var(--tile);
-  box-shadow: 0 14px 24px -18px rgba(122, 21, 18, 0.4);
-}
-.shelfRow img {
-  width: 100%;
-  height: 100%;
-  opacity: 0.5;
-}
-.asks {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.askBubble {
-  position: absolute;
-  left: 6%;
-  top: 10%;
-  padding: 13px 20px 14px;
-  border-radius: 24px 24px 24px 7px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-edge);
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 24px 40px -24px rgba(122, 21, 18, 0.5);
-  backdrop-filter: blur(12px) saturate(140%);
-  font-size: clamp(16px, 1.6vw, 22px);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
-  opacity: 0;
-  animation: aAsk 7.5s var(--ease) infinite;
-  animation-delay: calc(var(--i) * 2.5s);
-  animation-play-state: paused;
-}
-.shelves[data-live] .askBubble {
-  animation-play-state: running;
-}
-.askBubble:nth-child(2) {
-  left: auto;
-  right: 6%;
-  top: 40%;
-  border-radius: 24px 24px 7px 24px;
-}
-.askBubble:nth-child(3) {
-  left: 12%;
-  top: 70%;
-}
-.nobodyCopy {
-  margin-top: clamp(28px, 4vh, 44px);
-  display: grid;
-  justify-items: center;
-  text-align: center;
-}
-.nobodyCopy .h2 {
-  margin-top: 22px;
-  font-size: clamp(46px, 7vw, 112px);
-}
-.nobodyCopy .body {
-  max-width: none;
-}
-@media (min-width: 800px) {
-  .askBubble {
-    left: 16%;
-    top: 16%;
-  }
-  .askBubble:nth-child(2) {
-    right: 18%;
-    top: 34%;
-  }
-  .askBubble:nth-child(3) {
-    left: 30%;
-    top: 68%;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* 02 and 03 · The problem films                                       */
+/* 01 and 02 · The problem films                                       */
 /* ------------------------------------------------------------------ */
 
 /* Each tool gets one scene: its name, big, and a short looping film of the
    problem it is for, playing in a store that has no such tool. The film does
    not show the fix; the tool's own page does. Inside the player everything
-   is sized in em, and 1em follows the player's width. */
+   is sized in em, and 1em follows the player's width. Every animation in a
+   film runs from a hidden start to the rule's own values, so a still frame
+   (reduced motion) is the finished picture. */
 .agent,
 .search {
   position: relative;
@@ -1036,25 +910,32 @@
 .playerBar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.3;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink-70);
 }
 .playerBar b {
+  min-width: 0;
   font-weight: 500;
   color: var(--plum);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .playerBar span {
+  flex: none;
   margin-left: auto;
   font-variant-numeric: tabular-nums;
+}
+.playerBar em {
+  display: none;
+  font-style: normal;
 }
 /* What the film shows: an ordinary store, in an ordinary browser. Its
    colours are flat and a little grey on purpose; ours come back outside. */
@@ -1074,26 +955,25 @@
   flex: none;
   display: flex;
   align-items: flex-end;
-  gap: 0.6em;
+  gap: 0.25em;
   height: 2.7em;
   padding: 0 0.9em;
+  overflow: hidden;
   background: #d3cabf;
 }
 .tab {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 0.6em;
   height: 2.1em;
+  margin-right: 0.35em;
   padding: 0 0.8em 0 0.9em;
   border-radius: 0.7em 0.7em 0 0;
   background: #f3f0ec;
   font-size: 0.86em;
   font-weight: 500;
   white-space: nowrap;
-  transform-origin: 0 100%;
-  transition:
-    transform 0.45s var(--ease),
-    opacity 0.3s;
 }
 .tab i {
   width: 0.9em;
@@ -1107,6 +987,18 @@
   margin-left: 1.6em;
   opacity: 0.55;
 }
+/* The other tabs the shopper has opened, squeezed in beside the first. */
+.tabMini {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 2em;
+  height: 1.8em;
+  border-radius: 0.5em 0.5em 0 0;
+  background: #e6e0d8;
+  box-shadow: inset 0 0 0 1px #cbc2b7;
+  animation: aTab 0.25s var(--ease) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
 .url {
   flex: none;
   display: flex;
@@ -1118,11 +1010,15 @@
 }
 .url span {
   flex: 1;
+  min-height: 1.75em;
   padding: 0.3em 0.9em;
   border-radius: 99px;
   background: #e6e1da;
   font-family: var(--mono);
   font-size: 0.76em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: #6f6a64;
 }
 .view {
@@ -1132,86 +1028,55 @@
   overflow: hidden;
   background: #f3f0ec;
 }
-/* The shopper's own words, as a film's subtitles. */
-.sub {
+/* The shopper's own words, as a film's subtitles; a translation sits under them, smaller. */
+.subWrap {
   position: absolute;
   z-index: 4;
-  left: 50%;
-  bottom: 1.2em;
-  max-width: 88%;
+  left: 4%;
+  right: 4%;
+  bottom: 1.1em;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  animation: aSub 0.4s var(--ease) both;
+}
+.sub {
   margin: 0;
-  padding: 0.45em 1em 0.5em;
+  padding: 0.45em 0.9em 0.5em;
   border-radius: 0.6em;
-  background: rgba(24, 20, 20, 0.86);
+  background: rgba(24, 20, 20, 0.88);
   color: #fff;
   font-family: var(--display);
-  font-size: 1.22em;
+  font-size: 1.32em;
+  line-height: 1.2;
   font-weight: 500;
   letter-spacing: -0.005em;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  animation: aSub 0.4s var(--ease) both;
+  text-align: center;
+  text-wrap: balance;
+}
+.sub small {
+  display: block;
+  margin-top: 0.25em;
+  font-size: 0.76em;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.74);
 }
 .cursor {
   position: absolute;
   z-index: 5;
-  left: var(--cx, 60%);
-  top: var(--cy, 60%);
   width: 1.5em;
   height: 1.5em;
   pointer-events: none;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
   transition:
     left 0.9s var(--ease),
-    top 0.9s var(--ease),
-    opacity 0.3s;
-}
-/* The last beat of both films: the tab is closed and the shopper is gone. */
-.gone {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.7em;
-  background: #e4ddd3;
-  color: #6f6a64;
-  text-align: center;
-  animation: aWord 0.5s both;
-}
-.gone b {
-  font-family: var(--mono);
-  font-size: 0.86em;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.gone span {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.5em 1em;
-  border-radius: 99px;
-  border: 1px dashed #b7aea3;
-  font-size: 0.95em;
-}
-.gone svg {
-  width: 1.2em;
-  height: 1.2em;
-}
-.player[data-end] .tab {
-  opacity: 0;
-  transform: scaleX(0.2);
-}
-.player[data-end] .cursor {
-  opacity: 0;
+    top 0.9s var(--ease);
 }
 /* The progress bar: one segment per beat. */
 .playerSegs {
   display: flex;
-  gap: 5px;
-  padding: 12px 16px 14px;
+  gap: 4px;
+  padding: 12px 14px 14px;
 }
 .playerSegs span {
   flex: 1;
@@ -1239,191 +1104,15 @@
   animation-play-state: paused !important;
 }
 
-/* Film 02: a product page, and a question it cannot answer. */
-.pdp {
-  padding: 1.4em 1.5em 0;
-  transition: transform 1.1s var(--ease);
-}
-.player[data-beat="1"] .pdp,
-.player[data-beat="2"] .pdp,
-.player[data-beat="3"] .pdp {
-  transform: translateY(-12.5em);
-}
-.pdpTop {
-  display: grid;
-  grid-template-columns: 44% 1fr;
-  gap: 1.4em;
-  align-items: center;
-}
-.pdpImg {
-  aspect-ratio: 1;
-  border-radius: 0.9em;
-  background: #e8e3dc;
-}
-.pdpImg img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 8%;
-}
-.pdpInfo {
+/* A store's search page: the bar, a count, a grid of results. Both films use it. */
+.srp {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5em;
-  min-width: 0;
-}
-.pdpInfo b {
-  font-size: 1.5em;
-  line-height: 1.1;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-.pdpInfo > span:nth-child(2) {
-  font-size: 1.1em;
-  color: #6f6a64;
-}
-.pdpBtn {
-  margin-top: 0.5em;
-  padding: 0.7em 1.5em;
-  border-radius: 0.6em;
-  background: #2b2a29;
-  color: #fff;
-  font-size: 0.95em;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.pdpDesc {
-  display: grid;
-  gap: 0.7em;
-  margin-top: 1.8em;
-}
-.pdpDesc b {
-  font-size: 0.82em;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6f6a64;
-}
-.pdpDesc p {
-  margin: 0;
-  font-size: 1.05em;
-}
-.pdpDesc i {
-  display: block;
-  height: 0.62em;
-  border-radius: 99px;
-  background: #e1dcd5;
-}
-.pdpDesc i:nth-of-type(2n) {
-  width: 82%;
-}
-.pdpDesc i:nth-of-type(3n) {
-  width: 64%;
-}
-.pdpDesc b:nth-of-type(2) {
-  margin-top: 0.9em;
-}
-.pdpAsk {
-  justify-self: start;
-  margin-top: 0.8em;
-  font-size: 1em;
-  color: #2b2a29;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-/* The contact form that slides over the page. */
-.form {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  top: 50%;
-  width: min(82%, 25em);
-  padding: 1.3em 1.4em 1.4em;
-  border-radius: 1em;
-  background: #fff;
-  box-shadow:
-    0 0 0 100em rgba(43, 42, 41, 0.28),
-    0 1.6em 3em -1em rgba(0, 0, 0, 0.4);
-  transform: translate(-50%, -56%);
-  animation: aForm 0.5s var(--ease) both;
-}
-.form > b {
-  display: block;
-  font-size: 1.15em;
-  font-weight: 600;
-}
-.formField {
-  display: block;
-  margin-top: 0.8em;
-  padding: 0.7em 0.9em;
-  border-radius: 0.6em;
-  border: 1px solid #d9d4cd;
-  font-size: 0.98em;
-  color: #2b2a29;
-}
-.formField[data-empty] {
-  color: #a39d95;
-}
-.formField span {
-  opacity: 0;
-  animation: aWord 0.2s forwards;
-  animation-delay: calc(0.5s + var(--i) * 0.14s);
-}
-.formSend {
-  display: inline-block;
-  margin-top: 0.9em;
-  padding: 0.6em 1.4em;
-  border-radius: 0.6em;
-  background: #2b2a29;
-  color: #fff;
-  font-size: 0.95em;
-  font-weight: 600;
-}
-.formDone {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.8em;
-  margin: 0.8em 0 0;
-  padding: 0.9em 1em;
-  border-radius: 0.7em;
-  background: #f1eee9;
-  font-size: 1.02em;
-  color: #57524c;
-}
-.formDone svg {
-  flex: none;
-  width: 1.3em;
-  height: 1.3em;
-  margin-top: 0.05em;
-}
-.formDone strong {
-  color: #2b2a29;
-  font-weight: 600;
-}
-.agentFilm[data-beat="0"] {
-  --cx: 66%;
-  --cy: 52%;
-}
-.agentFilm[data-beat="1"] {
-  --cx: 30%;
-  --cy: 76%;
-}
-.agentFilm[data-beat="2"] {
-  --cx: 34%;
-  --cy: 68%;
-}
-.agentFilm[data-beat="3"],
-.agentFilm[data-beat="4"] {
-  --cx: 30%;
-  --cy: 7%;
-}
-
-/* Film 03: an ordinary search bar, and the way people really type. */
-.srp {
+  height: 100%;
   padding: 1.3em 1.4em 0;
 }
 .srpBar {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 0.7em;
@@ -1472,9 +1161,15 @@
   font-size: 0.98em;
 }
 .srpCount {
+  flex: none;
   margin: 1em 0.2em 0;
   font-size: 0.9em;
   color: #6f6a64;
+}
+.srpCount b {
+  font-size: 1.25em;
+  font-weight: 600;
+  color: #2b2a29;
 }
 .srpGrid {
   display: grid;
@@ -1515,10 +1210,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.srpBlurb {
+  margin: 0.1em 0.3em 0;
+  font-size: 0.8em;
+  line-height: 1.25;
+  color: #6f6a64;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .srpPrice {
   margin: 0.1em 0.3em 0;
   font-size: 0.92em;
   color: #6f6a64;
+}
+.srpPrice i {
+  font-style: normal;
 }
 /* What is wrong with a result, stamped on it. */
 .srpFlag {
@@ -1535,37 +1242,502 @@
   text-transform: uppercase;
   animation: aPop 0.35s var(--ease) 0.5s both;
 }
-.searchFilm {
-  --cx: 72%;
-  --cy: 22%;
+
+/* Film 01, the Agent's: five numbered problems. Each one opens with its
+   card, slammed over the page for a moment. It is an animation and nothing
+   else, so a still frame never has it. */
+.slam {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5em;
+  padding: 1.5em;
+  background: radial-gradient(120% 90% at 50% 40%, #ff8242, var(--hot) 55%, #f24c14);
+  color: #fff;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  animation: aSlam 1.25s var(--ease) both;
 }
-.searchFilm[data-beat="1"] {
-  --cx: 30%;
-  --cy: 56%;
+.slam span {
+  font-family: var(--mono);
+  font-size: 0.95em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
-.searchFilm[data-beat="2"] {
-  --cx: 68%;
-  --cy: 58%;
+.slam b {
+  font-family: var(--display);
+  font-size: 6.4em;
+  line-height: 0.85;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variation-settings: "wdth" 84;
 }
-.searchFilm[data-beat="3"] {
-  --cx: 30%;
-  --cy: 7%;
+.slam b i {
+  font-style: normal;
+  font-size: 0.42em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  opacity: 0.8;
+}
+.slam strong {
+  max-width: 11em;
+  margin-top: 0.15em;
+  font-family: var(--display);
+  font-size: 2.3em;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* 1 · Too many results: the page scrolls and scrolls. */
+.wall {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.wall .srpGrid {
+  animation: aWall 3.4s linear 0.9s both;
+}
+
+/* 2 · Filters fail: a long panel of them, three ticked, two results. */
+.flt {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  height: 100%;
+}
+.fltSide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: 1.2em 1em 0 1.3em;
+  background: #fff;
+  border-right: 1px solid #e0dbd4;
+}
+.fltSide > b {
+  margin-bottom: 0.2em;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+.fltSide > b span {
+  display: block;
+  font-size: 0.82em;
+  font-weight: 400;
+  color: #c8341b;
+}
+.fltRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+.fltRow i {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 0.25em;
+  box-shadow: inset 0 0 0 1.5px #b7aea3;
+}
+.fltRow u {
+  flex: 1;
+  max-width: 7em;
+  height: 0.6em;
+  border-radius: 99px;
+  background: #e6e1da;
+}
+.fltRow:nth-child(2n) u {
+  max-width: 5em;
+}
+.fltRow[data-on] {
+  font-weight: 600;
+}
+.fltRow[data-on] i {
+  background: #2b2a29
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 80% no-repeat;
+  box-shadow: none;
+  animation: aTick 0.25s var(--ease) both;
+  animation-delay: calc(1.15s + var(--i) * 0.3s);
+}
+.fltMain {
+  min-width: 0;
+  padding: 0.3em 1.1em 0;
+  animation: aWord 0.35s 2.1s both;
+}
+.srpGrid[data-two] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 3 · Choosing is exhausting: the spec sheet nobody explains… */
+.sheetP {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: 1.5em 1.6em 0;
+}
+.sheetP > b {
+  margin-bottom: 0.3em;
+  font-size: 0.86em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6f6a64;
+}
+.spec {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 0;
+  padding: 0.6em 0.8em;
+  border-radius: 0.6em;
+  background: #fff;
+  box-shadow: 0 0 0 1px #e0dbd4;
+  font-size: 1.15em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.spec span {
+  padding: 0.05em 0.3em;
+  border-radius: 0.25em;
+  background: linear-gradient(#ffd9a8, #ffd9a8) 0 0 / 100% 100% no-repeat;
+  animation: aMark 0.35s var(--ease) both;
+  animation-delay: calc(0.25s + var(--i) * 0.3s);
+}
+.spec u {
+  flex: 1;
+  height: 0.55em;
+  border-radius: 99px;
+  background: #ece7e0;
+}
+.spec em {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #c8341b;
+  color: #fff;
+  font-style: normal;
+  font-size: 0.9em;
+  animation: aPop 0.3s var(--ease) both;
+  animation-delay: calc(0.45s + var(--i) * 0.3s);
+}
+/* …the ratings that pull both ways… */
+.rev {
+  display: grid;
+  gap: 1.4em;
+  align-content: start;
+  padding: 1.6em 1.6em 0;
+}
+.revScore {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+}
+.revScore b {
+  margin-right: 0.3em;
+  font-size: 3.6em;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.revScore b::after {
+  content: "★";
+  margin-left: 0.1em;
+  font-size: 0.5em;
+  color: #e3a008;
+}
+.revScore strong {
+  font-size: 1.7em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.revScore span {
+  font-size: 1.05em;
+  color: #6f6a64;
+}
+.revBars {
+  display: grid;
+  gap: 0.65em;
+}
+.revBar {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  font-size: 0.95em;
+  font-variant-numeric: tabular-nums;
+  color: #57524c;
+}
+.revBar u {
+  flex: 1;
+  height: 0.85em;
+  border-radius: 99px;
+  overflow: hidden;
+  background: #e6e1da;
+}
+.revBar u i {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  border-radius: inherit;
+  background: #e3a008;
+  transform-origin: 0 50%;
+  animation: aGrow 0.6s var(--ease) both;
+  animation-delay: calc(0.2s + var(--i) * 0.1s);
+}
+.revBar:last-child u i {
+  background: #c8341b;
+}
+/* …and the fine print. */
+.fine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: 1.5em 1.6em 0;
+}
+.fine > b {
+  margin-bottom: 0.2em;
+  font-size: 0.86em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6f6a64;
+}
+.fine > i {
+  display: block;
+  height: 0.62em;
+  border-radius: 99px;
+  background: #e1dcd5;
+}
+.fine > i:nth-of-type(2n) {
+  width: 78%;
+}
+.fine > i:nth-of-type(3n) {
+  width: 62%;
+}
+.fine p {
+  margin: 0.2em 0;
+  font-size: 1.2em;
+  line-height: 1.45;
+}
+.fine mark {
+  padding: 0.05em 0.25em;
+  border-radius: 0.25em;
+  color: inherit;
+  font-weight: 600;
+  background: linear-gradient(#ffb9a8, #ffb9a8) 0 0 / 100% 100% no-repeat;
+  animation: aMark 0.5s var(--ease) 0.7s both;
+}
+/* Where it ends up: a row of tabs, an empty cart, and the shopper gone. */
+.gone {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.4em;
+  background: #e4ddd3;
+  text-align: center;
+  animation: aWord 0.4s both;
+}
+.goneStats {
+  display: flex;
+  gap: 1em;
+}
+.goneStats span {
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+  min-width: 8.5em;
+  padding: 1.1em 1.2em 1em;
+  border-radius: 1em;
+  background: #f3f0ec;
+  box-shadow: 0 0 0 1px #d3cabf;
+  font-size: 1em;
+  color: #57524c;
+  animation: aPop 0.4s var(--ease) 0.2s both;
+}
+.goneStats span[data-zero] {
+  animation-delay: 0.7s;
+}
+.goneStats b {
+  font-family: var(--display);
+  font-size: 4.2em;
+  line-height: 0.9;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #2b2a29;
+}
+.goneStats span[data-zero] b {
+  color: #c8341b;
+}
+.gone em {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 0.9em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6f6a64;
+  animation: aWord 0.4s 1.2s both;
+}
+
+/* 4 · The store doesn't speak your language: a shelf, all of it in English, and a bot that only does orders. */
+.lang {
+  height: 100%;
+  padding: 0 1.4em;
+  transition:
+    opacity 0.5s,
+    filter 0.5s;
+}
+.langNav {
+  display: flex;
+  gap: 1.4em;
+  margin: 0 -1.4em;
+  padding: 0.85em 1.4em;
+  background: #fff;
+  border-bottom: 1px solid #e0dbd4;
+  font-size: 0.9em;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.lang .srpGrid li {
+  animation: none;
+}
+.bot {
+  position: absolute;
+  z-index: 3;
+  right: 1.1em;
+  top: 3.6em;
+  display: grid;
+  gap: 0.45em;
+  width: 13em;
+  padding: 0.9em 1em 1em;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #d3cabf,
+    0 1.2em 2.4em -0.8em rgba(0, 0, 0, 0.45);
+  animation: aPop 0.4s var(--ease) 0.25s both;
+}
+.bot b {
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6f6a64;
+}
+.bot p {
+  margin: 0;
+  font-size: 1em;
+}
+.bot span {
+  padding: 0.5em 0.8em;
+  border-radius: 0.6em;
+  box-shadow: inset 0 0 0 1px #cfc9c1;
+  font-size: 0.95em;
+  font-weight: 600;
+}
+
+/* 5 · No one to ask: the shelf falls back and one line is left on it. */
+.lang[data-dim] {
+  opacity: 0.16;
+  filter: grayscale(1);
+}
+.askLine {
+  position: absolute;
+  z-index: 3;
+  inset: 0 8% 4.5em;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding-inline: max(0px, (100% - 9.5em) / 2);
+  font-family: var(--display);
+  font-size: 2.7em;
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variation-settings: "wdth" 84;
+  text-align: center;
+  text-wrap: balance;
+  color: #2b2a29;
+  animation: aPop 0.5s var(--ease) 1.3s both;
+}
+
+/* Film 02, Growsearch's, ends in a new tab: the shopper takes the same words to a web search. */
+.away {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.1em;
+  height: 100%;
+  padding: 0 1.6em 5em;
+  background: #fbfaf8;
+  animation: aWord 0.35s both;
+}
+.away > b {
+  font-size: 1.7em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #57524c;
+}
+.away .srpBar {
+  width: min(100%, 26em);
+  border-radius: 99px;
+  box-shadow: 0 0.5em 1.2em -0.7em rgba(0, 0, 0, 0.35);
+}
+.away p {
+  display: flex;
+  gap: 1.2em;
+  margin: 0.4em 0 0;
+}
+.away p i {
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 50%;
+  background: #e9e4dd;
 }
 
 @media (min-width: 700px) {
+  .playerBar {
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+  .playerBar em {
+    display: inline;
+  }
+  .playerSegs {
+    gap: 5px;
+    padding: 12px 16px 14px;
+  }
   .screen {
     aspect-ratio: 16 / 11;
+  }
+  .sub {
+    font-size: 1.22em;
   }
   .srpGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .player[data-beat="1"] .pdp,
-  .player[data-beat="2"] .pdp,
-  .player[data-beat="3"] .pdp {
-    transform: translateY(-14em);
+  .flt {
+    grid-template-columns: 32% 1fr;
   }
-  .pdpTop {
-    grid-template-columns: 34% 1fr;
+  .fltMain {
+    padding-inline: 1.4em;
+  }
+  .bot {
+    top: auto;
+    bottom: 7.2em;
   }
 }
 @media (min-width: 1000px) {
@@ -1574,7 +1746,7 @@
     align-items: center;
     gap: clamp(40px, 5vw, 88px);
   }
-  /* Scene 03 mirrors scene 02: the film on the left, the name on the right. */
+  /* Scene 02 mirrors scene 01: the film on the left, the name on the right. */
   .search .filmCopy {
     order: 2;
   }
@@ -1584,7 +1756,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* 05 · Made by Growmerce                                              */
+/* 04 · Made by Growmerce                                              */
 /* ------------------------------------------------------------------ */
 
 .studio {
@@ -1731,7 +1903,7 @@ a.credit:hover .creditFoot svg {
 }
 
 /* ------------------------------------------------------------------ */
-/* 06 · The last frame                                                 */
+/* 05 · The last frame                                                 */
 /* ------------------------------------------------------------------ */
 
 .end {
@@ -1810,13 +1982,49 @@ a.credit:hover .creditFoot svg {
 @keyframes aSub {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(0.6em);
+    transform: translateY(0.6em);
   }
 }
-@keyframes aForm {
+@keyframes aSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  12%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes aWall {
+  to {
+    transform: translateY(-42%);
+  }
+}
+@keyframes aTick {
+  from {
+    background-color: transparent;
+    background-size: 0;
+    box-shadow: inset 0 0 0 1.5px #b7aea3;
+  }
+}
+@keyframes aMark {
+  from {
+    background-size: 0 100%;
+  }
+}
+@keyframes aGrow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes aTab {
   from {
     opacity: 0;
-    transform: translate(-50%, -46%);
+    transform: translateY(100%);
   }
 }
 @keyframes aFill {
@@ -1912,21 +2120,6 @@ a.credit:hover .creditFoot svg {
     transform: translateX(-50%);
   }
 }
-@keyframes aAsk {
-  0% {
-    opacity: 0;
-    transform: translateY(26px) scale(0.96);
-  }
-  10%,
-  62% {
-    opacity: 1;
-  }
-  80%,
-  100% {
-    opacity: 0;
-    transform: translateY(-40px);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .page *,
@@ -1936,16 +2129,11 @@ a.credit:hover .creditFoot svg {
     transition: none !important;
   }
   .cut > *,
-  .credit,
-  .shelvesIn,
-  .askBubble {
+  .credit {
     opacity: 1;
     transform: none;
   }
   .hero {
     --p: 0;
-  }
-  .formField span {
-    opacity: 1;
   }
 }

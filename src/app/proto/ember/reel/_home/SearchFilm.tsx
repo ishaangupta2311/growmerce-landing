@@ -31,15 +31,22 @@ const WHITE: Hit[] = PRODUCTS.filter((p) => p.colour === "white")
   .slice(0, 4)
   .map((p) => ({ p, flag: "White" }));
 const RESULTS: (Hit[] | null)[] = [null, COFFEE, WHITE];
+/* Where the pointer rests on each beat. */
+const CURSOR = [
+  [72, 22],
+  [30, 56],
+  [68, 58],
+  [70, 40],
+] as const;
 const LABEL = ["", "Results for “coffee gear”", "Results for “white”"];
 
 /**
- * Scene 03: Growsearch, by way of the problem it is for. The film is a
+ * Scene 02: Growsearch, by way of the problem it is for. The film is a
  * shopper typing the way people type, into an ordinary store search.
  *   0  a typo: "No results found"
  *   1  spelled right this time: things over the budget they gave
  *   2  "not white": white things
- *   3  the tab closes
+ *   3  a new tab: the same words go to a web search instead
  * It stops there. The search that gets it is on Growsearch's page.
  */
 export default function SearchFilm() {
@@ -62,11 +69,13 @@ export default function SearchFilm() {
   }, [done, live, n, id]);
 
   const hits = RESULTS[beat] ?? null;
+  /* The last beat is not in the store any more. */
+  const away = beat === 3;
   return (
     <section ref={ref} id="sc-search" className={`${a.search} ${a.pfilm}`} data-em-tone="bone" {...attrs}>
       <div className={`${a.wrap} ${a.filmIn}`}>
         <Shot className={`${a.filmCopy} ${a.cut}`}>
-          <Slate n="03" tag={F.status} live>
+          <Slate n="02" tag={F.status} live>
             The problem
           </Slate>
           <h2 className={a.tool}>
@@ -88,17 +97,33 @@ export default function SearchFilm() {
         </Shot>
 
         <Player
-          className={a.searchFilm}
           title="The problem · Take 1"
-          url="yourstore.com/search"
+          tab={away ? "New tab" : "Your store"}
+          url={away ? "" : "yourstore.com/search"}
+          cursor={CURSOR[beat] ?? CURSOR[0]}
           beats={F.beats}
           beat={beat}
           loop={loop}
           live={attrs["data-live"]}
           sub={done ? F.subs[beat] : ""}
-          alt="A short film. A shopper types “cofee gear under $50” into a store's search and gets no results. They fix the spelling and get things over $50. They try “linen shirt not white” and get white things. They close the tab."
+          alt="A short film. A shopper types “cofee gear under $50” into a store's search and gets no results. They fix the spelling and get things over $50. They try “linen shirt not white” and get white things. They open a new tab and search the web instead."
         >
-          {beat < F.queries.length ? (
+          {away ? (
+            <div className={a.away}>
+              <b>Search the web</b>
+              <div className={a.srpBar}>
+                <SearchIcon />
+                <span>{q.slice(0, n)}</span>
+                {done ? null : <i className={a.srpCaret} />}
+              </div>
+              <p>
+                <i />
+                <i />
+                <i />
+                <i />
+              </p>
+            </div>
+          ) : (
             <div className={a.srp}>
               <div className={a.srpBar}>
                 <SearchIcon />
@@ -131,7 +156,7 @@ export default function SearchFilm() {
                 </>
               ) : null}
             </div>
-          ) : null}
+          )}
         </Player>
       </div>
     </section>

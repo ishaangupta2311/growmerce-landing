@@ -4,7 +4,7 @@ import { InstallPill } from "../../_components/ui";
 import Shot from "./Shot";
 import a from "./home.module.css";
 
-/** Scene 06, the last frame: the sun fills the screen and the assistant waves you in. */
+/** Scene 05, the last frame: the sun fills the screen and the assistant waves you in. */
 export default function Close() {
   return (
     <section id="sc-end" className={a.end} data-em-tone="poster">
@@ -12,7 +12,7 @@ export default function Close() {
       <Shot className={`${a.wrap} ${a.endIn} ${a.cut}`}>
         <p className={`${a.slate} ${a.slateOnHot}`}>
           <i className={a.rec} aria-hidden />
-          <b>06</b>
+          <b>05</b>
           <span>Growmerce · AI for online stores</span>
         </p>
         <h2 className={a.endH}>

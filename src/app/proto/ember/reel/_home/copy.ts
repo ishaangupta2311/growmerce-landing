@@ -19,9 +19,8 @@ export const LINKS = {
 /** The scenes, in running order. `id` is the section's anchor; `name` is the rail's label. */
 export const SCENES = [
   { id: "sc-title", name: "Title" },
-  { id: "sc-nobody", name: "Nobody there" },
-  { id: "sc-agent", name: "They ask" },
-  { id: "sc-search", name: "They type" },
+  { id: "sc-agent", name: "No one to ask" },
+  { id: "sc-search", name: "Search can’t read" },
   { id: "sc-reels", name: "Showreel" },
   { id: "sc-studio", name: "Made by" },
   { id: "sc-end", name: "Cut" },
@@ -33,46 +32,61 @@ export const HERO = {
   line: "Tools that help shoppers find it and buy it. No hiring. No code.",
 } as const;
 
-/** Scene 01, the company-level problem: shoppers who start to ask and trail off, because nobody is there. Kept
-    unfinished on purpose, so the two films that follow get to tell the specific stories. */
-export const UNANSWERED = ["Looking for…", "Do you have…?", "Which one…?"];
-
 /* ------------------------------------------------------------------ */
-/* Scenes 02 and 03, the problem films                                 */
+/* Scenes 01 and 02, the problem films                                 */
 /* ------------------------------------------------------------------ */
 
-/* Each film plays in a store that has neither tool, and stops before any
-   fix. The stores, their search results and the "1–2 business days" note are
-   staged failures, not data; products are the demo catalogue's. */
+/* Each film plays in a staged store that has neither tool, and stops before
+   any fix. Every number in them is that store's own on-screen UI (a result
+   count, a filter count, a rating count, tabs open), never a claim about the
+   world; products are the demo catalogue's. */
+
+/** The Agent's film: the five problems of the studio's problem-statement film (v4), cut to one beat each. */
 export const AGENT_FILM = {
   name: "Growmerce Agent",
   status: "Launching soon",
   cta: "See how Growmerce Agent answers",
-  /** The product on the page (a catalogue id). Its blurb says nothing about rain. */
-  product: "leather-backpack-tan",
-  question: "Is this one waterproof?",
-  /** How long each beat holds, in ms. */
-  beats: [3200, 3200, 3400, 3400, 2800],
-  /** The shopper's words under each beat, as subtitles. */
-  subs: ["“Is this one waterproof?”", "“It doesn’t say.”", "“A contact form?”", "“One to two days?”", "“Never mind.”"],
-  /** The beat a still frame rests on (reduced motion). */
-  still: 3,
+  problems: ["Too many results", "Filters fail", "Choosing is exhausting", "The store doesn’t speak your language", "No one to ask"],
+  /** The staged store's counts. */
+  results: 211,
+  filters: 271,
+  ratings: "127,278",
+  /** The three filters the shopper ticks. */
+  picked: ["4★ & up", "Noise cancelling", "In-ear"],
+  /** Spec-sheet jargon, made up for the staged store (no real brand's terms). */
+  jargon: ["Quad-mic ENC", "Low-latency mode", "Turbo charge", "Dual-EQ profiles", "IPX4"],
+  /** The shopper's words under each beat, as subtitles. The two Hinglish lines are the film's own, with a gloss. */
+  subs: [
+    { text: "“211 kinds of earbuds?”" },
+    { text: "“Two left. One’s a speaker.”" },
+    { text: "“Same look. Same rating.”" },
+    { text: "“Turbo charge? Quad-mic what?”" },
+    { text: "“They can’t even agree.”" },
+    { text: "“Wait. Only on calls?”" },
+    { text: "“I give up.”" },
+    { text: "“Inme se… gym ke liye kaunsa hai?”", gloss: "Which of these is for the gym?" },
+    { text: "“Sab English mein hai… kuch samajh nahi aa raha.”", gloss: "It’s all in English… I can’t follow any of it." },
+    { text: "“Hello? Anyone?”" },
+  ],
+  /** The beat a still frame rests on (reduced motion): the last one. */
+  still: 9,
 } as const;
 
+/** Growsearch's film: a search bar that can't read how people type. It ends with the shopper searching somewhere else. */
 export const SEARCH_FILM = {
   name: "Growsearch",
   status: "Live",
   cta: "See how Growsearch finds it",
-  beats: [4400, 4800, 4800, 2800],
-  /** What the shopper types, beat by beat (the last beat is the closed tab). */
-  queries: ["cofee gear under $50", "coffee gear under $50", "linen shirt not white"],
+  beats: [4400, 4800, 4800, 4200],
+  /** What the shopper types, beat by beat. The last one goes into a new tab's web search. */
+  queries: ["cofee gear under $50", "coffee gear under $50", "linen shirt not white", "coffee gear under $50"],
   budget: 50,
-  subs: ["“Nothing? Really?”", "“I said under $50.”", "“I said not white.”", "“Forget it.”"],
+  subs: ["“Nothing? Really?”", "“I said under $50.”", "“I said not white.”", "“I’ll look somewhere else.”"],
   still: 2,
 } as const;
 
 /* ------------------------------------------------------------------ */
-/* Scene 04, the showreel: four short vertical reels                   */
+/* Scene 03, the showreel: four short vertical reels                   */
 /* ------------------------------------------------------------------ */
 
 export type ReelKey = "ask" | "search" | "owner" | "setup";
@@ -93,8 +107,8 @@ export type ReelMeta = {
   poster: number;
 };
 
-/* The showreel is the rest of the studio's work, the parts scenes 02 and 03
-   did not show: what else the Agent does when asked, what Growsearch does
+/* The showreel is the studio's work, which the two problem films before it
+   held back: what else the Agent does when asked, what Growsearch does
    when the shop does not sell the thing, what the owner keeps, and what it
    takes to set up. */
 export const REELS: ReelMeta[] = [

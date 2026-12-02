@@ -61,7 +61,7 @@ export default function Hero() {
           <Link href={href.contact} className={a.pill}>
             Get early access
           </Link>
-          <a href="#sc-nobody" className={a.cue}>
+          <a href="#sc-agent" className={a.cue}>
             Play the reel <i aria-hidden>↓</i>
           </a>
         </div>

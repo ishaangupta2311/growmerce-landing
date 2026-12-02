@@ -13,7 +13,7 @@ const WIDE = "(min-width: 900px)";
 type Pos = { reel: number; beat: number };
 
 /**
- * Scene 04, the showreel. Four short vertical videos about the rest of the
+ * Scene 03, the showreel. Four short vertical videos about the rest of the
  * studio's work: what else the Agent does when asked, what Growsearch does
  * when the shop doesn't sell the thing, what the owner keeps, and what it
  * takes to set up.
@@ -133,7 +133,7 @@ export default function Reels() {
 
         <h2 id="sc-reels-h" className={r.slate}>
           <i className={r.clap} aria-hidden />
-          <b>04</b>
+          <b>03</b>
           <span>The showreel</span>
           <span aria-hidden>
             · Reel 0{pos.reel + 1} · {meta.name === "Growmerce" ? meta.status : meta.name}

@@ -7,7 +7,7 @@ import Slate from "./Slate";
 import a from "./home.module.css";
 
 /**
- * Scene 05, the cut to who made it. The credits: one studio, and its cast of
+ * Scene 04, the cut to who made it. The credits: one studio, and its cast of
  * two, each a door to its own page. A third chair is left empty.
  */
 export default function Studio() {
@@ -15,7 +15,7 @@ export default function Studio() {
     <section id="sc-studio" className={a.studio} data-em-tone="bone">
       <div className={`${a.wrap} ${a.studioIn}`}>
         <Shot className={`${a.studioCopy} ${a.cut}`}>
-          <Slate n="05">Made by Growmerce</Slate>
+          <Slate n="04">Made by Growmerce</Slate>
           <h2 className={a.h2}>
             We build the <em>staff.</em> You keep the shop.
           </h2>
