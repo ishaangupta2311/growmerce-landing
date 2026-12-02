@@ -34,7 +34,9 @@ export default function Hero() {
   const gate = useRef<HTMLDivElement>(null);
   const live = useOnScreen(gate, "60px");
   const reduced = useReducedMotion();
-  const onScroll = useCallback((p: number) => root.current?.style.setProperty("--p", p.toFixed(4)), []);
+  const sun = useRef<HTMLDivElement>(null);
+  /* Written on the sun, the one thing that reads it: set on the section, it would restyle the whole hero every scroll frame. */
+  const onScroll = useCallback((p: number) => sun.current?.style.setProperty("--p", p.toFixed(4)), []);
   useScrollProgress(root, "leave", onScroll);
 
   /* One hop per passing shop, and a new face with it. */
@@ -47,7 +49,7 @@ export default function Hero() {
 
   return (
     <section ref={root} id="sc-title" className={a.hero} data-em-tone="bone" data-live={live ? "" : undefined}>
-      <div className={a.heroSun} aria-hidden />
+      <div ref={sun} className={a.heroSun} aria-hidden />
       <div className={a.heroCopy}>
         <p className={a.slate}>
           <i className={a.rec} aria-hidden />

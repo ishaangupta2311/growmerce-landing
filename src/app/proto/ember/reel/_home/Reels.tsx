@@ -46,11 +46,13 @@ export default function Reels() {
     return kids && kids.length > 1 ? (kids[1] as HTMLElement).offsetLeft - (kids[0] as HTMLElement).offsetLeft : 1;
   }, [wide]);
 
-  /* The reel in the spotlight follows the scroll position: one read per frame, and a state write only when the reel changes. */
+  /* The reel in the spotlight follows the scroll position: one read per frame, and a state write only when the reel changes.
+     Only while the stage is on screen: a layout read on every scroll frame elsewhere on the page forces the browser to
+     restyle whatever the rest of the page has just changed. */
   useEffect(() => {
     const el = track.current;
     const strip = row.current;
-    if (!el || !strip) return;
+    if (!el || !strip || !onScreen) return;
     let raf = 0;
     const read = () => {
       raf = 0;
@@ -70,7 +72,7 @@ export default function Reels() {
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [wide, step, reduced]);
+  }, [wide, step, reduced, onScreen]);
 
   const goTo = useCallback(
     (i: number) => {

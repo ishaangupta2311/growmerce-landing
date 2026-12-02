@@ -828,11 +828,13 @@
 .filmCopy .slate {
   margin-bottom: 24px;
 }
-/* The tool's name with its icon: the biggest thing in the scene. */
+/* The tool's icon, then its name, then its status, all on the scene's one
+   left edge: the name is the biggest thing in the scene. */
 .tool {
   display: flex;
-  align-items: center;
-  gap: clamp(14px, 1.6vw, 22px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(14px, 1.4vw, 20px);
   font-size: clamp(40px, 5vw, 76px);
 }
 .tool h2 {
@@ -842,6 +844,13 @@
   letter-spacing: -0.03em;
   font-weight: 600;
   font-variation-settings: "wdth" 84;
+}
+/* The name and its status. A column, so the small status tag gets a line
+   of its own size, not one as tall as the name's type. */
+.tool > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 /* The tool's status belongs to its name, so it sits right under it. */
 .tool .tag,
@@ -856,8 +865,8 @@
 }
 .toolIcon {
   flex: none;
-  width: 1.5em;
-  height: 1.5em;
+  width: 1.1em;
+  height: 1.1em;
   border-radius: 24%;
   overflow: hidden;
   box-shadow:
@@ -1886,7 +1895,7 @@
   pointer-events: none;
 }
 .agent:has(.player[data-live="off"]) .peek,
-.agent:has(.player[data-live="off"]) .voice i {
+.agent:has(.player[data-live="off"]) .voice i::before {
   animation-play-state: paused;
 }
 /* The voice line, sitting on the player's top edge. */
@@ -1914,22 +1923,33 @@
   margin-right: 7px;
   color: var(--char);
 }
+/* Each bar's height is a still transform on the bar; the movement is a plain
+   scale on its inside, so the GPU runs it without the page restyling. */
 .voice i {
+  display: block;
   width: 3px;
   height: 22px;
-  border-radius: 2px;
-  background: currentColor;
   opacity: 0.4;
   transform: scaleY(calc(var(--h) * 0.34));
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+}
+.voice i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
   animation: aVoice 1.5s ease-in-out infinite alternate;
   animation-delay: calc(var(--i) * -0.17s);
-  transition: opacity 0.4s;
-  --amp: 0.34;
 }
 .agent:has(.player[data-sound="on"]) .voice i {
   opacity: 1;
+  transform: scaleY(var(--h));
+}
+.agent:has(.player[data-sound="on"]) .voice i::before {
   animation-duration: 0.42s;
-  --amp: 1;
 }
 .callPlayer {
   position: relative;
@@ -2376,10 +2396,10 @@ a.credit:hover .creditFoot svg {
 }
 @keyframes aVoice {
   from {
-    transform: scaleY(calc(var(--h) * var(--amp) * 0.35));
+    transform: scaleY(0.35);
   }
   to {
-    transform: scaleY(calc(var(--h) * var(--amp)));
+    transform: scaleY(1);
   }
 }
 @keyframes aPeek {
