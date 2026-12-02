@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { CheckIcon, SearchIcon } from "../../../_components/icons";
 import { PLUSH, Slate } from "../../_tools/bits";
 import { useScene } from "../../_tools/hooks";
+import Mascot3D from "../../_tools/Mascot3D";
 import { ASSISTANT, CONVERSATIONS, INSTRUCTIONS, LOOKS, NAMES, OFFER, SCENES, TRANSCRIPT } from "./copy";
 import { Pill } from "./widget";
 import t from "../../_tools/tools.module.css";
@@ -131,8 +132,8 @@ export function Yours() {
             </div>
             <div className={a.preview}>
               <span className={a.previewK}>On your store</span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={a.previewPlush} src={`${PLUSH}/p-wave.webp`} alt="" loading="lazy" width={900} height={900} />
+              {/* MASCOT-3D SLOT, filled: the page's one WebGL canvas. It mounts when the scene first plays, waves, and hops each time the settings are saved. */}
+              <Mascot3D className={a.previewPlush} still={`${PLUSH}/p-wave.webp`} alt="" on={attrs["data-on"] !== undefined} greet expression="happy" action={saved ? "hop" : "idle"} actionKey={loop} lookAtPointer />
               <Pill mode="idle" name={beat >= 2 && beat <= 5 ? name : ASSISTANT} style={{ "--pill-bg": LOOKS[look].bg } as CSSProperties} />
             </div>
           </div>

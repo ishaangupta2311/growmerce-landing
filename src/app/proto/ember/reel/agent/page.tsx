@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { serif } from "../../v2/_components/fonts";
 import Rail from "../_tools/Rail";
 import Close from "./_components/Close";
 import { ORDER, SCENES } from "./_components/copy";
@@ -14,12 +15,13 @@ export const metadata: Metadata = {
 
 const RAIL = ORDER.map((k) => ({ id: SCENES[k].id, name: SCENES[k].name, dark: SCENES[k].dark }));
 
-/* Growmerce Agent, the flagship, as a short film in daylight. One shopper's
+/* Growmerce Agent, the flagship, as a short film in daylight. It opens on the
+   one hand-and-phone shot on the site (the counter hero). Then one shopper's
    visit: they tap the assistant, ask out loud, get pointed to two products,
    have them compared and add one to the cart. Then the cut to the owner: reading the conversation, and making it theirs. */
 export default function AgentReel() {
   return (
-    <div className={t.page}>
+    <div className={`${serif.variable} ${t.page}`}>
       <Hero />
       <div className={t.film}>
         <Rail scenes={RAIL} label="The scenes of the visit" />

@@ -1,56 +1,38 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import s from "../ember.module.css";
-import o from "../options/options.module.css";
+import { serif } from "../v2/_components/fonts";
+import AgentScene from "./_home/AgentScene";
+import Close from "./_home/Close";
+import Hero from "./_home/Hero";
+import Nobody from "./_home/Nobody";
+import Rail from "./_home/Rail";
+import Reels from "./_home/Reels";
+import SearchScene from "./_home/SearchScene";
+import Studio from "./_home/Studio";
+import a from "./_home/home.module.css";
 
-export const metadata: Metadata = { title: "Reel Light: pick a home" };
+export const metadata: Metadata = {
+  title: "Growmerce: AI staff for every online store",
+  description:
+    "Growmerce is an AI studio that builds tools for online stores, so shoppers find the right thing and buy it. No hiring, no code. Growmerce Agent talks with your shoppers. Growsearch understands how they type.",
+};
 
-/* Round 4 index (docs/redesign/reel-light-brief.md): three company homes
-   branching from Search Reel, the two tool pages they share, and the 3D
-   mascot on its own. */
-const HOMES = [
-  { href: "/proto/ember/reel/a", tag: "A", name: "The counter", pitch: "One shopper, one store. Online, nobody's there, so Growmerce puts someone at the counter." },
-  { href: "/proto/ember/reel/b", tag: "B", name: "The storyboard", pitch: "Five pinned frames on a sunlit light table. Each one comes to life as it reaches the middle." },
-  { href: "/proto/ember/reel/c", tag: "C", name: "Reels", pitch: "Four short vertical videos in a row. Swipe them on a phone, scroll past them on a laptop." },
-];
-
-const MORE = [
-  { href: "/proto/ember/reel/agent", tag: "Tool", name: "Growmerce Agent", pitch: "The flagship's own page: one shopper's visit, then the owner's side." },
-  { href: "/proto/ember/reel/growsearch", tag: "Tool", name: "Growsearch", pitch: "Search Reel, relit: real searches, what you'll see, the price." },
-  { href: "/proto/ember/reel/mascot", tag: "3D", name: "The mascot", pitch: "The plush toy as a live 3D model. Try its faces and moves." },
-];
-
-function Cards({ items }: { items: typeof HOMES }) {
+/* Reel Light, the home page: a short film in daylight about the company.
+   00 the title card (the studio ident: every shop on the film gets staffed),
+   01 nobody is there, 02 they ask out loud (Growmerce Agent, the flagship),
+   03 they type it wrong and still find it (Growsearch), 04 the showreel
+   (four short reels: the rest of what the studio's work does), 05 who made
+   it, 06 the last frame. */
+export default function ReelHome() {
   return (
-    <ul className={o.list}>
-      {items.map((x) => (
-        <li key={x.href}>
-          <Link href={x.href} className={o.card}>
-            <span className={o.tag}>{x.tag}</span>
-            <span className={o.name}>{x.name}</span>
-            <span className={o.pitch}>{x.pitch}</span>
-            <span className={o.go} aria-hidden>
-              Open →
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export default function ReelIndex() {
-  return (
-    <section className={`${s.bone} ${o.page}`} data-em-tone="bone">
-      <div className={s.wrap}>
-        <p className={s.kicker}>Round 4 · Reel Light</p>
-        <h1 className={o.title}>Pick a home.</h1>
-        <Cards items={HOMES} />
-        <p className={s.kicker} style={{ marginTop: 56 }}>
-          Shared by all three
-        </p>
-        <Cards items={MORE} />
-      </div>
-    </section>
+    <div className={`${serif.variable} ${a.page}`}>
+      <Rail />
+      <Hero />
+      <Nobody />
+      <AgentScene />
+      <SearchScene />
+      <Reels />
+      <Studio />
+      <Close />
+    </div>
   );
 }

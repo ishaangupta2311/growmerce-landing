@@ -3,7 +3,7 @@ import { PRODUCTS, productThumb } from "@/components/proto/catalog";
 import { UNANSWERED } from "./copy";
 import Shot from "./Shot";
 import Slate from "./Slate";
-import a from "../a.module.css";
+import a from "./home.module.css";
 
 /* Three shelves from the demo catalogue, each row a different slice. */
 const ROWS = [PRODUCTS.slice(0, 12), PRODUCTS.slice(12, 24), PRODUCTS.slice(24, 36)];

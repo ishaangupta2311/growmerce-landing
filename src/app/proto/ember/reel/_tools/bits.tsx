@@ -6,7 +6,7 @@ import t from "./tools.module.css";
 
 /** Where the two tool pages and their home live, for now. */
 export const REEL = {
-  home: "/proto/ember/reel/a",
+  home: "/proto/ember/reel",
   agent: "/proto/ember/reel/agent",
   growsearch: "/proto/ember/reel/growsearch",
   earlyAccess: "/proto/ember/about#contact",

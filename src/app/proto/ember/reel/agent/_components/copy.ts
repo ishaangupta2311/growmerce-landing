@@ -30,10 +30,15 @@ export const EARBUDS = pick("earbuds-white");
 export const SHELF: Product[] = [HEADPHONES, pick("speaker-sand"), EARBUDS, pick("leather-backpack-tan"), pick("travel-tumbler-black"), pick("sunglasses-tortoise")];
 
 export const HERO = {
-  line: "It helps them choose the right thing, and buy it.",
+  line: "Growmerce Agent is that someone.",
   cta: "Get early access",
   cue: "One shopper’s visit",
 };
+
+/** What the shopper says to the phone in the title shot (all three are on the Agent's App Store slides). */
+export const HERO_ASKS = ["Do you have this in black?", "Which one is better for running?", "Add it to my cart."];
+/** The glass card beside the phone: what the assistant does with each of those asks, in the same order. */
+export const CAN = ["Answers questions", "Helps them choose", "Adds to cart"];
 
 /** What the shopper says, in order. */
 export const ASKS = {

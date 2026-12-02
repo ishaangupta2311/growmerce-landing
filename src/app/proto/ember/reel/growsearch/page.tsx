@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 const RAIL = [...SEARCHES.map((sc) => ({ id: sc.id, name: sc.slate })), { id: LEDGER.id, name: LEDGER.name, dark: true }, { id: COST.id, name: COST.name }];
 
 /* Growsearch, the live tool: the Search Reel cut down and brought into
-   daylight. A phone that types, four real searches, the cut to what the
-   owner sees, the price, and the install. */
+   daylight. A glass search bar in front of the whole shelf, four real
+   searches, the cut to what the owner sees, the price, and the install. */
 export default function GrowsearchReel() {
   return (
     <div className={t.page}>

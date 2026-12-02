@@ -6,7 +6,7 @@ import GrowmerceMark from "@/components/proto/GrowmerceMark";
 import { useDemoModal } from "./DemoModal";
 import { InstagramIcon, LinkedInIcon } from "./icons";
 import { SOCIALS, TOOLS, href } from "./data";
-import { REEL_TOOLS, isReel, useReelHome } from "./reel";
+import { REEL_TOOLS, isReel, reelHref } from "./reel";
 import s from "../ember.module.css";
 
 const ICONS = { LinkedIn: LinkedInIcon, Instagram: InstagramIcon } as const;
@@ -15,7 +15,7 @@ export default function Footer() {
   const { open } = useDemoModal();
   const pathname = usePathname();
   const reel = isReel(pathname);
-  const reelHome = useReelHome(pathname);
+  const reelHome = reelHref.home;
   const item = (label: string, to: string, external = false) => (
     <li>
       {external ? (

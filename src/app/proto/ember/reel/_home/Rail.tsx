@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { SCENES } from "./copy";
-import a from "../a.module.css";
+import a from "./home.module.css";
 
 /**
  * The reel counter: which scene is playing. A column of numbered ticks at the
- * right edge on a laptop, a strip of six frames at the bottom on a phone. An
+ * right edge on a laptop, a strip of frames at the bottom on a phone. An
  * observer on the scenes sets it; nothing runs on scroll.
  */
 export default function Rail() {

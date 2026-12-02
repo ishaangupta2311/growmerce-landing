@@ -4,16 +4,16 @@ import { useRef, type CSSProperties } from "react";
 import { productThumb } from "@/components/proto/catalog";
 import type { SearchOutcome } from "@/components/proto/search-engine";
 import { useDemoSearch } from "@/components/proto/useDemoSearch";
-import { IMG } from "../../../_components/assets";
-import { useOnScreen } from "../../../_components/hooks";
-import { SearchIcon } from "../../../_components/icons";
-import PhotoPhone from "../../../_components/PhotoPhone";
-import { money, TextLink } from "../../../_components/ui";
-import { notes } from "../../../v3/_components/reel";
+import { IMG } from "../../_components/assets";
+import { useOnScreen } from "../../_components/hooks";
+import { SearchIcon } from "../../_components/icons";
+import PhotoPhone from "../../_components/PhotoPhone";
+import { money, TextLink } from "../../_components/ui";
+import { notes } from "../../v3/_components/reel";
 import { LINKS, SEARCH_QUERIES } from "./copy";
 import Shot from "./Shot";
 import Slate from "./Slate";
-import a from "../a.module.css";
+import a from "./home.module.css";
 
 /**
  * Scene 03: the same shopper, typing this time, and typing it wrong. The

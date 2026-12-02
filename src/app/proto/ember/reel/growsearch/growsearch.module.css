@@ -7,77 +7,363 @@
 /* Opening shot                                                        */
 /* ------------------------------------------------------------------ */
 
-/* The hand runs off the bottom of the frame: a third taller than the shot. */
-.heroShot {
+/* The whole shop on one wall, tipped a little toward the sun, and one glass
+   search bar in front of it. Sizes are plain numbers times --u so the same
+   sums place a tile on the wall and in the front row at any width. */
+.hero {
+  --sun-x: 74%;
+}
+.stage {
+  --u: clamp(0.7px, 100vw / 1440, 1.08px);
+  --cell-n: 104;
+  --card-n: 150;
+  --gap-n: 12;
+  --fgap-n: 40;
+  --cell: calc(var(--cell-n) * var(--u));
+  --card: calc(var(--card-n) * var(--u));
+  --gap: calc(var(--gap-n) * var(--u));
+  --fgap: calc(var(--fgap-n) * var(--u));
+  --k: calc((var(--cell-n) - var(--gap-n)) / var(--card-n));
+  --tilt-x: 6deg;
+  --tilt-y: -13deg;
+  /* Where the front row stands, in wall coordinates: its middle, and its top. */
+  --fx: calc(388 * var(--u));
+  --fy: calc(226 * var(--u));
+  --lift: calc(150 * var(--u));
   position: absolute;
   z-index: 1;
-  top: 5%;
-  right: -3vw;
-  height: 132%;
-  display: flex;
-  animation: gsHand 1.5s var(--ease) 0.1s both;
+  top: var(--nav-h);
+  bottom: 0;
+  left: 47%;
+  right: 0;
+  animation: gsStage 1.5s var(--ease) 0.1s both;
 }
-.hand {
-  flex: none;
-  height: 100%;
-}
-/* What the search understood, on glass, in the light beside the phone. */
-.heard {
+.wallBox {
   position: absolute;
-  left: 69%;
-  top: 15%;
-  width: 224px;
-  padding: 16px 18px 18px;
-  border-radius: 22px;
-  background: rgba(255, 253, 250, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  inset: 0;
+  perspective: 1500px;
+  perspective-origin: 40% 45%;
+  pointer-events: none;
+}
+.wall {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(8 * var(--cell));
+  height: calc(6 * var(--cell));
+  margin: calc(-3 * var(--cell) + 6 * var(--u)) 0 0 calc(-4 * var(--cell) + 26 * var(--u));
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+}
+.tile {
+  --x: calc(var(--c) * var(--cell) + var(--gap) / 2 - var(--card) * (1 - var(--k)) / 2);
+  --y: calc(var(--r) * var(--cell) + var(--gap) / 2 - var(--card) * (1 - var(--k)) / 2);
+  --z: 0px;
+  --s: var(--k);
+  --rx: 0deg;
+  --ry: 0deg;
+  --o: 1;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--card);
+  height: var(--card);
+  transform: translate3d(var(--x), var(--y), var(--z)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));
+  transform-style: preserve-3d;
+  opacity: calc(var(--o) * var(--fade, 1));
+  transition:
+    transform 0.95s var(--ease) var(--d, 0ms),
+    opacity 0.6s ease var(--d, 0ms);
+}
+/* The wall thins out toward the headline. */
+.tile[data-c="0"] {
+  --fade: 0.3;
+}
+.tile[data-c="1"] {
+  --fade: 0.62;
+}
+.tile[data-s="dim"] {
+  --z: calc(-90 * var(--u));
+  --s: calc(var(--k) * 0.9);
+  --o: 0.5;
+  --d: calc(var(--c) * 14ms);
+}
+.tile[data-s="lit"] {
+  --z: calc(40 * var(--u));
+  --s: calc(var(--k) * 1.1);
+  --fade: 1;
+}
+.tile[data-s="front"] {
+  --x: calc(var(--fx) + (var(--j) - (var(--n) - 1) / 2) * (var(--card) + var(--fgap)) - var(--card) / 2);
+  --y: var(--fy);
+  --z: var(--lift);
+  --s: 1;
+  --rx: calc(var(--tilt-x) * -1);
+  --ry: calc(var(--tilt-y) * -1);
+  --fade: 1;
+  --d: calc(var(--j) * 80ms);
+}
+.tileIn {
+  position: absolute;
+  inset: 0;
+}
+/* The white card and its glow, only there once a tile has stepped forward. */
+.tileBack {
+  position: absolute;
+  inset: -7px -7px -58px -7px;
+  border-radius: 24px;
+  background: var(--card-bg, #fffdfa);
   box-shadow:
     inset 0 1px 0 #fff,
-    0 30px 50px -28px rgba(122, 21, 18, 0.5);
-  backdrop-filter: blur(16px) saturate(140%);
+    0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 34px 54px -26px rgba(122, 21, 18, 0.6),
+    0 0 70px 6px rgba(255, 150, 70, 0.42);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.tilePic {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: var(--tile);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+    0 14px 22px -14px rgba(122, 21, 18, 0.36);
+}
+.tilePic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 9%;
+  object-fit: contain;
+}
+.tileCap {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: calc(100% + 9px);
+  display: grid;
+  gap: 3px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.tileCap b {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--tx);
 }
-.heardK {
+.tileCap i {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.2;
+  color: var(--deep);
+}
+.tile[data-s="front"] .tileBack {
+  opacity: 1;
+  transition-delay: calc(var(--j) * 80ms + 0.2s);
+}
+.tile[data-s="front"] .tileCap {
+  opacity: 1;
+  transition: opacity 0.5s ease calc(var(--j) * 80ms + 0.45s);
+}
+.tile[data-s="front"] .tilePic {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+.tile[data-s="lit"] .tilePic {
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 0 0 3px rgba(255, 122, 51, 0.7),
+    0 0 40px 4px rgba(255, 150, 70, 0.5);
+}
+
+/* The bar and what it understood, flat to the camera in front of the wall. */
+.rig {
+  position: absolute;
+  z-index: 2;
+  left: calc(52 * var(--u));
+  top: calc(84 * var(--u));
+  width: min(calc(610 * var(--u)), calc(100% - 52 * var(--u) - var(--gutter)));
+}
+.glass {
   display: flex;
   align-items: center;
+  gap: 16px;
+  height: clamp(64px, calc(86 * var(--u)), 92px);
+  padding: 0 14px 0 28px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 248, 240, 0.46));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -22px 30px -22px rgba(255, 150, 80, 0.4),
+    0 0 0 9px rgba(255, 255, 255, 0.2),
+    0 44px 70px -34px rgba(122, 21, 18, 0.62),
+    0 12px 26px -16px rgba(42, 11, 18, 0.25);
+  backdrop-filter: blur(18px) saturate(160%);
+  color: var(--tx);
+  cursor: text;
+}
+.glassIcon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--deep);
+}
+.glassQ,
+.glassInput {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(19px, calc(27 * var(--u)), 29px);
+  font-weight: 500;
+  font-variation-settings: "wdth" 92;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--tx);
+}
+.glassQ {
+  overflow: hidden;
+  padding-block: 6px;
+}
+.glassInput {
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  caret-color: var(--vermilion);
+}
+.glassInput:focus-visible {
+  outline: 0;
+}
+.glass[data-mine]:focus-within {
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -22px 30px -22px rgba(255, 150, 80, 0.4),
+    0 0 0 3px rgba(232, 67, 31, 0.55),
+    0 44px 70px -34px rgba(122, 21, 18, 0.62),
+    0 12px 26px -16px rgba(42, 11, 18, 0.25);
+}
+.glassInput::placeholder {
+  color: var(--tx-3);
+}
+.glassCaret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--vermilion);
+  animation: gsCaret 1.05s steps(1) infinite;
+}
+/* How it read the sentence, marked the way an editor marks a proof. */
+.mark[data-kind="fix"] {
+  text-decoration: underline wavy var(--vermilion) 2px;
+  text-underline-offset: 5px;
+}
+.mark[data-kind="intent"],
+.mark[data-kind="unstocked"] {
+  text-decoration: underline var(--ember) 2.5px;
+  text-underline-offset: 5px;
+}
+.mark[data-kind="exclude"] {
+  text-decoration: line-through var(--vermilion) 2.5px;
+}
+.mark[data-kind="price"] {
+  border-radius: 0.5em;
+  margin-left: 0.12em;
+  outline: 2px solid var(--vermilion);
+  outline-offset: 3px;
+}
+.glassGo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, calc(58 * var(--u)), 62px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tx);
+  color: var(--bone);
+  cursor: pointer;
+  box-shadow: 0 14px 22px -12px rgba(42, 11, 18, 0.7);
+  transition: background-color 0.3s;
+}
+.glassGo:hover {
+  background: var(--deep);
+}
+.glassGo svg {
+  width: 18px;
+  height: 18px;
+}
+.reads {
+  min-height: 34px;
+  margin: 18px 0 0 12px;
+}
+.readList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.readList li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 12px 20px -14px rgba(122, 21, 18, 0.5);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  color: var(--tx);
+  animation: gsRise 0.5s var(--ease) both;
+}
+.readList b {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--deep);
+}
+.readList .readN {
+  background: var(--tx);
+  border-color: var(--tx);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--bone);
+}
+.readWait {
+  display: inline-flex;
+  align-items: center;
   gap: 9px;
-  margin: 0 0 12px;
+  margin: 0;
+  padding: 10px 14px 10px 12px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 12px 20px -14px rgba(122, 21, 18, 0.5);
+  line-height: 1;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--tx-2);
-}
-.heardList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-  min-height: 92px;
-  align-content: start;
-}
-.heardList li {
-  font-size: 14.5px;
-  line-height: 1.25;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  animation: gsRise 0.5s var(--ease) both;
-}
-.heardList b {
-  display: block;
-  margin-bottom: 2px;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--deep);
-}
-.heardWait {
-  margin: 0;
-  min-height: 92px;
-  font-size: 14.5px;
-  color: var(--tx-3);
 }
 
 /* ------------------------------------------------------------------ */
@@ -846,27 +1132,86 @@
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 899px) {
-  /* The same photograph, sized so the phone alone nearly fills the width
-     and the wrist leaves by the bottom edge. */
-  .heroShot {
-    --hw: min(206vw, 880px);
+  /* The shelf drops under the words and faces the camera square on. */
+  .stage {
+    --u: min(100vw / 390, 1.6px);
+    --cell-n: 52;
+    --card-n: 98;
+    --gap-n: 7;
+    --fgap-n: 20;
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    --fx: calc(4 * var(--cell));
+    --fy: calc(118 * var(--u));
+    --lift: calc(60 * var(--u));
     position: relative;
     inset: auto;
-    height: calc(var(--hw) * 0.68);
-    margin: 18px calc(var(--gutter) * -1) 0;
-    display: block;
+    height: calc(404 * var(--u));
+    margin-top: 30px;
     overflow: hidden;
   }
-  .hand {
-    position: absolute !important;
-    width: var(--hw);
-    height: auto;
-    left: 50%;
-    top: calc(var(--hw) * -0.105);
-    margin-left: calc(var(--hw) * -0.508);
+  .wall {
+    top: calc(26 * var(--u));
+    margin: 0 0 0 calc(-4 * var(--cell));
   }
-  .heard {
+  .tile[data-c="0"],
+  .tile[data-c="1"] {
+    --fade: 1;
+  }
+  .tileBack {
+    inset: -5px -5px -50px -5px;
+    border-radius: 18px;
+  }
+  .tilePic {
+    border-radius: 14px;
+  }
+  .tileCap {
+    top: calc(100% + 7px);
+    left: 2px;
+    right: 2px;
+  }
+  .tileCap b {
+    font-size: 12px;
+  }
+  .tileCap i {
+    font-size: 11px;
+  }
+  .rig {
+    left: var(--gutter);
+    right: var(--gutter);
+    top: 0;
+    width: auto;
+  }
+  .glass {
+    height: 60px;
+    gap: 10px;
+    padding: 0 8px 0 18px;
+  }
+  .glassIcon {
+    width: 20px;
+    height: 20px;
+  }
+  .glassQ,
+  .glassInput {
+    font-size: 17px;
+    font-variation-settings: "wdth" 86;
+  }
+  .reads {
+    margin: 12px 0 0 4px;
+  }
+  .readList {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .readList li {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .readList li:nth-child(n + 3) {
     display: none;
+  }
+  .readList b {
+    font-size: 10px;
   }
   .bar {
     display: grid;
@@ -986,12 +1331,18 @@
   }
 }
 
-/* A narrow desk: the hand steps further out of frame so the words keep their room. */
+/* A narrow desk: the words give the shelf its room. */
 @media (min-width: 900px) and (max-width: 1180px) {
-  .heroShot {
-    right: -12vw;
+  .hero .heroCopy {
+    max-width: 41vw;
   }
-  .heard {
+  .stage {
+    --fgap-n: 50;
+  }
+  .readList {
+    flex-wrap: nowrap;
+  }
+  .readList li:nth-child(n + 3) {
     display: none;
   }
 }
@@ -1000,10 +1351,15 @@
 /* Motion                                                              */
 /* ------------------------------------------------------------------ */
 
-@keyframes gsHand {
+@keyframes gsStage {
   from {
     opacity: 0;
-    transform: translateY(60px);
+    transform: translateY(40px);
+  }
+}
+@keyframes gsCaret {
+  50% {
+    opacity: 0;
   }
 }
 @keyframes gsRise {
@@ -1024,10 +1380,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroShot,
-  .heardList li,
+  .stage,
+  .readList li,
+  .glassCaret,
   .caret {
     animation: none;
+  }
+  .tile,
+  .tileBack,
+  .tile .tileCap {
+    transition: none;
   }
   .sceneHead[data-on] .ch,
   .ch {

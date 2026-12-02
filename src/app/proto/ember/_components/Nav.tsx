@@ -8,7 +8,7 @@ import { SHOPIFY_APP_LISTING } from "@/components/proto/actions";
 import { useModal } from "@/components/proto/useModal";
 import { ChevronIcon, CloseIcon } from "./icons";
 import { NAV_ITEMS, TOOLS, href } from "./data";
-import { REEL_TOOLS, isReel, rememberReelHome, reelHref, useReelHome } from "./reel";
+import { REEL_TOOLS, isReel, reelHref } from "./reel";
 import s from "../ember.module.css";
 
 type Tone = "poster" | "bone" | "ink";
@@ -26,8 +26,7 @@ export default function Nav() {
   const [sheet, setSheet] = useState(false);
   const closeSheet = useCallback(() => setSheet(false), []);
   const reel = isReel(pathname);
-  const reelHome = useReelHome(pathname);
-  useEffect(() => rememberReelHome(pathname), [pathname]);
+  const reelHome = reelHref.home;
 
   // Close the sheet on navigation.
   const [lastPath, setLastPath] = useState(pathname);

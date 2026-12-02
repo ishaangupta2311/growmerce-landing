@@ -1,4 +1,4 @@
-/* Reel Light, home A: "Every shop needs someone at the counter."
+/* Reel Light, the home page: "AI staff for every online store."
    Search Reel's film language (slates, scene numbers, a rec dot, a rail) in
    Clear story's daylight: bone and sand, plum ink, ember orange. Scoped to
    this page; colours, fonts and easing are the Ember tokens on the layout's
@@ -359,34 +359,63 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* 00 · Title card                                                     */
+/* 00 · Title card: the studio ident                                   */
 /* ------------------------------------------------------------------ */
 
+/* A strip of film crosses the frame; each frame of it is an online shop.
+   It arrives from the right dark, passes the plush at --gx, and leaves lit.
+   Everything on the film is sized in em: 1em is a 25th of a frame's width. */
 .hero {
   --p: 0;
+  --fw: 190px; /* one frame of film */
+  --fgap: 12px;
+  --sp: 15px; /* the sprocket margin above and below the frames */
+  --sun: min(118vw, 600px);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(180deg, #fffaf4 0%, var(--bone) 45%, var(--sand) 100%);
+  display: flex;
+  flex-direction: column;
+  min-height: max(100svh, 700px);
+  background: linear-gradient(180deg, #fffaf4 0%, var(--bone) 42%, var(--sand) 100%);
 }
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 5;
   pointer-events: none;
   background-image: var(--grain-img);
   background-size: 220px 220px;
   opacity: 0.6;
 }
-.heroIn {
-  width: min(100% - 2 * var(--gutter), 1312px);
-  margin-inline: auto;
-  padding-top: calc(var(--nav-h) + 28px);
+/* The low sun the plush stands in front of: the studio's logo disc. */
+.heroSun {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 0;
+  width: var(--sun);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate3d(-50%, calc(34% - var(--p) * 70px), 0);
+  background: radial-gradient(circle at 50% 28%, #ffd09a 0%, #fbb36f 34%, #f79a50 66%, #f58a3c 100%);
+  box-shadow:
+    0 0 0 calc(var(--sun) * 0.05) rgba(250, 170, 100, 0.2),
+    0 0 0 calc(var(--sun) * 0.12) rgba(250, 170, 100, 0.1),
+    0 0 calc(var(--sun) * 0.3) calc(var(--sun) * 0.08) rgba(255, 160, 80, 0.28);
+  animation: aSun 1.6s var(--ease) both;
 }
 .heroCopy {
   position: relative;
-  z-index: 2;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100% - 2 * var(--gutter), 1100px);
+  margin-inline: auto;
+  padding-top: calc(var(--nav-h) + 14px);
+  text-align: center;
 }
 .heroCopy > * {
   animation: aRise 1s var(--ease) both;
@@ -400,47 +429,304 @@
 .heroCopy > :nth-child(4) {
   animation-delay: 0.24s;
 }
-.heroCopy .h1 {
-  margin-top: 24px;
-  max-width: 9.5em;
+.heroCopy .slate {
+  flex-wrap: nowrap;
+  justify-content: center;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
 }
-/* The hand, the sun behind it and the glass around it. On a phone it sits
-   under the words and runs off the bottom of the frame. */
-.heroShot {
+.heroCopy .h1 {
+  margin-top: 18px;
+  max-width: 10.5em;
+  font-size: clamp(42px, min(6.6vw, 10.4svh), 104px);
+}
+.heroCopy .lede {
+  margin-top: 18px;
+  max-width: 34ch;
+}
+.heroCopy .ctas {
+  justify-content: center;
+  margin-top: 24px;
+}
+
+/* The film gate: everything under the words. */
+.gate {
   position: relative;
   z-index: 1;
-  width: 184%;
-  margin: 0 0 -42% -44%;
-  animation: aHand 1.5s var(--ease) 0.1s both;
+  flex: 1;
+  min-height: clamp(300px, 44svh, 480px);
+  margin-top: 10px;
 }
-.hand {
-  width: 100%;
-  transform: translate3d(0, calc(var(--p) * 40px), 0);
-}
-.sun {
+.film {
   position: absolute;
-  left: 51%;
-  top: 36%;
-  width: 74%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 38%, #fff1dc 0%, #ffd29c 34%, #ffab63 72%, #ff8f47 100%);
+  left: -8%;
+  right: -8%;
+  top: 35%;
+  height: calc(var(--fw) * 0.66 + 2 * var(--sp));
+  font-size: calc(var(--fw) / 25);
+  transform: translateY(-50%) rotate(-2.5deg);
+  animation: aFilm 1.5s var(--ease) 0.1s both;
+}
+.filmDark,
+.filmLit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.filmDark {
+  background: linear-gradient(180deg, #34101a, var(--plum));
+  box-shadow: 0 30px 50px -30px rgba(42, 11, 18, 0.55);
+}
+/* The gate itself: a line of light where the film is lit. On a laptop the
+   plush stands in front of it; on a phone it shows above its head. */
+.filmGate {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -7px;
+  bottom: -7px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #fff;
   box-shadow:
-    0 0 120px 30px rgba(255, 171, 99, 0.45),
-    0 0 0 28px rgba(255, 183, 107, 0.12),
-    0 0 0 72px rgba(255, 183, 107, 0.07);
-  transform: translate3d(-50%, calc(-50% - var(--p) * 110px), 0) scale(calc(1 + var(--p) * 0.12));
+    0 0 14px 4px rgba(255, 226, 180, 0.95),
+    0 0 44px 14px rgba(255, 170, 90, 0.6);
 }
-.finder {
+/* The same film, lit: only the half that has passed the plush is shown. */
+.filmLit {
+  clip-path: inset(0 50% 0 0);
+  background:
+    radial-gradient(60% 160% at 100% 50%, rgba(255, 214, 160, 0.55), transparent 70%),
+    linear-gradient(180deg, #ff6a2c, var(--hot));
+}
+.strip {
+  position: relative;
+  flex: none;
+  display: flex;
+  gap: var(--fgap);
+  margin: 0;
+  padding: 0 calc(var(--fgap) / 2);
+  list-style: none;
+  animation: aDrift 76s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+.hero[data-live] .strip {
+  animation-play-state: running;
+}
+/* Sprocket holes, ten to a frame, so the loop has no seam. */
+.strip::before,
+.strip::after {
+  content: "";
   position: absolute;
-  inset: 8% 25.5% 31% 27.5%;
+  left: 0;
+  right: 0;
+  height: calc(var(--sp) * 0.46);
+  --hole: calc((var(--fw) + var(--fgap)) / 10);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(var(--hole) * 0.28), rgba(251, 245, 238, 0.82) calc(var(--hole) * 0.28) calc(var(--hole) * 0.72), transparent calc(var(--hole) * 0.72) var(--hole));
+  border-radius: 2px;
+}
+.strip::before {
+  top: calc(var(--sp) * -0.73);
+}
+.strip::after {
+  bottom: calc(var(--sp) * -0.73);
+}
+.strip:not([data-lit])::before,
+.strip:not([data-lit])::after {
+  opacity: 0.3;
+}
+
+/* One frame: a shop's front page under its awning. */
+.shop {
+  position: relative;
+  flex: none;
+  width: var(--fw);
+  height: calc(var(--fw) * 0.66);
+  border-radius: 1.3em;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  color: rgba(251, 245, 238, 0.6);
+}
+.awning {
+  display: block;
+  position: relative;
+  height: 1.5em;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0 1.6em, rgba(255, 255, 255, 0.09) 1.6em 3.2em);
+}
+.shopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 1.5em 1.3em 0;
+}
+.shopBar b {
+  font-size: 1.3em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.shopSearch {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 7.6em;
+  height: 2.1em;
+  padding: 0 0.7em;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.shopSearch svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+.shopSearch i {
+  width: 3.2em;
+  height: 0.3em;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.4;
+}
+.shopShelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7em;
+  padding: 0.9em 1.3em 0;
+}
+.shopShelf img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 0.86;
+  padding: 7%;
+  border-radius: 0.8em;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.07);
+  filter: grayscale(1) brightness(0.85);
+  opacity: 0.5;
+}
+.shopSign {
+  position: absolute;
+  left: 1.4em;
+  bottom: 0.95em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--mono);
+  font-size: 0.9em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.shopSign::before {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* The same frame once it has passed the plush: lights on, somebody in. */
+.strip[data-lit] .shop {
+  background: linear-gradient(180deg, #fffdf9, #fdf1e3);
+  color: var(--plum);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 1.2em 2em -1em rgba(110, 20, 0, 0.7),
+    0 0 2.6em rgba(255, 226, 180, 0.6);
+}
+.strip[data-lit] .awning {
+  background: repeating-linear-gradient(90deg, var(--hot) 0 1.6em, #fff 1.6em 3.2em);
+}
+/* The awning's scalloped edge. */
+.strip[data-lit] .awning::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.8em;
+  background:
+    radial-gradient(circle at 50% 0, var(--hot) 0 0.78em, transparent 0.82em) -0.8em 0 / 3.2em 100%,
+    radial-gradient(circle at 50% 0, #fff 0 0.78em, transparent 0.82em) 0.8em 0 / 3.2em 100%;
+  filter: drop-shadow(0 1px 1px rgba(42, 11, 18, 0.16));
+}
+.strip[data-lit] .shopSearch {
+  background: #fff;
+  box-shadow: 0 0 0 1.5px var(--hot);
+  color: var(--vermilion);
+}
+.strip[data-lit] .shopShelf img {
+  background: #f8efe4;
+  filter: none;
+  opacity: 1;
+}
+.strip[data-lit] .shopSign {
+  color: #125a32;
+}
+.strip[data-lit] .shopSign::before {
+  background: #16a34a;
+  opacity: 1;
+}
+/* Somebody at the counter: the assistant's launcher, bottom right as on a real store. */
+.shopStaff {
+  position: absolute;
+  right: 0.9em;
+  bottom: 0.7em;
+  width: 3.9em;
+  height: 3.9em;
+  border-radius: 50%;
+  background: var(--hot);
+  box-shadow:
+    0 0 0 0.26em #fff,
+    0 0.7em 1.2em -0.3em rgba(110, 20, 0, 0.6);
+}
+.shopStaff img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  transform: scale(1.18) translateY(5%);
+  clip-path: circle(42% at 50% 46%);
+}
+.shopStaff::after {
+  content: "";
+  position: absolute;
+  right: -0.1em;
+  bottom: -0.1em;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 0.2em #fff;
+}
+
+/* The studio's character, live, in front of the film. */
+.star {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 1%;
+  height: min(62%, 470px);
+  transform: translateX(-50%);
+  animation: aStar 1.2s var(--ease) 0.25s both;
+}
+.gate .finder {
+  position: absolute;
+  z-index: 3;
+  inset: 4px var(--gutter) 16px;
   pointer-events: none;
 }
 .finder i {
   position: absolute;
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid rgba(42, 11, 18, 0.5);
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid rgba(42, 11, 18, 0.42);
 }
 .finder i:nth-child(1) {
   left: 0;
@@ -455,172 +741,63 @@
   border-bottom: 0;
 }
 .finder i:nth-child(3) {
-  right: 0;
-  bottom: 0;
-  border-left: 0;
-  border-top: 0;
-}
-.finder i:nth-child(4) {
   left: 0;
   bottom: 0;
   border-right: 0;
   border-top: 0;
 }
-.timecode {
+.finder i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+.timecode,
+.take {
   position: absolute;
-  left: 30.5%;
-  top: 9.5%;
+  z-index: 3;
+  top: 18px;
   display: flex;
   align-items: center;
   gap: 9px;
   margin: 0;
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  color: var(--plum);
+  color: var(--ink-70);
 }
-.cast {
-  position: absolute;
-  left: 51%;
-  top: 67.5%;
-  width: 216px;
-  margin: 0 0 0 -108px;
-  padding: 8px;
-  list-style: none;
-  display: grid;
-  gap: 2px;
-  border-radius: 22px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-edge);
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 30px 50px -28px rgba(122, 21, 18, 0.45);
-  backdrop-filter: blur(16px) saturate(150%);
-  transform: translate3d(0, calc(var(--p) * -60px), 0);
+.timecode {
+  left: calc(var(--gutter) + 16px);
 }
-.castRow {
-  display: grid;
-  grid-template-columns: 34px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 8px;
-  border-radius: 15px;
-  color: var(--plum);
-  transition: background-color 0.3s;
-}
-.castRow:hover {
-  background: rgba(255, 255, 255, 0.7);
-}
-.castFace,
-.castIcon {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  overflow: hidden;
-  background: var(--hot);
-}
-.castIcon {
-  background: var(--tile);
-}
-.castFace img {
-  width: 100%;
-  height: 100%;
-  transform: scale(1.25);
-}
-.castIcon img {
-  width: 100%;
-  height: 100%;
-}
-.castName {
-  font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-}
-.cast .tag,
-.cast .tagLive {
-  font-size: 9.5px;
-  padding: 2px 7px;
+.take {
+  right: calc(var(--gutter) + 16px);
+  display: none;
 }
 
-/* The phone's screen: the assistant, on a call. 270 logical px wide. */
-.call {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  background: var(--hot);
-  font-family: var(--ui);
+@media (min-width: 700px) {
+  .hero {
+    --fw: clamp(210px, 17.6vw, 268px);
+    --fgap: 16px;
+    --sp: 21px;
+    --sun: min(96vw, 92svh, 860px);
+  }
+  .heroCopy .slate {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+  }
+  .film {
+    top: 57%;
+  }
+  .star {
+    height: min(100%, 470px);
+  }
+  .take {
+    display: flex;
+  }
 }
-.callFace {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 100%;
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-.callFace[data-show] {
-  opacity: 1;
-}
-.callPill {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 34px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 12px 7px 7px;
-  border-radius: 999px;
-  background: #1b1814;
-  color: #f5f0e8;
-  box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.6);
-}
-.callMic {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--hot);
-  color: #fff;
-}
-.callWho {
-  flex: 1;
-  display: grid;
-  line-height: 1.2;
-}
-.callWho b {
-  font-size: 12.5px;
-  font-weight: 600;
-}
-.callWho span {
-  font-size: 10.5px;
-  color: #b9ae9e;
-}
-.callAsk {
-  position: absolute;
-  left: 18px;
-  right: 14px;
-  top: 108px;
-  margin: 0;
-  font-size: 25px;
-  line-height: 1.08;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  color: #fff;
-}
-.callAsk span:not(.sr) {
-  display: inline-block;
-  margin-right: 0.22em;
-  opacity: 0;
-  animation: aWord 0.35s var(--ease) forwards;
-  animation-delay: calc(0.25s + var(--i) * 0.16s);
-}
+
 
 /* The voice waveform. */
 .wave {
@@ -660,43 +837,6 @@
   animation-delay: -0.8s !important;
 }
 
-@media (min-width: 1000px) {
-  .hero {
-    min-height: max(100svh, 720px);
-    display: flex;
-  }
-  .heroIn {
-    display: flex;
-    align-items: center;
-    padding-top: var(--nav-h);
-  }
-  .heroCopy {
-    max-width: 640px;
-    padding-block: 40px 90px;
-  }
-  .heroShot {
-    position: absolute;
-    top: 5%;
-    right: -3vw;
-    width: auto;
-    height: 130%;
-    aspect-ratio: 1122 / 1402;
-    margin: 0;
-  }
-  .cast {
-    left: 65.5%;
-    top: 29%;
-    width: 214px;
-    margin-left: 0;
-  }
-  .timecode {
-    left: 66%;
-    top: 13%;
-  }
-  .finder {
-    inset: 6% 10% 40% 24%;
-  }
-}
 
 /* ------------------------------------------------------------------ */
 /* 01 · The empty shop                                                 */
@@ -1687,14 +1827,22 @@ a.credit:hover .creditFoot svg {
     transform: none;
   }
 }
-@keyframes aHand {
+@keyframes aSun {
   from {
     opacity: 0;
-    transform: translateY(8%);
+    transform: translate3d(-50%, 52%, 0);
   }
-  to {
-    opacity: 1;
-    transform: none;
+}
+@keyframes aFilm {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) rotate(-2.5deg) translateX(7%);
+  }
+}
+@keyframes aStar {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12%);
   }
 }
 @keyframes aPop {
@@ -1793,14 +1941,11 @@ a.credit:hover .creditFoot svg {
   .cut > *,
   .credit,
   .shelvesIn,
-  .askBubble,
-  .callAsk span:not(.sr) {
+  .askBubble {
     opacity: 1;
     transform: none;
   }
-  .hand,
-  .sun,
-  .cast {
+  .hero {
     --p: 0;
   }
   .set,

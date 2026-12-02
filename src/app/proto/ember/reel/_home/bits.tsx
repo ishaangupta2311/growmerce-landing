@@ -1,4 +1,4 @@
-import a from "../a.module.css";
+import a from "./home.module.css";
 
 export function MicIcon() {
   return (

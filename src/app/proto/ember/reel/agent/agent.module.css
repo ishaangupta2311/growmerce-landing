@@ -604,72 +604,422 @@
 /* Opening shot                                                        */
 /* ------------------------------------------------------------------ */
 
-.heroShot {
-  position: absolute;
-  z-index: 1;
-  top: calc(var(--nav-h) + 8px);
-  bottom: 76px;
-  right: max(var(--gutter), calc((100% - 1312px) / 2));
-  width: min(47vw, 640px);
-  display: grid;
-  place-items: center;
-  animation: agArrive 1.4s var(--ease) 0.1s both;
-}
-.heroStage {
+/* The title card: the counter hero. A hand holds a phone up against a low
+   sun. On a phone-sized screen the shot sits under the words and runs off
+   the bottom of the frame. --p is how far the hero has scrolled away. */
+.hero {
+  --p: 0;
+  --hot: #fd571e;
   position: relative;
-  width: min(100%, 78vh, 620px);
-  aspect-ratio: 1;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffaf4 0%, var(--bone) 45%, var(--sand) 100%);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: var(--grain-img);
+  background-size: 220px 220px;
+  opacity: 0.6;
+}
+.heroIn {
+  width: min(100% - 2 * var(--gutter), 1312px);
+  margin-inline: auto;
+  padding-top: calc(var(--nav-h) + 28px);
+}
+.heroCopy {
+  position: relative;
+  z-index: 4;
+}
+.heroCopy > * {
+  animation: agRise 1s var(--ease) both;
+}
+.heroCopy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.heroCopy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.heroCopy > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.heroCopy > :nth-child(5) {
+  animation-delay: 0.32s;
+}
+/* Narrow on Archivo's width axis, like a title card; the one accent word is the italic serif, in orange. */
+.heroH1 {
+  margin: 24px 0 0;
+  max-width: 9.5em;
+  font-size: clamp(46px, 6.2vw, 98px);
+  font-weight: 600;
+  line-height: 0.93;
+  letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 84;
+  text-wrap: balance;
+  color: var(--tx);
+}
+.heroH1 em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+  color: var(--vermilion);
+}
+.heroLede {
+  margin: 22px 0 0;
+  max-width: 30ch;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--tx-2);
+  text-wrap: balance;
+}
+.heroCtas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  margin-top: 34px;
+}
+.heroCue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+  transition: color 0.3s;
+}
+.heroCue:hover {
+  color: var(--tx);
+}
+.heroCue i {
+  font-style: normal;
+  color: var(--vermilion);
+  animation: agNudge 1.8s var(--ease) infinite;
+}
+/* The way home. */
+.heroHome {
+  margin-top: 18px;
+  padding-block: 8px;
+}
+.heroShot {
+  position: relative;
+  z-index: 1;
+  width: 184%;
+  margin: 0 0 -42% -44%;
+  animation: agHand 1.5s var(--ease) 0.1s both;
+}
+.hand {
+  width: 100%;
+  transform: translate3d(0, calc(var(--p) * 40px), 0);
 }
 .sun {
   position: absolute;
-  inset: 8%;
+  left: 51%;
+  top: 36%;
+  width: 74%;
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 34%, #ffc98c, var(--ember) 56%, var(--vermilion) 100%);
+  background: radial-gradient(circle at 50% 38%, #fff1dc 0%, #ffd29c 34%, #ffab63 72%, #ff8f47 100%);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    0 0 110px 6px rgba(255, 122, 51, 0.45);
+    0 0 120px 30px rgba(255, 171, 99, 0.45),
+    0 0 0 28px rgba(255, 183, 107, 0.12),
+    0 0 0 72px rgba(255, 183, 107, 0.07);
+  transform: translate3d(-50%, calc(-50% - var(--p) * 110px), 0) scale(calc(1 + var(--p) * 0.12));
 }
-.heroPlush {
+/* A camera's framing marks around the phone. */
+.heroFinder {
   position: absolute;
-  left: 11%;
-  top: 11%;
-  z-index: 2;
-  width: 78%;
+  inset: 8% 25.5% 31% 27.5%;
+  pointer-events: none;
 }
-/* The photo floats and casts its own shadow; the 3D toy stands on its own. */
-.heroPlush img {
-  filter: drop-shadow(0 26px 22px rgba(122, 21, 18, 0.3));
-  animation: agBob 5.5s ease-in-out infinite;
-}
-.heroPlush[data-3d] + .heroShadow {
-  visibility: hidden;
-}
-.heroShadow {
+.heroFinder i {
   position: absolute;
-  left: 31%;
-  bottom: 18.5%;
-  z-index: 1;
-  width: 38%;
-  height: 5%;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid rgba(42, 11, 18, 0.5);
+}
+.heroFinder i:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+.heroFinder i:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+.heroFinder i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+.heroFinder i:nth-child(4) {
+  left: 0;
+  bottom: 0;
+  border-right: 0;
+  border-top: 0;
+}
+.timecode {
+  position: absolute;
+  left: 30.5%;
+  top: 9.5%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tx);
+}
+/* What it does, on glass: three short rows. The row for the ask being answered lights. */
+.can {
+  position: absolute;
+  left: 51%;
+  top: 67.5%;
+  width: 196px;
+  margin: 0 0 0 -98px;
+  padding: 8px;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  border-radius: 22px;
+  background: rgba(255, 252, 247, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 30px 50px -28px rgba(122, 21, 18, 0.45);
+  backdrop-filter: blur(16px) saturate(150%);
+  transform: translate3d(0, calc(var(--p) * -60px), 0);
+}
+.can li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 8px;
+  border-radius: 15px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--tx);
+  transition: background-color 0.4s;
+}
+.can li i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(122, 21, 18, 0.5), rgba(122, 21, 18, 0));
-  animation: agShade 5.5s ease-in-out infinite;
+  background: rgba(42, 11, 18, 0.08);
+  color: rgba(42, 11, 18, 0.55);
+  transition:
+    background-color 0.4s,
+    color 0.4s,
+    transform 0.5s var(--spring);
 }
-.heroSaid {
-  position: absolute;
-  left: -9%;
-  top: 8%;
-  z-index: 3;
-  font-size: clamp(13px, 1.2vw, 17px);
-  animation: agFloat 7s ease-in-out infinite;
+.can li i svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
 }
-.heroPill {
+.can li[data-on] {
+  background: rgba(255, 255, 255, 0.72);
+}
+.can li[data-on] i {
+  background: var(--hot);
+  color: #fff;
+  transform: scale(1.12);
+}
+
+/* The phone's screen: the assistant, on a call. 270 logical px wide. */
+.call {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--hot);
+  font-family: var(--ui);
+}
+.callFace {
   position: absolute;
-  right: -2%;
-  bottom: 4%;
-  z-index: 3;
-  font-size: clamp(12px, 1.12vw, 16px);
-  animation: agFloat 8s ease-in-out -3s infinite;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.callFace[data-show] {
+  opacity: 1;
+}
+.callPill {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 34px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 7px 7px;
+  border-radius: 999px;
+  background: #1b1814;
+  color: #f5f0e8;
+  box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.6);
+}
+.callMic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--hot);
+  color: #fff;
+}
+.callWho {
+  flex: 1;
+  display: grid;
+  line-height: 1.2;
+}
+.callWho b {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.callWho span {
+  font-size: 10.5px;
+  color: #b9ae9e;
+}
+.callAsk {
+  position: absolute;
+  left: 18px;
+  right: 14px;
+  top: 108px;
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.08;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+.callAsk span:not([class]) {
+  display: inline-block;
+  margin-right: 0.22em;
+  opacity: 0;
+  animation: agWord 0.35s var(--ease) forwards;
+  animation-delay: calc(0.25s + var(--i) * 0.16s);
+}
+.callWave {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 22px;
+}
+.callWave i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: #ff5a36;
+  transform: scaleY(0.2);
+  transition: transform 0.3s;
+}
+.callWave[data-on] i {
+  animation: agCallWave 0.9s ease-in-out infinite alternate;
+}
+.callWave i:nth-child(2) {
+  animation-delay: -0.35s;
+}
+.callWave i:nth-child(3) {
+  animation-delay: -0.7s;
+}
+.callWave i:nth-child(4) {
+  animation-delay: -0.15s;
+}
+.callWave i:nth-child(5) {
+  animation-delay: -0.55s;
+}
+.callWave i:nth-child(6) {
+  animation-delay: -0.25s;
+}
+.callWave i:nth-child(7) {
+  animation-delay: -0.8s;
+}
+
+/* Under the words, the frame is short: the cue goes (the next scene is a thumb away) and the card rides with the hand, so it never slides up over the face. */
+@media (max-width: 999px) {
+  .heroCue {
+    display: none;
+  }
+  .heroHome {
+    margin-top: 10px;
+  }
+  .can {
+    transform: translate3d(0, calc(var(--p) * 40px), 0);
+  }
+}
+@media (min-width: 1000px) {
+  .hero {
+    min-height: max(100svh, 720px);
+    display: flex;
+  }
+  .heroIn {
+    display: flex;
+    align-items: stretch;
+    padding-top: var(--nav-h);
+  }
+  .heroCopy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    /* Never wider than the clear paper left of the thumb. */
+    max-width: min(640px, 42vw);
+    padding-block: 40px 90px;
+  }
+  .heroHome {
+    position: absolute;
+    left: 0;
+    bottom: 22px;
+    margin: 0;
+  }
+  .heroShot {
+    position: absolute;
+    top: 5%;
+    right: -3vw;
+    width: auto;
+    height: 130%;
+    aspect-ratio: 1122 / 1402;
+    margin: 0;
+  }
+  .can {
+    left: 65.5%;
+    top: 29%;
+    margin-left: 0;
+  }
+  .timecode {
+    left: 66%;
+    top: 13%;
+  }
+  .heroFinder {
+    inset: 6% 10% 40% 24%;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1255,10 +1605,13 @@
   text-transform: uppercase;
   color: rgba(42, 11, 18, 0.72);
 }
+/* The page's one live 3D plush stands here: the owner's own assistant, on their store. The photo holds the place. */
 .previewPlush {
+  position: relative;
   width: min(86%, 260px);
-  height: auto;
   margin: -4px 0 -22px;
+}
+.previewPlush img {
   filter: drop-shadow(0 18px 14px rgba(122, 21, 18, 0.3));
   animation: agBob 5.5s ease-in-out infinite;
 }
@@ -1335,26 +1688,6 @@
     font-size: 14.5px;
   }
 
-  .heroShot {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    margin-top: 26px;
-    padding-bottom: 12px;
-  }
-  .heroStage {
-    width: min(100%, 400px);
-  }
-  .heroSaid {
-    left: 0;
-    top: 3%;
-    font-size: 12.5px;
-  }
-  .heroPill {
-    right: 0;
-    bottom: 1%;
-    font-size: 11.5px;
-  }
 
   .tap .heard {
     left: -2%;
@@ -1567,21 +1900,34 @@
     transform: translateY(-2.2%);
   }
 }
-@keyframes agShade {
-  50% {
-    transform: scale(0.9);
-    opacity: 0.75;
-  }
-}
-@keyframes agFloat {
-  50% {
-    transform: translateY(-9px);
-  }
-}
-@keyframes agArrive {
+@keyframes agRise {
   from {
     opacity: 0;
-    transform: translateY(40px);
+    transform: translateY(26px);
+  }
+}
+@keyframes agHand {
+  from {
+    opacity: 0;
+    transform: translateY(8%);
+  }
+}
+@keyframes agWord {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes agNudge {
+  50% {
+    transform: translateY(4px);
+  }
+}
+@keyframes agCallWave {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
   }
 }
 @keyframes agKey {
@@ -1624,11 +1970,10 @@
   .finger[data-on]::after,
   .caption,
   .heroShot,
-  .heroPlush img,
-  .heroShadow,
-  .heroSaid,
-  .heroPill,
-  .previewPlush,
+  .heroCopy > *,
+  .heroCue i,
+  .callWave[data-on] i,
+  .previewPlush img,
   .caret {
     animation: none;
   }
@@ -1638,5 +1983,21 @@
   }
   .endPlush {
     transform: none;
+  }
+  .hero {
+    --p: 0 !important;
+  }
+  .callAsk span:not([class]) {
+    animation: none;
+    opacity: 1;
+  }
+  .callWave i {
+    transform: scaleY(0.6);
+  }
+  .callFace,
+  .can li,
+  .can li i,
+  .heroCue {
+    transition: none;
   }
 }

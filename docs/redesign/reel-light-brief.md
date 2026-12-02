@@ -162,3 +162,68 @@ Tool pages may be a little longer, but the same rule applies per scene.
 Your route(s), the idea in two lines, the scene list, what you verified
 (screenshots looked at, viewport sizes, tsc/eslint), and anything you are
 unsure about or would want an image made for.
+
+---
+
+# Round 4b (2026-12-02, after the user's review)
+
+Everything above still holds. This part overrides it where they differ.
+
+## What the user said
+
+- They **like A ("The counter") and C ("Reels") very much**. They do not
+  want B ("The storyboard"); it is deleted.
+- But neither home was suitable **to show the whole company's work and give
+  an overview of it**.
+- **"Reels" should just be a section inside the first design (A).**
+- About A's hero (headline "Every shop needs someone at the counter", the
+  hand holding a phone with the plush assistant listening, the glass card
+  listing the two tools): they **really, really like this design and want to
+  keep it or use it somewhere**. But it leans toward the two tools. **The
+  home hero has to sit one step higher in the hierarchy and be about the
+  company.** "The rest of the page is good. It's just the hero that gives
+  that feeling."
+- **A hand holding a phone in the hero of both the home page and the
+  Growsearch page is redundant and not unique.**
+
+## What the lead decided
+
+- **One home page** now, at `/proto/ember/reel` (`reel/page.tsx` and its
+  parts in `reel/_home/`, which is home A moved). There is no picker any more.
+- **Hierarchy: company first, tools second.** The home hero is about
+  Growmerce: an AI studio that builds tools for online stores, so shoppers
+  find the right thing and buy it, with no hiring and no code. It must not
+  look like a screenshot of one tool being used. It may hint that there are
+  several tools, but it is not a tool picker either.
+- **The hand-holding-a-phone shot appears exactly once on the whole site:
+  as the hero of the Growmerce Agent page.** A's counter hero moves there
+  almost as is ("Every shop needs someone at the counter" fits the Agent:
+  it is that someone). No hand-and-phone photo on the home page or the
+  Growsearch page.
+- **Growsearch gets a new hero** that is not a phone held in a hand.
+- The 3D plush (`_tools/Mascot3D.tsx`) is still welcome; keep one WebGL
+  canvas per page at most.
+- Copy budget unchanged: say much less. One headline (max ~8 words) and at
+  most one short line per scene.
+
+## The untouched snapshot of home A
+
+A copy of home A exactly as the user saw it is at
+`/private/tmp/claude-501/-Users-ishaangupta--t3-worktrees-growmerce-landing-t3-195cbd70/e82aaf8a-6ee0-4523-a465-36110a0bd995/scratchpad/home-a-snapshot/`
+(`page.tsx`, `a.module.css`, `_components/`). Read from it; never edit it.
+The user's screenshot of the hero they love:
+`/Users/ishaangupta/.t3/userdata/attachments/76e4cc8e-7245-42e5-8977-540608120dc1-71b9e45f-9c38-42d3-bace-6971f8e5f469.png`.
+
+## Who owns what (three agents work at the same time)
+
+- Home agent: `reel/page.tsx`, `reel/_home/`, `reel/c/` (it may move C's
+  parts into `_home/` and then delete `reel/c/`).
+- Agent-page agent: `reel/agent/`.
+- Growsearch agent: `reel/growsearch/`.
+- Nobody edits `reel/_tools/`, `src/app/proto/ember/_components/`, the nav or
+  footer. Copy a part into your own folder if you need to change it.
+- Dev server: `http://localhost:3197` (shared; don't start or stop it).
+  A scroll-and-screenshot script you can copy:
+  `/private/tmp/claude-501/-Users-ishaangupta--t3-worktrees-growmerce-landing-t3-195cbd70/e82aaf8a-6ee0-4523-a465-36110a0bd995/scratchpad/rev/walk.cjs`
+  (args: route width height tag; env OUT = output folder). Use your own
+  scratchpad folder for output.

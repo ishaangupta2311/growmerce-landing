@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { href } from "../../../_components/data";
-import { InstallPill } from "../../../_components/ui";
+import { href } from "../../_components/data";
+import { InstallPill } from "../../_components/ui";
 import Shot from "./Shot";
-import a from "../a.module.css";
+import a from "./home.module.css";
 
-/** Scene 05, the last frame: the sun fills the screen and the assistant waves you in. */
+/** Scene 06, the last frame: the sun fills the screen and the assistant waves you in. */
 export default function Close() {
   return (
     <section id="sc-end" className={a.end} data-em-tone="poster">
@@ -12,7 +12,7 @@ export default function Close() {
       <Shot className={`${a.wrap} ${a.endIn} ${a.cut}`}>
         <p className={`${a.slate} ${a.slateOnHot}`}>
           <i className={a.rec} aria-hidden />
-          <b>05</b>
+          <b>06</b>
           <span>Growmerce · AI for online stores</span>
         </p>
         <h2 className={a.endH}>

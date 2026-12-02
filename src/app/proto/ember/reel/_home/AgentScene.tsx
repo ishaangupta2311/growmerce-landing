@@ -4,17 +4,17 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { productImage, type Product } from "@/components/proto/catalog";
 import { search } from "@/components/proto/search-engine";
-import { href } from "../../../_components/data";
-import { useOnScreen, useReducedMotion, useScrollProgress } from "../../../_components/hooks";
-import { CloseIcon } from "../../../_components/icons";
-import { money, TextLink } from "../../../_components/ui";
-import { reasons } from "../../../v3/_components/reel";
-import Mascot3D from "../../_tools/Mascot3D";
+import { href } from "../../_components/data";
+import { useOnScreen, useReducedMotion, useScrollProgress } from "../../_components/hooks";
+import { CloseIcon } from "../../_components/icons";
+import { money, TextLink } from "../../_components/ui";
+import { reasons } from "../../v3/_components/reel";
+import Mascot3D from "../_tools/Mascot3D";
 import { MicIcon, SendIcon, TickIcon, Wave } from "./bits";
 import { AGENT_ASK, LINKS } from "./copy";
 import Shot from "./Shot";
 import Slate from "./Slate";
-import a from "../a.module.css";
+import a from "./home.module.css";
 
 const PLUSH = "/r2/reel/plush";
 
@@ -30,20 +30,7 @@ const STEPS = [
 ] as const;
 const LAST = STEPS.length - 1;
 
-/** What the live plush does at each step: its face, and its move. It waves
-    as the shopper arrives, thinks, talks through the answer, and hops when
-    the item lands in the cart. */
-const ACT = [
-  { expression: "happy", action: "wave" },
-  { expression: "neutral", action: "idle" },
-  { expression: "thinking", action: "idle" },
-  { expression: "talk", action: "talk" },
-  { expression: "talk", action: "talk" },
-  { expression: "happy", action: "idle" },
-  { expression: "happy", action: "hop" },
-] as const;
-
-/** Which plush photo stands in for each step (while the 3D toy loads, with reduced motion, without WebGL). */
+/** Which plush photo acts out each step. */
 const POSE = ["happy", "happy", "think", "point", "talk", "happy", "thumbs"] as const;
 const POSES: Record<(typeof POSE)[number], { src: string; flip?: boolean }> = {
   happy: { src: `${PLUSH}/e-happy.webp` },
@@ -114,10 +101,10 @@ export default function AgentScene() {
             <i className={a.setLight} />
             <i className={a.setFloor} />
           </div>
-          {/* MASCOT-3D SLOT, filled: the real-time plush stands on the orange
-              set and acts out the conversation (ACT above). It is the page's
-              one WebGL canvas. .mascot sizes and places its box. */}
-          <Mascot3D className={a.mascot} still={POSES[POSE[at]].src} flip={POSES[POSE[at]].flip} alt="The Growmerce Agent mascot: a little white plush shop wearing a headset" expression={ACT[at].expression} action={ACT[at].action} />
+          {/* The plush photo for each step of the conversation. The live 3D
+              plush is in the title card, and a page gets one WebGL canvas,
+              so here the toy stays off and the kit's photos act it out. */}
+          <Mascot3D className={a.mascot} on={false} still={POSES[POSE[at]].src} flip={POSES[POSE[at]].flip} alt="The Growmerce Agent mascot: a little white plush shop wearing a headset" />
 
           <div className={a.voice}>
             <span className={a.voiceFace}>

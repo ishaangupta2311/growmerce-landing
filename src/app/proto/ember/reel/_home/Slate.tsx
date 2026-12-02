@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import a from "../a.module.css";
+import a from "./home.module.css";
 
 /** The clapper line that opens a scene: stripes, scene number, title, and an optional status tag. */
 export default function Slate({ n, children, tag, live = false }: { n: string; children: ReactNode; tag?: string; live?: boolean }) {
