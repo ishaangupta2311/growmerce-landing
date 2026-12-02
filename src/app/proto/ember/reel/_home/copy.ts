@@ -33,14 +33,43 @@ export const HERO = {
   line: "Tools that help shoppers find it and buy it. No hiring. No code.",
 } as const;
 
-/** Questions with nobody to answer them (scene 01). */
-export const UNANSWERED = ["Is this one waterproof?", "Which is better for running?", "Do you have it in black?"];
+/** Scene 01, the company-level problem: shoppers who start to ask and trail off, because nobody is there. Kept
+    unfinished on purpose, so the two films that follow get to tell the specific stories. */
+export const UNANSWERED = ["Looking for…", "Do you have…?", "Which one…?"];
 
-/** What the shopper asks the Agent in scene 02. The answer is built from the engine's result for this sentence. */
-export const AGENT_ASK = "something warm for a rainy commute";
+/* ------------------------------------------------------------------ */
+/* Scenes 02 and 03, the problem films                                 */
+/* ------------------------------------------------------------------ */
 
-/** What the phone types in scene 03 (all from the brief's list of queries that work well). */
-export const SEARCH_QUERIES = ["cofee gear under $50", "runing shoes under $100", "hedphones for the train", "skincare under $20"];
+/* Each film plays in a store that has neither tool, and stops before any
+   fix. The stores, their search results and the "1–2 business days" note are
+   staged failures, not data; products are the demo catalogue's. */
+export const AGENT_FILM = {
+  name: "Growmerce Agent",
+  status: "Launching soon",
+  cta: "See how Growmerce Agent answers",
+  /** The product on the page (a catalogue id). Its blurb says nothing about rain. */
+  product: "leather-backpack-tan",
+  question: "Is this one waterproof?",
+  /** How long each beat holds, in ms. */
+  beats: [3200, 3200, 3400, 3400, 2800],
+  /** The shopper's words under each beat, as subtitles. */
+  subs: ["“Is this one waterproof?”", "“It doesn’t say.”", "“A contact form?”", "“One to two days?”", "“Never mind.”"],
+  /** The beat a still frame rests on (reduced motion). */
+  still: 3,
+} as const;
+
+export const SEARCH_FILM = {
+  name: "Growsearch",
+  status: "Live",
+  cta: "See how Growsearch finds it",
+  beats: [4400, 4800, 4800, 2800],
+  /** What the shopper types, beat by beat (the last beat is the closed tab). */
+  queries: ["cofee gear under $50", "coffee gear under $50", "linen shirt not white"],
+  budget: 50,
+  subs: ["“Nothing? Really?”", "“I said under $50.”", "“I said not white.”", "“Forget it.”"],
+  still: 2,
+} as const;
 
 /* ------------------------------------------------------------------ */
 /* Scene 04, the showreel: four short vertical reels                   */

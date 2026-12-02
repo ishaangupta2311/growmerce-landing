@@ -9,8 +9,10 @@ import a from "./home.module.css";
 const ROWS = [PRODUCTS.slice(0, 12), PRODUCTS.slice(12, 24), PRODUCTS.slice(24, 36)];
 
 /**
- * Scene 01: the shop with nobody in it. Shelves drift past, full of things,
- * and the shopper's questions rise and fade with no one to hear them.
+ * Scene 01, the problem at the company's level: a shop full of things with
+ * nobody in it. Shelves drift past and shoppers' half-asked questions rise
+ * and fade. What exactly they asked, and what happened next, is the two
+ * films that follow.
  */
 export default function Nobody() {
   return (
@@ -28,7 +30,7 @@ export default function Nobody() {
             </ul>
           ))}
         </div>
-        <ul className={a.asks} aria-label="Questions nobody answered">
+        <ul className={a.asks} aria-label="Shoppers starting to ask, with nobody there">
           {UNANSWERED.map((q, i) => (
             <li key={q} className={a.askBubble} style={{ "--i": i } as CSSProperties}>
               {q}
@@ -41,7 +43,7 @@ export default function Nobody() {
         <h2 className={a.h2}>
           Online, <em>nobody’s</em> there.
         </h2>
-        <p className={a.body}>Shoppers ask. The page stays quiet.</p>
+        <p className={a.body}>Shoppers come in. Nobody helps. They leave.</p>
       </Shot>
     </section>
   );
