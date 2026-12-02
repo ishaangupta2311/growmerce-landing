@@ -47,14 +47,13 @@ export default function SearchFilm() {
           </div>
         </Shot>
 
-        {/* The case file: the player as a sheet of paper with an ink edge, and a lens laid on its corner. */}
+        {/* The case file: the player as a sheet of paper with an ink edge. */}
         <div className={a.fileStage}>
           <Player
             className={a.filePlayer}
             film={FILM}
             alt="A short film of seven problems with an ordinary store search: a grey search box that doesn’t match the store; typos, budgets and “not white” misread; no way to just say what you want; a chatbot that can’t filter or sort; no Add to cart in the results; blog posts search never reads; and an owner who can’t see what anyone searched."
           />
-          <i className={a.lens} aria-hidden />
         </div>
       </div>
     </section>

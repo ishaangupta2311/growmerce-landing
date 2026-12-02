@@ -1837,13 +1837,6 @@
     align-items: center;
     gap: clamp(40px, 5vw, 88px);
   }
-  /* Scene 02 mirrors scene 01: the film on the left, the name on the right. */
-  .search .filmCopy {
-    order: 2;
-  }
-  .search .filmIn {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1854,9 +1847,9 @@
    01, the Agent, is a call: a warm lit stage in the kit's orange, everything
    centred, soft and round, a voice line with nobody on it, and the assistant
    looking over from behind the screen.
-   02, Growsearch, is a case file: plain paper, ink edges and square corners,
-   a serif name, the headline's word circled in the fedora's red, a lens on
-   the corner of the sheet, and a plain card with nothing behind its words. */
+   02, Growsearch, is a case file: flat paper, a thin ink edge, tighter
+   corners, the headline's word circled in the fedora's red, and a plain
+   card with nothing behind its words. Layout and type are the same in both. */
 
 /* --- 01 · the call --- */
 .agent {
@@ -1973,98 +1966,46 @@
 }
 
 /* --- 02 · the case file --- */
+/* Same layout and type as 01; only the material changes: flat paper, a thin
+   ink edge, tighter corners, and the fedora's red where 01 has orange. */
 .search {
   --fedora: #d5362b;
   --paper: #f7f1e4;
   background: var(--paper);
-  border-block: 1.5px solid var(--plum);
-}
-.search .slate {
-  padding-bottom: 14px;
-  border-bottom: 1.5px solid var(--plum);
 }
 .search .toolIcon {
-  border-radius: 8px;
+  border-radius: 18%;
   box-shadow:
-    0 0 0 1.5px var(--plum),
-    5px 5px 0 rgba(42, 11, 18, 0.14);
-}
-.search .tool h2 {
-  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
-  font-weight: 400;
-  font-variation-settings: normal;
-  letter-spacing: -0.035em;
-  line-height: 0.95;
-}
-.search .tool .tagLive {
-  border-radius: 4px;
-}
-.search .problem {
-  line-height: 1.25;
+    0 0 0 1px rgba(42, 11, 18, 0.35),
+    0 0.3em 0.5em -0.3em rgba(42, 11, 18, 0.35);
 }
 /* The word the search didn't get, circled in the fedora's red. */
 .search .problem em {
   position: relative;
-  font-family: inherit;
-  font-size: 1em;
-  font-style: normal;
-  font-weight: 600;
-  line-height: inherit;
+  margin-inline: 0.3em;
   color: var(--fedora);
-  margin-inline: 0.22em;
 }
 .search .problem em::after {
   content: "";
   position: absolute;
-  inset: -0.08em -0.2em -0.1em;
+  inset: 0.12em -0.32em -0.02em -0.3em;
   border: 2px solid var(--fedora);
   border-radius: 50%;
   transform: rotate(-5deg);
-}
-.search .pill {
-  border-radius: 6px;
-  background: var(--plum);
-  box-shadow: 5px 5px 0 rgba(42, 11, 18, 0.18);
 }
 .fileStage {
   position: relative;
   min-width: 0;
 }
-/* A lens laid on the corner of the sheet. */
-.lens {
-  position: absolute;
-  z-index: 2;
-  right: -6px;
-  top: -50px;
-  width: clamp(64px, 8vw, 104px);
-  aspect-ratio: 1;
-  border: 5px solid var(--plum);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.12) 60%);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
-  pointer-events: none;
-}
-.lens::after {
-  content: "";
-  position: absolute;
-  left: 82%;
-  top: 82%;
-  width: 46%;
-  height: 9px;
-  border-radius: 5px;
-  background: var(--fedora);
-  transform: rotate(45deg);
-  transform-origin: 0 50%;
-}
 .filePlayer {
-  border-radius: 5px;
+  border-radius: 10px;
   background: #fffdf7;
   box-shadow:
-    0 0 0 1.5px var(--plum),
-    9px 9px 0 rgba(42, 11, 18, 0.14);
+    0 0 0 1px rgba(42, 11, 18, 0.4),
+    0 50px 80px -50px rgba(42, 11, 18, 0.5);
 }
 .filePlayer .playerBar {
-  border-bottom: 1.5px solid var(--plum);
+  border-bottom: 1px solid rgba(42, 11, 18, 0.2);
 }
 .filePlayer .rec {
   border-radius: 1px;
@@ -2072,31 +2013,22 @@
   box-shadow: none;
 }
 .filePlayer .ctl {
-  border-top: 1.5px solid var(--plum);
+  border-top: 1px solid rgba(42, 11, 18, 0.2);
 }
 .filePlayer .chip b {
-  border-radius: 3px;
+  border-radius: 4px;
 }
 .filePlayer .chip[data-s="on"] b {
   background: var(--fedora);
 }
-.filePlayer .chip i {
-  height: 1.5px;
-  border-radius: 0;
-}
 .filePlayer .chip u {
-  background: var(--plum);
+  background: var(--fedora);
 }
 .filePlayer .step,
 .filePlayer .tog {
-  border-radius: 4px;
+  border-radius: 6px;
   background: none;
-  box-shadow: inset 0 0 0 1.5px var(--plum);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.35);
 }
 .filePlayer .step:hover,
 .filePlayer .tog:hover {
@@ -2137,28 +2069,12 @@
   }
   .fileStage {
     justify-self: end;
-    /* 16 lens room, 41 bar, 116 controls, 124 section padding; the picture is 16 x 11. */
-    width: min(100%, max(460px, (100svh - 297px) * 1.4545));
-    margin-top: 16px;
+    /* 41 bar, 116 controls, 124 section padding; the picture is 16 x 11. */
+    width: min(100%, max(460px, (100svh - 281px) * 1.4545));
   }
-  .lens {
-    right: -44px;
-    top: -40px;
-  }
-  /* The lens sits on the bar's right end; the clock moves out from under it. */
-  .filePlayer .playerBar {
-    padding-right: 72px;
-  }
-  /* Growsearch: a narrow column of notes beside the sheet, both hung from the top. */
-  .search .filmIn,
-  .search .filmIn:has(> *) {
-    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
-    align-items: start;
-    gap: clamp(40px, 5vw, 80px);
-  }
-  .search .filmCopy {
-    order: 0;
-    padding-top: 6px;
+  /* The words sit level with the player, not with the room left above it for the plush. */
+  .agent .filmCopy {
+    padding-top: 64px;
   }
 }
 
