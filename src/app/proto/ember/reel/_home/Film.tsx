@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent } from "react";
-import { createPortal } from "react-dom";
 import { useOnScreen, useReducedMotion } from "../../_components/hooks";
 import { ArrowIcon, CloseIcon } from "../../_components/icons";
 import a from "./home.module.css";
@@ -64,8 +63,9 @@ const clock = (s: number) => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60
  * after the last it starts again. Under it: one numbered chip per chapter
  * (click to jump), Previous and Next, Play/Pause, and, for a film with sound,
  * a sound switch that starts off. Left and right arrow keys step between
- * chapters while anything in the player has focus. The same chapters can be
- * drawn as a list somewhere else on the page (`listInto`). With reduced motion
+ * chapters while anything in the player has focus. `className` is where a
+ * scene gives the player its own look; `data-sound` on the root says whether
+ * a film with sound has it on. With reduced motion
  * nothing starts by itself: it rests on the first chapter until asked.
  */
 export default function Player({
@@ -73,7 +73,6 @@ export default function Player({
   unit = "Problem",
   alt,
   ghosts,
-  listInto,
   className = "",
 }: {
   film: FilmSource;
@@ -83,8 +82,6 @@ export default function Player({
   alt: string;
   /** One short thing per chapter (a number, a word) to drift across its card in huge outlined type. */
   ghosts?: readonly string[];
-  /** An element elsewhere on the page to draw the list of chapters into: the current one lit, the ones before it struck off, each a button. */
-  listInto?: HTMLElement | null;
   className?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -201,7 +198,7 @@ export default function Player({
   const card = phase !== "run" && !idle;
 
   return (
-    <div ref={root} className={`${a.player} ${className}`} data-kind={film.kind} data-live={on ? "on" : "off"} role="group" aria-label={alt} onKeyDown={onKey}>
+    <div ref={root} className={`${a.player} ${className}`} data-kind={film.kind} data-live={on ? "on" : "off"} data-sound={isVideo ? (muted ? "off" : "on") : undefined} role="group" aria-label={alt} onKeyDown={onKey}>
       <p className={a.playerBar} aria-hidden>
         <i className={a.rec} />
         <b>
@@ -338,22 +335,6 @@ export default function Player({
           ) : null}
         </div>
       </div>
-      {listInto
-        ? createPortal(
-            <ol className={a.plist} aria-label={`${unit}s in this film`}>
-              {film.chapters.map((c, k) => (
-                <li key={k}>
-                  <button type="button" data-s={k < chapter ? "done" : k === chapter ? "on" : "todo"} aria-current={k === chapter ? "true" : undefined} onClick={() => go(k)}>
-                    <b>{k + 1}</b>
-                    <span>{c.title}</span>
-                    <i style={{ "--p": k === chapter ? part : 0 } as CSSProperties} />
-                  </button>
-                </li>
-              ))}
-            </ol>,
-            listInto,
-          )
-        : null}
     </div>
   );
 }

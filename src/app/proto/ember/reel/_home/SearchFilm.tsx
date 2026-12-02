@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { IMG } from "../../_components/assets";
 import { ArrowIcon } from "../../_components/icons";
 import { LINKS, SEARCH_FILM as F } from "./copy";
@@ -24,7 +23,6 @@ const GHOSTS = ["Search…", "cofee", "say it", "ask?", "+ cart", "blog", "who?"
  * and stops there. The search that gets it is on Growsearch's page.
  */
 export default function SearchFilm() {
-  const [list, setList] = useState<HTMLElement | null>(null);
   return (
     <section id="sc-search" className={`${a.search} ${a.pfilm}`} data-em-tone="bone">
       <div className={`${a.wrap} ${a.filmIn}`}>
@@ -43,7 +41,6 @@ export default function SearchFilm() {
           <p className={a.problem}>
             Shoppers search. Your store doesn’t <em>get</em> it.
           </p>
-          <div ref={setList} className={a.plistSlot} />
           <div className={a.ctas}>
             <Link href={LINKS.growsearch} className={a.pill}>
               {F.cta}
@@ -52,12 +49,16 @@ export default function SearchFilm() {
           </div>
         </Shot>
 
-        <Player
-          film={FILM}
-          ghosts={GHOSTS}
-          listInto={list}
-          alt="A short film of seven problems with an ordinary store search: a grey search box that doesn’t match the store; typos, budgets and “not white” misread; no way to just say what you want; a chatbot that can’t filter or sort; no Add to cart in the results; blog posts search never reads; and an owner who can’t see what anyone searched."
-        />
+        {/* The case file: the player as a sheet of paper with an ink edge, and a lens laid on its corner. */}
+        <div className={a.fileStage}>
+          <Player
+            className={a.filePlayer}
+            film={FILM}
+            ghosts={GHOSTS}
+            alt="A short film of seven problems with an ordinary store search: a grey search box that doesn’t match the store; typos, budgets and “not white” misread; no way to just say what you want; a chatbot that can’t filter or sort; no Add to cart in the results; blog posts search never reads; and an owner who can’t see what anyone searched."
+          />
+          <i className={a.lens} aria-hidden />
+        </div>
       </div>
     </section>
   );

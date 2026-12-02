@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ArrowIcon } from "../../_components/icons";
-import { AGENT_FILM as F, LINKS } from "./copy";
+import { MicIcon } from "./bits";
+import { AGENT_FILM as F, LINKS, PLUSH } from "./copy";
 import Player, { type Cue, type FilmSource, type OverlayProps } from "./Film";
 import Shot from "./Shot";
 import Slate from "./Slate";
@@ -36,6 +37,9 @@ const FILM: FilmSource = {
   Overlay,
 };
 
+/* The voice line's bars, as heights. */
+const WAVE = [0.35, 0.7, 0.5, 1, 0.6, 0.85, 0.4, 0.75, 0.55, 0.95, 0.45];
+
 /* What drifts across each problem's card. */
 const GHOSTS = ["50,000+", "271", "127,278", "Sab English…", "?"];
 
@@ -51,7 +55,6 @@ const GHOSTS = ["50,000+", "271", "127,278", "Sab English…", "?"];
  * It stops there. The answer is on the Agent's page.
  */
 export default function AgentFilm() {
-  const [list, setList] = useState<HTMLElement | null>(null);
   return (
     <section id="sc-agent" className={`${a.agent} ${a.pfilm}`} data-em-tone="bone">
       <div className={`${a.wrap} ${a.filmIn}`}>
@@ -70,7 +73,6 @@ export default function AgentFilm() {
           <p className={a.problem}>
             Online, there’s <em>no one</em> to ask.
           </p>
-          <div ref={setList} className={a.plistSlot} />
           <div className={a.ctas}>
             <Link href={LINKS.agent} className={a.pill}>
               {F.cta}
@@ -79,12 +81,26 @@ export default function AgentFilm() {
           </div>
         </Shot>
 
-        <Player
-          film={FILM}
-          ghosts={GHOSTS}
-          listInto={list}
-          alt={`A short film, with narration, of five problems a shopper meets buying earbuds online. ${F.problems.map((p, i) => `${i + 1}: ${p.title}.`).join(" ")} It ends with nobody to ask.`}
-        />
+        {/* The call: the player as a soft, lit device; a voice line across its top
+            edge that nobody is on the other end of (it stirs when the film has
+            sound, and barely moves when it has not); and the assistant, a photo
+            from the kit, looking over from behind. */}
+        <div className={a.callStage}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={a.peek} src={`${PLUSH}/e-confused.webp`} alt="" width={900} height={900} loading="lazy" />
+          <span className={a.voice} aria-hidden>
+            <MicIcon />
+            {Array.from({ length: 22 }, (_, k) => (
+              <i key={k} style={{ "--i": k, "--h": WAVE[k % WAVE.length] } as CSSProperties} />
+            ))}
+          </span>
+          <Player
+            className={a.callPlayer}
+            film={FILM}
+            ghosts={GHOSTS}
+            alt={`A short film, with narration, of five problems a shopper meets buying earbuds online. ${F.problems.map((p, i) => `${i + 1}: ${p.title}.`).join(" ")} It ends with nobody to ask.`}
+          />
+        </div>
       </div>
     </section>
   );

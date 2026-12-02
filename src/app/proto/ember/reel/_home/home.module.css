@@ -908,106 +908,6 @@
   transform: translateX(3px);
 }
 
-/* The film's problems, listed beside it (wide screens only; the chips under
-   the player do the same job on a phone). The one playing is lit and carries
-   the chapter's progress; the ones before it are struck off; each jumps. */
-.plistSlot {
-  display: none;
-}
-.plist {
-  display: grid;
-  gap: 2px;
-  margin: clamp(20px, 2.4vw, 30px) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.plist button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 7px 10px 7px 0;
-  border: 0;
-  background: none;
-  color: var(--ink-70);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    color 0.3s,
-    padding 0.45s var(--ease),
-    font-size 0.45s var(--ease);
-}
-.plist b {
-  flex: none;
-  display: grid;
-  place-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.22);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  transition:
-    background 0.3s,
-    color 0.3s,
-    transform 0.45s cubic-bezier(0.2, 1.5, 0.35, 1);
-}
-.plist span {
-  background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat;
-  transition: background-size 0.5s var(--ease);
-}
-.plist i {
-  position: absolute;
-  left: 34px;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(var(--vermilion), var(--vermilion)) 0 0 / calc(var(--p) * 100%) 100% no-repeat;
-  opacity: 0;
-}
-.plist button:hover {
-  color: var(--plum);
-}
-.plist button[data-s="done"] {
-  color: rgba(42, 11, 18, 0.42);
-}
-.plist button[data-s="done"] span {
-  background-size: 100% 1.5px;
-}
-.plist button[data-s="done"] b {
-  background: rgba(42, 11, 18, 0.08);
-  box-shadow: none;
-}
-.plist button[data-s="on"] {
-  padding-block: 11px;
-  color: var(--plum);
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-.plist button[data-s="on"] b {
-  background: var(--vermilion);
-  box-shadow: none;
-  color: #fff;
-  transform: scale(1.18);
-}
-.plist button[data-s="on"] i {
-  opacity: 1;
-  background-color: rgba(42, 11, 18, 0.1);
-}
-.plist button:focus-visible {
-  outline: 2px solid var(--vermilion);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
 /* The player: a title bar, the stage, and the controls. Where the browser
    can tie an animation to scrolling, it tips up into place as it arrives. */
 @supports (animation-timeline: view()) {
@@ -1937,15 +1837,400 @@
     align-items: center;
     gap: clamp(40px, 5vw, 88px);
   }
-  .plistSlot {
-    display: block;
-  }
   /* Scene 02 mirrors scene 01: the film on the left, the name on the right. */
   .search .filmCopy {
     order: 2;
   }
   .search .filmIn {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 01 and 02 · Two tools, two looks                                    */
+/* ------------------------------------------------------------------ */
+
+/* The two scenes share a player and nothing else.
+   01, the Agent, is a call: a warm lit stage in the kit's orange, everything
+   centred, soft and round, a voice line with nobody on it, and the assistant
+   looking over from behind the screen.
+   02, Growsearch, is a case file: ruled paper, ink edges and square corners,
+   serif and mono, the headline's word circled in the fedora's red, a lens
+   on the corner of the sheet. */
+
+/* --- 01 · the call --- */
+.agent {
+  overflow: hidden;
+  background:
+    radial-gradient(58% 46% at 50% 70%, rgba(253, 87, 30, 0.5), rgba(255, 150, 84, 0.34) 45%, transparent 76%),
+    radial-gradient(120% 60% at 50% 108%, rgba(253, 87, 30, 0.2), transparent 70%),
+    linear-gradient(var(--bone), #fdebd8);
+}
+.agent .filmIn {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(64px, 8vw, 92px);
+}
+.agent .filmCopy {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  text-align: center;
+}
+.agent .tool > div {
+  text-align: left;
+}
+.agent .problem {
+  max-width: none;
+}
+.agent .ctas {
+  justify-content: center;
+  margin-top: 24px;
+}
+/* The kit's own colours on the way in: orange, on charcoal. */
+.agent .pill {
+  background: var(--char);
+  color: #fff;
+  box-shadow: 0 16px 30px -14px rgba(24, 32, 42, 0.6);
+}
+.callStage {
+  position: relative;
+  /* As wide as leaves the whole player in view on a laptop. */
+  width: min(100%, 880px, max(540px, (100svh - 250px) * 1.36));
+}
+/* The assistant, from the kit, half hidden behind the top of the player. */
+.peek {
+  position: absolute;
+  z-index: 0;
+  right: 5%;
+  top: 0;
+  width: clamp(104px, 15vw, 176px);
+  height: auto;
+  transform: translateY(-70%) rotate(-3deg);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 18px 18px rgba(122, 21, 18, 0.25));
+  animation: aPeek 5.5s var(--ease) infinite alternate;
+  pointer-events: none;
+}
+.agent:has(.player[data-live="off"]) .peek,
+.agent:has(.player[data-live="off"]) .voice i {
+  animation-play-state: paused;
+}
+/* The voice line, sitting on the player's top edge. */
+.voice {
+  position: absolute;
+  z-index: 2;
+  left: 7%;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 42px;
+  padding: 0 18px 0 14px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--hot);
+  box-shadow:
+    0 0 0 1px rgba(253, 87, 30, 0.2),
+    0 14px 26px -12px rgba(253, 87, 30, 0.7);
+  transform: translateY(-50%);
+}
+.voice svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 7px;
+  color: var(--char);
+}
+.voice i {
+  width: 3px;
+  height: 22px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.4;
+  transform: scaleY(calc(var(--h) * 0.34));
+  animation: aVoice 1.5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.17s);
+  transition: opacity 0.4s;
+  --amp: 0.34;
+}
+.agent:has(.player[data-sound="on"]) .voice i {
+  opacity: 1;
+  animation-duration: 0.42s;
+  --amp: 1;
+}
+.callPlayer {
+  position: relative;
+  z-index: 1;
+  border-radius: 34px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(253, 87, 30, 0.16),
+    0 0 0 10px rgba(255, 255, 255, 0.5),
+    0 70px 110px -50px rgba(253, 87, 30, 0.85);
+}
+.callPlayer .playerBar {
+  justify-content: flex-end;
+  padding-top: 32px;
+}
+.callPlayer .playerBar span {
+  margin-left: auto;
+}
+.callPlayer .ctl {
+  padding-bottom: 20px;
+}
+.callPlayer .chip[data-s="on"] b,
+.callPlayer .chip u {
+  background: var(--hot);
+}
+.callPlayer .step,
+.callPlayer .tog {
+  background: rgba(24, 32, 42, 0.07);
+  color: var(--char);
+}
+.callPlayer .tog[data-sound="on"] {
+  background: var(--hot);
+  color: #fff;
+}
+
+/* --- 02 · the case file --- */
+.search {
+  --fedora: #d5362b;
+  --paper: #f7f1e4;
+  background:
+    linear-gradient(rgba(42, 11, 18, 0.06) 1px, transparent 1px) 0 0 / 100% 30px,
+    linear-gradient(90deg, rgba(42, 11, 18, 0.06) 1px, transparent 1px) 0 0 / 30px 100%,
+    var(--paper);
+  border-block: 1.5px solid var(--plum);
+}
+/* A ruler along the top instead of the film's sprockets. */
+.search::before {
+  inset: 0 0 auto;
+  height: 12px;
+  background:
+    repeating-linear-gradient(90deg, var(--plum) 0 1px, transparent 1px 30px) 0 0 / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, rgba(42, 11, 18, 0.5) 0 1px, transparent 1px 6px) 0 0 / 100% 5px no-repeat;
+  mask-image: none;
+}
+.search .slate {
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--plum);
+}
+.search .toolIcon {
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1.5px var(--plum),
+    5px 5px 0 rgba(42, 11, 18, 0.14);
+}
+.search .tool h2 {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-weight: 400;
+  font-variation-settings: normal;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+.search .tool .tagLive {
+  border-radius: 4px;
+}
+.search .problem {
+  font-family: var(--mono);
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+/* The word the search didn't get, circled in the fedora's red. */
+.search .problem em {
+  position: relative;
+  font-family: inherit;
+  font-size: 1em;
+  font-style: normal;
+  font-weight: 600;
+  line-height: inherit;
+  color: var(--fedora);
+}
+.search .problem em::after {
+  content: "";
+  position: absolute;
+  inset: -0.28em -0.5em -0.3em;
+  border: 2px solid var(--fedora);
+  border-radius: 50%;
+  transform: rotate(-5deg);
+}
+.search .pill {
+  border-radius: 6px;
+  background: var(--plum);
+  box-shadow: 5px 5px 0 rgba(42, 11, 18, 0.18);
+}
+.fileStage {
+  position: relative;
+  min-width: 0;
+}
+/* A lens laid on the corner of the sheet. */
+.lens {
+  position: absolute;
+  z-index: 2;
+  right: -6px;
+  top: -50px;
+  width: clamp(64px, 8vw, 104px);
+  aspect-ratio: 1;
+  border: 5px solid var(--plum);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.12) 60%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+.lens::after {
+  content: "";
+  position: absolute;
+  left: 82%;
+  top: 82%;
+  width: 46%;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--fedora);
+  transform: rotate(45deg);
+  transform-origin: 0 50%;
+}
+.filePlayer {
+  border-radius: 5px;
+  background: #fffdf7;
+  box-shadow:
+    0 0 0 1.5px var(--plum),
+    9px 9px 0 rgba(42, 11, 18, 0.14);
+}
+.filePlayer .playerBar {
+  border-bottom: 1.5px solid var(--plum);
+}
+.filePlayer .rec {
+  border-radius: 1px;
+  background: var(--fedora);
+  box-shadow: none;
+}
+.filePlayer .ctl {
+  border-top: 1.5px solid var(--plum);
+}
+.filePlayer .chip b {
+  border-radius: 3px;
+}
+.filePlayer .chip[data-s="on"] b {
+  background: var(--fedora);
+}
+.filePlayer .chip i {
+  height: 1.5px;
+  border-radius: 0;
+}
+.filePlayer .chip u {
+  background: var(--plum);
+}
+.filePlayer .step,
+.filePlayer .tog {
+  border-radius: 4px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--plum);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.filePlayer .step:hover,
+.filePlayer .tog:hover {
+  background: var(--plum);
+  color: var(--paper);
+}
+/* Its card is ink on the same ruled paper: the number in red, ringed. */
+.filePlayer .slam {
+  background:
+    linear-gradient(rgba(42, 11, 18, 0.07) 1px, transparent 1px) 0 0 / 100% 2em,
+    linear-gradient(90deg, rgba(42, 11, 18, 0.07) 1px, transparent 1px) 0 0 / 2em 100%,
+    var(--paper);
+  color: var(--plum);
+}
+.filePlayer .slam::before,
+.filePlayer .sweep {
+  display: none;
+}
+.filePlayer .slam::after {
+  background: var(--fedora);
+}
+.filePlayer .ghost {
+  -webkit-text-stroke: 1.5px rgba(42, 11, 18, 0.13);
+}
+.filePlayer .slamIn > b {
+  color: var(--fedora);
+  text-shadow: none;
+}
+.filePlayer .slamIn > b::after {
+  content: "";
+  position: absolute;
+  inset: -0.1em -0.3em -0.06em;
+  border: 3px solid var(--fedora);
+  border-radius: 50%;
+  transform: rotate(-6deg);
+  animation: aRing 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) 0.8s both;
+}
+.filePlayer .slamIn > strong {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-size: 2.7em;
+  font-weight: 400;
+  font-variation-settings: normal;
+}
+
+@media (min-width: 900px) {
+  /* The Agent's words become one line of titles over the stage: the name on the left, what is wrong on the right. */
+  .agent .filmCopy {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "slate slate"
+      "tool say"
+      "tool go";
+    justify-items: start;
+    align-items: center;
+    column-gap: 40px;
+    width: min(100%, 880px, max(540px, (100svh - 250px) * 1.36));
+    text-align: left;
+  }
+  .agent .filmCopy .slate {
+    grid-area: slate;
+    margin-bottom: 18px;
+  }
+  .agent .tool {
+    grid-area: tool;
+    font-size: clamp(40px, 4.2vw, 60px);
+  }
+  .agent .problem {
+    grid-area: say;
+    justify-self: end;
+    margin: 0;
+    font-size: clamp(22px, 2vw, 28px);
+    text-align: right;
+  }
+  .agent .ctas {
+    grid-area: go;
+    justify-self: end;
+    margin-top: 14px;
+  }
+  .agent .pill {
+    height: 44px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 1000px) {
+  .lens {
+    right: -44px;
+    top: -56px;
+  }
+  /* Growsearch: a narrow column of notes beside the sheet, both hung from the top. */
+  .search .filmIn,
+  .search .filmIn:has(> *) {
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+    align-items: start;
+    gap: clamp(40px, 5vw, 80px);
+  }
+  .search .filmCopy {
+    order: 0;
+    padding-top: 6px;
   }
 }
 
@@ -2243,6 +2528,28 @@ a.credit:hover .creditFoot svg {
   from {
     opacity: 0.35;
     transform: perspective(1400px) rotateX(11deg) translateY(70px) scale(0.93);
+  }
+}
+@keyframes aVoice {
+  from {
+    transform: scaleY(calc(var(--h) * var(--amp) * 0.35));
+  }
+  to {
+    transform: scaleY(calc(var(--h) * var(--amp)));
+  }
+}
+@keyframes aPeek {
+  from {
+    transform: translateY(-63%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-73%) rotate(-2deg);
+  }
+}
+@keyframes aRing {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.5);
   }
 }
 @keyframes aSub {
