@@ -833,12 +833,26 @@
   display: flex;
   align-items: center;
   gap: clamp(14px, 1.6vw, 22px);
-  margin: 0;
   font-size: clamp(40px, 5vw, 76px);
+}
+.tool h2 {
+  margin: 0;
+  font-size: 1em;
   line-height: 0.92;
   letter-spacing: -0.03em;
   font-weight: 600;
   font-variation-settings: "wdth" 84;
+}
+/* The tool's status belongs to its name, so it sits right under it. */
+.tool .tag,
+.tool .tagLive {
+  margin: 12px 0 0;
+  font-size: 11px;
+  vertical-align: top;
+}
+/* The icon is stamped down as the scene cuts in. */
+.cut[data-on] .toolIcon {
+  animation: aStamp 0.7s cubic-bezier(0.2, 1.5, 0.35, 1) 0.2s both;
 }
 .toolIcon {
   flex: none;
@@ -894,7 +908,116 @@
   transform: translateX(3px);
 }
 
-/* The player: a title bar, the stage, and the controls. */
+/* The film's problems, listed beside it (wide screens only; the chips under
+   the player do the same job on a phone). The one playing is lit and carries
+   the chapter's progress; the ones before it are struck off; each jumps. */
+.plistSlot {
+  display: none;
+}
+.plist {
+  display: grid;
+  gap: 2px;
+  margin: clamp(20px, 2.4vw, 30px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plist button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 10px 7px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-70);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    padding 0.45s var(--ease),
+    font-size 0.45s var(--ease);
+}
+.plist b {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.22);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    transform 0.45s cubic-bezier(0.2, 1.5, 0.35, 1);
+}
+.plist span {
+  background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat;
+  transition: background-size 0.5s var(--ease);
+}
+.plist i {
+  position: absolute;
+  left: 34px;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--vermilion), var(--vermilion)) 0 0 / calc(var(--p) * 100%) 100% no-repeat;
+  opacity: 0;
+}
+.plist button:hover {
+  color: var(--plum);
+}
+.plist button[data-s="done"] {
+  color: rgba(42, 11, 18, 0.42);
+}
+.plist button[data-s="done"] span {
+  background-size: 100% 1.5px;
+}
+.plist button[data-s="done"] b {
+  background: rgba(42, 11, 18, 0.08);
+  box-shadow: none;
+}
+.plist button[data-s="on"] {
+  padding-block: 11px;
+  color: var(--plum);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.plist button[data-s="on"] b {
+  background: var(--vermilion);
+  box-shadow: none;
+  color: #fff;
+  transform: scale(1.18);
+}
+.plist button[data-s="on"] i {
+  opacity: 1;
+  background-color: rgba(42, 11, 18, 0.1);
+}
+.plist button:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* The player: a title bar, the stage, and the controls. Where the browser
+   can tie an animation to scrolling, it tips up into place as it arrives. */
+@supports (animation-timeline: view()) {
+  .pfilm .player {
+    animation: aSettle linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 85%;
+  }
+}
+
 .player {
   position: relative;
   container-type: inline-size;
@@ -959,6 +1082,8 @@
    colours are flat and a little grey on purpose; ours come back outside. */
 .screen {
   position: relative;
+  /* Whatever the film stacks inside its browser stays under the card. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   aspect-ratio: 4 / 4.5;
@@ -1088,17 +1213,20 @@
     top: var(--ny);
   }
 }
-/* A chapter's card: its number and its name, over the stage for a moment. */
+/* A chapter's card: its number and its name, over the stage for a moment.
+   Orange, but not a flat slab: a hot core, a dark edge, grain, one sweep of
+   light, and the problem's own word drifting across in outline. The number
+   lands at 0.35s (HOLD_MS in Film.tsx) with a flash and a jolt, then the
+   title arrives a word at a time. Every animation runs from a start state to
+   the rule's own values, so with reduced motion the card is simply there. */
 .slam {
   position: absolute;
   z-index: 7;
   inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.5em;
-  padding: 1.5em;
-  background: radial-gradient(120% 90% at 50% 40%, #ff8242, var(--hot) 55%, #f24c14);
+  overflow: hidden;
+  background:
+    radial-gradient(90% 75% at 50% 42%, transparent 45%, rgba(122, 21, 18, 0.5)),
+    radial-gradient(70% 60% at 50% 42%, #ffa15c, var(--hot) 60%, #ee4712);
   color: #fff;
   text-align: center;
   opacity: 0;
@@ -1111,45 +1239,106 @@
 .slam[data-on] {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.2s var(--ease);
+  transition: opacity 0.16s var(--ease);
 }
-.slam > * {
-  transform: scale(1.08);
-  transition: transform 0.6s var(--ease);
+.slam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain-img);
+  mix-blend-mode: overlay;
+  opacity: 0.5;
 }
-.slam[data-on] > * {
-  transform: none;
+/* The flash as the number lands. */
+.slam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff7ea;
+  opacity: 0;
 }
-.slam span {
+.slam[data-on]::after {
+  animation: aFlash 0.5s ease-out 0.35s both;
+}
+.slamIn {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5em;
+  padding: 1.5em;
+  animation: aJolt 0.42s linear 0.35s both;
+}
+.slamIn > span {
+  position: relative;
   font-family: var(--mono);
   font-size: 0.95em;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  animation: aWord 0.3s 0.08s both;
 }
-.slam b {
+.slamIn > b {
+  position: relative;
   font-family: var(--display);
-  font-size: 6.4em;
+  font-size: 7.2em;
   line-height: 0.85;
   font-weight: 700;
   letter-spacing: -0.04em;
   font-variation-settings: "wdth" 84;
+  text-shadow: 0 0.06em 0.18em rgba(122, 21, 18, 0.45);
+  animation: aSlam 0.5s cubic-bezier(0.2, 1.5, 0.35, 1) 0.35s both;
 }
-.slam b i {
+.slamIn > b i {
   font-style: normal;
   font-size: 0.42em;
   font-weight: 500;
   letter-spacing: -0.02em;
   opacity: 0.8;
 }
-.slam strong {
+.slamIn > strong {
+  position: relative;
   max-width: 11em;
   margin-top: 0.15em;
   font-family: var(--display);
-  font-size: 2.3em;
+  font-size: 2.4em;
   line-height: 1;
   font-weight: 600;
   letter-spacing: -0.02em;
   text-wrap: balance;
+}
+.slamIn > strong u {
+  display: inline-block;
+  text-decoration: none;
+  white-space: pre;
+  animation: aSnap 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  animation-delay: calc(0.62s + var(--i) * 0.075s);
+}
+/* The problem's own word, huge and hollow, drifting behind. */
+.ghost {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-family: var(--display);
+  font-style: normal;
+  font-size: 13em;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variation-settings: "wdth" 84;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  animation: aGhost 3.2s linear both;
+}
+.sweep {
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 244, 224, 0.5) 50%, transparent 58%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  animation: aSweep 1s var(--ease) 0.3s both;
 }
 /* With reduced motion the film waits to be asked. */
 .bigPlay {
@@ -1748,6 +1937,9 @@
     align-items: center;
     gap: clamp(40px, 5vw, 88px);
   }
+  .plistSlot {
+    display: block;
+  }
   /* Scene 02 mirrors scene 01: the film on the left, the name on the right. */
   .search .filmCopy {
     order: 2;
@@ -1979,6 +2171,78 @@ a.credit:hover .creditFoot svg {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes aSlam {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(3.2);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes aFlash {
+  from {
+    opacity: 0.85;
+  }
+}
+@keyframes aJolt {
+  0% {
+    transform: translate(0, 0);
+  }
+  12% {
+    transform: translate(-1.1%, 1.6%);
+  }
+  30% {
+    transform: translate(0.9%, -1.1%);
+  }
+  50% {
+    transform: translate(-0.5%, 0.6%);
+  }
+  72% {
+    transform: translate(0.25%, -0.3%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes aSnap {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em) rotate(4deg);
+  }
+}
+@keyframes aGhost {
+  from {
+    transform: translate(-42%, -50%);
+  }
+  to {
+    transform: translate(-58%, -50%);
+  }
+}
+@keyframes aSweep {
+  from {
+    opacity: 1;
+    transform: translateX(-45%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(45%);
+  }
+}
+@keyframes aStamp {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-16deg);
+  }
+}
+@keyframes aSettle {
+  from {
+    opacity: 0.35;
+    transform: perspective(1400px) rotateX(11deg) translateY(70px) scale(0.93);
   }
 }
 @keyframes aSub {

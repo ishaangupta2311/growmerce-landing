@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowIcon } from "../../_components/icons";
 import { AGENT_FILM as F, LINKS } from "./copy";
 import Player, { type Cue, type FilmSource, type OverlayProps } from "./Film";
@@ -17,7 +17,8 @@ const CUES: (Cue & { abs: number })[] = F.lines.flatMap((l) => {
   let at = l.at;
   return l.text.map((text, k) => {
     const dur = (l.dur * text.length) / all;
-    const cue = { abs: at, at: 0, end: 0, text, gloss: l.gloss, last: k === l.text.length - 1, dur };
+    /* The footage already shows a Hinglish line in its own caption, so the subtitle carries only what it means. */
+    const cue = { abs: at, at: 0, end: 0, text: l.gloss ?? text, last: k === l.text.length - 1, dur };
     at += dur;
     return cue;
   });
@@ -30,10 +31,13 @@ const FILM: FilmSource = {
     src: `${F.dir}/p${k + 1}.mp4`,
     poster: `${F.dir}/p${k + 1}.jpg`,
     secs: p.to - p.from,
-    cues: CUES.filter((c) => c.abs >= p.from && c.abs < p.to).map((c) => ({ at: c.abs - p.from, end: c.end - p.from, text: c.text, gloss: c.gloss })),
+    cues: CUES.filter((c) => c.abs >= p.from && c.abs < p.to).map((c) => ({ at: c.abs - p.from, end: c.end - p.from, text: c.text })),
   })),
   Overlay,
 };
+
+/* What drifts across each problem's card. */
+const GHOSTS = ["50,000+", "271", "127,278", "Sab English…", "?"];
 
 /**
  * Scene 01: Growmerce Agent, by way of the problems it is for. The film is
@@ -47,23 +51,26 @@ const FILM: FilmSource = {
  * It stops there. The answer is on the Agent's page.
  */
 export default function AgentFilm() {
+  const [list, setList] = useState<HTMLElement | null>(null);
   return (
     <section id="sc-agent" className={`${a.agent} ${a.pfilm}`} data-em-tone="bone">
       <div className={`${a.wrap} ${a.filmIn}`}>
         <Shot className={`${a.filmCopy} ${a.cut}`}>
-          <Slate n="01" tag={F.status}>
-            The problem
-          </Slate>
-          <h2 className={a.tool}>
+          <Slate n="01">Why it exists</Slate>
+          <div className={a.tool}>
             <span className={a.toolIcon}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/r2/reel/agent/growmerce-agent-icon.png" alt="" width={512} height={512} loading="lazy" />
             </span>
-            {F.name}
-          </h2>
+            <div>
+              <h2>{F.name}</h2>
+              <p className={a.tag}>{F.status}</p>
+            </div>
+          </div>
           <p className={a.problem}>
             Online, there’s <em>no one</em> to ask.
           </p>
+          <div ref={setList} className={a.plistSlot} />
           <div className={a.ctas}>
             <Link href={LINKS.agent} className={a.pill}>
               {F.cta}
@@ -74,6 +81,8 @@ export default function AgentFilm() {
 
         <Player
           film={FILM}
+          ghosts={GHOSTS}
+          listInto={list}
           alt={`A short film, with narration, of five problems a shopper meets buying earbuds online. ${F.problems.map((p, i) => `${i + 1}: ${p.title}.`).join(" ")} It ends with nobody to ask.`}
         />
       </div>
