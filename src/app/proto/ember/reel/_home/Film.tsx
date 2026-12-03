@@ -72,7 +72,6 @@ export default function Player({
   film,
   unit = "Problem",
   alt,
-  ghosts,
   className = "",
 }: {
   film: FilmSource;
@@ -80,8 +79,6 @@ export default function Player({
   unit?: string;
   /** What the film shows, for someone who cannot see it. */
   alt: string;
-  /** One short thing per chapter (a number, a word) to drift across its card in huge outlined type. */
-  ghosts?: readonly string[];
   className?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -266,7 +263,6 @@ export default function Player({
         {/* The chapter's card. Re-keyed on every jump, so it plays from the top. */}
         <div className={a.slam} data-on={card ? "" : undefined} aria-hidden>
           <div key={take} className={a.slamIn}>
-            {ghosts?.[chapter] ? <em className={a.ghost}>{ghosts[chapter]}</em> : null}
             <i className={a.sweep} />
             <span>{unit}</span>
             <b>

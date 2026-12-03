@@ -1117,8 +1117,8 @@
   }
 }
 /* A chapter's card: its number and its name, over the stage for a moment.
-   Orange, but not a flat slab: a hot core, a dark edge, grain, one sweep of
-   light, and the problem's own word drifting across in outline. The number
+   Orange, deep enough for white type to read anywhere on it: a slightly
+   warmer middle, grain and one sweep of light, and nothing behind the words. The number
    lands at 0.35s (HOLD_MS in Film.tsx) with a flash and a jolt, then the
    title arrives a word at a time. Every animation runs from a start state to
    the rule's own values, so with reduced motion the card is simply there. */
@@ -1128,8 +1128,8 @@
   inset: 0;
   overflow: hidden;
   background:
-    radial-gradient(90% 75% at 50% 42%, transparent 45%, rgba(122, 21, 18, 0.5)),
-    radial-gradient(70% 60% at 50% 42%, #ffa15c, var(--hot) 60%, #ee4712);
+    radial-gradient(90% 75% at 50% 45%, transparent 50%, rgba(122, 21, 18, 0.35)),
+    radial-gradient(70% 60% at 50% 45%, #e85a1e, #d9440f 70%, #c73a0b);
   color: #fff;
   text-align: center;
   opacity: 0;
@@ -1176,7 +1176,8 @@
 .slamIn > span {
   position: relative;
   font-family: var(--mono);
-  font-size: 0.95em;
+  font-size: 1em;
+  font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   animation: aWord 0.3s 0.08s both;
@@ -1189,7 +1190,6 @@
   font-weight: 700;
   letter-spacing: -0.04em;
   font-variation-settings: "wdth" 84;
-  text-shadow: 0 0.06em 0.18em rgba(122, 21, 18, 0.45);
   animation: aSlam 0.5s cubic-bezier(0.2, 1.5, 0.35, 1) 0.35s both;
 }
 .slamIn > b i {
@@ -1197,7 +1197,6 @@
   font-size: 0.42em;
   font-weight: 500;
   letter-spacing: -0.02em;
-  opacity: 0.8;
 }
 .slamIn > strong {
   position: relative;
@@ -1216,24 +1215,6 @@
   white-space: pre;
   animation: aSnap 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) both;
   animation-delay: calc(0.62s + var(--i) * 0.075s);
-}
-/* The problem's own word, huge and hollow, drifting behind. */
-.ghost {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  font-family: var(--display);
-  font-style: normal;
-  font-size: 13em;
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  font-variation-settings: "wdth" 84;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.3);
-  transform: translate(-50%, -50%);
-  animation: aGhost 3.2s linear both;
 }
 .sweep {
   position: absolute;
@@ -2360,14 +2341,6 @@ a.credit:hover .creditFoot svg {
   from {
     opacity: 0;
     transform: translateY(0.5em) rotate(4deg);
-  }
-}
-@keyframes aGhost {
-  from {
-    transform: translate(-42%, -50%);
-  }
-  to {
-    transform: translate(-58%, -50%);
   }
 }
 @keyframes aSweep {

@@ -40,9 +40,6 @@ const FILM: FilmSource = {
 /* The voice line's bars, as heights. */
 const WAVE = [0.35, 0.7, 0.5, 1, 0.6, 0.85, 0.4, 0.75, 0.55, 0.95, 0.45];
 
-/* What drifts across each problem's card. */
-const GHOSTS = ["50,000+", "271", "127,278", "Sab English…", "?"];
-
 /**
  * Scene 01: Growmerce Agent, by way of the problems it is for. The film is
  * the studio's own problem-statement film, one chapter per problem, with its
@@ -94,7 +91,6 @@ export default function AgentFilm() {
           <Player
             className={a.callPlayer}
             film={FILM}
-            ghosts={GHOSTS}
             alt={`A short film, with narration, of five problems a shopper meets buying earbuds online. ${F.problems.map((p, i) => `${i + 1}: ${p.title}.`).join(" ")} It ends with nobody to ask.`}
           />
         </div>
