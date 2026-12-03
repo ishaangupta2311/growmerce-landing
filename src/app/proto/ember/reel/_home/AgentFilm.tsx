@@ -65,10 +65,7 @@ export default function AgentFilm() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/r2/reel/agent/growmerce-agent-icon.png" alt="" width={512} height={512} loading="lazy" />
             </span>
-            <div>
-              <h2>{F.name}</h2>
-              <p className={a.tag}>{F.status}</p>
-            </div>
+            <h2>{F.name}</h2>
           </div>
           <p className={a.problem}>
             Online, there’s <em>no one</em> to ask.

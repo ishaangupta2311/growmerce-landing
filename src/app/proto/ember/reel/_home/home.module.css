@@ -846,25 +846,12 @@
   font-weight: 600;
   font-variation-settings: "wdth" 84;
 }
-/* The name and its status are cells of the row's grid themselves. */
-.tool > div {
-  display: contents;
-}
 .tool .toolIcon {
   grid-row: 1;
 }
 .tool h2 {
   grid-column: 2;
   grid-row: 1;
-}
-/* The tool's status belongs to its name, so it sits right under it. */
-.tool .tag,
-.tool .tagLive {
-  grid-column: 2;
-  justify-self: start;
-  margin: 12px 0 0;
-  font-size: 11px;
-  vertical-align: top;
 }
 /* The icon is stamped down as the scene cuts in. */
 .cut[data-on] .toolIcon {
@@ -2235,18 +2222,13 @@ a.credit:hover .creditFoot svg {
 .creditFoot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-top: 14px;
 }
 .creditFoot svg {
   width: 20px;
   height: 20px;
   transition: transform 0.5s var(--ease);
-}
-.creditAgent .tag {
-  background: var(--char);
-  border-color: var(--char);
-  color: #fff;
 }
 @media (min-width: 900px) {
   .credits {

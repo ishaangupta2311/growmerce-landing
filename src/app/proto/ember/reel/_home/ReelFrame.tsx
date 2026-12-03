@@ -68,9 +68,7 @@ export default function ReelFrame({
             </span>
             <span className={r.who}>
               <b>{meta.name}</b>
-              <span className={r.status} data-live={meta.status === "Live" ? "" : undefined}>
-                {meta.status}
-              </span>
+              {meta.status ? <span className={r.status}>{meta.status}</span> : null}
             </span>
             <span className={r.count}>
               <i className={r.rec} data-on={playing ? "" : undefined} aria-hidden />0{index + 1}
@@ -95,7 +93,7 @@ export default function ReelFrame({
           <button type="button" className={r.tapNext} onClick={onNext} aria-label="Next cut" />
         </div>
         {cover ? (
-          <button type="button" className={r.cover} onClick={onPick} aria-label={`Play reel ${index + 1}: ${meta.name}, ${meta.status}`}>
+          <button type="button" className={r.cover} onClick={onPick} aria-label={`Play reel ${index + 1}: ${meta.name}${meta.status ? `, ${meta.status}` : ""}`}>
             <span aria-hidden>
               <svg viewBox="0 0 16 16">
                 <path d="M4.5 2.6v10.8L13.2 8z" fill="currentColor" />

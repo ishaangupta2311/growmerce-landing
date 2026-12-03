@@ -31,10 +31,7 @@ export default function SearchFilm() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={IMG.icons.search} alt="" width={384} height={384} loading="lazy" />
             </span>
-            <div>
-              <h2>{F.name}</h2>
-              <p className={a.tagLive}>{F.status}</p>
-            </div>
+            <h2>{F.name}</h2>
           </div>
           <p className={a.problem}>
             Shoppers search. Your store doesn’t <em>get</em> it.

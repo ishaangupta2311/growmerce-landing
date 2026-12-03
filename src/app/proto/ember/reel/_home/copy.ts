@@ -49,7 +49,6 @@ export const HERO = {
  */
 export const AGENT_FILM = {
   name: "Growmerce Agent",
-  status: "Launching soon",
   cta: "See how Growmerce Agent answers",
   dir: "/r2/reel/films/agent",
   problems: [
@@ -81,7 +80,6 @@ export const AGENT_FILM = {
 /** Growsearch's film: a search bar that can't read how people type. It ends with the shopper searching somewhere else. */
 export const SEARCH_FILM = {
   name: "Growsearch",
-  status: "Live",
   cta: "See how Growsearch finds it",
   budget: 50,
 } as const;
@@ -97,8 +95,8 @@ export type ReelMeta = {
   key: ReelKey;
   /** The name beside the avatar, like the account on a short video. */
   name: string;
-  /** The small status beside the name. */
-  status: string;
+  /** A small line under the name, when the reel needs one. */
+  status?: string;
   /** The short name on the reel rail. */
   rail: string;
   skin: Skin;
@@ -113,8 +111,8 @@ export type ReelMeta = {
    when the shop does not sell the thing, what the owner keeps, and what it
    takes to set up. */
 export const REELS: ReelMeta[] = [
-  { key: "ask", name: "Growmerce Agent", status: "Launching soon", rail: "Agent", skin: "orange", beats: [3800, 3800, 3800], poster: 2 },
-  { key: "search", name: "Growsearch", status: "Live", rail: "Growsearch", skin: "sand", beats: [5600, 5600], poster: 0 },
+  { key: "ask", name: "Growmerce Agent", rail: "Agent", skin: "orange", beats: [3800, 3800, 3800], poster: 2 },
+  { key: "search", name: "Growsearch", rail: "Growsearch", skin: "sand", beats: [5600, 5600], poster: 0 },
   { key: "owner", name: "Growmerce", status: "For the owner", rail: "For you", skin: "bone", beats: [4200, 4600], poster: 1 },
   { key: "setup", name: "Growmerce", status: "The studio", rail: "Setup", skin: "gold", beats: [3600, 3600], poster: 0 },
 ];

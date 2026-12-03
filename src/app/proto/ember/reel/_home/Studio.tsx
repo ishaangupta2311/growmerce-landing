@@ -30,7 +30,6 @@ export default function Studio() {
             <span className={a.creditRole}>The one who talks</span>
             <span className={a.creditName}>Growmerce Agent</span>
             <span className={a.creditFoot}>
-              <span className={a.tag}>Launching soon</span>
               <ArrowIcon />
             </span>
           </Link>
@@ -42,7 +41,6 @@ export default function Studio() {
             <span className={a.creditRole}>The one who finds</span>
             <span className={a.creditName}>Growsearch</span>
             <span className={a.creditFoot}>
-              <span className={a.tagLive}>Live</span>
               <ArrowIcon />
             </span>
           </Link>

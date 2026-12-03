@@ -476,13 +476,6 @@
   text-transform: uppercase;
   opacity: 0.76;
 }
-.status[data-live]::before {
-  content: "";
-  width: 1.7cqw;
-  height: 1.7cqw;
-  border-radius: 50%;
-  background: #1f9d55;
-}
 .count {
   display: flex;
   align-items: center;
