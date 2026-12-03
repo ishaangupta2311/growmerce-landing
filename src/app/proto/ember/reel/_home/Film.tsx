@@ -203,9 +203,11 @@ export default function Player({
   return (
     <div ref={root} className={`${a.player} ${className}`} data-kind={film.kind} data-live={on ? "on" : "off"} data-sound={isVideo ? (muted ? "off" : "on") : undefined} role="group" aria-label={alt} onKeyDown={onKey}>
       <p className={a.playerBar} aria-hidden>
-        <i className={a.rec} />
         <b>
-          {unit} {chapter + 1}/{n} · {at.title}
+          <u className={a.barNum}>
+            {unit} {chapter + 1} of {n}
+          </u>
+          <span className={a.barTitle}>{at.title}</span>
         </b>
         <span>
           {clock(before + into)}

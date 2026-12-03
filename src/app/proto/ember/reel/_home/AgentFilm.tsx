@@ -7,7 +7,6 @@ import { MicIcon } from "./bits";
 import { AGENT_FILM as F, LINKS, PLUSH } from "./copy";
 import Player, { type Cue, type FilmSource, type OverlayProps } from "./Film";
 import Shot from "./Shot";
-import Slate from "./Slate";
 import a from "./home.module.css";
 
 /* A line is on screen from when it is said until a breath after. A line in
@@ -56,7 +55,6 @@ export default function AgentFilm() {
     <section id="sc-agent" className={`${a.agent} ${a.pfilm}`} data-em-tone="bone">
       <div className={`${a.wrap} ${a.filmIn}`}>
         <Shot className={`${a.filmCopy} ${a.cut}`}>
-          <Slate n="01">Why it exists</Slate>
           <div className={a.tool}>
             <span className={a.toolIcon}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -64,6 +62,7 @@ export default function AgentFilm() {
             </span>
             <h2>{F.name}</h2>
           </div>
+          <p className={a.without}>Without {F.name}</p>
           <p className={a.problem}>
             Online, there’s <em>no one</em> to ask.
           </p>

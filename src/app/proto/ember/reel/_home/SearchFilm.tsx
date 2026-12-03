@@ -7,7 +7,6 @@ import { LINKS, SEARCH_FILM as F } from "./copy";
 import Player, { type FilmSource } from "./Film";
 import { CHAPTERS, Screen } from "./search-film";
 import Shot from "./Shot";
-import Slate from "./Slate";
 import a from "./home.module.css";
 
 /* The film itself lives in ./search-film: seven problems an ordinary store
@@ -25,7 +24,6 @@ export default function SearchFilm() {
     <section id="sc-search" className={`${a.search} ${a.pfilm}`} data-em-tone="bone">
       <div className={`${a.wrap} ${a.filmIn}`}>
         <Shot className={`${a.filmCopy} ${a.cut}`}>
-          <Slate n="02">Why it exists</Slate>
           <div className={a.tool}>
             <span className={a.toolIcon} data-kind="search">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -33,6 +31,7 @@ export default function SearchFilm() {
             </span>
             <h2>{F.name}</h2>
           </div>
+          <p className={a.without}>Without {F.name}</p>
           <p className={a.problem}>
             Shoppers search. Your store doesn’t <em>get</em> it.
           </p>
