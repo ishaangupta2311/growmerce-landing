@@ -136,14 +136,17 @@ export async function setStarred(appId: string, storeId: string, starred: boolea
  * Stores taken out of tracking in this app, left out of its figures and main
  * list: their ids, and the Shopify addresses kept with them.
  */
-export async function hiddenStores(appId: string): Promise<{ ids: Set<string>; shopDomains: Set<string> }> {
+export async function hiddenStores(
+  appId: string,
+): Promise<{ ids: Set<string>; shopDomains: Set<string>; records: { id: string; shopDomain: string | null }[] }> {
   const sql = requireSql();
   const rows = await sql<{ store_id: string; shop_domain: string | null }[]>`
-    select store_id, shop_domain from apps.hidden_store where app_id = ${appId}
+    select store_id, shop_domain from apps.hidden_store where app_id = ${appId} order by hidden_at
   `;
   return {
     ids: new Set(rows.map((row) => row.store_id)),
     shopDomains: new Set(rows.flatMap((row) => (row.shop_domain ? [row.shop_domain] : []))),
+    records: rows.map((row) => ({ id: row.store_id, shopDomain: row.shop_domain })),
   };
 }
 

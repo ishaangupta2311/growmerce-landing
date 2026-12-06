@@ -14,7 +14,7 @@ import { loadPlans, plansForSummary, plansWithout, withPlans } from "@/lib/apps/
 import { appSecret, fetchStores } from "@/lib/apps/connection";
 import { getApp, hiddenStores, starredStores } from "@/lib/apps/store";
 import { percentChange, QUIET_DAYS, summarize } from "@/lib/apps/summary";
-import type { AppRow } from "@/lib/apps/types";
+import type { AppRow, StoreRow } from "@/lib/apps/types";
 import { allows, appKey, APP_SETTINGS, type Grant } from "@/lib/team/permissions";
 
 export async function generateMetadata({ params }: PageProps<"/admin/apps/[appId]">): Promise<Metadata> {
@@ -162,7 +162,28 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   const planned = plans.status === "ok" ? billing : null;
   const charged30d = chargedWithin(trackedCharges);
   const change = percentChange(summary.searches30d, summary.previous30d);
-  const rows = stores.map((store) => ({ ...store, starred: starred.has(store.id), hidden: hidden.ids.has(store.id) }));
+  const rows: StoreRow[] = stores.map((store) => ({ ...store, starred: starred.has(store.id), hidden: hidden.ids.has(store.id) }));
+  /* A hidden store the app no longer lists still gets a row under Hidden,
+     so it can be tracked again. */
+  const listed = new Set(stores.map((store) => store.id));
+  for (const record of hidden.records) {
+    if (listed.has(record.id)) continue;
+    const address = record.shopDomain ?? record.id.replace(/^[a-z]+:/, "");
+    rows.push({
+      id: record.id,
+      platform: record.id.match(/^([a-z]+):/)?.[1] ?? "shopify",
+      name: address,
+      domain: address,
+      plan: null,
+      status: "uninstalled",
+      since: null,
+      inactiveSince: null,
+      activity: null,
+      dashboard: false,
+      starred: starred.has(record.id),
+      hidden: true,
+    });
+  }
 
   return (
     <>

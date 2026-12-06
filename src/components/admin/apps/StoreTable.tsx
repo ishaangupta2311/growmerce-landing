@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { ArrowRight, Eye, EyeOff, Search, Star } from "lucide-react";
 
@@ -117,6 +118,7 @@ function HideButton({
   onChange: (hidden: boolean | null) => void;
 }) {
   const notify = useToast();
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
     <button
@@ -136,7 +138,9 @@ function HideButton({
             if (result.ok) return onChange(null);
             error = result.error;
           } catch {
-            error = "Couldn't reach the server. Try again.";
+            /* The change may still have been saved: read the page again. */
+            router.refresh();
+            error = "Couldn't confirm the change with the server. The list shows what it holds now.";
           }
           /* Nothing changed on the server: show what it holds. */
           onChange(null);
