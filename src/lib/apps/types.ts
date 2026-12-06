@@ -104,7 +104,12 @@ export type StoreList = {
 };
 
 /** A store plus whether an admin starred it or took it out of tracking, for the store table. */
-export type StoreRow = AppStore & { starred: boolean; hidden: boolean };
+export type StoreRow = AppStore & {
+  starred: boolean;
+  hidden: boolean;
+  /** A hidden store the app's list does not hold: a placeholder that only ever shows under Hidden. */
+  unlisted?: boolean;
+};
 
 /** The secret's environment variable must be named like this. Mirrors the check in migrations/0011_apps.sql. */
 export const SECRET_ENV_PATTERN = /^[A-Z][A-Z0-9_]{0,40}_ANALYTICS_SECRET$/;

@@ -131,6 +131,7 @@ function unlistedHiddenRows(
         dashboard: false,
         starred: starred.has(record.id),
         hidden: true,
+        unlisted: true,
       };
     });
 }

@@ -288,7 +288,10 @@ export default function StoreTable({
   const inPlatform = rows.filter((store) => platform === "all" || store.platform === platform);
   const needle = query.trim().toLowerCase();
   const hasBilling = rows.some((store) => store.billing);
-  const inTab = (store: StoreRow, tab: StatusFilter) => (tab === "hidden" ? store.hidden : !store.hidden && store.status === tab);
+  /* A placeholder for a store the app no longer lists belongs under Hidden
+     only: once tracked again it leaves the table until the app lists it. */
+  const inTab = (store: StoreRow, tab: StatusFilter) =>
+    tab === "hidden" ? store.hidden : !store.hidden && !store.unlisted && store.status === tab;
   const hiddenCount = inPlatform.filter((store) => store.hidden).length;
   /* The Hidden tab goes once its last store is brought back, and the
      table returns to Active for good. */
@@ -304,10 +307,10 @@ export default function StoreTable({
   const otherRows = visible.filter((store) => !store.starred);
 
   const platformOptions = [
-    { value: "all" as const, label: `All ${rows.filter((store) => !store.hidden).length}` },
+    { value: "all" as const, label: `All ${rows.filter((store) => !store.hidden && !store.unlisted).length}` },
     ...platforms.map((value) => ({
       value,
-      label: `${PLATFORM_LABEL[value]} ${rows.filter((store) => !store.hidden && store.platform === value).length}`,
+      label: `${PLATFORM_LABEL[value]} ${rows.filter((store) => !store.hidden && !store.unlisted && store.platform === value).length}`,
     })),
   ];
   const count = (value: StatusFilter) => inPlatform.filter((store) => inTab(store, value)).length;
