@@ -17,7 +17,8 @@ function Mail() {
   );
 }
 
-const SECTIONS: LegalSection[] = [
+/* The sections; the privacy link goes wherever the page it is on keeps its policy. */
+const sections = (privacyHref: string): LegalSection[] => [
   {
     id: "who",
     heading: "Who these terms are between",
@@ -90,7 +91,7 @@ const SECTIONS: LegalSection[] = [
         What the app collects, which processors it uses and how long anything is
         kept is set out in full in our{" "}
         <Link
-          href="/privacy"
+          href={privacyHref}
           className="font-semibold text-brand underline underline-offset-2"
         >
           privacy policy
@@ -176,7 +177,13 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
-export default function TermsDoc({ bare }: { bare?: boolean }) {
+export default function TermsDoc({
+  bare,
+  privacyHref = "/privacy",
+}: {
+  bare?: boolean;
+  privacyHref?: string;
+}) {
   return (
     <LegalDoc
       bare={bare}
@@ -190,7 +197,7 @@ export default function TermsDoc({ bare }: { bare?: boolean }) {
           billing work, what each of us is responsible for, and how to leave.
         </>
       }
-      sections={SECTIONS}
+      sections={sections(privacyHref)}
     />
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import TermsDoc from "@/components/site/TermsDoc";
+import { reelHref } from "../../_components/reel";
 import Live from "../_live/Live";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function ReelTerms() {
   return (
     <Live>
-      <TermsDoc bare />
+      <TermsDoc bare privacyHref={reelHref.privacy} />
     </Live>
   );
 }

@@ -30,6 +30,22 @@
   text-decoration: revert-layer;
 }
 
+/* The blog's article links are styled by an unlayered rule (.blog-prose a in
+   globals.css), which the reset above rolls back with the shell's, and
+   `.root a` would win over it anyway. Their underline, restated. */
+.live.live :global(.blog-prose) a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--color-brand) 35%,
+    transparent
+  );
+  text-decoration-thickness: 2px;
+}
+.live.live :global(.blog-prose) a:hover {
+  text-decoration-color: var(--color-brand);
+}
+
 .live.live button {
   font: revert-layer;
   cursor: revert-layer;

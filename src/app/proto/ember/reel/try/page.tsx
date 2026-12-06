@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import TryBody from "@/app/try/TryBody";
+import { reelHref } from "../../_components/reel";
 import Live from "../_live/Live";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function ReelTry() {
   return (
     <Live>
-      <TryBody />
+      <TryBody privacyHref={reelHref.privacy} />
     </Live>
   );
 }

@@ -28,7 +28,9 @@ const NEXT = [
 
 /** The free-trial page's body, without the Navbar, `<main>` or Footer: /try wraps
  * it in the live ones, the prototype's shell supplies its own. */
-export default function TryBody() {
+export default function TryBody({
+  privacyHref,
+}: { privacyHref?: string } = {}) {
   return (
     <>
       <section className="mx-auto max-w-[1370px] px-6 pt-14 pb-16 lg:pt-20">
@@ -49,9 +51,9 @@ export default function TryBody() {
               className="hero-enter mt-6 max-w-[50ch] text-[clamp(1.0625rem,1.6vw,1.25rem)] leading-relaxed text-body-mute"
               style={{ animationDelay: "170ms" }}
             >
-              Tell us your domain and we&apos;ll read your storefront the way
-              a shopper does, then draw the search your shoppers would
-              get, in your own colours. It takes about twenty seconds.
+              Tell us your domain and we&apos;ll read your storefront the way a
+              shopper does, then draw the search your shoppers would get, in
+              your own colours. It takes about twenty seconds.
             </p>
 
             <div
@@ -72,7 +74,7 @@ export default function TryBody() {
                   </div>
                 }
               >
-                <TryForm />
+                <TryForm privacyHref={privacyHref} />
               </Suspense>
             </div>
           </div>
@@ -108,8 +110,8 @@ export default function TryBody() {
 
             <p className="mt-9 max-w-[44ch] border-l-2 border-brand/30 pl-5 text-[14.5px] leading-relaxed text-body-mute">
               The preview is a mock-up. We read your public storefront and
-              nothing else: no app to install, no theme edit, no
-              access to your admin.
+              nothing else: no app to install, no theme edit, no access to your
+              admin.
             </p>
           </div>
         </div>

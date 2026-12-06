@@ -13,7 +13,7 @@ import { timeoutSignal } from "./net";
    should reject the obvious typo and nothing else. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export default function TryForm() {
+export default function TryForm({ privacyHref = "/privacy" }: { privacyHref?: string } = {}) {
   const router = useRouter();
   const params = useSearchParams();
   const ids = useId();
@@ -243,7 +243,7 @@ export default function TryForm() {
             The preview opens right here. We&apos;ll use your address to follow
             up about Growmerce. See our{" "}
             <Link
-              href="/privacy"
+              href={privacyHref}
               className="underline underline-offset-2 hover:text-brand"
             >
               privacy policy
