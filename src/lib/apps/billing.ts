@@ -71,6 +71,8 @@ export type BillingSummary = {
   dueSoon: { count: number; amount: Money | null };
   /** Plans that may still take a charge (`mayCharge`) whose date or amount Shopify did not give: no due total is drawn while there are any. */
   undated: number;
+  /** Of those, the ones with no date: each may fall inside the window, so the due count is a floor. */
+  dateless: number;
 };
 
 /**
@@ -112,5 +114,6 @@ export function summarizeBilling(billed: StoreBilling[], now = new Date()): Bill
           : null,
     },
     undated,
+    dateless: billed.filter((billing) => mayCharge(billing) && !billing.nextChargeAt).length,
   };
 }

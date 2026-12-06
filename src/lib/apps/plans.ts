@@ -79,8 +79,10 @@ type Options = { config?: PartnerConfig | string; fetchImpl?: typeof fetch; gapM
 
 export type Installs =
   | { status: "off" | "failed"; reason: string }
-  /** Each installed shop's myshopify.com domain, lower case, to its Shopify shop id (the number). */
-  | { status: "ok"; installed: Map<string, string> };
+  | { status: "ok"; shops: InstalledShop[] };
+
+/** A shop with the app installed: its Shopify shop id (the number), and its myshopify.com domain in lower case, or null when Shopify hides it. */
+export type InstalledShop = { id: string; domain: string | null };
 
 type InstallNode = { type?: unknown; occurredAt?: unknown; shop?: { id?: unknown; myshopifyDomain?: unknown } | null } | null;
 
@@ -88,11 +90,12 @@ type InstallNode = { type?: unknown; occurredAt?: unknown; shop?: { id?: unknown
  * Pure: the shops whose latest install event is an install, from Partner
  * API events in any order, by domain. Events are grouped by Shopify's shop
  * id: Shopify hides the domain of some shops (it sends "REDACTED", seen on
- * closed stores), and such a shop cannot be matched to a store, so it is
- * left out. Null when an event is otherwise not readable: a skipped event
- * could leave an uninstalled shop listed as installed.
+ * closed stores). Such a shop is still listed, with no domain: its plan
+ * counts app-wide, though it matches no store row. Null when an event is
+ * otherwise not readable: a skipped event could leave an uninstalled shop
+ * listed as installed.
  */
-export function installedShops(nodes: InstallNode[]): Map<string, string> | null {
+export function installedShops(nodes: InstallNode[]): InstalledShop[] | null {
   const latest = new Map<string, { at: number; installed: boolean; domain: string | null; domainAt: number }>();
   for (const node of nodes) {
     const domain = node?.shop?.myshopifyDomain;
@@ -115,9 +118,7 @@ export function installedShops(nodes: InstallNode[]): Map<string, string> | null
       domainAt: newerName ? at : (seen?.domainAt ?? -Infinity),
     });
   }
-  const installed = new Map<string, string>();
-  for (const [id, shop] of latest) if (shop.installed && shop.domain) installed.set(shop.domain, id);
-  return installed;
+  return [...latest].flatMap(([id, shop]) => (shop.installed ? [{ id, domain: shop.domain }] : []));
 }
 
 /** Which shops have the app installed now, from its install history. Never throws. */
@@ -152,9 +153,9 @@ export async function readInstalls(
     }
     for (const edge of edges) nodes.push(edge!.node ?? null);
     if (!events.pageInfo.hasNextPage) {
-      const installed = installedShops(nodes);
-      return installed
-        ? { status: "ok", installed }
+      const shops = installedShops(nodes);
+      return shops
+        ? { status: "ok", shops }
         : { status: "failed", reason: "The Partner API sent an install event this admin cannot read." };
     }
     const cursor = edges.at(-1)?.cursor;
@@ -333,8 +334,11 @@ export async function readPlan(...args: Parameters<typeof lookUpPlan>): Promise<
 
 export type Plans =
   | { status: "off" | "failed"; reason: string }
-  /** Each installed shop's plan by domain; `unknown` for any not read in time. */
-  | { status: "ok"; installed: Map<string, StoreBilling> };
+  /**
+   * Every installed shop's plan (`all`), and those Shopify names by domain
+   * (`byDomain`); `unknown` for any not read in time.
+   */
+  | { status: "ok"; all: StoreBilling[]; byDomain: Map<string, StoreBilling> };
 
 type Kept<T> = { settled: boolean; value: Promise<T>; good?: { at: number; value: T } };
 
@@ -438,7 +442,7 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
   const deadline = Date.now() + DEADLINE_MS;
   const refreshing: Promise<unknown>[] = [];
   const entries = await Promise.all(
-    [...installs.installed].map(async ([domain, shopId]) => {
+    installs.shops.map(async ({ id: shopId, domain }) => {
       const plan = await shared(
         planCache,
         `${key}\n${shopId}`,
@@ -451,7 +455,11 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
     }),
   );
   keepAlive(refreshing);
-  return { status: "ok", installed: new Map(entries) };
+  return {
+    status: "ok",
+    all: entries.map(([, plan]) => plan),
+    byDomain: new Map(entries.flatMap(([domain, plan]) => (domain ? [[domain, plan] as const] : []))),
+  };
 }
 
 /**
@@ -465,13 +473,13 @@ export async function checkPlans(app: AppRow): Promise<
   const installs = await loadInstalls(app, { fresh: true });
   if (installs.status !== "ok") return installs;
   const config = partnerConfig();
-  const first = installs.installed.values().next();
-  if (typeof config === "string" || !app.partnerAppId || first.done) {
-    return { status: "ok", installed: installs.installed.size, checked: false };
+  const first = installs.shops[0];
+  if (typeof config === "string" || !app.partnerAppId || !first) {
+    return { status: "ok", installed: installs.shops.length, checked: false };
   }
-  const lookup = await lookUpPlan(app.partnerAppId, first.value, { config, deadline: Date.now() + 10_000 });
+  const lookup = await lookUpPlan(app.partnerAppId, first.id, { config, deadline: Date.now() + 10_000 });
   return lookup.ok
-    ? { status: "ok", installed: installs.installed.size, checked: true }
+    ? { status: "ok", installed: installs.shops.length, checked: true }
     : { status: "failed", reason: `The install history reads, but a plan lookup failed. ${lookup.reason}` };
 }
 
@@ -485,8 +493,8 @@ export function plansForSummary(stores: AppStore[], plans: Plans): StoreBilling[
   if (plans.status === "off") return null;
   const listed = withPlans(stores, plans).flatMap((store) => (store.billing ? [store] : []));
   if (plans.status !== "ok") return listed.map((store) => store.billing!);
-  const missing = listed.filter((store) => store.status === "active" && !plans.installed.has(store.domain.toLowerCase()));
-  return [...plans.installed.values(), ...missing.map(() => UNKNOWN_PLAN)];
+  const missing = listed.filter((store) => store.status === "active" && !plans.byDomain.has(store.domain.toLowerCase()));
+  return [...plans.all, ...missing.map(() => UNKNOWN_PLAN)];
 }
 
 /**
@@ -506,7 +514,7 @@ export function withPlans(stores: AppStore[], plans: Plans): AppStore[] {
     if (plans.status !== "ok") return { ...store, billing: UNKNOWN_PLAN };
     return {
       ...store,
-      billing: plans.installed.get(domain) ?? (store.status === "active" ? UNKNOWN_PLAN : NO_PLAN),
+      billing: plans.byDomain.get(domain) ?? (store.status === "active" ? UNKNOWN_PLAN : NO_PLAN),
     };
   });
 }

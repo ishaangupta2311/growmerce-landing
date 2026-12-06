@@ -144,6 +144,9 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   /* App-wide figures count every installed shop Shopify lists, not only the
      ones in the app's (possibly older) store list. */
   const billing = summarizeBilling(plansForSummary(answer.data.stores, plans) ?? []);
+  /* Plan figures only when Shopify's install list was read: without it the
+     shortfall is unknown, so no count is shown at all. */
+  const planned = plans.status === "ok" ? billing : null;
   const charged30d = chargedWithin(charges);
   const change = percentChange(summary.searches30d, summary.previous30d);
   const rows = stores.map((store) => ({ ...store, starred: starred.has(store.id) }));
@@ -185,36 +188,47 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
           tone={summary.quiet ? "warn" : "muted"}
         />
       </div>
-      {billing && billing.unread > 0 && (
+      {plans.status === "failed" && (
         <p className="mb-2 text-xs font-semibold text-amber-700">
-          Couldn&rsquo;t read the plan of {billing.unread} store{billing.unread === 1 ? "" : "s"}
-          {plans.status === "failed" ? ` (${plans.reason})` : ""}, so the trial, paying and due counts below may be low by
-          that many, and no due total is shown.
+          Couldn&rsquo;t read the store plans from Shopify: {plans.reason} Trial, paying and due figures are not shown.
         </p>
       )}
-      {billing && billing.undated > 0 && (
+      {planned && planned.unread > 0 && (
         <p className="mb-2 text-xs font-semibold text-amber-700">
-          Shopify gave no next charge date or price for {billing.undated} plan{billing.undated === 1 ? "" : "s"}, so no due
+          Couldn&rsquo;t read the plan of {planned.unread} store{planned.unread === 1 ? "" : "s"}, so the trial, paying and due
+          counts below may be low by that many, and no due total is shown.
+        </p>
+      )}
+      {planned && planned.undated > 0 && (
+        <p className="mb-2 text-xs font-semibold text-amber-700">
+          Shopify gave no next charge date or amount for {planned.undated} plan{planned.undated === 1 ? "" : "s"}, so no due
           total is shown.
         </p>
       )}
       {/* The charged card stands on the charge records alone, so it stays
           when no listed store carries billing (the last payer uninstalled). */}
-      {(billing || charges.status !== "off") && (
+      {(planned || charges.status !== "off") && (
         <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {billing && (
+          {planned && (
             <>
               <Stat
                 label="On free trial"
-                value={billing.onTrial.toLocaleString()}
-                note={billing.trialsEndingSoon ? `${billing.trialsEndingSoon} end in the next ${SOON_DAYS} days` : undefined}
+                value={planned.onTrial.toLocaleString()}
+                note={planned.trialsEndingSoon ? `${planned.trialsEndingSoon} end in the next ${SOON_DAYS} days` : undefined}
                 tone="warn"
               />
-              <Stat label="Paying" value={billing.paying.toLocaleString()} tone="good" />
+              <Stat label="Paying" value={planned.paying.toLocaleString()} tone="good" />
               <Stat
                 label={`Charges due, ${SOON_DAYS} days`}
-                value={billing.dueSoon.count.toLocaleString()}
-                note={billing.dueSoon.amount ? `${formatMoney(billing.dueSoon.amount)} if they all go through` : undefined}
+                /* A plan with no date from Shopify may fall inside the window: the count is a floor. */
+                value={`${planned.dueSoon.count.toLocaleString()}${planned.dateless ? "+" : ""}`}
+                note={
+                  planned.dateless
+                    ? `${planned.dateless} more with no date from Shopify`
+                    : planned.dueSoon.amount
+                      ? `${formatMoney(planned.dueSoon.amount)} if they all go through`
+                      : undefined
+                }
               />
             </>
           )}
