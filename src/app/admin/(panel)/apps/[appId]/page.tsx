@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Settings } from "lucide-react";
 
 import { AppIcon, PlatformChip, StatusChip } from "@/components/admin/apps/bits";
-import StoreTable from "@/components/admin/apps/StoreTable";
+import StoreTable, { HiddenStoreList } from "@/components/admin/apps/StoreTable";
 import { LocalTime } from "@/components/admin/overlay";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
@@ -105,19 +105,60 @@ function Stat({ label, value, note, tone = "muted" }: { label: string; value: st
   );
 }
 
+/**
+ * A row for each hidden store the app's list does not hold (or every hidden
+ * store when the list could not be read), so it can still be tracked again.
+ */
+function unlistedHiddenRows(
+  records: { id: string; shopDomain: string | null }[],
+  listed: Set<string>,
+  starred: Set<string>,
+): StoreRow[] {
+  return records
+    .filter((record) => !listed.has(record.id))
+    .map((record) => {
+      const address = record.shopDomain ?? record.id.replace(/^[a-z]+:/, "");
+      return {
+        id: record.id,
+        platform: record.id.match(/^([a-z]+):/)?.[1] ?? "shopify",
+        name: address,
+        domain: address,
+        plan: null,
+        status: "uninstalled",
+        since: null,
+        inactiveSince: null,
+        activity: null,
+        dashboard: false,
+        starred: starred.has(record.id),
+        hidden: true,
+      };
+    });
+}
+
+/** The hidden stores under a connection message: bringing one back needs only this site's database. */
+async function HiddenWhileOffline({ app, grant }: { app: AppRow; grant: Grant }) {
+  const [hidden, starred] = await Promise.all([hiddenStores(app.id), starredStores(app.id)]);
+  const rows = unlistedHiddenRows(hidden.records, new Set(), starred);
+  if (!rows.length) return null;
+  return <HiddenStoreList appId={app.id} stores={rows} canEdit={allows(grant, appKey(app.id), "edit")} />;
+}
+
 async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   const canSettings = allows(grant, APP_SETTINGS);
   if (!appSecret(app)) {
     return (
-      <Card title="Not connected yet">
-        <EmptyState
-          title={`${app.secretEnv} is not set`}
-          action={canSettings && <ButtonLink href={`/admin/apps/${app.id}/settings`}>Open app settings</ButtonLink>}
-        >
-          Set the same secret on {app.name} and on this site, then reload. Until then the admin cannot ask {app.name}{" "}
-          for its stores.
-        </EmptyState>
-      </Card>
+      <>
+        <Card title="Not connected yet">
+          <EmptyState
+            title={`${app.secretEnv} is not set`}
+            action={canSettings && <ButtonLink href={`/admin/apps/${app.id}/settings`}>Open app settings</ButtonLink>}
+          >
+            Set the same secret on {app.name} and on this site, then reload. Until then the admin cannot ask {app.name}{" "}
+            for its stores.
+          </EmptyState>
+        </Card>
+        <HiddenWhileOffline app={app} grant={grant} />
+      </>
     );
   }
 
@@ -129,13 +170,17 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
     loadPlans(app),
   ]);
   if (!answer.ok) {
+    const rows = unlistedHiddenRows(hidden.records, new Set(), starred);
     return (
-      <Card title={`Couldn't reach ${app.name}`}>
-        <EmptyState
-          title={answer.error}
-          action={canSettings && <ButtonLink href={`/admin/apps/${app.id}/settings`}>Check the connection</ButtonLink>}
-        />
-      </Card>
+      <>
+        <Card title={`Couldn't reach ${app.name}`}>
+          <EmptyState
+            title={answer.error}
+            action={canSettings && <ButtonLink href={`/admin/apps/${app.id}/settings`}>Check the connection</ButtonLink>}
+          />
+        </Card>
+        {rows.length > 0 && <HiddenStoreList appId={app.id} stores={rows} canEdit={allows(grant, appKey(app.id), "edit")} />}
+      </>
     );
   }
 
@@ -165,25 +210,7 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   const rows: StoreRow[] = stores.map((store) => ({ ...store, starred: starred.has(store.id), hidden: hidden.ids.has(store.id) }));
   /* A hidden store the app no longer lists still gets a row under Hidden,
      so it can be tracked again. */
-  const listed = new Set(stores.map((store) => store.id));
-  for (const record of hidden.records) {
-    if (listed.has(record.id)) continue;
-    const address = record.shopDomain ?? record.id.replace(/^[a-z]+:/, "");
-    rows.push({
-      id: record.id,
-      platform: record.id.match(/^([a-z]+):/)?.[1] ?? "shopify",
-      name: address,
-      domain: address,
-      plan: null,
-      status: "uninstalled",
-      since: null,
-      inactiveSince: null,
-      activity: null,
-      dashboard: false,
-      starred: starred.has(record.id),
-      hidden: true,
-    });
-  }
+  rows.push(...unlistedHiddenRows(hidden.records, new Set(stores.map((store) => store.id)), starred));
 
   return (
     <>

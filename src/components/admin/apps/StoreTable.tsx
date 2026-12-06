@@ -138,13 +138,13 @@ function HideButton({
             if (result.ok) return onChange(null);
             error = result.error;
           } catch {
-            /* The change may still have been saved: read the page again. */
-            router.refresh();
-            error = "Couldn't confirm the change with the server. The list shows what it holds now.";
+            error = "Couldn't confirm the change with the server.";
           }
-          /* Nothing changed on the server: show what it holds. */
+          /* The change may have been saved even so (an answer lost on the
+             way back): read the page again and show what the server holds. */
+          router.refresh();
           onChange(null);
-          notify(error, "error");
+          notify(`${error} The list shows what is saved now.`, "error");
         });
       }}
       className="grid size-7 place-items-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-60"
@@ -268,7 +268,8 @@ export default function StoreTable({
   const tab = status === "hidden" && !hiddenCount ? "active" : status;
   const inStatus = inPlatform.filter((store) => inTab(store, tab));
   const visible = inStatus
-    .filter((store) => billingFilter === "all" || store.billing?.state === billingFilter)
+    /* The plan filter only applies while its control shows. */
+    .filter((store) => !hasBilling || billingFilter === "all" || store.billing?.state === billingFilter)
     .filter((store) => !needle || store.name.toLowerCase().includes(needle) || store.domain.toLowerCase().includes(needle))
     .sort((a, b) => (b.activity?.total ?? -1) - (a.activity?.total ?? -1) || a.name.localeCompare(b.name));
   const starredRows = visible.filter((store) => store.starred);
@@ -452,6 +453,47 @@ export default function StoreTable({
           </table>
         </div>
       )}
+    </section>
+  );
+}
+
+/**
+ * The hidden stores alone, for when the app's store list could not be read:
+ * tracking one again needs only this site's database.
+ */
+export function HiddenStoreList({ appId, stores, canEdit }: { appId: string; stores: StoreRow[]; canEdit: boolean }) {
+  const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
+  const rows = stores.filter((store) => overrides.get(store.id) ?? store.hidden);
+  if (!rows.length) return null;
+  return (
+    <section className="mt-5 rounded-xl border border-zinc-200 bg-white shadow-xs">
+      <h2 className="border-b border-zinc-100 px-4 py-3 text-sm font-bold text-zinc-900">Hidden stores</h2>
+      <p className="border-b border-zinc-100 px-4 py-2 text-xs text-zinc-500">
+        Test and review stores taken out of tracking. They can be tracked again while the app is unreachable.
+      </p>
+      <ul>
+        {rows.map((store) => (
+          <li key={store.id} className="flex items-center gap-2 border-b border-zinc-100 px-4 py-2.5 last:border-0">
+            <span className="min-w-0 flex-1 truncate text-sm font-bold text-zinc-900">{store.name}</span>
+            <PlatformChip platform={store.platform} small />
+            {canEdit && (
+              <HideButton
+                appId={appId}
+                store={store}
+                hidden
+                onChange={(hidden) =>
+                  setOverrides((map) => {
+                    const next = new Map(map);
+                    if (hidden === null) next.delete(store.id);
+                    else next.set(store.id, hidden);
+                    return next;
+                  })
+                }
+              />
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
