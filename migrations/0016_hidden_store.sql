@@ -11,4 +11,9 @@ create table if not exists apps.hidden_store (
   primary key (app_id, store_id)
 );
 
+-- The store's Shopify address when it has one, kept so its plan and charges
+-- stay out of the figures even when the app's list leaves its row out.
+alter table apps.hidden_store add column if not exists shop_domain text
+  check (shop_domain ~ '^[a-z0-9][a-z0-9.-]*\.myshopify\.com$');
+
 alter table apps.hidden_store enable row level security;

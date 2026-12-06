@@ -142,10 +142,13 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   const { generatedAt } = answer.data;
   /* Stores taken out of tracking (test and review stores) stay in the table
      under "Hidden" but count in none of the figures. */
-  const tracked = answer.data.stores.filter((store) => !hidden.has(store.id));
-  const hiddenDomains = new Set(
-    answer.data.stores.filter((store) => hidden.has(store.id)).map((store) => store.domain.toLowerCase()),
-  );
+  const tracked = answer.data.stores.filter((store) => !hidden.ids.has(store.id));
+  /* The addresses kept with each hide too, so a hidden store's plan and
+     charges stay out even when the app's list leaves its row out. */
+  const hiddenDomains = new Set([
+    ...hidden.shopDomains,
+    ...answer.data.stores.filter((store) => hidden.ids.has(store.id)).map((store) => store.domain.toLowerCase()),
+  ]);
   const trackedPlans = plansWithout(plans, hiddenDomains);
   const trackedCharges = chargesWithout(charges, hiddenDomains);
   const stores = withCharges(withPlans(answer.data.stores, plans), charges);
@@ -159,7 +162,7 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   const planned = plans.status === "ok" ? billing : null;
   const charged30d = chargedWithin(trackedCharges);
   const change = percentChange(summary.searches30d, summary.previous30d);
-  const rows = stores.map((store) => ({ ...store, starred: starred.has(store.id), hidden: hidden.has(store.id) }));
+  const rows = stores.map((store) => ({ ...store, starred: starred.has(store.id), hidden: hidden.ids.has(store.id) }));
 
   return (
     <>

@@ -18,6 +18,12 @@ import { APP_SETTINGS, appKey } from "@/lib/team/permissions";
  */
 
 const storeIdSchema = z.string().min(1).max(300);
+/** A Shopify store's address, kept with a hidden store so its plan and charges stay out of the figures. */
+const shopDomainSchema = z
+  .string()
+  .max(255)
+  .transform((value) => value.trim().toLowerCase())
+  .pipe(z.string().regex(/^[a-z0-9][a-z0-9.-]*\.myshopify\.com$/));
 
 export async function saveAppAction(existingId: unknown, values: unknown): Promise<ActionResult<{ id: string }>> {
   return adminAction("save app", [APP_SETTINGS, "edit"], async (admin) => {
@@ -80,7 +86,12 @@ export async function setStarredAction(appId: unknown, storeId: unknown, starred
 }
 
 /** Takes a store out of tracking (test and review stores), or brings it back. */
-export async function setHiddenAction(appId: unknown, storeId: unknown, hidden: unknown): Promise<ActionResult> {
+export async function setHiddenAction(
+  appId: unknown,
+  storeId: unknown,
+  hidden: unknown,
+  domain?: unknown,
+): Promise<ActionResult> {
   return adminAction("hide store", [appKey(String(appId)), "edit"], async (admin) => {
     const app = appIdSchema.safeParse(appId);
     const store = storeIdSchema.safeParse(storeId);
@@ -90,7 +101,9 @@ export async function setHiddenAction(appId: unknown, storeId: unknown, hidden: 
     const row = await getApp(app.data);
     if (!row) return { ok: false, error: "That app no longer exists." };
 
-    await setHidden(app.data, store.data, hidden, admin.email);
+    /* Any other address (a WooCommerce site) has no Shopify plan or charges to keep out. */
+    const shop = shopDomainSchema.safeParse(domain);
+    await setHidden(app.data, store.data, hidden, admin.email, shop.success ? shop.data : null);
     await noteActivity(admin, `${hidden ? "Hid" : "Unhid"} ${quoted(store.data.replace(/^[a-z]+:/, ""))} in ${row.name}`);
     /* The figures change, so the app's pages render again. */
     revalidatePath(`/admin/apps`, "layout");

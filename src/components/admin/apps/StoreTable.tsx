@@ -111,9 +111,10 @@ function HideButton({
   onChange,
 }: {
   appId: string;
-  store: { id: string; name: string };
+  store: { id: string; name: string; domain: string };
   hidden: boolean;
-  onChange: (hidden: boolean) => void;
+  /** `null` once the server has answered: the stores passed in then say the store's state. */
+  onChange: (hidden: boolean | null) => void;
 }) {
   const notify = useToast();
   const [pending, startTransition] = useTransition();
@@ -127,11 +128,19 @@ function HideButton({
         const next = !hidden;
         onChange(next);
         startTransition(async () => {
-          const result = await setHiddenAction(appId, store.id, next);
-          if (!result.ok) {
-            onChange(!next);
-            notify(result.error, "error");
+          let error: string;
+          try {
+            const result = await setHiddenAction(appId, store.id, next, store.domain);
+            /* The action re-renders the page, so the stores passed in now say
+               what the server holds, including changes made elsewhere. */
+            if (result.ok) return onChange(null);
+            error = result.error;
+          } catch {
+            error = "Couldn't reach the server. Try again.";
           }
+          /* Nothing changed on the server: show what it holds. */
+          onChange(null);
+          notify(error, "error");
         });
       }}
       className="grid size-7 place-items-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-60"
@@ -331,7 +340,14 @@ export default function StoreTable({
               appId={appId}
               store={store}
               hidden={store.hidden}
-              onChange={(hidden) => setHideOverrides((map) => new Map(map).set(store.id, hidden))}
+              onChange={(hidden) =>
+                setHideOverrides((map) => {
+                  const next = new Map(map);
+                  if (hidden === null) next.delete(store.id);
+                  else next.set(store.id, hidden);
+                  return next;
+                })
+              }
             />
           )}
         </span>
