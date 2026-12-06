@@ -350,7 +350,7 @@ export type Plans =
    * Every installed shop's plan (`all`), and those Shopify names by domain
    * (`byDomain`); `unknown` for any not read in time.
    */
-  | { status: "ok"; all: StoreBilling[]; byDomain: Map<string, StoreBilling> };
+  | { status: "ok"; all: { domain: string | null; plan: StoreBilling }[]; byDomain: Map<string, StoreBilling> };
 
 type Kept<T> = { settled: boolean; value: Promise<T>; good?: { at: number; value: T } };
 
@@ -569,7 +569,7 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
   clearTimeout(timer);
   return {
     status: "ok",
-    all: entries.map(([, plan]) => plan),
+    all: entries.map(([domain, plan]) => ({ domain, plan })),
     byDomain: new Map(entries.flatMap(([domain, plan]) => (domain ? [[domain, plan] as const] : []))),
   };
 }
@@ -626,7 +626,17 @@ export function plansForSummary(stores: AppStore[], plans: Plans): { plans: Stor
   const listed = withPlans(stores, plans).flatMap((store) => (store.billing ? [store] : []));
   if (plans.status !== "ok") return { plans: listed.map((store) => store.billing!), unlisted: 0 };
   const unlisted = listed.filter((store) => store.status === "active" && !plans.byDomain.has(store.domain.toLowerCase())).length;
-  return { plans: plans.all, unlisted };
+  return { plans: plans.all.map(({ plan }) => plan), unlisted };
+}
+
+/** The plans without the shops at these domains (stores taken out of tracking), for the app's figures. */
+export function plansWithout(plans: Plans, domains: Set<string>): Plans {
+  if (plans.status !== "ok" || !domains.size) return plans;
+  return {
+    ...plans,
+    all: plans.all.filter(({ domain }) => !domain || !domains.has(domain)),
+    byDomain: new Map([...plans.byDomain].filter(([domain]) => !domains.has(domain))),
+  };
 }
 
 /**

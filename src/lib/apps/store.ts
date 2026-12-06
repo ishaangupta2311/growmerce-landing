@@ -6,8 +6,9 @@ import { requireSql, uniqueViolation } from "@/lib/blog/sql";
 import type { AppRow, Platform } from "./types";
 
 /**
- * Your apps, the database side: the app list in `apps.app` and the starred
- * stores in `apps.starred_store` (migrations/0011_apps.sql). Callers have
+ * Your apps, the database side: the app list in `apps.app`, the starred
+ * stores in `apps.starred_store` (migrations/0011_apps.sql) and the hidden
+ * ones in `apps.hidden_store` (migrations/0016_hidden_store.sql). Callers have
  * already passed `requireAdmin()` and validated their input.
  */
 
@@ -128,5 +129,36 @@ export async function setStarred(appId: string, storeId: string, starred: boolea
     `;
   } else {
     await sql`delete from apps.starred_store where app_id = ${appId} and store_id = ${storeId}`;
+  }
+}
+
+/** Stores taken out of tracking in this app: left out of its figures and main list. */
+export async function hiddenStores(appId: string): Promise<Set<string>> {
+  const sql = requireSql();
+  const rows = await sql<{ store_id: string }[]>`
+    select store_id from apps.hidden_store where app_id = ${appId}
+  `;
+  return new Set(rows.map((row) => row.store_id));
+}
+
+/** Every app's hidden stores, for the app cards. */
+export async function hiddenByApp(): Promise<Map<string, Set<string>>> {
+  const sql = requireSql();
+  const rows = await sql<{ app_id: string; store_id: string }[]>`select app_id, store_id from apps.hidden_store`;
+  const byApp = new Map<string, Set<string>>();
+  for (const row of rows) byApp.set(row.app_id, (byApp.get(row.app_id) ?? new Set()).add(row.store_id));
+  return byApp;
+}
+
+export async function setHidden(appId: string, storeId: string, hidden: boolean, by: string): Promise<void> {
+  const sql = requireSql();
+  if (hidden) {
+    await sql`
+      insert into apps.hidden_store (app_id, store_id, hidden_by)
+      values (${appId}, ${storeId}, ${by})
+      on conflict (app_id, store_id) do nothing
+    `;
+  } else {
+    await sql`delete from apps.hidden_store where app_id = ${appId} and store_id = ${storeId}`;
   }
 }

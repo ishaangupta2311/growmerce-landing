@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { ArrowRight, Search, Star } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Search, Star } from "lucide-react";
 
-import { setStarredAction } from "@/app/admin/_actions/apps";
+import { setHiddenAction, setStarredAction } from "@/app/admin/_actions/apps";
 import { LocalTime, useToast } from "@/components/admin/overlay";
 import { EmptyState } from "@/components/admin/ui";
 import { clsx } from "@/lib/clsx";
@@ -16,9 +16,10 @@ import { PlatformChip, Sparkline, StatusChip } from "./bits";
 /**
  * An app's stores: starred ones pinned on top, then the rest, filtered on the
  * page. The list is the app's whole answer, so filtering never asks it again.
+ * Stores taken out of tracking (test and review stores) sit under "Hidden".
  */
 
-type StatusFilter = "active" | "uninstalled";
+type StatusFilter = "active" | "uninstalled" | "hidden";
 type BillingFilter = "all" | "trial" | "paying";
 
 function SegmentedControl<T extends string>({
@@ -102,6 +103,44 @@ export function StarButton({
   );
 }
 
+/** Takes a store out of tracking, or brings it back. The page's figures update once the server confirms. */
+function HideButton({
+  appId,
+  store,
+  hidden,
+  onChange,
+}: {
+  appId: string;
+  store: { id: string; name: string };
+  hidden: boolean;
+  onChange: (hidden: boolean) => void;
+}) {
+  const notify = useToast();
+  const [pending, startTransition] = useTransition();
+  return (
+    <button
+      type="button"
+      aria-label={hidden ? `Track ${store.name} again` : `Hide ${store.name}: a test or review store, left out of the figures`}
+      title={hidden ? "Track again" : "Hide: a test or review store, left out of the figures"}
+      disabled={pending}
+      onClick={() => {
+        const next = !hidden;
+        onChange(next);
+        startTransition(async () => {
+          const result = await setHiddenAction(appId, store.id, next);
+          if (!result.ok) {
+            onChange(!next);
+            notify(result.error, "error");
+          }
+        });
+      }}
+      className="grid size-7 place-items-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-60"
+    >
+      {hidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+    </button>
+  );
+}
+
 /**
  * A star for somebody who can see an app but not star its stores: the team's
  * stars, shown, and nothing to press. An unstarred store shows nothing.
@@ -180,13 +219,13 @@ export default function StoreTable({
   appId,
   platforms,
   stores,
-  canStar,
+  canEdit,
 }: {
   appId: string;
   platforms: Platform[];
   stores: StoreRow[];
-  /** Edit on this app. Without it the stars show but cannot be changed. */
-  canStar: boolean;
+  /** Edit on this app. Without it the stars show but cannot be changed, and stores cannot be hidden. */
+  canEdit: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState<"all" | Platform>("all");
@@ -194,16 +233,27 @@ export default function StoreTable({
   const [billingFilter, setBillingFilter] = useState<BillingFilter>("all");
   /* Stars change here before the server confirms, so a starred store moves up at once. */
   const [starOverrides, setStarOverrides] = useState<Map<string, boolean>>(new Map());
+  /* Likewise a hidden store leaves the list at once. */
+  const [hideOverrides, setHideOverrides] = useState<Map<string, boolean>>(new Map());
 
   const rows = useMemo(
-    () => stores.map((store) => ({ ...store, starred: starOverrides.get(store.id) ?? store.starred })),
-    [stores, starOverrides],
+    () =>
+      stores.map((store) => ({
+        ...store,
+        starred: starOverrides.get(store.id) ?? store.starred,
+        hidden: hideOverrides.get(store.id) ?? store.hidden,
+      })),
+    [stores, starOverrides, hideOverrides],
   );
 
   const inPlatform = rows.filter((store) => platform === "all" || store.platform === platform);
   const needle = query.trim().toLowerCase();
   const hasBilling = rows.some((store) => store.billing);
-  const inStatus = inPlatform.filter((store) => store.status === status);
+  const inTab = (store: StoreRow, tab: StatusFilter) => (tab === "hidden" ? store.hidden : !store.hidden && store.status === tab);
+  const hiddenCount = inPlatform.filter((store) => store.hidden).length;
+  /* The Hidden tab goes once its last store is brought back. */
+  const tab = status === "hidden" && !hiddenCount ? "active" : status;
+  const inStatus = inPlatform.filter((store) => inTab(store, tab));
   const visible = inStatus
     .filter((store) => billingFilter === "all" || store.billing?.state === billingFilter)
     .filter((store) => !needle || store.name.toLowerCase().includes(needle) || store.domain.toLowerCase().includes(needle))
@@ -212,19 +262,19 @@ export default function StoreTable({
   const otherRows = visible.filter((store) => !store.starred);
 
   const platformOptions = [
-    { value: "all" as const, label: `All ${rows.length}` },
+    { value: "all" as const, label: `All ${rows.filter((store) => !store.hidden).length}` },
     ...platforms.map((value) => ({
       value,
-      label: `${PLATFORM_LABEL[value]} ${rows.filter((store) => store.platform === value).length}`,
+      label: `${PLATFORM_LABEL[value]} ${rows.filter((store) => !store.hidden && store.platform === value).length}`,
     })),
   ];
-  const count = (value: StatusFilter) => inPlatform.filter((store) => store.status === value).length;
+  const count = (value: StatusFilter) => inPlatform.filter((store) => inTab(store, value)).length;
   const billingCount = (value: BillingFilter) => inStatus.filter((store) => store.billing?.state === value).length;
 
   const renderRow = (store: StoreRow) => (
     <tr key={store.id} className={clsx("border-b border-zinc-100 last:border-0", store.starred && "bg-orange-50/40")}>
       <td className="w-10 py-2.5 pr-0 pl-3">
-        {canStar ? (
+        {canEdit ? (
           <StarButton
             appId={appId}
             store={store}
@@ -258,23 +308,33 @@ export default function StoreTable({
         <SearchesCell store={store} />
       </td>
       <td className="hidden px-3 py-2.5 whitespace-nowrap text-zinc-500 lg:table-cell">
-        <LocalTime iso={status === "active" ? store.since : store.inactiveSince} mode="date" />
+        <LocalTime iso={tab === "uninstalled" ? store.inactiveSince : store.since} mode="date" />
       </td>
       <td className="px-3 py-2.5 text-right whitespace-nowrap">
-        {store.dashboard ? (
-          <Link
-            href={storeHref(appId, store.id)}
-            aria-label={`View dashboard for ${store.name}`}
-            className="inline-flex items-center gap-1 text-[12.5px] font-bold text-brand hover:underline"
-          >
-            <span className="hidden sm:inline">View dashboard</span>
-            <ArrowRight aria-hidden className="size-3.5" />
-          </Link>
-        ) : (
-          <span className="text-xs font-semibold text-zinc-400">
-            No dashboard<span className="hidden sm:inline"> yet</span>
-          </span>
-        )}
+        <span className="inline-flex items-center gap-2">
+          {store.dashboard ? (
+            <Link
+              href={storeHref(appId, store.id)}
+              aria-label={`View dashboard for ${store.name}`}
+              className="inline-flex items-center gap-1 text-[12.5px] font-bold text-brand hover:underline"
+            >
+              <span className="hidden sm:inline">View dashboard</span>
+              <ArrowRight aria-hidden className="size-3.5" />
+            </Link>
+          ) : (
+            <span className="text-xs font-semibold text-zinc-400">
+              No dashboard<span className="hidden sm:inline"> yet</span>
+            </span>
+          )}
+          {canEdit && (
+            <HideButton
+              appId={appId}
+              store={store}
+              hidden={store.hidden}
+              onChange={(hidden) => setHideOverrides((map) => new Map(map).set(store.id, hidden))}
+            />
+          )}
+        </span>
       </td>
     </tr>
   );
@@ -298,10 +358,11 @@ export default function StoreTable({
         )}
         <SegmentedControl
           label="Status"
-          value={status}
+          value={tab}
           options={[
             { value: "active", label: `Active ${count("active")}` },
             { value: "uninstalled", label: `Uninstalled ${count("uninstalled")}` },
+            ...(hiddenCount ? [{ value: "hidden" as const, label: `Hidden ${hiddenCount}` }] : []),
           ]}
           onChange={setStatus}
         />
@@ -319,6 +380,11 @@ export default function StoreTable({
         )}
       </div>
 
+      {tab === "hidden" && visible.length > 0 && (
+        <p className="border-b border-zinc-100 px-4 py-2 text-xs text-zinc-500">
+          Test and review stores taken out of tracking. They count in none of the figures above.
+        </p>
+      )}
       {visible.length === 0 ? (
         <EmptyState icon={<Search className="size-5" />} title={stores.length ? "No matching stores" : "No stores yet"}>
           {stores.length
@@ -335,7 +401,7 @@ export default function StoreTable({
                 <th className="hidden px-3 py-2 md:table-cell">Plan</th>
                 {hasBilling && <th className="hidden px-3 py-2 sm:table-cell">Billing</th>}
                 <th className="px-3 py-2">Searches (30d)</th>
-                <th className="hidden px-3 py-2 lg:table-cell">{status === "active" ? "First seen" : "Uninstalled"}</th>
+                <th className="hidden px-3 py-2 lg:table-cell">{tab === "uninstalled" ? "Uninstalled" : "First seen"}</th>
                 <th className="px-3 py-2">
                   <span className="sr-only">Dashboard</span>
                 </th>

@@ -9,10 +9,10 @@ import { LocalTime } from "@/components/admin/overlay";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
 import { formatMoney, SOON_DAYS, summarizeBilling } from "@/lib/apps/billing";
-import { chargedWithin, loadCharges, withCharges } from "@/lib/apps/charges";
-import { loadPlans, plansForSummary, withPlans } from "@/lib/apps/plans";
+import { chargedWithin, chargesWithout, loadCharges, withCharges } from "@/lib/apps/charges";
+import { loadPlans, plansForSummary, plansWithout, withPlans } from "@/lib/apps/plans";
 import { appSecret, fetchStores } from "@/lib/apps/connection";
-import { getApp, starredStores } from "@/lib/apps/store";
+import { getApp, hiddenStores, starredStores } from "@/lib/apps/store";
 import { percentChange, QUIET_DAYS, summarize } from "@/lib/apps/summary";
 import type { AppRow } from "@/lib/apps/types";
 import { allows, appKey, APP_SETTINGS, type Grant } from "@/lib/team/permissions";
@@ -121,9 +121,10 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
     );
   }
 
-  const [answer, starred, charges, plans] = await Promise.all([
+  const [answer, starred, hidden, charges, plans] = await Promise.all([
     fetchStores(app),
     starredStores(app.id),
+    hiddenStores(app.id),
     loadCharges(app),
     loadPlans(app),
   ]);
@@ -139,18 +140,26 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   }
 
   const { generatedAt } = answer.data;
+  /* Stores taken out of tracking (test and review stores) stay in the table
+     under "Hidden" but count in none of the figures. */
+  const tracked = answer.data.stores.filter((store) => !hidden.has(store.id));
+  const hiddenDomains = new Set(
+    answer.data.stores.filter((store) => hidden.has(store.id)).map((store) => store.domain.toLowerCase()),
+  );
+  const trackedPlans = plansWithout(plans, hiddenDomains);
+  const trackedCharges = chargesWithout(charges, hiddenDomains);
   const stores = withCharges(withPlans(answer.data.stores, plans), charges);
-  const summary = summarize(stores);
+  const summary = summarize(tracked);
   /* App-wide figures count every installed shop Shopify lists, not only the
      ones in the app's (possibly older) store list. */
-  const counted = plansForSummary(answer.data.stores, plans);
+  const counted = plansForSummary(tracked, trackedPlans);
   const billing = counted ? summarizeBilling(counted.plans, new Date(), { unlisted: counted.unlisted }) : null;
   /* Plan figures only when Shopify's install list was read: without it the
      shortfall is unknown, so no count is shown at all. */
   const planned = plans.status === "ok" ? billing : null;
-  const charged30d = chargedWithin(charges);
+  const charged30d = chargedWithin(trackedCharges);
   const change = percentChange(summary.searches30d, summary.previous30d);
-  const rows = stores.map((store) => ({ ...store, starred: starred.has(store.id) }));
+  const rows = stores.map((store) => ({ ...store, starred: starred.has(store.id), hidden: hidden.has(store.id) }));
 
   return (
     <>
@@ -263,7 +272,7 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
           )}
         </div>
       )}
-      <StoreTable appId={app.id} platforms={app.platforms} stores={rows} canStar={allows(grant, appKey(app.id), "edit")} />
+      <StoreTable appId={app.id} platforms={app.platforms} stores={rows} canEdit={allows(grant, appKey(app.id), "edit")} />
     </>
   );
 }

@@ -7,7 +7,7 @@ import { slugify } from "@/lib/blog/slug";
 import { adminAction, noteActivity, quoted } from "@/lib/blog/action-guard";
 import type { ActionResult } from "@/lib/blog/types";
 import { fieldErrors } from "@/lib/blog/validation";
-import { deleteApp, getApp, saveApp, setStarred } from "@/lib/apps/store";
+import { deleteApp, getApp, saveApp, setHidden, setStarred } from "@/lib/apps/store";
 import { appIdSchema, appSchema } from "@/lib/apps/validation";
 import { APP_SETTINGS, appKey } from "@/lib/team/permissions";
 
@@ -75,6 +75,25 @@ export async function setStarredAction(appId: unknown, storeId: unknown, starred
     /* No revalidatePath: the button has already moved the star, and these
        pages render fresh on every visit. Revalidating would re-render this
        one, which asks the app for its whole store list again. */
+    return { ok: true, data: undefined };
+  });
+}
+
+/** Takes a store out of tracking (test and review stores), or brings it back. */
+export async function setHiddenAction(appId: unknown, storeId: unknown, hidden: unknown): Promise<ActionResult> {
+  return adminAction("hide store", [appKey(String(appId)), "edit"], async (admin) => {
+    const app = appIdSchema.safeParse(appId);
+    const store = storeIdSchema.safeParse(storeId);
+    if (!app.success || !store.success || typeof hidden !== "boolean") {
+      return { ok: false, error: "Invalid request." };
+    }
+    const row = await getApp(app.data);
+    if (!row) return { ok: false, error: "That app no longer exists." };
+
+    await setHidden(app.data, store.data, hidden, admin.email);
+    await noteActivity(admin, `${hidden ? "Hid" : "Unhid"} ${quoted(store.data.replace(/^[a-z]+:/, ""))} in ${row.name}`);
+    /* The figures change, so the app's pages render again. */
+    revalidatePath(`/admin/apps`, "layout");
     return { ok: true, data: undefined };
   });
 }

@@ -9,7 +9,7 @@ import { ButtonLink, PageHeader } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/session";
 import { clsx } from "@/lib/clsx";
 import { appSecret, fetchStores } from "@/lib/apps/connection";
-import { listApps, starCounts } from "@/lib/apps/store";
+import { hiddenByApp, listApps, starCounts } from "@/lib/apps/store";
 import { compactNumber, summarize } from "@/lib/apps/summary";
 import type { AppRow } from "@/lib/apps/types";
 import { allows, allowsApps, appKey, APP_SETTINGS } from "@/lib/team/permissions";
@@ -32,7 +32,7 @@ export default async function YourAppsPage() {
   const canSettings = allows(grant, APP_SETTINGS);
   const canAdd = allows(grant, APP_SETTINGS, "edit");
 
-  const [allApps, stars] = await Promise.all([listApps(), starCounts()]);
+  const [allApps, stars, hidden] = await Promise.all([listApps(), starCounts(), hiddenByApp()]);
   const apps = allApps.filter((app) => canSettings || allows(grant, appKey(app.id)));
 
   return (
@@ -53,7 +53,7 @@ export default async function YourAppsPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {apps.map((app) =>
           allows(grant, appKey(app.id)) ? (
-            <AppCard key={app.id} app={app} starred={stars.get(app.id) ?? 0} settings={canSettings} />
+            <AppCard key={app.id} app={app} starred={stars.get(app.id) ?? 0} hidden={hidden.get(app.id)} settings={canSettings} />
           ) : (
             <SettingsOnlyCard key={app.id} app={app} />
           ),
@@ -78,7 +78,7 @@ export default async function YourAppsPage() {
 }
 
 /** The settings link sits beside the card's link rather than inside it: a link cannot hold another. */
-function AppCard({ app, starred, settings }: { app: AppRow; starred: number; settings: boolean }) {
+function AppCard({ app, starred, hidden, settings }: { app: AppRow; starred: number; hidden?: Set<string>; settings: boolean }) {
   return (
     <div className="relative">
       <Link
@@ -97,7 +97,7 @@ function AppCard({ app, starred, settings }: { app: AppRow; starred: number; set
           </div>
         </div>
         <Suspense fallback={<CardFigures stores="…" searches="…" starred={String(starred)} footer={<CardFooter />} />}>
-          <AppCardFigures app={app} starred={starred} />
+          <AppCardFigures app={app} starred={starred} hidden={hidden} />
         </Suspense>
       </Link>
       {settings && (
@@ -140,7 +140,7 @@ function SettingsOnlyCard({ app }: { app: AppRow }) {
   );
 }
 
-async function AppCardFigures({ app, starred }: { app: AppRow; starred: number }) {
+async function AppCardFigures({ app, starred, hidden }: { app: AppRow; starred: number; hidden?: Set<string> }) {
   if (!appSecret(app)) {
     return (
       <CardFigures
@@ -164,7 +164,8 @@ async function AppCardFigures({ app, starred }: { app: AppRow; starred: number }
     );
   }
 
-  const summary = summarize(answer.data.stores);
+  /* Stores taken out of tracking count in none of the figures. */
+  const summary = summarize(answer.data.stores.filter((store) => !hidden?.has(store.id)));
   return (
     <CardFigures
       stores={String(summary.active)}

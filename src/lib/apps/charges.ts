@@ -332,6 +332,12 @@ export function chargedWithin(
  * myshopify.com domain, so a store listed under any other domain cannot be
  * matched and stays unknown too.
  */
+/** The charges without those of the shops at these domains (stores taken out of tracking), for the app's figures. */
+export function chargesWithout(charges: Charges, domains: Set<string>): Charges {
+  if (charges.status !== "ok" || !domains.size) return charges;
+  return { ...charges, byShop: new Map([...charges.byShop].filter(([domain]) => !domains.has(domain))) };
+}
+
 export function withCharges(stores: AppStore[], charges: Charges, now = Date.now()): AppStore[] {
   if (charges.status !== "ok") return stores.map((store) => (store.billing ? { ...store, billing: { ...store.billing, charges: null } } : store));
   return stores.map((store) => {
