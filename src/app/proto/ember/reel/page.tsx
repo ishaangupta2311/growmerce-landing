@@ -21,6 +21,8 @@ export const metadata: Metadata = {
    is for, one at a time (no fix shown; that is on the tool's own page),
    03 the showreel (four short reels of what the studio's work does), 04 who
    made it, 05 the last frame. */
+const SUN_SCENES = ["sc-title", "sc-agent", "sc-search"] as const;
+
 export default function ReelHome() {
   return (
     <div className={`${serif.variable} ${a.page}`}>
@@ -31,7 +33,7 @@ export default function ReelHome() {
       <Reels />
       <Studio />
       <Close />
-      <SunTravel from="sc-title" to="sc-agent" />
+      <SunTravel scenes={SUN_SCENES} />
     </div>
   );
 }

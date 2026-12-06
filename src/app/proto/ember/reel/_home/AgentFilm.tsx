@@ -41,9 +41,15 @@ export default function AgentFilm() {
       <Marks id={ID} count={N + 1} />
       <div className={p.pin}>
         <div className={p.stage} data-end={step === N ? "" : undefined} data-live={live ? "" : undefined}>
+          {/* The ground at dusk, coming on (see .ground). */}
+          <span className={p.ground} data-sun-with="2" aria-hidden>
+            <i />
+            <i />
+            <i />
+          </span>
           <Sun where="agent" />
           {/* The words land as the sun does (data-sun-with: see sun.module.css). */}
-          <div className={p.top} data-sun-with="">
+          <div className={p.top} data-sun-with="1">
             <Identity name={F.name} icon="/r2/reel/agent/growmerce-agent-icon.png" />
             <p className={`${p.head} ${p.fade}`} aria-hidden={step === N || undefined}>
               {before} <em>{accent}</em>

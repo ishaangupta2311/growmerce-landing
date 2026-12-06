@@ -7,6 +7,7 @@ import { useOnScreen } from "../../_components/hooks";
 import { ArrowIcon, SearchIcon } from "../../_components/icons";
 import { CUTOUT, LINKS, SEARCH_FILM as F } from "./copy";
 import { Identity, Marks, Problem, Ticks, useStep } from "./steps";
+import Sun from "./Sun";
 import p from "./problems.module.css";
 
 const ID = "sc-search";
@@ -68,85 +69,87 @@ export default function SearchFilm() {
       <Marks id={ID} count={N + 1} />
       <div className={p.pin}>
         <div className={p.stage} data-end={on(end)} data-live={on(live)}>
-          {/* A red giant: the disc, its grain, and its limb. */}
-          <span className={p.giant} aria-hidden>
+          {/* The ground at dusk, going out (see .ground). */}
+          <span className={p.ground} data-out="" data-sun-with="2" aria-hidden>
+            <i />
             <i />
             <i />
           </span>
-          <Identity name={F.name} icon={IMG.icons.search} cutout />
-          <p className={`${p.head} ${p.fade}`} aria-hidden={end || undefined}>
-            {before} <em>{accent}</em> {after}
-          </p>
-          <ol className={p.now}>
-            {F.problems.map((pr, i) => (
-              <li key={pr.title} data-on={on(i === k)} aria-hidden={i !== k || undefined}>
-                <Problem i={i} count={N} title={pr.title} accent={pr.accent} />
-              </li>
-            ))}
-          </ol>
+          <Sun where="search" />
+          {/* The words, the search bar and the shelf land as the sun does (data-sun-with: see sun.module.css). */}
+          <div className={p.top} data-sun-with="2">
+            <Identity name={F.name} icon={IMG.icons.search} cutout />
+            <p className={`${p.head} ${p.fade}`} aria-hidden={end || undefined}>
+              {before} <em>{accent}</em> {after}
+            </p>
+            <ol className={p.now}>
+              {F.problems.map((pr, i) => (
+                <li key={pr.title} data-on={on(i === k)} aria-hidden={i !== k || undefined}>
+                  <Problem i={i} count={N} title={pr.title} accent={pr.accent} />
+                </li>
+              ))}
+            </ol>
 
-          <div className={p.bars} aria-hidden>
-            <div data-on={on(k === 0)}>
-              <div className={p.stock}>
-                {F.stock.placeholder}
-                <b>{F.stock.go}</b>
+            <div className={p.bars} aria-hidden>
+              <div data-on={on(k === 0)}>
+                <div className={p.stock}>
+                  {F.stock.placeholder}
+                  <b>
+                    <SearchIcon />
+                  </b>
+                </div>
               </div>
-              <div className={p.stockLinks}>
-                {F.stock.links.map((l) => (
-                  <span key={l}>{l}</span>
+              <div data-on={on(k === 1)}>
+                <Bar q={F.typo.q} tag={F.zero} />
+              </div>
+              <div data-on={on(k === 2)}>
+                <Bar q={F.sentence.q} tag={F.zero} long />
+              </div>
+              <div data-on={on(k === 3)}>
+                <Bar q={F.results.q} tag={F.results.count} plain />
+              </div>
+              <div data-on={on(k === 4)}>
+                <Bar q={F.blog.q} tag={F.zero} />
+              </div>
+              <div data-on={on(k === 5)}>
+                <Bar placeholder={F.admin.placeholder} />
+              </div>
+            </div>
+
+            <div className={p.shelf} style={LENS[Math.min(k, N - 1)]} aria-hidden>
+              <div className={p.grid}>{SHELF}</div>
+              <div className={p.lens}>
+                <div className={p.win}>
+                  <div className={p.grid}>{SHELF}</div>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/r2/ember/E-04a.webp" alt="" width={1254} height={1254} loading="lazy" decoding="async" />
+                {FINDS.map((f, i) =>
+                  f ? (
+                    <div key={f.cut} className={p.found} data-on={on(i === k)}>
+                      <b>{f.name}</b>
+                    </div>
+                  ) : null,
+                )}
+              </div>
+              <div className={`${p.ov} ${p.rs}`} data-on={on(k === 3)}>
+                {F.results.items.map((it) => (
+                  <div key={it.cut}>
+                    <Tile cut={it.cut} />
+                    <p>{it.name}</p>
+                    <u>{F.results.link}</u>
+                  </div>
                 ))}
               </div>
-            </div>
-            <div data-on={on(k === 1)}>
-              <Bar q={F.typo.q} tag={F.zero} />
-            </div>
-            <div data-on={on(k === 2)}>
-              <Bar q={F.sentence.q} tag={F.zero} long />
-            </div>
-            <div data-on={on(k === 3)}>
-              <Bar q={F.results.q} tag={F.results.count} plain />
-            </div>
-            <div data-on={on(k === 4)}>
-              <Bar q={F.blog.q} tag={F.zero} />
-            </div>
-            <div data-on={on(k === 5)}>
-              <Bar placeholder={F.admin.placeholder} />
-            </div>
-          </div>
-
-          <div className={p.shelf} style={LENS[Math.min(k, N - 1)]} aria-hidden>
-            <div className={p.grid}>{SHELF}</div>
-            <div className={p.lens}>
-              <div className={p.win}>
-                <div className={p.grid}>{SHELF}</div>
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/r2/ember/E-04a.webp" alt="" width={1254} height={1254} loading="lazy" decoding="async" />
-              {FINDS.map((f, i) =>
-                f ? (
-                  <div key={f.cut} className={p.found} data-on={on(i === k)}>
-                    <b>{f.name}</b>
+              <div className={`${p.ov} ${p.adm}`} data-on={on(k === 5)}>
+                <b>{F.admin.title}</b>
+                {F.admin.rows.map((row) => (
+                  <div key={row}>
+                    {row}
+                    <span>{F.admin.none}</span>
                   </div>
-                ) : null,
-              )}
-            </div>
-            <div className={`${p.ov} ${p.rs}`} data-on={on(k === 3)}>
-              {F.results.items.map((it) => (
-                <div key={it.cut}>
-                  <Tile cut={it.cut} />
-                  <p>{it.name}</p>
-                  <u>{F.results.link}</u>
-                </div>
-              ))}
-            </div>
-            <div className={`${p.ov} ${p.adm}`} data-on={on(k === 5)}>
-              <b>{F.admin.title}</b>
-              {F.admin.rows.map((row) => (
-                <div key={row}>
-                  {row}
-                  <span>{F.admin.none}</span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
 

@@ -20,8 +20,11 @@ export default function Carousel({ step, children }: { step: number; children: (
   const end = step >= N;
   return (
     <div className={p.car}>
-      <span className={p.sun} aria-hidden>
-        <i />
+      {/* The end card's small sun goes out as the scene starts to leave, so the big one is the only one on its way down. */}
+      <span className={p.sunOut} data-sun-with="2" aria-hidden>
+        <span className={p.sun}>
+          <i />
+        </span>
       </span>
       <ol className={p.flow}>
         {F.problems.map((pr, i) => (

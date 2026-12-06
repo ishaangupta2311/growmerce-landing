@@ -371,54 +371,130 @@
   background: #ffd9b0;
 }
 
-/* 02 stands on a red giant: a star far bigger than the screen, so what
-   shows is its upper limb. Bright at the core and darker toward the edge,
-   as a star is; a thin hot line on the limb itself; two halo rings and a
-   corona fading into the dark. Its grain is still gradients. Nothing on it
-   moves. The headline and the problem's name stay above its edge. */
-.giant {
+/* 02 stands on what is left of the same sun (sun.module.css): an ember,
+   low and dim, a horizon the shelf sits on. As 01 leaves and 02 arrives
+   (leg 2), the ground under both goes through dusk as one: cream, peach,
+   burnt orange, 02's dark. .ground is that, three sheets of colour in each
+   scene, behind the sun and everything else, crossfaded one after another
+   over the same stretch of scroll. In 01 they come on over its cream, in
+   that order; in 02 ([data-out]) cream, peach and burnt go off its dark in
+   that order: so at every moment both scenes are the same colour, and
+   there is no line where they meet. */
+.ground i {
   position: absolute;
-  left: 50%;
-  top: calc(322 * var(--u));
-  width: calc(1560 * var(--u));
-  height: calc(1560 * var(--u));
-  margin-left: calc(-780 * var(--u));
-  border-radius: 50%;
+  /* The whole pin, whatever the stage's size in it (the pin clips it). */
+  inset: -100vh -100vw;
+  opacity: 0;
   pointer-events: none;
-  background: radial-gradient(closest-side, #f25a30 0, #e2432a 30%, #c42f20 54%, #9c1f17 76%, #6f130f 92%, #4f0c0b 100%);
-  box-shadow:
-    0 0 0 calc(16 * var(--u)) rgba(213, 54, 43, 0.2),
-    0 0 0 calc(40 * var(--u)) rgba(213, 54, 43, 0.1),
-    0 0 calc(110 * var(--u)) calc(44 * var(--u)) rgba(226, 60, 40, 0.3);
 }
-.giant i {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
+.ground i:nth-child(1) {
+  background: #f7b98a;
 }
-/* Granulation: a few broad cells, lighter and darker, and a fine grain. */
-.giant i:first-child {
-  background:
-    radial-gradient(11% 7% at 30% 16%, rgba(255, 150, 90, 0.16), rgba(255, 150, 90, 0) 100%), radial-gradient(9% 6% at 66% 12%, rgba(255, 140, 80, 0.13), rgba(255, 140, 80, 0) 100%),
-    radial-gradient(13% 8% at 52% 27%, rgba(255, 170, 100, 0.12), rgba(255, 170, 100, 0) 100%), radial-gradient(8% 6% at 18% 30%, rgba(60, 5, 5, 0.22), rgba(60, 5, 5, 0) 100%),
-    radial-gradient(10% 6% at 80% 26%, rgba(60, 5, 5, 0.2), rgba(60, 5, 5, 0) 100%), radial-gradient(7% 5% at 44% 13%, rgba(60, 5, 5, 0.16), rgba(60, 5, 5, 0) 100%),
-    radial-gradient(12% 8% at 72% 38%, rgba(255, 150, 90, 0.1), rgba(255, 150, 90, 0) 100%), radial-gradient(12% 8% at 28% 40%, rgba(255, 150, 90, 0.1), rgba(255, 150, 90, 0) 100%);
+.ground i:nth-child(2) {
+  background: #7a2a18;
 }
-.giant i:first-child::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background-image: var(--grain-img);
-  background-size: 220px 220px;
-  opacity: 0.5;
-  mix-blend-mode: soft-light;
+.ground i:nth-child(3) {
+  background: #1a1114;
 }
-/* The limb: a hot line on the very edge, and a warm glow just inside it. */
-.giant i:last-child {
-  box-shadow:
-    inset 0 0 0 calc(1.5 * var(--u)) rgba(255, 138, 100, 0.55),
-    inset 0 calc(10 * var(--u)) calc(26 * var(--u)) calc(-6 * var(--u)) rgba(255, 110, 70, 0.5);
+.ground[data-out] i:nth-child(1) {
+  background: #7a2a18;
+}
+.ground[data-out] i:nth-child(2) {
+  background: #f7b98a;
+}
+.ground[data-out] i:nth-child(3) {
+  background: #fbeee1;
+}
+@supports (animation-timeline: scroll()) {
+  .ground[data-travel] i,
+  .sunOut[data-travel] {
+    animation: dusk1 linear both;
+    animation-timeline: scroll(root);
+    animation-range: var(--r0) var(--r1);
+  }
+  .ground[data-travel] i:nth-child(2) {
+    animation-name: dusk2;
+  }
+  .ground[data-travel] i:nth-child(3) {
+    animation-name: dusk3;
+  }
+  .ground[data-out][data-travel] i:nth-child(1) {
+    animation-name: dusk3out;
+  }
+  .ground[data-out][data-travel] i:nth-child(2) {
+    animation-name: dusk2out;
+  }
+  .ground[data-out][data-travel] i:nth-child(3) {
+    animation-name: dusk1out;
+  }
+  .sunOut[data-travel] {
+    animation-name: auraOut;
+  }
+}
+@keyframes dusk1 {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes dusk2 {
+  0%,
+  25% {
+    opacity: 0;
+  }
+  55%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes dusk3 {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes dusk1out {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes dusk2out {
+  0%,
+  25% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes dusk3out {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes auraOut {
+  0% {
+    opacity: 1;
+  }
+  14%,
+  100% {
+    opacity: 0;
+  }
 }
 .search .pin {
   background: none;
@@ -1253,36 +1329,31 @@
 .stock {
   display: flex;
   align-items: center;
-  height: calc(68 * var(--u));
-  padding: 0 calc(20 * var(--u)) 0 calc(26 * var(--u));
-  border: calc(3 * var(--u)) inset #9d9d9d;
-  background: #d6d6d6;
-  color: #555;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: calc(22 * var(--u));
+  height: calc(60 * var(--u));
+  margin-top: calc(4 * var(--u));
+  padding: 0 calc(6 * var(--u)) 0 calc(20 * var(--u));
+  border: 1px solid #c9ccd1;
+  border-radius: calc(4 * var(--u));
+  background: #fff;
+  color: #8a8f98;
+  font-family: var(--ui);
+  font-size: calc(20 * var(--u));
+  font-weight: 400;
+  letter-spacing: 0;
 }
 .stock b {
+  display: grid;
+  place-items: center;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
   margin-left: auto;
-  padding: calc(6 * var(--u)) calc(14 * var(--u));
-  border: calc(2 * var(--u)) outset #bbb;
-  background: #efefef;
-  color: #222;
-  font-size: calc(18 * var(--u));
-  font-weight: 400;
+  border-radius: calc(3 * var(--u));
+  background: #6b7280;
+  color: #fff;
 }
-.stockLinks {
-  width: calc(360 * var(--u));
-  padding: calc(8 * var(--u)) calc(14 * var(--u));
-  border: 1px solid #888;
-  background: #fff;
-  color: #0000ee;
-  font-family: "Times New Roman", Times, serif;
-  font-size: calc(21 * var(--u));
-  line-height: 1.5;
-  text-decoration: underline;
-}
-.stockLinks span {
-  display: block;
+.stock svg {
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
 }
 
 /* The shelf: every product the store has, in the dark, and a lens that
@@ -1617,9 +1688,6 @@
     top: calc(246 * var(--u));
     font-size: calc(15 * var(--u));
   }
-  .giant {
-    display: none;
-  }
 
   /* 01: the card that faces you is the only one there. */
   .car {
@@ -1731,18 +1799,18 @@
     font-size: calc(11.5 * var(--u));
   }
   .stock {
-    height: calc(48 * var(--u));
-    padding: 0 calc(12 * var(--u)) 0 calc(16 * var(--u));
-    font-size: calc(16 * var(--u));
+    height: calc(44 * var(--u));
+    margin-top: calc(2 * var(--u));
+    padding: 0 calc(5 * var(--u)) 0 calc(14 * var(--u));
+    font-size: calc(15 * var(--u));
   }
   .stock b {
-    padding: calc(4 * var(--u)) calc(10 * var(--u));
-    font-size: calc(14 * var(--u));
+    width: calc(34 * var(--u));
+    height: calc(34 * var(--u));
   }
-  .stockLinks {
-    width: calc(230 * var(--u));
-    padding: calc(6 * var(--u)) calc(10 * var(--u));
-    font-size: calc(15 * var(--u));
+  .stock svg {
+    width: calc(16 * var(--u));
+    height: calc(16 * var(--u));
   }
   .shelf {
     --p: calc(358 / 498 * var(--u));

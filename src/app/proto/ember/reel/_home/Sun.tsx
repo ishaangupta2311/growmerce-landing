@@ -5,16 +5,20 @@ import s from "./sun.module.css";
 
 /**
  * The studio's sun, drawn in a scene: the low one behind the plush on the
- * title card ("hero"), the high one under the Agent's problems ("agent").
- * Each holds both looks; which shows is the stylesheet's business.
+ * title card ("hero"), the high one under the Agent's problems ("agent"),
+ * and the ember it has burnt down to under Growsearch's ("search"). Each
+ * holds every look; which shows is the stylesheet's business.
  */
-export default function Sun({ where }: { where: "hero" | "agent" }) {
+export default function Sun({ where }: { where: "hero" | "agent" | "search" }) {
   return (
     <div className={s.sun} data-sun={where} aria-hidden>
       <span>
-        <i className={s.day} />
-        <i className={s.rings} />
-        <i className={s.noon} />
+        <span className={s.warm}>
+          <i className={s.day} />
+          <i className={s.rings} />
+          <i className={s.noon} />
+        </span>
+        <i className={s.dusk} />
       </span>
     </div>
   );
@@ -23,37 +27,64 @@ export default function Sun({ where }: { where: "hero" | "agent" }) {
 const WIDE = "(min-width: 1024px)";
 const STILL = "(prefers-reduced-motion: reduce)";
 
+/** Where a sun rests on the screen once its scene is pinned: its place on the stage, and the stage's in the pin. */
+function restOf(sun: HTMLElement) {
+  const stage = sun.offsetParent as HTMLElement | null;
+  const pin = stage?.offsetParent as HTMLElement | null;
+  return { pin, top: parseFloat(getComputedStyle(sun).top) + (stage && pin ? stage.getBoundingClientRect().top - pin.getBoundingClientRect().top : 0) };
+}
+
 /**
- * Makes the two suns one (see sun.module.css). It measures where each rests
- * and gives both drawings the same path across the screen, from the first
- * resting place to the second, over the scroll from the title card to the
- * Agent's scene being pinned. Measured once and on resize, never per frame.
- * `from` and `to` are the ids of the two scenes. Anything in the second
- * marked data-sun-with is told the stretch of scroll too (--r0, --r1 and
- * data-travel), to time itself by.
+ * Makes the three suns one (see sun.module.css). It measures where each
+ * rests and gives the drawings on either side of a join the same path
+ * across the screen, over two stretches of scroll: leg 1, from the title
+ * card to the Agent's scene being pinned; leg 2, from the Agent's scene
+ * coming unpinned (its end card) to Growsearch's being pinned. Measured
+ * once and on resize, never per frame. `scenes` are the three sections' ids.
+ * Anything in them marked data-sun-with="1" or "2" is told that leg's
+ * stretch of scroll too (--r0, --r1 and data-travel), to time itself by.
  */
-export function SunTravel({ from, to }: { from: string; to: string }) {
+export function SunTravel({ scenes }: { scenes: readonly [string, string, string] }) {
+  const [one, two, three] = scenes;
   useEffect(() => {
-    const a = document.getElementById(from);
-    const b = document.getElementById(to);
+    const a = document.getElementById(one);
+    const b = document.getElementById(two);
+    const c = document.getElementById(three);
     const hero = a?.querySelector<HTMLElement>('[data-sun="hero"]');
     const agent = b?.querySelector<HTMLElement>('[data-sun="agent"]');
-    if (!a || !b || !hero || !agent) return;
-    const parts = [hero, agent, ...b.querySelectorAll<HTMLElement>("[data-sun-with]")];
+    const search = c?.querySelector<HTMLElement>('[data-sun="search"]');
+    if (!a || !b || !c || !hero || !agent || !search) return;
+    const withLeg = (n: number) => [...document.querySelectorAll<HTMLElement>(`[data-sun-with="${n}"]`)];
+    const also = [withLeg(1), withLeg(2)];
+    const all = [hero, agent, search, ...also[0], ...also[1]];
     const wide = window.matchMedia(WIDE);
     const still = window.matchMedia(STILL);
     const driven = CSS.supports("animation-timeline: scroll()");
-    let r0 = 0;
-    let len = 1;
+    /* Each leg's stretch of scroll: where it starts, and how long it is. */
+    const legs = [
+      { at: 0, len: 1 },
+      { at: 0, len: 1 },
+    ];
     let on = false;
     let raf = 0;
+    const last = ["", ""];
 
+    /* Without scroll-driven animations: how far along each leg the scroll is, written only when it changes. */
     const write = () => {
       raf = 0;
       if (still.matches) return;
-      const q = Math.min(1, Math.max(0, (window.scrollY - r0) / len)).toFixed(4);
-      hero.style.setProperty("--q", q);
-      if (on) agent.style.setProperty("--q", q);
+      const y = window.scrollY;
+      const q = legs.map((l) => Math.min(1, Math.max(0, (y - l.at) / l.len)).toFixed(4));
+      if (q[0] !== last[0]) {
+        hero.style.setProperty("--q", q[0]);
+        if (on) agent.style.setProperty("--q", q[0]);
+      }
+      if (on && q[1] !== last[1]) {
+        agent.style.setProperty("--q2", q[1]);
+        search.style.setProperty("--q2", q[1]);
+      }
+      last[0] = q[0];
+      last[1] = on ? q[1] : "";
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(write);
@@ -62,32 +93,49 @@ export function SunTravel({ from, to }: { from: string; to: string }) {
     const measure = () => {
       on = wide.matches && !still.matches;
       const y = window.scrollY;
-      r0 = a.getBoundingClientRect().top + y;
-      const r1 = b.getBoundingClientRect().top + y;
-      len = Math.max(1, r1 - r0);
+      const ra = a.getBoundingClientRect();
+      const top = (el: HTMLElement) => el.getBoundingClientRect().top + y;
+      legs[0] = { at: ra.top + y, len: Math.max(1, top(b) - (ra.top + y)) };
+      last[0] = last[1] = "";
       if (!on) {
-        for (const el of parts) el.removeAttribute("data-travel");
-        len = Math.max(1, a.getBoundingClientRect().height);
+        for (const el of all) {
+          el.removeAttribute("data-travel");
+          el.removeAttribute("data-dusk");
+        }
+        legs[0].len = Math.max(1, ra.height);
         return;
       }
-      const h = a.getBoundingClientRect().height;
+      const px = (n: number) => `${n.toFixed(2)}px`;
+      const set = (el: HTMLElement, mark: string, v: Record<string, string>) => {
+        for (const k in v) el.style.setProperty(k, v[k]);
+        el.setAttribute(mark, "");
+      };
+
+      /* Leg 1. The top of the sun on the screen goes from `start` on the title card to the Agent's `rest`, growing as it goes. Each drawing gets that path in its own scene's terms. */
+      const h = ra.height;
       /* Laid-out widths, to the fraction: a rounded one would leave the two drawings a hair apart. */
       const d0 = parseFloat(getComputedStyle(hero).width);
       const d1 = parseFloat(getComputedStyle(agent).width);
-      /* Where the Agent's sun rests on the screen once its scene is pinned: its place on the stage, and the stage's in the pin. */
-      const stage = agent.offsetParent as HTMLElement | null;
-      const pin = stage?.offsetParent as HTMLElement | null;
-      const rest = parseFloat(getComputedStyle(agent).top) + (stage && pin ? stage.getBoundingClientRect().top - pin.getBoundingClientRect().top : 0);
-      /* The top of the sun on the screen: `start` on the title card, `rest` at the end. Each drawing gets that path in its own scene's terms. */
+      const rest = restOf(agent);
       const start = h - 0.66 * d0;
-      const set = (el: HTMLElement, v: Record<string, string>) => {
-        for (const k in v) el.style.setProperty(k, v[k]);
-        el.setAttribute("data-travel", "");
-      };
-      const range = { "--r0": `${r0.toFixed(1)}px`, "--r1": `${r1.toFixed(1)}px` };
-      set(hero, { ...range, "--y0": `${(0.34 * d0).toFixed(2)}px`, "--y1": `${(rest + len - h + d0).toFixed(2)}px`, "--s0": "1", "--s1": (d1 / d0).toFixed(6) });
-      set(agent, { ...range, "--y0": `${(start - len - rest).toFixed(2)}px`, "--y1": "0px", "--s0": (d0 / d1).toFixed(6), "--s1": "1" });
-      for (const el of parts.slice(2)) set(el, range);
+      const len = legs[0].len;
+      const range = { "--r0": px(legs[0].at), "--r1": px(legs[0].at + len) };
+      set(hero, "data-travel", { ...range, "--y0": px(0.34 * d0), "--y1": px(rest.top + len - h + d0), "--s0": "1", "--s1": (d1 / d0).toFixed(6) });
+      set(agent, "data-travel", { ...range, "--y0": px(start - len - rest.top), "--y1": "0px", "--s0": (d0 / d1).toFixed(6), "--s1": "1" });
+      for (const el of also[0]) set(el, "data-travel", range);
+
+      /* Leg 2 starts when the Agent's pin lets go (the bottom of its scene reaches the bottom of the screen) and ends with Growsearch pinned.
+         The two suns are the same size, so the sun only sinks: from the Agent's rest to Growsearch's, `drop` further down the screen. In the
+         Agent's scene, which is leaving upward, that is the whole stretch of scroll and the drop; in Growsearch's, arriving, the reverse. */
+      const dusk = restOf(search);
+      const end = top(c);
+      const from = top(b) + b.getBoundingClientRect().height - (rest.pin?.getBoundingClientRect().height ?? window.innerHeight);
+      legs[1] = { at: from, len: Math.max(1, end - from) };
+      const k = legs[1].len + dusk.top - rest.top;
+      const range2 = { "--k0": px(from), "--k1": px(end) };
+      set(agent, "data-dusk", { ...range2, "--t0": "0px", "--t1": px(k) });
+      set(search, "data-dusk", { ...range2, "--t0": px(-k), "--t1": "0px" });
+      for (const el of also[1]) set(el, "data-travel", { "--r0": px(from), "--r1": px(end) });
       if (!driven) write();
     };
 
@@ -98,8 +146,7 @@ export function SunTravel({ from, to }: { from: string; to: string }) {
     };
     measure();
     const ro = new ResizeObserver(remeasure);
-    ro.observe(a);
-    ro.observe(b);
+    for (const el of [a, b, c]) ro.observe(el);
     window.addEventListener("resize", remeasure);
     wide.addEventListener("change", remeasure);
     still.addEventListener("change", remeasure);
@@ -115,8 +162,11 @@ export function SunTravel({ from, to }: { from: string; to: string }) {
       if (listen) window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(again);
-      for (const el of parts) el.removeAttribute("data-travel");
+      for (const el of all) {
+        el.removeAttribute("data-travel");
+        el.removeAttribute("data-dusk");
+      }
     };
-  }, [from, to]);
+  }, [one, two, three]);
   return null;
 }

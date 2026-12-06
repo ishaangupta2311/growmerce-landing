@@ -169,8 +169,8 @@ export const SEARCH_FILM = {
     { title: "It never read your blog", accent: "blog" },
     { title: "The owner can’t see any of it", accent: "see" },
   ],
-  /** 1: a stock search box, in nobody's colours. */
-  stock: { placeholder: "Search site…", go: "Go", links: ["coffee mugs", "coffee beans", "gift card"] },
+  /** 1: a theme's stock search box, in nobody's colours. */
+  stock: { placeholder: "Search site…" },
   /** 2, 3 and 5: a typo, a sentence and a word only the blog uses, each with the thing it should have found. */
   typo: { q: "cofee gear under $50", find: { cut: "coffee-beans-ethiopia", name: "Ethiopia Beans · $16" } },
   sentence: { q: "waterproof jacket for hiking under $100", find: { cut: "rain-jacket-yellow", name: "Rain Jacket · $89" } },
