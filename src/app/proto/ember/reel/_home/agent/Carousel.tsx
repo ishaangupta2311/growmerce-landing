@@ -31,7 +31,6 @@ export default function Carousel({ step, children }: { step: number; children: (
         ))}
       </ol>
       <div className={p.pay} aria-hidden={!end}>
-        <p className={p.endLabel}>{F.payoff.label}</p>
         <p className={p.endLine}>{F.payoff.line}</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={p.payPlush} src={`${PLUSH}/p-wave.webp`} alt="" width={900} height={900} loading="lazy" decoding="async" />

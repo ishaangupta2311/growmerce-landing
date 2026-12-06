@@ -5,7 +5,7 @@ import { useOnScreen } from "../../_components/hooks";
 import AgentClips from "./agent/Clips";
 import AgentScenes from "./agent/Scenes";
 import { AGENT_FILM as F } from "./copy";
-import { Marks, Ticks, useStep } from "./steps";
+import { Marks, Ticks, useStep, useTop } from "./steps";
 import p from "./problems.module.css";
 
 /* The two ways to watch the five problems. Each is one self-contained
@@ -16,7 +16,7 @@ type Mode = keyof typeof MODES;
 
 const ID = "sc-agent";
 const N = F.problems.length;
-const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), `${F.payoff.label}: ${F.payoff.line}`];
+const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), F.payoff.line];
 
 /**
  * Scene 01: Growmerce Agent, by way of the five problems it is for:
@@ -32,11 +32,12 @@ const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), `
 export default function AgentFilm() {
   const { ref, step } = useStep<HTMLElement>();
   const live = useOnScreen(ref, "-25% 0px -25% 0px");
+  const top = useTop();
   const [mode, setMode] = useState<Mode>("video");
   const Cards = MODES[mode];
   const [before, accent, after] = F.headline;
   return (
-    <section ref={ref} id={ID} className={p.agent} style={{ "--steps": N + 1 } as React.CSSProperties} data-em-tone="bone">
+    <section ref={ref} id={ID} className={p.agent} style={{ "--steps": N + 1 } as React.CSSProperties} data-em-tone="bone" data-top={top}>
       <Marks id={ID} count={N + 1} />
       <div className={p.pin}>
         <div className={p.stage} data-end={step === N ? "" : undefined} data-live={live ? "" : undefined}>
@@ -46,7 +47,6 @@ export default function AgentFilm() {
               <img src="/r2/reel/agent/growmerce-agent-icon.png" alt="" width={512} height={512} loading="lazy" />
               {F.name}
             </h2>
-            <p className={`${p.wo} ${p.fade}`} aria-hidden={step === N || undefined}>Without {F.name}</p>
           </div>
           <p className={`${p.head} ${p.fade}`} aria-hidden={step === N || undefined}>
             {before} <em>{accent}</em>
@@ -55,6 +55,9 @@ export default function AgentFilm() {
           <ol className={p.now}>
             {F.problems.map((pr, i) => (
               <li key={pr.title} data-on={i === step ? "" : undefined} aria-hidden={i !== step || undefined}>
+                <small aria-hidden>
+                  Problem {i + 1} of {N}
+                </small>
                 <h3>
                   <b>{i + 1}</b>
                   {pr.title}

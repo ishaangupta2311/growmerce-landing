@@ -61,7 +61,7 @@ export const AGENT_FILM = {
   headline: ["Five ways a shopper gets", "stuck.", ""],
   cta: "See how Growmerce Agent fixes it",
   /** Where the carousel lands after the fifth problem. */
-  payoff: { label: "With Growmerce Agent", line: "Someone to ask." },
+  payoff: { line: "Someone to ask." },
   /** The two ways to watch, on the toggle. */
   modes: { video: "Video", scenes: "Animation" },
   dir: "/r2/reel/films/agent",
@@ -148,7 +148,7 @@ export const AGENT_SCENES = {
 } as const;
 
 /**
- * Scene 02: one dark shelf, one search bar and a lens, and seven things an
+ * Scene 02: one dark shelf, one search bar and a lens, and six things an
  * ordinary store search gets wrong, one per step of the scroll; then the
  * lights come on (`payoff`; its price is Growsearch's own, as on the showreel). `said` is the shopper's
  * (or the owner's) reaction. `find` is the product the lens shows was on the
@@ -158,26 +158,23 @@ export const SEARCH_FILM = {
   name: "Growsearch",
   headline: ["It’s on the shelf. Search can’t", "see", "it."],
   cta: "See how Growsearch fixes it",
-  payoff: { label: "With Growsearch", line: "Search that sees it.", note: "From $49 a month. 14 days free." },
+  payoff: { line: "Search that sees it.", note: "From $49 a month. 14 days free." },
   zero: "0 results",
   problems: [
     { title: "The search box doesn’t belong", said: "It looks like another website." },
     { title: "It doesn’t get how people type", said: "Nothing? I was one letter off." },
     { title: "You can’t just say what you want", said: "Too many words for it." },
-    { title: "You can’t ask it anything", said: "It only knows orders." },
     { title: "No “Add to cart” in the results", said: "Open the page. Add. Go back." },
     { title: "It never read your blog", said: "The blog recommends it. Search can’t find it." },
     { title: "The owner can’t see any of it", said: "But what did they search for?" },
   ],
   /** 1: a stock search box, in nobody's colours. */
   stock: { placeholder: "Search site…", go: "Go", links: ["coffee mugs", "coffee beans", "gift card"] },
-  /** 2, 3 and 6: a typo, a sentence and a word only the blog uses, each with the thing it should have found. */
+  /** 2, 3 and 5: a typo, a sentence and a word only the blog uses, each with the thing it should have found. */
   typo: { q: "cofee gear under $50", find: { cut: "coffee-beans-ethiopia", name: "Ethiopia Beans · $16", note: "On the shelf all along" } },
   sentence: { q: "waterproof jacket for hiking under $100", find: { cut: "rain-jacket-yellow", name: "Rain Jacket · $89", note: "Waterproof. Under $100." } },
   blog: { q: "coffee set for beginners", find: { cut: "pour-over-set", name: "Pour-Over Set · $42", note: "The blog says “best for beginners”" } },
-  /** 4: a question, and the only thing the store's help chat can say. */
-  ask: { q: "Which of these is lightest?", who: "Help chat", reply: "I can help with orders, delivery and returns." },
-  /** 5: results, with nothing to do but open each one. */
+  /** 4: results, with nothing to do but open each one. */
   results: {
     q: "mug, beans, tumbler",
     count: "3 results",
@@ -188,7 +185,7 @@ export const SEARCH_FILM = {
       { cut: "travel-tumbler-black", name: "Travel Tumbler" },
     ],
   },
-  /** 7: the owner's reports, empty. */
+  /** 6: the owner's reports, empty. */
   admin: { placeholder: "Search…", title: "Store admin · Reports", rows: ["Top searches", "Searches with no results", "What shoppers typed"], none: "No data" },
   /** The shelf, in order. The three finds sit where the lens can reach them on a laptop (ten across) and on a phone (the first twenty, five across). */
   shelf: [

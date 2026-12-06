@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import p from "./problems.module.css";
 
 /**
@@ -26,6 +26,18 @@ export function useStep<T extends HTMLElement>() {
     return () => io.disconnect();
   }, []);
   return { ref, step };
+}
+
+/* TEMPORARY, while the top of these scenes is being chosen: ?top=a|b|c
+   picks one of three arrangements (see "The top, three ways" in the
+   stylesheet). Settle on one, then delete this hook, the data-top
+   attributes and the two arrangements not chosen. */
+const TOPS = ["a", "b", "c"] as const;
+const noSubscribe = () => () => {};
+const readTop = () => new URLSearchParams(window.location.search).get("top");
+export function useTop() {
+  const top = useSyncExternalStore(noSubscribe, readTop, () => null);
+  return (TOPS as readonly (string | null)[]).includes(top) ? (top as (typeof TOPS)[number]) : "a";
 }
 
 /** The id a step is linked by: the section's own for the first (so a jump to the section lands on step 1), then `<section>-2`, `-3`… */
