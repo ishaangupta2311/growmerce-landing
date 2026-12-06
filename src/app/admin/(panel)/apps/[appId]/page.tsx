@@ -202,9 +202,9 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
       )}
       {planned && planned.unlisted > 0 && (
         <p className="mb-2 text-xs font-semibold text-amber-700">
-          {planned.unlisted} active store{planned.unlisted === 1 ? " isn" : "s aren"}&rsquo;t in Shopify&rsquo;s install list yet
-          (a very new install, or a store whose address Shopify hides), so the counts below may be low and no due total is
-          shown.
+          {planned.unlisted} active store{planned.unlisted === 1 ? "" : "s"} in this list couldn&rsquo;t be matched to
+          Shopify&rsquo;s install list by address: a very new install, or a store whose address Shopify hides, which may
+          already be counted below. No due total is shown.
         </p>
       )}
       {planned && planned.undated > 0 && (
