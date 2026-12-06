@@ -162,13 +162,10 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
     );
   }
 
-  const [answer, starred, hidden, charges, plans] = await Promise.all([
-    fetchStores(app),
-    starredStores(app.id),
-    hiddenStores(app.id),
-    loadCharges(app),
-    loadPlans(app),
-  ]);
+  /* All read at once; the Shopify reads (which never throw) are only waited
+     for once the app has answered, so an outage shows at once. */
+  const billingReads = Promise.all([loadCharges(app), loadPlans(app)]);
+  const [answer, starred, hidden] = await Promise.all([fetchStores(app), starredStores(app.id), hiddenStores(app.id)]);
   if (!answer.ok) {
     const rows = unlistedHiddenRows(hidden.records, new Set(), starred);
     return (
@@ -184,6 +181,7 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
     );
   }
 
+  const [charges, plans] = await billingReads;
   const { generatedAt } = answer.data;
   /* Stores taken out of tracking (test and review stores) stay in the table
      under "Hidden" but count in none of the figures. */

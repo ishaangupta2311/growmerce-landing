@@ -104,6 +104,32 @@ export function StarButton({
   );
 }
 
+/**
+ * Hide and track changes shown before the server confirms them: per store
+ * id, the state to show. One whose outcome is unknown ("refresh") lasts
+ * until the server's next data arrives (a new `stores`), which then decides.
+ */
+function useHideOverrides(stores: StoreRow[]) {
+  const [overrides, setOverrides] = useState<Map<string, { hidden: boolean; untilData: boolean }>>(new Map());
+  const [seen, setSeen] = useState(stores);
+  if (seen !== stores) {
+    setSeen(stores);
+    setOverrides((map) => new Map([...map].filter(([, entry]) => !entry.untilData)));
+  }
+  const shown = useMemo(() => new Map([...overrides].map(([id, entry]) => [id, entry.hidden])), [overrides]);
+  const change = (id: string) => (hidden: boolean | "refresh" | null) =>
+    setOverrides((map) => {
+      const next = new Map(map);
+      const current = next.get(id);
+      if (hidden === null) next.delete(id);
+      else if (hidden === "refresh") {
+        if (current) next.set(id, { ...current, untilData: true });
+      } else next.set(id, { hidden, untilData: false });
+      return next;
+    });
+  return [shown, change] as const;
+}
+
 /** Takes a store out of tracking, or brings it back. The page's figures update once the server confirms. */
 function HideButton({
   appId,
@@ -114,8 +140,12 @@ function HideButton({
   appId: string;
   store: { id: string; name: string; domain: string };
   hidden: boolean;
-  /** `null` once the server has answered: the stores passed in then say the store's state. */
-  onChange: (hidden: boolean | null) => void;
+  /**
+   * `null` once the server has confirmed: the stores passed in then say the
+   * store's state. `"refresh"` when the outcome is unknown: keep the change
+   * shown until the page's next data replaces it.
+   */
+  onChange: (hidden: boolean | "refresh" | null) => void;
 }) {
   const notify = useToast();
   const router = useRouter();
@@ -141,10 +171,10 @@ function HideButton({
             error = "Couldn't confirm the change with the server.";
           }
           /* The change may have been saved even so (an answer lost on the
-             way back): read the page again and show what the server holds. */
+             way back): read the page again, and let its data settle it. */
+          onChange("refresh");
           router.refresh();
-          onChange(null);
-          notify(`${error} The list shows what is saved now.`, "error");
+          notify(`${error} Reloading the list to show what is saved.`, "error");
         });
       }}
       className="grid size-7 place-items-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-60"
@@ -247,7 +277,7 @@ export default function StoreTable({
   /* Stars change here before the server confirms, so a starred store moves up at once. */
   const [starOverrides, setStarOverrides] = useState<Map<string, boolean>>(new Map());
   /* Likewise a hidden store leaves the list at once. */
-  const [hideOverrides, setHideOverrides] = useState<Map<string, boolean>>(new Map());
+  const [hideOverrides, overrideHidden] = useHideOverrides(stores);
 
   const rows = useMemo(
     () =>
@@ -264,7 +294,9 @@ export default function StoreTable({
   const hasBilling = rows.some((store) => store.billing);
   const inTab = (store: StoreRow, tab: StatusFilter) => (tab === "hidden" ? store.hidden : !store.hidden && store.status === tab);
   const hiddenCount = inPlatform.filter((store) => store.hidden).length;
-  /* The Hidden tab goes once its last store is brought back. */
+  /* The Hidden tab goes once its last store is brought back, and the
+     table returns to Active for good. */
+  if (status === "hidden" && !hiddenCount) setStatus("active");
   const tab = status === "hidden" && !hiddenCount ? "active" : status;
   const inStatus = inPlatform.filter((store) => inTab(store, tab));
   const visible = inStatus
@@ -345,14 +377,7 @@ export default function StoreTable({
               appId={appId}
               store={store}
               hidden={store.hidden}
-              onChange={(hidden) =>
-                setHideOverrides((map) => {
-                  const next = new Map(map);
-                  if (hidden === null) next.delete(store.id);
-                  else next.set(store.id, hidden);
-                  return next;
-                })
-              }
+              onChange={overrideHidden(store.id)}
             />
           )}
         </span>
@@ -462,7 +487,7 @@ export default function StoreTable({
  * tracking one again needs only this site's database.
  */
 export function HiddenStoreList({ appId, stores, canEdit }: { appId: string; stores: StoreRow[]; canEdit: boolean }) {
-  const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
+  const [overrides, override] = useHideOverrides(stores);
   const rows = stores.filter((store) => overrides.get(store.id) ?? store.hidden);
   if (!rows.length) return null;
   return (
@@ -481,14 +506,7 @@ export function HiddenStoreList({ appId, stores, canEdit }: { appId: string; sto
                 appId={appId}
                 store={store}
                 hidden
-                onChange={(hidden) =>
-                  setOverrides((map) => {
-                    const next = new Map(map);
-                    if (hidden === null) next.delete(store.id);
-                    else next.set(store.id, hidden);
-                    return next;
-                  })
-                }
+                onChange={override(store.id)}
               />
             )}
           </li>
