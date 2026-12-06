@@ -1,19 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { IMG } from "../../_components/assets";
-import { useOnScreen, useReducedMotion } from "../../_components/hooks";
+import { useOnScreen } from "../../_components/hooks";
 import { ArrowIcon, SearchIcon } from "../../_components/icons";
 import { CUTOUT, LINKS, SEARCH_FILM as F } from "./copy";
-import Shot from "./Shot";
-import Steps from "./Steps";
-import a from "./home.module.css";
+import { Marks, Ticks, useStep } from "./steps";
 import p from "./problems.module.css";
 
+const ID = "sc-search";
 const N = F.problems.length;
-/** How long each problem holds, in ms. */
-const DWELL_MS = 4600;
+const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), `${F.payoff.label}: ${F.payoff.line}`];
 
 /* Where the lens goes for each problem: over the product the search should
    have found (problems 2, 3 and 6), and otherwise parked on the shelf's last
@@ -54,151 +52,131 @@ const SHELF = F.shelf.map((cut) => <Tile key={cut} cut={cut} />);
 /**
  * Scene 02: Growsearch, by way of seven things an ordinary store search gets
  * wrong. One scene throughout: a search bar, the store's shelf in the dark,
- * and a lens. Each problem changes what is typed and what comes back; where
- * the product was there all along, the lens goes and finds it. It stops on
- * the problems. The search that gets it is on Growsearch's page.
- *
- * It only runs in the middle of the screen, and with reduced motion not
- * until asked: the buttons step it, and nothing sweeps.
+ * and a lens. The scene is pinned and scrolling steps through the problems:
+ * each changes what is typed and what comes back, and where the product was
+ * there all along, the lens goes and finds it. The eighth step is the end:
+ * the lights come on, and the link to Growsearch's own page.
  */
 export default function SearchFilm() {
-  const ref = useRef<HTMLElement>(null);
+  const { ref, step: k } = useStep<HTMLElement>();
   const live = useOnScreen(ref, "-25% 0px -25% 0px");
-  const reduced = useReducedMotion();
-  const [k, setK] = useState(0);
-  /* Paused or playing once the visitor has said so; until then, reduced motion decides. */
-  const [held, setHeld] = useState<boolean | null>(null);
-  const playing = live && !(held ?? reduced);
-  const next = useCallback(() => setK((v) => (v + 1) % N), []);
-  const prev = useCallback(() => setK((v) => (v + N - 1) % N), []);
-
-  useEffect(() => {
-    if (!playing) return;
-    const t = setTimeout(next, DWELL_MS);
-    return () => clearTimeout(t);
-  }, [playing, k, next]);
-
+  const end = k === N;
   const [before, accent, after] = F.headline;
   return (
-    <section ref={ref} id="sc-search" className={p.search} data-em-tone="ink" data-live={on(live)}>
-      <div className={p.stage}>
-        <Shot className={`${p.sTop} ${a.cut}`}>
-          <div className={p.row}>
-            <h2 className={p.kick}>
+    <section ref={ref} id={ID} className={p.search} style={{ "--steps": N + 1 } as CSSProperties} data-em-tone="ink">
+      <Marks id={ID} count={N + 1} />
+      <div className={p.pin}>
+        <div className={p.stage} data-end={on(end)} data-live={on(live)}>
+          <div className={p.id}>
+            <h2 className={p.tool}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={IMG.icons.search} alt="" width={384} height={384} loading="lazy" data-cutout="" />
               {F.name}
             </h2>
-            <p className={p.wo}>Without {F.name}</p>
+            <p className={`${p.wo} ${p.fade}`} aria-hidden={end || undefined}>Without {F.name}</p>
           </div>
-          <p className={p.head}>
+          <p className={`${p.head} ${p.fade}`} aria-hidden={end || undefined}>
             {before} <em>{accent}</em> {after}
           </p>
-        </Shot>
+          <ol className={p.now}>
+            {F.problems.map((pr, i) => (
+              <li key={pr.title} data-on={on(i === k)} aria-hidden={i !== k || undefined}>
+                <h3>
+                  <b>{i + 1}</b>
+                  {pr.title}
+                </h3>
+                <p>“{pr.said}”</p>
+              </li>
+            ))}
+          </ol>
 
-        {/* For a screen reader the seven problems are a plain list; the scene below is their picture. */}
-        <ol className={a.sr}>
-          {F.problems.map((pr) => (
-            <li key={pr.title}>
-              {pr.title}. “{pr.said}”
-            </li>
-          ))}
-        </ol>
-
-        <div className={p.sNow} aria-hidden>
-          {F.problems.map((pr, i) => (
-            <div key={pr.title} data-on={on(i === k)}>
-              <span>
-                Problem {i + 1} of {N}
-              </span>
-              <b>{pr.title}</b>
-              <em>“{pr.said}”</em>
+          <div className={p.bars} aria-hidden>
+            <div data-on={on(k === 0)}>
+              <div className={p.stock}>
+                {F.stock.placeholder}
+                <b>{F.stock.go}</b>
+              </div>
+              <div className={p.stockLinks}>
+                {F.stock.links.map((l) => (
+                  <span key={l}>{l}</span>
+                ))}
+              </div>
             </div>
-          ))}
-        </div>
-
-        <div className={p.sCta}>
-          <Link href={LINKS.growsearch} className={p.cta}>
-            {F.cta}
-            <ArrowIcon />
-          </Link>
-        </div>
-
-        <Steps label="Step through the problems" paused={!playing} onPrev={prev} onNext={next} onPause={() => setHeld(playing)} />
-        <p className={a.sr} aria-live={playing ? "off" : "polite"}>
-          Problem {k + 1} of {N}: {F.problems[k].title}
-        </p>
-
-        <div className={p.bars} aria-hidden>
-          <div data-on={on(k === 0)}>
-            <div className={p.stock}>
-              {F.stock.placeholder}
-              <b>{F.stock.go}</b>
+            <div data-on={on(k === 1)}>
+              <Bar q={F.typo.q} tag={F.zero} />
             </div>
-            <div className={p.stockLinks}>
-              {F.stock.links.map((l) => (
-                <span key={l}>{l}</span>
+            <div data-on={on(k === 2)}>
+              <Bar q={F.sentence.q} tag={F.zero} long />
+            </div>
+            <div data-on={on(k === 3)}>
+              <Bar q={F.ask.q} />
+            </div>
+            <div data-on={on(k === 4)}>
+              <Bar q={F.results.q} tag={F.results.count} plain />
+            </div>
+            <div data-on={on(k === 5)}>
+              <Bar q={F.blog.q} tag={F.zero} />
+            </div>
+            <div data-on={on(k === 6)}>
+              <Bar placeholder={F.admin.placeholder} />
+            </div>
+          </div>
+
+          <div className={p.shelf} style={LENS[Math.min(k, N - 1)]} aria-hidden>
+            <div className={p.grid}>{SHELF}</div>
+            <div className={p.lens}>
+              <div className={p.win}>
+                <div className={p.grid}>{SHELF}</div>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/r2/ember/E-04a.webp" alt="" width={1254} height={1254} loading="lazy" decoding="async" />
+              {FINDS.map((f, i) =>
+                f ? (
+                  <div key={f.cut} className={p.found} data-on={on(i === k)}>
+                    <b>{f.name}</b>
+                    <span>{f.note}</span>
+                  </div>
+                ) : null,
+              )}
+            </div>
+            <div className={`${p.ov} ${p.help}`} data-on={on(k === 3)}>
+              <span>{F.ask.who}</span>
+              <p>{F.ask.reply}</p>
+            </div>
+            <div className={`${p.ov} ${p.rs}`} data-on={on(k === 4)}>
+              {F.results.items.map((it) => (
+                <div key={it.cut}>
+                  <Tile cut={it.cut} />
+                  <p>{it.name}</p>
+                  <u>{F.results.link}</u>
+                </div>
+              ))}
+            </div>
+            <div className={`${p.ov} ${p.adm}`} data-on={on(k === 6)}>
+              <b>{F.admin.title}</b>
+              {F.admin.rows.map((row) => (
+                <div key={row}>
+                  {row}
+                  <span>{F.admin.none}</span>
+                </div>
               ))}
             </div>
           </div>
-          <div data-on={on(k === 1)}>
-            <Bar q={F.typo.q} tag={F.zero} />
-          </div>
-          <div data-on={on(k === 2)}>
-            <Bar q={F.sentence.q} tag={F.zero} long />
-          </div>
-          <div data-on={on(k === 3)}>
-            <Bar q={F.ask.q} />
-          </div>
-          <div data-on={on(k === 4)}>
-            <Bar q={F.results.q} tag={F.results.count} plain />
-          </div>
-          <div data-on={on(k === 5)}>
-            <Bar q={F.blog.q} tag={F.zero} />
-          </div>
-          <div data-on={on(k === 6)}>
-            <Bar placeholder={F.admin.placeholder} />
-          </div>
-        </div>
 
-        <div className={p.shelf} style={LENS[k]} aria-hidden>
-          <div className={p.grid}>{SHELF}</div>
-          <div className={p.lens}>
-            <div className={p.win}>
-              <div className={p.grid}>{SHELF}</div>
+          <div aria-hidden={!end}>
+            <p className={p.endLabel}>{F.payoff.label}</p>
+            <p className={p.endLine}>{F.payoff.line}</p>
+            <div className={p.endCta}>
+              <Link href={LINKS.growsearch} className={p.cta} tabIndex={end ? undefined : -1}>
+                {F.cta}
+                <ArrowIcon />
+              </Link>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/r2/ember/E-04a.webp" alt="" width={1254} height={1254} loading="lazy" decoding="async" />
-            {FINDS.map((f, i) =>
-              f ? (
-                <div key={f.cut} className={p.found} data-on={on(i === k)}>
-                  <b>{f.name}</b>
-                  <span>{f.note}</span>
-                </div>
-              ) : null,
-            )}
+            <p className={p.endNote}>{F.payoff.note}</p>
           </div>
-          <div className={`${p.ov} ${p.help}`} data-on={on(k === 3)}>
-            <span>{F.ask.who}</span>
-            <p>{F.ask.reply}</p>
-          </div>
-          <div className={`${p.ov} ${p.rs}`} data-on={on(k === 4)}>
-            {F.results.items.map((it) => (
-              <div key={it.cut}>
-                <Tile cut={it.cut} />
-                <p>{it.name}</p>
-                <u>{F.results.link}</u>
-              </div>
-            ))}
-          </div>
-          <div className={`${p.ov} ${p.adm}`} data-on={on(k === 6)}>
-            <b>{F.admin.title}</b>
-            {F.admin.rows.map((row) => (
-              <div key={row}>
-                {row}
-                <span>{F.admin.none}</span>
-              </div>
-            ))}
+
+          <div className={p.foot}>
+            <Ticks id={ID} labels={LABELS} step={k} />
           </div>
         </div>
       </div>

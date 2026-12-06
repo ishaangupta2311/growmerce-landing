@@ -1,27 +1,34 @@
 /* Scenes 01 and 02 of the home page: the problems each tool is for.
 
-   01, Growmerce Agent: five problems turn past as a carousel in depth, then
-   the sun comes up on the answer. The cards are either clips of the studio's
-   problem film (.clip) or restaged scenes in a made-up store (.shop); the
-   carousel itself (.car) is the same for both.
-   02, Growsearch: one dark shelf, one search bar and a lens, and seven
-   things search gets wrong, one at a time.
+   Both scenes are built the same way and read in the same order: the tool
+   (its icon and name, big), a headline, the problem that is on (its number,
+   its name, and a picture of it), and a row of ticks for where you are.
+   Scrolling is what moves a scene on: the section is several screens tall
+   (--steps of them, --gap apart), its one screen of content is pinned
+   (.pin), and whichever step's marker (.mark) is across the middle of the
+   window is the step that shows. Nothing listens to scroll: an observer on
+   the markers sets the step. The last step is the end card, with the link
+   to the tool's own page.
 
-   Both are drawn on a 1440 by 900 stage and every length is a multiple of
-   --u, one stage pixel, which shrinks until the stage fits the window: so a
-   scene is always exactly one screen on a laptop. Under 1024px the stage is
-   a single 390-wide column instead. Only transform and opacity move. Loops
-   run only inside [data-live] (on screen), and with reduced motion nothing
-   travels: each state simply replaces the last. */
+   01, Growmerce Agent: the five problems are cards in a carousel that turns
+   one place per step, either clips of the studio's problem film (.clip) or
+   restaged scenes in a made-up store (.shop).
+   02, Growsearch: one dark shelf, one search bar and a lens, and seven
+   things search gets wrong.
+
+   Each scene is drawn on a 1440 by 900 stage and every length is a multiple
+   of --u, one stage pixel, which scales until the stage fits the window: so
+   a step is always exactly one screen. Under 1024px the stage is a single
+   column, 390 by 760. Only transform and opacity move. Loops run only
+   inside [data-live] (on screen). With reduced motion nothing travels: the
+   cards crossfade and everything else simply changes. */
 
 .agent,
 .search {
-  --u: min(1px, 100vw / 1440, 100svh / 900);
+  --u: min(1.3px, 100vw / 1440, 100svh / 900);
+  --gap: 85svh;
   position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 100svh;
-  overflow: clip;
+  height: calc(100svh + (var(--steps) - 1) * var(--gap));
   line-height: 1.2;
 }
 .agent {
@@ -30,8 +37,35 @@
 }
 .search {
   --fedora: #d5362b;
-  background: radial-gradient(44% 46% at 50% 78%, #4a1414 0, rgba(74, 20, 20, 0) 100%), linear-gradient(180deg, #1a1114, #231013);
+  background: linear-gradient(180deg, #1a1114, #231013);
   color: #fff;
+}
+/* One marker per step, down the height of the section. A step is on while
+   its marker is across the middle of the window; a link to a marker lands
+   with that step squarely on. */
+.mark {
+  position: absolute;
+  left: 0;
+  top: calc((var(--i) - 0.5) * var(--gap) + 50svh);
+  width: 1px;
+  height: var(--gap);
+  scroll-margin-top: calc(50svh - var(--gap) / 2);
+  pointer-events: none;
+}
+.mark[data-step="0"] {
+  top: 0;
+  height: calc(var(--gap) / 2 + 50svh);
+}
+.pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  overflow: clip;
+}
+.search .pin {
+  background: radial-gradient(44% 46% at 50% 78%, #4a1414 0, rgba(74, 20, 20, 0) 100%);
 }
 .stage {
   position: relative;
@@ -41,49 +75,60 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* What both scenes share: the tool's name, "Without <tool>", a        */
-/* headline, the link out, and the step buttons                        */
+/* What both scenes share                                              */
 /* ------------------------------------------------------------------ */
 
-.row {
+/* The tool: its icon and its name, the biggest words in the scene, and
+   "Without <tool>" beside it, which says plainly that what follows is the
+   problem and not the tool at work. */
+.id {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(92 * var(--u));
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: calc(10 * var(--u)) calc(16 * var(--u));
+  justify-content: center;
+  gap: calc(18 * var(--u));
 }
-.kick {
+.tool {
   display: flex;
   align-items: center;
-  gap: calc(12 * var(--u));
+  gap: calc(16 * var(--u));
   margin: 0;
-  font-size: calc(23 * var(--u));
-  font-weight: 680;
+  font-size: calc(60 * var(--u));
+  font-weight: 640;
+  font-variation-settings: "wdth" 84;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
-.kick img {
+.tool img {
   display: block;
-  width: calc(46 * var(--u));
-  height: calc(46 * var(--u));
-  border-radius: calc(13 * var(--u));
+  width: calc(66 * var(--u));
+  height: calc(66 * var(--u));
+  border-radius: 24%;
+  box-shadow:
+    0 0 0 1px rgba(42, 11, 18, 0.08),
+    0 calc(18 * var(--u)) calc(30 * var(--u)) calc(-15 * var(--u)) rgba(122, 21, 18, 0.5);
 }
 /* The Growsearch mark is a cutout, not a tile. */
-.kick img[data-cutout] {
-  width: calc(54 * var(--u));
-  height: calc(54 * var(--u));
-  margin: calc(-4 * var(--u)) calc(-2 * var(--u));
+.tool img[data-cutout] {
+  width: calc(78 * var(--u));
+  height: calc(78 * var(--u));
+  margin: calc(-6 * var(--u)) calc(-4 * var(--u));
   border-radius: 0;
+  box-shadow: none;
 }
-/* "Without <tool>": says plainly that what follows is the problem. */
 .wo {
   display: inline-flex;
   align-items: center;
   gap: calc(9 * var(--u));
-  height: calc(38 * var(--u));
+  height: calc(36 * var(--u));
   margin: 0;
-  padding: 0 calc(17 * var(--u)) 0 calc(13 * var(--u));
+  padding: 0 calc(16 * var(--u)) 0 calc(12 * var(--u));
   border-radius: 999px;
-  font-size: calc(16 * var(--u));
+  font-size: calc(15.5 * var(--u));
   font-weight: 650;
   letter-spacing: -0.005em;
   white-space: nowrap;
@@ -107,12 +152,17 @@
   color: #ff8f86;
 }
 .head {
-  margin: calc(22 * var(--u)) 0 0;
-  font-size: calc(68 * var(--u));
-  font-weight: 680;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(174 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(46 * var(--u));
+  font-weight: 600;
   font-variation-settings: "wdth" 86;
-  line-height: 0.98;
-  letter-spacing: -0.038em;
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 .head em {
   font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
@@ -127,22 +177,170 @@
 .search .head em {
   color: #ff6a5e;
 }
+/* On the end card the scene stops saying "without": the label and the
+   headline step back and leave the answer on its own. */
+.fade {
+  transition: opacity 0.5s;
+}
+[data-end] .fade {
+  opacity: 0;
+}
+
+/* The problem that is on: its number and its name. All of a scene's
+   problems are stacked here; the one that is on ([data-on]) shows. */
+.now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(246 * var(--u));
+  height: calc(44 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.now li,
+.bars > div,
+.ov {
+  opacity: 0;
+  transform: translateY(calc(14 * var(--u)));
+  pointer-events: none;
+  transition:
+    opacity 0.4s,
+    transform 0.4s var(--ease);
+}
+.now li[data-on],
+.bars > div[data-on],
+.ov[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.now li {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.now h3 {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin: 0;
+  font-size: calc(36 * var(--u));
+  font-weight: 680;
+  font-variation-settings: "wdth" 88;
+  line-height: calc(44 * var(--u));
+  letter-spacing: -0.03em;
+}
+.now h3 b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  border-radius: 50%;
+  background: var(--hot);
+  color: #fff;
+  font-size: calc(18 * var(--u));
+  font-weight: 700;
+  font-variation-settings: "wdth" 100;
+  letter-spacing: 0;
+}
+.search .now h3 b {
+  background: var(--fedora);
+}
+/* What the shopper says about it (02). */
+.now p {
+  margin: calc(6 * var(--u)) 0 0;
+  font-size: calc(17 * var(--u));
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+/* Where you are: a tick per step, each a link to it, and the count. */
+.foot {
+  position: absolute;
+  left: calc(64 * var(--u));
+  right: calc(64 * var(--u));
+  top: calc(842 * var(--u));
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.foot > * {
+  pointer-events: auto;
+}
+.ticks {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+}
+.ticks ol {
+  display: flex;
+  gap: calc(5 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ticks a {
+  display: grid;
+  align-items: center;
+  width: calc(26 * var(--u));
+  height: calc(24 * var(--u));
+}
+.ticks a::before {
+  content: "";
+  height: calc(4 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: currentColor;
+  opacity: 0.22;
+  transform-origin: 0 50%;
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease);
+}
+.ticks a:hover::before {
+  opacity: 0.5;
+}
+.ticks a[aria-current]::before {
+  opacity: 1;
+  background: var(--hot);
+}
+.search .ticks a[aria-current]::before {
+  background: #ff6a5e;
+}
+.ticks a:focus-visible,
+.toggle button:focus-visible,
+.clipCtl button:focus-visible,
+.cta:focus-visible {
+  outline: 2px solid var(--hot);
+  outline-offset: 2px;
+}
+.ticks span {
+  font-family: var(--mono);
+  font-size: calc(12 * var(--u));
+  letter-spacing: 0.12em;
+  opacity: 0.7;
+}
+
+/* The link out, on the end card only. */
 .cta {
   display: inline-flex;
   align-items: center;
   gap: calc(10 * var(--u));
-  height: calc(52 * var(--u));
-  padding: 0 calc(24 * var(--u));
+  height: calc(54 * var(--u));
+  padding: 0 calc(26 * var(--u));
   border-radius: 999px;
   background: var(--char);
   color: #fff;
-  font-size: calc(16.5 * var(--u));
+  font-size: calc(17 * var(--u));
   font-weight: 600;
   white-space: nowrap;
-  transition: transform 0.5s var(--ease);
-}
-.cta:hover {
-  transform: translateY(-2px);
+  box-shadow: 0 calc(16 * var(--u)) calc(30 * var(--u)) calc(-16 * var(--u)) rgba(42, 11, 18, 0.6);
 }
 .cta svg {
   width: calc(16 * var(--u));
@@ -152,52 +350,81 @@
 .cta:hover svg {
   transform: translateX(3px);
 }
-
-/* Previous, pause, next: how you step through a scene by hand (and the only
-   way it moves with reduced motion). */
-.steps {
+.search .cta {
+  background: var(--fedora);
+}
+/* "With <tool>" and the one line, where the headline was. */
+.endLabel,
+.endLine,
+.endCta,
+.endNote {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(calc(20 * var(--u)));
+  pointer-events: none;
+  transition:
+    transform 0.7s var(--ease),
+    opacity 0.5s;
+}
+.endLabel {
+  top: calc(176 * var(--u));
   display: flex;
   align-items: center;
-  gap: calc(8 * var(--u));
-}
-.steps button {
-  display: grid;
-  place-items: center;
-  width: calc(40 * var(--u));
-  height: calc(40 * var(--u));
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #fffdfa;
-  color: var(--plum);
-  box-shadow:
-    0 0 0 1px rgba(42, 11, 18, 0.1),
-    0 calc(8 * var(--u)) calc(16 * var(--u)) calc(-8 * var(--u)) rgba(42, 11, 18, 0.45);
-  cursor: pointer;
-  transition: transform 0.4s var(--ease);
-}
-.steps button:hover {
-  transform: scale(1.08);
-}
-.steps button:focus-visible {
-  outline: 2px solid var(--hot);
-  outline-offset: 2px;
-}
-.steps svg {
-  width: calc(16 * var(--u));
-  height: calc(16 * var(--u));
-}
-.steps span {
-  min-width: calc(44 * var(--u));
-  font-size: calc(14 * var(--u));
-  font-weight: 620;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.search .steps button {
-  background: rgba(255, 255, 255, 0.14);
+  gap: calc(9 * var(--u));
+  width: max-content;
+  height: calc(36 * var(--u));
+  padding: 0 calc(16 * var(--u)) 0 calc(12 * var(--u));
+  border-radius: 999px;
+  background: var(--hot);
   color: #fff;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+  font-size: calc(15.5 * var(--u));
+  font-weight: 650;
+}
+.search .endLabel {
+  background: var(--fedora);
+}
+.endLabel::before {
+  content: "";
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  border-radius: 50%;
+  background: currentColor;
+}
+.endLine {
+  top: calc(220 * var(--u));
+  text-align: center;
+  font-size: calc(72 * var(--u));
+  font-weight: 680;
+  font-variation-settings: "wdth" 86;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.endCta {
+  display: flex;
+  justify-content: center;
+}
+.endNote {
+  text-align: center;
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+  opacity: 0;
+}
+[data-end] .endLabel,
+[data-end] .endLine,
+[data-end] .endCta,
+[data-end] .endNote {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.45s;
+}
+[data-end] .endCta {
+  pointer-events: auto;
+}
+[data-end] .endNote {
+  opacity: 0.8;
 }
 
 /* A product cutout on its tile. */
@@ -218,52 +445,24 @@
 /* 01 · Growmerce Agent                                                */
 /* ------------------------------------------------------------------ */
 
-.hd {
-  position: absolute;
-  left: calc(64 * var(--u));
-  right: calc(64 * var(--u));
-  top: calc(104 * var(--u));
-  z-index: 6;
-}
-/* On the payoff the scene stops saying "without": the label and the
-   headline step back and leave the answer on its own. */
-.fade {
-  transition: opacity 0.5s;
-}
-.head .fade {
-  display: block;
-}
-.agent:has([data-pay]) .fade {
-  opacity: 0;
-}
-.agent .cta {
-  position: absolute;
-  right: calc(64 * var(--u));
-  top: calc(196 * var(--u));
-  z-index: 6;
-}
-/* Video or Animation: a two-way switch. */
+/* Video or Animation: a small two-way switch, out of the way. */
 .toggle {
-  position: absolute;
-  right: 0;
-  top: calc(2 * var(--u));
   display: inline-flex;
   gap: calc(2 * var(--u));
-  padding: calc(4 * var(--u));
+  padding: calc(3 * var(--u));
   border-radius: 999px;
   background: rgba(42, 11, 18, 0.08);
 }
 .toggle button {
-  height: calc(34 * var(--u));
-  padding: 0 calc(16 * var(--u));
+  height: calc(26 * var(--u));
+  padding: 0 calc(11 * var(--u));
   border: 0;
   border-radius: 999px;
   background: none;
   color: var(--ink-70);
   font: inherit;
-  font-size: calc(15 * var(--u));
+  font-size: calc(12.5 * var(--u));
   font-weight: 620;
-  letter-spacing: -0.005em;
   cursor: pointer;
 }
 .toggle button[aria-pressed="true"] {
@@ -271,43 +470,28 @@
   color: var(--plum);
   box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) calc(-2 * var(--u)) rgba(42, 11, 18, 0.4);
 }
-.toggle button:focus-visible {
-  outline: 2px solid var(--hot);
-  outline-offset: 2px;
-}
 
 /* The carousel. A card's place is its distance from the centre (data-p): 0
    faces you, 1 and 2 fall away to the sides, 3 is out of sight, and "out"
-   is everything stepping back for the payoff. */
+   is everything stepping back for the end card. */
 .car {
+  --cl: calc(400 * var(--u));
+  --ct: calc(306 * var(--u));
+  --cw: calc(640 * var(--u));
+  --x1: calc(545 * var(--u));
+  --x2: calc(720 * var(--u));
   position: absolute;
   inset: 0;
 }
-.car[data-kind="clips"] {
-  --cl: calc(420 * var(--u));
-  --ct: calc(8 * var(--u));
-  --cw: calc(600 * var(--u));
-  --x1: calc(520 * var(--u));
-  --x2: calc(760 * var(--u));
-}
-.car[data-kind="scenes"] {
-  --cl: calc(390 * var(--u));
-  --ct: calc(66 * var(--u));
-  --cw: calc(660 * var(--u));
-  --x1: calc(540 * var(--u));
-  --x2: calc(800 * var(--u));
-}
 .flow {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(286 * var(--u));
-  height: calc(560 * var(--u));
+  inset: 0;
   z-index: 1;
   margin: 0;
   padding: 0;
   list-style: none;
   perspective: calc(1500 * var(--u));
+  perspective-origin: 50% calc(563 * var(--u));
 }
 .card {
   position: absolute;
@@ -323,20 +507,17 @@
 .card[data-p="-1"] {
   z-index: 4;
   opacity: 0.95;
-  cursor: pointer;
 }
 .card[data-p="2"],
 .card[data-p="-2"] {
   z-index: 3;
   opacity: 0.45;
-  cursor: pointer;
 }
 .card[data-p="3"],
 .card[data-p="-3"],
 .card[data-p="out"] {
   z-index: 2;
   opacity: 0;
-  pointer-events: none;
 }
 .card[data-p="1"] {
   transform: translateX(var(--x1)) translateZ(calc(-430 * var(--u))) rotateY(-62deg);
@@ -359,19 +540,33 @@
 .card[data-p="out"] {
   transform: translateX(calc((var(--i) - 2) * calc(160 * var(--u)))) translateZ(calc(-900 * var(--u)));
 }
+/* Under either kind of card: one line about what you are looking at. */
+.cap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(54 * var(--u));
+  margin: 0;
+  padding: 0 calc(22 * var(--u));
+  font-size: calc(17 * var(--u));
+  font-weight: 560;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
 
-/* The payoff: after the five have passed the low sun comes up, the
-   assistant rises in front of it, and one line lands. */
+/* The end card: after the five have passed the low sun comes up, the
+   assistant stands in front of it, one line lands, and the link out. */
 .sun {
   position: absolute;
-  left: calc(505 * var(--u));
-  top: calc(430 * var(--u));
-  width: calc(430 * var(--u));
-  height: calc(430 * var(--u));
+  left: calc(530 * var(--u));
+  top: calc(345 * var(--u));
+  width: calc(380 * var(--u));
+  height: calc(380 * var(--u));
   z-index: 0;
   border-radius: 50%;
   opacity: 0.5;
-  transform: translateY(calc(230 * var(--u)));
+  transform: translateY(calc(330 * var(--u)));
   transition:
     transform 1.1s cubic-bezier(0.3, 0.7, 0.2, 1),
     opacity 1.1s;
@@ -404,7 +599,7 @@
   border-radius: 50%;
   background: radial-gradient(circle, #ffc88d 0, #fba25c 100%);
 }
-.car[data-pay] .sun {
+[data-end] .sun {
   opacity: 1;
   transform: none;
 }
@@ -414,80 +609,25 @@
   z-index: 4;
   pointer-events: none;
 }
-.payLabel,
-.payLine {
-  position: absolute;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  opacity: 0;
-  transform: translateY(calc(20 * var(--u)));
-  transition:
-    transform 0.7s var(--ease),
-    opacity 0.5s;
-}
-.payLabel {
-  top: calc(248 * var(--u));
-  display: flex;
-  align-items: center;
-  gap: calc(9 * var(--u));
-  width: max-content;
-  height: calc(38 * var(--u));
-  padding: 0 calc(17 * var(--u)) 0 calc(13 * var(--u));
-  border-radius: 999px;
-  background: var(--hot);
-  color: #fff;
-  font-size: calc(16 * var(--u));
-  font-weight: 650;
-}
-.payLabel::before {
-  content: "";
-  width: calc(9 * var(--u));
-  height: calc(9 * var(--u));
-  border-radius: 50%;
-  background: currentColor;
-}
-.payLine {
-  top: calc(298 * var(--u));
-  text-align: center;
-  font-size: calc(74 * var(--u));
-  font-weight: 680;
-  font-variation-settings: "wdth" 86;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
 .payPlush {
   position: absolute;
-  left: calc(465 * var(--u));
-  top: calc(360 * var(--u));
-  width: calc(550 * var(--u));
-  height: calc(550 * var(--u));
+  left: calc(475 * var(--u));
+  top: calc(238 * var(--u));
+  width: calc(530 * var(--u));
+  height: calc(530 * var(--u));
   opacity: 0;
   transform: translateY(30%);
   transition:
     transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.4s;
 }
-.car[data-pay] .payLabel,
-.car[data-pay] .payLine,
-.car[data-pay] .payPlush {
+[data-end] .payPlush {
   opacity: 1;
   transform: none;
-}
-.car[data-pay] .payLabel,
-.car[data-pay] .payLine {
-  transition-delay: 0.55s;
-}
-.car[data-pay] .payPlush {
   transition-delay: 0.2s;
 }
-.car .steps {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(850 * var(--u));
-  z-index: 7;
-  justify-content: center;
+.agent .endCta {
+  top: calc(742 * var(--u));
 }
 
 /* --- Video: a window on the problem film --- */
@@ -500,31 +640,8 @@
     0 calc(44 * var(--u)) calc(70 * var(--u)) calc(-34 * var(--u)) rgba(110, 35, 5, 0.7),
     0 0 0 calc(6 * var(--u)) rgba(255, 255, 255, 0.75);
 }
-.clipHead {
-  display: flex;
-  align-items: center;
-  gap: calc(10 * var(--u));
-  height: calc(52 * var(--u));
-  margin: 0;
-  padding: 0 calc(16 * var(--u));
-  font-size: calc(19 * var(--u));
-  font-weight: 660;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.clipHead b {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: calc(28 * var(--u));
-  height: calc(28 * var(--u));
-  border-radius: 50%;
-  background: var(--hot);
-  font-size: calc(15 * var(--u));
-  font-weight: 700;
-  letter-spacing: 0;
-}
 .clipVid {
+  position: relative;
   aspect-ratio: 1152 / 828;
   background: #111;
 }
@@ -534,24 +651,40 @@
   height: 100%;
   object-fit: cover;
 }
-/* What the narrator is saying, under the picture. */
-.clipCap {
+/* Play or pause, and sound: on the clip that faces you. */
+.clipCtl {
+  position: absolute;
+  right: calc(12 * var(--u));
+  bottom: calc(12 * var(--u));
   display: flex;
+  gap: calc(6 * var(--u));
+}
+.clipCtl button {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  height: calc(62 * var(--u));
-  margin: 0;
-  padding: 0 calc(22 * var(--u));
-  font-size: calc(17 * var(--u));
-  font-weight: 560;
-  line-height: 1.25;
-  text-align: center;
-  text-wrap: balance;
+  gap: calc(6 * var(--u));
+  height: calc(30 * var(--u));
+  padding: 0 calc(12 * var(--u)) 0 calc(10 * var(--u));
+  border: 0;
+  border-radius: 999px;
+  background: rgba(24, 32, 42, 0.86);
+  color: #fff;
+  font: inherit;
+  font-size: calc(13 * var(--u));
+  font-weight: 620;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.clipCtl button[data-sound="on"] {
+  background: var(--hot);
+}
+.clipCtl svg {
+  width: calc(13 * var(--u));
+  height: calc(13 * var(--u));
 }
 
 /* --- Animation: the same problem, restaged in a made-up store --- */
 .shop {
-  height: calc(360 * var(--u));
   overflow: hidden;
   border-radius: calc(22 * var(--u));
   background: #fffdfa;
@@ -564,7 +697,7 @@
   display: flex;
   align-items: center;
   gap: calc(7 * var(--u));
-  height: calc(38 * var(--u));
+  height: calc(36 * var(--u));
   padding: 0 calc(16 * var(--u));
   background: #f4e8da;
   color: var(--ink-70);
@@ -583,40 +716,20 @@
   border-radius: calc(7 * var(--u));
   background: #fffdfa;
 }
-.shopIn {
+.shopArt {
   display: grid;
-  grid-template-columns: calc(206 * var(--u)) minmax(0, 1fr);
-  gap: calc(22 * var(--u));
-  padding: calc(26 * var(--u)) calc(22 * var(--u)) 0 calc(26 * var(--u));
+  align-items: center;
+  height: calc(424 * var(--u));
+  padding: 0 calc(34 * var(--u));
 }
-.shopNo {
-  display: block;
-  font-family: var(--mono);
-  font-size: calc(12 * var(--u));
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--deep);
-}
-.shopIn h3 {
-  margin: calc(12 * var(--u)) 0 0;
-  font-size: calc(32 * var(--u));
-  font-weight: 680;
-  font-variation-settings: "wdth" 86;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-}
-.shopLine {
-  margin: calc(14 * var(--u)) 0 0;
-  font-size: calc(17 * var(--u));
-  font-weight: 480;
-  line-height: 1.35;
-  color: var(--ink-70);
+.shop .cap {
+  background: #f4e8da;
+  color: var(--plum);
 }
 /* The picture inside a store window is drawn in its own unit, --a, so it can
    be sized apart from the card around it. */
 .art {
-  --a: calc(0.84 * var(--u));
+  --a: calc(1.25 * var(--u));
   min-width: 0;
   font-size: calc(15 * var(--a));
   color: #2b2f36;
@@ -861,108 +974,13 @@
 /* 02 · Growsearch                                                     */
 /* ------------------------------------------------------------------ */
 
-.sTop {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(104 * var(--u));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.sTop .row {
-  justify-content: center;
-}
-.sTop .head {
-  margin-top: calc(24 * var(--u));
-  font-size: calc(76 * var(--u));
-}
-/* Which problem is on: its number, its name, and what the shopper says.
-   The seven are stacked; the one that is on ([data-on]) shows. */
-.sNow {
-  position: absolute;
-  left: calc(370 * var(--u));
-  top: calc(272 * var(--u));
-  width: calc(700 * var(--u));
-  height: calc(92 * var(--u));
-}
-.sNow > div,
-.bars > div,
-.ov {
-  opacity: 0;
-  transform: translateY(calc(14 * var(--u)));
-  pointer-events: none;
-  transition:
-    opacity 0.45s,
-    transform 0.45s var(--ease);
-}
-.sNow > div[data-on],
-.bars > div[data-on],
-.ov[data-on] {
-  opacity: 1;
-  transform: none;
-}
-.sNow > div {
-  position: absolute;
-  inset: 0;
-  text-align: center;
-}
-.sNow span {
-  display: block;
-  margin-bottom: calc(7 * var(--u));
-  font-family: var(--mono);
-  font-size: calc(12 * var(--u));
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-.sNow b {
-  display: block;
-  font-size: calc(27 * var(--u));
-  font-weight: 660;
-  font-variation-settings: "wdth" 90;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-}
-.sNow em {
-  display: block;
-  margin-top: calc(5 * var(--u));
-  line-height: 1.2;
-  font-style: normal;
-  font-size: calc(17 * var(--u));
-  font-weight: 500;
-  opacity: 0.75;
-}
-.sCta {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(374 * var(--u));
-  z-index: 7;
-  display: flex;
-  justify-content: center;
-}
-.search .cta {
-  height: calc(46 * var(--u));
-  padding: 0 calc(22 * var(--u));
-  background: var(--fedora);
-}
-.search .steps {
-  position: absolute;
-  left: calc(1040 * var(--u));
-  top: calc(470 * var(--u));
-  z-index: 6;
-}
-
 /* The search bar, one per problem. */
 .bars {
   position: absolute;
   left: calc(420 * var(--u));
-  top: calc(452 * var(--u));
+  top: calc(338 * var(--u));
   width: calc(600 * var(--u));
-  height: calc(76 * var(--u));
+  height: calc(68 * var(--u));
   z-index: 6;
 }
 .bars > div {
@@ -975,12 +993,12 @@
   display: flex;
   align-items: center;
   gap: calc(14 * var(--u));
-  height: calc(76 * var(--u));
-  padding: 0 calc(20 * var(--u)) 0 calc(26 * var(--u));
-  border-radius: calc(38 * var(--u));
+  height: calc(68 * var(--u));
+  padding: 0 calc(18 * var(--u)) 0 calc(24 * var(--u));
+  border-radius: calc(34 * var(--u));
   background: #fffaf3;
   color: var(--plum);
-  font-size: calc(31 * var(--u));
+  font-size: calc(29 * var(--u));
   font-weight: 620;
   font-variation-settings: "wdth" 90;
   letter-spacing: -0.03em;
@@ -1026,7 +1044,7 @@
 .stock {
   display: flex;
   align-items: center;
-  height: calc(76 * var(--u));
+  height: calc(68 * var(--u));
   padding: 0 calc(20 * var(--u)) 0 calc(26 * var(--u));
   border: calc(3 * var(--u)) inset #9d9d9d;
   background: #d6d6d6;
@@ -1065,13 +1083,13 @@
    on; the picture inside the lens moves the opposite way, in step, so it
    stays put on the shelf. */
 .shelf {
-  --p: var(--u);
+  --p: calc(1.12 * var(--u));
   --cols: 10;
   --cc: var(--c);
   --rr: var(--r);
   position: absolute;
-  left: calc(216 * var(--u));
-  top: calc(552 * var(--u));
+  left: calc(155.5 * var(--u));
+  top: calc(428 * var(--u));
   width: calc(1008 * var(--p));
   height: calc(296 * var(--p));
 }
@@ -1099,7 +1117,9 @@
   height: 0;
   z-index: 4;
   transform: translate(calc((var(--cc) * 102 + 45) * var(--p)), calc((var(--rr) * 102 + 45) * var(--p)));
-  transition: transform 1.1s cubic-bezier(0.5, 0, 0.2, 1);
+  transition:
+    transform 1.1s cubic-bezier(0.5, 0, 0.2, 1),
+    opacity 0.5s;
 }
 .win {
   position: absolute;
@@ -1249,188 +1269,165 @@
 .adm div span {
   color: #a3a8ae;
 }
+/* The end card: the lights come on and the whole shelf is there. */
+.search .endCta {
+  top: calc(314 * var(--u));
+}
+.endNote {
+  top: calc(382 * var(--u));
+}
+.shelf > .grid {
+  transition: opacity 0.9s;
+}
+[data-end] .shelf > .grid {
+  opacity: 1;
+}
+[data-end] .lens {
+  opacity: 0;
+}
 
 /* ------------------------------------------------------------------ */
-/* Phones and small tablets: one column, 390 wide                      */
+/* Phones and small tablets: one column, 390 by 760                    */
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 1023px) {
   .agent,
   .search {
-    --u: min(1.5px, 100vw / 390);
+    --u: min(1.5px, 100vw / 390, 100svh / 760);
   }
   .stage {
-    display: flex;
-    flex-direction: column;
     width: calc(390 * var(--u));
-    height: auto;
-    padding: calc(100 * var(--u)) calc(16 * var(--u)) calc(44 * var(--u));
+    height: calc(760 * var(--u));
   }
-  .kick {
-    font-size: calc(20 * var(--u));
+  .id {
+    top: calc(88 * var(--u));
+    flex-direction: column;
+    gap: calc(8 * var(--u));
   }
-  .kick img {
-    width: calc(40 * var(--u));
-    height: calc(40 * var(--u));
-    border-radius: calc(11 * var(--u));
+  .tool {
+    gap: calc(10 * var(--u));
+    font-size: calc(30 * var(--u));
   }
-  .kick img[data-cutout] {
-    width: calc(46 * var(--u));
-    height: calc(46 * var(--u));
+  .tool img {
+    width: calc(38 * var(--u));
+    height: calc(38 * var(--u));
+  }
+  .tool img[data-cutout] {
+    width: calc(44 * var(--u));
+    height: calc(44 * var(--u));
+    margin: calc(-3 * var(--u)) calc(-2 * var(--u));
   }
   .wo {
-    height: calc(32 * var(--u));
-    padding: 0 calc(13 * var(--u)) 0 calc(10 * var(--u));
-    font-size: calc(14 * var(--u));
+    height: calc(26 * var(--u));
+    padding: 0 calc(11 * var(--u)) 0 calc(9 * var(--u));
+    gap: calc(7 * var(--u));
+    font-size: calc(12.5 * var(--u));
+  }
+  .wo::before {
+    width: calc(7 * var(--u));
+    height: calc(7 * var(--u));
   }
   .head {
-    margin-top: calc(16 * var(--u));
-    font-size: calc(40 * var(--u));
+    left: calc(16 * var(--u));
+    right: calc(16 * var(--u));
+    top: calc(176 * var(--u));
+    font-size: calc(27 * var(--u));
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .now {
+    left: calc(16 * var(--u));
+    right: calc(16 * var(--u));
+    top: calc(248 * var(--u));
+    height: calc(56 * var(--u));
+  }
+  .now h3 {
+    align-items: flex-start;
+    gap: calc(8 * var(--u));
+    font-size: calc(22 * var(--u));
+    line-height: calc(26 * var(--u));
+    text-align: left;
+  }
+  .now h3 b {
+    width: calc(26 * var(--u));
+    height: calc(26 * var(--u));
+    font-size: calc(14 * var(--u));
+  }
+  .now p {
+    margin-top: calc(4 * var(--u));
+    font-size: calc(14.5 * var(--u));
+  }
+  .foot {
+    left: calc(16 * var(--u));
+    right: calc(16 * var(--u));
+    top: calc(660 * var(--u));
+  }
+  .ticks a {
+    width: calc(20 * var(--u));
+    height: calc(32 * var(--u));
+  }
+  .toggle button {
+    height: calc(30 * var(--u));
+    font-size: calc(13 * var(--u));
   }
   .cta {
     height: calc(48 * var(--u));
     padding: 0 calc(20 * var(--u));
     font-size: calc(15.5 * var(--u));
   }
-  .steps {
-    justify-content: center;
+  .endLabel {
+    top: calc(178 * var(--u));
+    height: calc(28 * var(--u));
+    font-size: calc(13 * var(--u));
   }
-  .steps button {
-    width: calc(44 * var(--u));
-    height: calc(44 * var(--u));
+  .endLine {
+    top: calc(214 * var(--u));
+    font-size: calc(42 * var(--u));
   }
 
-  /* 01: the card that faces you is the only one there; swipe or step. */
-  .hd {
-    position: relative;
-    left: auto;
-    right: auto;
-    top: auto;
-  }
-  .toggle {
-    position: relative;
-    right: auto;
-    top: auto;
-    margin-top: calc(18 * var(--u));
-  }
-  .toggle button {
-    height: calc(36 * var(--u));
-  }
-  .agent .cta {
-    position: relative;
-    right: auto;
-    top: auto;
-    order: 3;
-    align-self: center;
-    margin-top: calc(22 * var(--u));
-  }
+  /* 01: the card that faces you is the only one there. */
   .car {
-    position: relative;
-    inset: auto;
-    order: 2;
-    margin-top: calc(16 * var(--u));
-  }
-  .car[data-kind="clips"] {
-    --fh: calc(364 * var(--u));
-  }
-  .car[data-kind="scenes"] {
-    --fh: calc(400 * var(--u));
+    --cl: calc(16 * var(--u));
+    --ct: calc(318 * var(--u));
+    --cw: calc(358 * var(--u));
   }
   .flow {
-    position: relative;
-    top: auto;
-    height: var(--fh);
     perspective: none;
-    touch-action: pan-y;
-  }
-  .card {
-    left: 0;
-    top: 0;
-    width: calc(358 * var(--u));
   }
   .card[data-p="1"],
   .card[data-p="2"],
   .card[data-p="3"] {
     opacity: 0;
-    pointer-events: none;
-    transform: translateX(60%);
+    transform: translateX(50%);
   }
   .card[data-p="-1"],
   .card[data-p="-2"],
   .card[data-p="-3"] {
     opacity: 0;
-    pointer-events: none;
-    transform: translateX(-60%);
+    transform: translateX(-50%);
   }
   .card[data-p="out"] {
     transform: scale(0.92);
   }
-  .car .steps {
-    position: relative;
-    top: auto;
-    margin-top: calc(16 * var(--u));
-  }
-  .sun {
-    left: calc(69 * var(--u));
-    top: calc(140 * var(--u));
-    width: calc(220 * var(--u));
-    height: calc(220 * var(--u));
-    opacity: 0;
-    transform: translateY(calc(60 * var(--u)));
-  }
-  .payLabel {
-    top: calc(4 * var(--u));
-    height: calc(32 * var(--u));
-    font-size: calc(14 * var(--u));
-  }
-  .payLine {
-    top: calc(48 * var(--u));
-    font-size: calc(44 * var(--u));
-  }
-  .payPlush {
-    left: calc(29 * var(--u));
-    top: calc(96 * var(--u));
-    width: calc(300 * var(--u));
-    height: calc(300 * var(--u));
-  }
-  .clipHead {
-    height: calc(44 * var(--u));
-    padding: 0 calc(12 * var(--u));
-    gap: calc(8 * var(--u));
-    font-size: calc(15 * var(--u));
-  }
-  .clipHead b {
-    width: calc(24 * var(--u));
-    height: calc(24 * var(--u));
-    font-size: calc(13 * var(--u));
-  }
-  .clipCap {
-    height: calc(62 * var(--u));
+  .cap {
+    height: calc(54 * var(--u));
     padding: 0 calc(14 * var(--u));
     font-size: calc(14.5 * var(--u));
   }
-  .shop {
-    height: calc(400 * var(--u));
+  .clipCtl {
+    right: calc(8 * var(--u));
+    bottom: calc(8 * var(--u));
+  }
+  .clipCtl button {
+    height: calc(32 * var(--u));
   }
   .chrome {
-    height: calc(34 * var(--u));
-    font-size: calc(12.5 * var(--u));
+    height: calc(30 * var(--u));
+    font-size: calc(12 * var(--u));
   }
-  .shopIn {
-    grid-template-columns: minmax(0, 1fr);
-    gap: calc(14 * var(--u));
-    padding: calc(16 * var(--u)) calc(18 * var(--u)) 0;
-  }
-  .shopNo {
-    font-size: calc(11 * var(--u));
-  }
-  .shopIn h3 {
-    margin-top: calc(6 * var(--u));
-    font-size: calc(24 * var(--u));
-  }
-  .shopLine {
-    margin-top: calc(6 * var(--u));
-    font-size: calc(14.5 * var(--u));
+  .shopArt {
+    height: calc(227 * var(--u));
+    padding: 0 calc(18 * var(--u));
   }
   .art {
     --a: calc(0.7 * var(--u));
@@ -1438,54 +1435,56 @@
   .chat {
     min-height: calc(200 * var(--a));
   }
+  .sun {
+    left: calc(80 * var(--u));
+    top: calc(300 * var(--u));
+    width: calc(230 * var(--u));
+    height: calc(230 * var(--u));
+    opacity: 0;
+    transform: translateY(calc(60 * var(--u)));
+  }
+  .payPlush {
+    left: calc(47 * var(--u));
+    top: calc(248 * var(--u));
+    width: calc(310 * var(--u));
+    height: calc(310 * var(--u));
+  }
+  .agent .endCta {
+    top: calc(566 * var(--u));
+  }
 
   /* 02: the same scene, stacked; the shelf is five across. */
-  .sTop {
-    position: relative;
-    top: auto;
+  .search .now {
+    top: calc(252 * var(--u));
   }
-  .sTop .head {
-    margin-top: calc(16 * var(--u));
-    font-size: calc(36 * var(--u));
+  /* The lens roams the whole lower half of a phone, so here the ticks sit
+     above the problem instead of under the shelf. */
+  .search .foot {
+    top: calc(212 * var(--u));
+    justify-content: center;
   }
-  .sNow {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: 100%;
-    height: calc(86 * var(--u));
-    margin-top: calc(22 * var(--u));
+  .search [data-end] .foot {
+    visibility: hidden;
   }
-  .sNow b {
+  .search .now h3 {
     font-size: calc(21 * var(--u));
   }
-  .sNow em {
-    font-size: calc(15 * var(--u));
-  }
-  .search .steps {
-    position: relative;
-    left: auto;
-    top: auto;
-    margin-top: calc(8 * var(--u));
-  }
   .bars {
-    position: relative;
-    left: auto;
-    top: auto;
+    left: calc(16 * var(--u));
+    top: calc(324 * var(--u));
     width: calc(358 * var(--u));
-    height: calc(52 * var(--u));
-    margin-top: calc(16 * var(--u));
+    height: calc(48 * var(--u));
   }
   .bar {
     gap: calc(8 * var(--u));
-    height: calc(52 * var(--u));
-    padding: 0 calc(10 * var(--u)) 0 calc(16 * var(--u));
-    border-radius: calc(26 * var(--u));
-    font-size: calc(19 * var(--u));
+    height: calc(48 * var(--u));
+    padding: 0 calc(9 * var(--u)) 0 calc(14 * var(--u));
+    border-radius: calc(24 * var(--u));
+    font-size: calc(18 * var(--u));
   }
   .bar svg {
-    width: calc(20 * var(--u));
-    height: calc(20 * var(--u));
+    width: calc(19 * var(--u));
+    height: calc(19 * var(--u));
   }
   .bar[data-long] {
     font-size: calc(12.5 * var(--u));
@@ -1495,7 +1494,7 @@
     font-size: calc(11.5 * var(--u));
   }
   .stock {
-    height: calc(52 * var(--u));
+    height: calc(48 * var(--u));
     padding: 0 calc(12 * var(--u)) 0 calc(16 * var(--u));
     font-size: calc(16 * var(--u));
   }
@@ -1513,12 +1512,10 @@
     --cols: 5;
     --cc: var(--mc);
     --rr: var(--mr);
-    position: relative;
-    left: auto;
-    top: auto;
+    left: calc(16 * var(--u));
+    top: calc(388 * var(--u));
     width: calc(498 * var(--p));
     height: calc(396 * var(--p));
-    margin-top: calc(22 * var(--u));
   }
   .grid {
     width: calc(498 * var(--p));
@@ -1553,12 +1550,12 @@
     top: calc(6 * var(--p));
     width: calc(498 * var(--p));
   }
-  .sCta {
-    position: relative;
-    top: auto;
-    order: 9;
-    margin-top: calc(84 * var(--u));
-    padding-bottom: calc(96 * var(--u));
+  .search .endCta {
+    top: calc(272 * var(--u));
+  }
+  .endNote {
+    top: calc(330 * var(--u));
+    font-size: calc(14 * var(--u));
   }
 }
 
@@ -1597,31 +1594,15 @@
   }
 }
 
+/* The page stops every transition with reduced motion. The cards are the
+   exception: they still change with the scroll, but as a plain crossfade,
+   with no turn and no travel. */
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .sun,
-  .payLabel,
-  .payLine,
-  .payPlush,
-  .lens,
-  .win .grid,
-  .found,
-  .ov,
-  .sNow > div,
-  .bars > div,
-  .fade {
-    transition: none;
+  .agent .flow .card {
+    transform: none;
+    transition: opacity 0.3s !important;
   }
-  .car[data-pay] .payLabel,
-  .car[data-pay] .payLine,
-  .car[data-pay] .payPlush,
-  .found[data-on] {
-    transition-delay: 0s;
-  }
-  [data-live] .wo::before,
-  [data-live] .sun::before,
-  [data-live] .sun::after,
-  [data-live] .dots i {
-    animation: none;
+  .agent .flow .card:not([data-p="0"]) {
+    opacity: 0;
   }
 }

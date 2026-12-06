@@ -1,21 +1,19 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AGENT_FILM as F, AGENT_SCENES as S, CUTOUT } from "../copy";
+import { AGENT_SCENES as S, CUTOUT } from "../copy";
 import Carousel from "./Carousel";
 import p from "../problems.module.css";
 
-/** How long each problem faces the visitor, in ms. */
-const DWELL_MS = 4200;
-
 /**
  * "Animation": each card is a window on a made-up store, with the problem
- * restaged in it from the demo catalogue's own products. No footage and no
- * outside brands; every word and product is in copy.ts (AGENT_SCENES).
+ * restaged in it from the demo catalogue's own products, and one line under
+ * it. No footage and no outside brands; every word and product is in
+ * copy.ts (AGENT_SCENES).
  */
-export default function AgentScenes() {
+export default function AgentScenes({ step }: { step: number; live: boolean }) {
   return (
-    <Carousel kind="scenes" dwell={DWELL_MS}>
+    <Carousel step={step}>
       {(i) => (
         <div className={p.shop}>
           <div className={p.chrome} aria-hidden>
@@ -24,18 +22,10 @@ export default function AgentScenes() {
             <i />
             <span>{S.store}</span>
           </div>
-          <div className={p.shopIn}>
-            <div>
-              <span className={p.shopNo}>
-                Problem {i + 1} of {F.problems.length}
-              </span>
-              <h3>{F.problems[i].title}</h3>
-              <p className={p.shopLine}>{S.lines[i]}</p>
-            </div>
-            <div className={p.art} aria-hidden>
-              {ART[i]()}
-            </div>
+          <div className={p.shopArt} aria-hidden>
+            <div className={p.art}>{ART[i]()}</div>
           </div>
+          <p className={p.cap}>{S.lines[i]}</p>
         </div>
       )}
     </Carousel>

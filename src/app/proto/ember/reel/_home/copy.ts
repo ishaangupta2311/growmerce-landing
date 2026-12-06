@@ -42,14 +42,15 @@ export const HERO = {
    tool's own page. A headline is [before, the accent word, after]. */
 
 /**
- * Scene 01 turns five problems past as a carousel. The visitor picks how
+ * Scene 01 turns five problems past as a carousel, one per step of the
+ * scroll, and ends on the answer and the link out. The visitor picks how
  * they are shown: "Video" plays a highlight of each chapter of the studio's
  * own problem-statement film (v4); "Animation" restages each one in a made-up
  * store (see AGENT_SCENES).
  *
  * `from` and `to` are where a problem sits in that film, in seconds, and each
  * clip (p1.mp4 … p5.mp4) is exactly that stretch. `cut` is the highlight the
- * carousel plays, in seconds into the clip. A line's `at` and `dur` are on
+ * carousel plays, on a loop, in seconds into the clip. A line's `at` and `dur` are on
  * the film's clock, and its text is the narration, word for word, split
  * where a long line needs two captions. The two Hinglish lines are already
  * on screen in the footage's own bubble, with their meaning (`gloss`), so
@@ -148,7 +149,8 @@ export const AGENT_SCENES = {
 
 /**
  * Scene 02: one dark shelf, one search bar and a lens, and seven things an
- * ordinary store search gets wrong, one at a time. `said` is the shopper's
+ * ordinary store search gets wrong, one per step of the scroll; then the
+ * lights come on (`payoff`; its price is Growsearch's own, as on the showreel). `said` is the shopper's
  * (or the owner's) reaction. `find` is the product the lens shows was on the
  * shelf all along; names and prices are the demo catalogue's.
  */
@@ -156,6 +158,7 @@ export const SEARCH_FILM = {
   name: "Growsearch",
   headline: ["It’s on the shelf. Search can’t", "see", "it."],
   cta: "See how Growsearch fixes it",
+  payoff: { label: "With Growsearch", line: "Search that sees it.", note: "From $49 a month. 14 days free." },
   zero: "0 results",
   problems: [
     { title: "The search box doesn’t belong", said: "It looks like another website." },
@@ -163,7 +166,7 @@ export const SEARCH_FILM = {
     { title: "You can’t just say what you want", said: "Too many words for it." },
     { title: "You can’t ask it anything", said: "It only knows orders." },
     { title: "No “Add to cart” in the results", said: "Open the page. Add. Go back." },
-    { title: "It never read your blog", said: "It never read the blog." },
+    { title: "It never read your blog", said: "The blog recommends it. Search can’t find it." },
     { title: "The owner can’t see any of it", said: "But what did they search for?" },
   ],
   /** 1: a stock search box, in nobody's colours. */
@@ -201,8 +204,8 @@ export const SEARCH_FILM = {
     "sunglasses-tortoise",
     "leather-backpack-tan",
     "travel-tumbler-black",
-    "coffee-beans-ethiopia",
     "seltzer-ginger-lime",
+    "coffee-beans-ethiopia",
     "wool-coat-camel",
     "speaker-sand",
     "rain-jacket-yellow",

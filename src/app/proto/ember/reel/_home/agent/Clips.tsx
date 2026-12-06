@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "../../../_components/hooks";
 import { AGENT_FILM as F } from "../copy";
-import Carousel, { type CardState } from "./Carousel";
+import Carousel from "./Carousel";
 import p from "../problems.module.css";
 
 type Cue = { at: number; end: number; text: string };
@@ -33,82 +34,84 @@ const CUES: Cue[][] = F.problems.map((pr) => {
   );
 });
 
-/** If a browser will not start a muted clip (a phone saving power, say), the card moves on after this long anyway. */
-const STALLED_MS = 6000;
-
 /**
- * "Video": each card is a window on the studio's problem film. The centred
- * card plays the highlight of its clip (`cut` in copy.ts), muted, with the
- * narration as a caption under it, then hands over to the next. The other
- * cards show their poster and load nothing; nor does the centred one until
- * it is on screen and playing.
+ * "Video": each card is a window on the studio's problem film. The card
+ * that faces the visitor plays the highlight of its clip (`cut` in copy.ts)
+ * on a loop for as long as its step is on, with the narration captioned
+ * under it. Only that card has a clip at all; the rest are their posters.
+ *
+ * The clips start muted. Sound, once turned on, stays on from one problem
+ * to the next until it is turned off. Pause holds the clip you are on, and
+ * the next problem plays when you scroll to it. With reduced motion a clip
+ * waits to be played.
  */
-export default function AgentClips() {
-  return <Carousel kind="clips">{(i, state) => <Clip i={i} {...state} />}</Carousel>;
+export default function AgentClips({ step, live }: { step: number; live: boolean }) {
+  const reduced = useReducedMotion();
+  const [sound, setSound] = useState(false);
+  /* What the visitor last asked of a clip, and of which one. */
+  const [asked, setAsked] = useState<{ step: number; play: boolean } | null>(null);
+  /* Each visit to a problem starts fresh: a pause left on problem 1 does not hold when you come back to it. */
+  const [visit, setVisit] = useState(step);
+  if (visit !== step) {
+    setVisit(step);
+    setAsked(null);
+  }
+  const wanted = asked?.step === step ? asked.play : !reduced;
+  const onPlay = useCallback((play: boolean) => setAsked({ step, play }), [step]);
+  return <Carousel step={step}>{(i, active) => <Clip i={i} active={active} wanted={wanted} playing={active && live && wanted} sound={sound} onPlay={onPlay} onSound={setSound} />}</Carousel>;
 }
 
-function Clip({ i, active, playing, next }: { i: number } & CardState) {
+function Clip({ i, active, wanted, playing, sound, onPlay, onSound }: { i: number; active: boolean; wanted: boolean; playing: boolean; sound: boolean; onPlay: (play: boolean) => void; onSound: (on: boolean) => void }) {
   const pr = F.problems[i];
   const [from, to] = pr.cut;
   const ref = useRef<HTMLVideoElement>(null);
   /* Where the clip is, for the caption. */
   const [t, setT] = useState<number>(from);
 
-  /* The clip reports its time several times a second, and can do so twice
-     before the carousel has turned: it hands over once per visit. */
-  const handed = useRef(false);
-  const hand = () => {
-    if (!active || !playing || handed.current) return;
-    handed.current = true;
-    next();
-  };
-
-  /* Every time the card comes to the centre, its highlight starts over. */
+  /* A card that has turned away gives its clip up: back to the poster, nothing held in memory. */
   useEffect(() => {
     const v = ref.current;
-    if (!active) return;
-    handed.current = false;
-    if (v && v.readyState > 0) v.currentTime = from;
-  }, [active, from]);
+    if (!v || active) return;
+    v.pause();
+    if (v.readyState > 0) v.load();
+  }, [active]);
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    v.muted = !sound;
     if (!playing) {
       v.pause();
       return;
     }
-    /* play() can settle after this card has been paused, stepped past or
-       scrolled away; a late refusal then must not start the stall timer. */
-    let gone = false;
-    let stalled: ReturnType<typeof setTimeout> | undefined;
-    v.play().catch(() => {
-      if (!gone) stalled = setTimeout(next, STALLED_MS);
+    /* play() can settle after the visitor has paused, scrolled on or turned
+       sound off; an answer for a request that is no longer current is ignored. */
+    let stale = false;
+    const stopped = () => {
+      if (!stale) onPlay(false);
+    };
+    v.play().catch((err: unknown) => {
+      if (stale) return;
+      /* A browser may refuse sound it was not asked for on this very clip: play on, muted, and say so. */
+      if (!v.muted && err instanceof DOMException && err.name === "NotAllowedError") {
+        v.muted = true;
+        onSound(false);
+        v.play().catch(stopped);
+        return;
+      }
+      /* It would not start at all: the button says Play, so one press tries again. */
+      stopped();
     });
     return () => {
-      gone = true;
-      clearTimeout(stalled);
-      v.pause();
+      stale = true;
     };
-  }, [playing, next]);
+  }, [playing, sound, onSound, onPlay]);
 
-  /* A card that leaves the centre drops its clip, so a download it had
-     started stops and only the centred card ever holds a video. */
-  useEffect(() => {
-    const v = ref.current;
-    if (active || !v || !v.currentSrc) return;
-    v.load();
-  }, [active]);
-
-  /* Paused before a word has been said (reduced motion, or stepping by hand), the card shows the line that is coming. */
+  /* Paused before a word has been said, the card shows the line that is coming. */
   const cue = active ? (CUES[i].find((c) => t >= c.at && t < c.end) ?? (playing ? undefined : CUES[i].find((c) => c.end > t))) : undefined;
 
   return (
     <div className={p.clip}>
-      <h3 className={p.clipHead}>
-        <b>{i + 1}</b>
-        {pr.title}
-      </h3>
       <div className={p.clipVid}>
         <video
           ref={ref}
@@ -125,14 +128,56 @@ function Clip({ i, active, playing, next }: { i: number } & CardState) {
             if (from > 0) e.currentTarget.currentTime = from;
           }}
           onTimeUpdate={(e) => {
-            const now = e.currentTarget.currentTime;
-            setT(now);
-            if (now >= to) hand();
+            const v = e.currentTarget;
+            /* The highlight loops. */
+            if (v.currentTime >= to) v.currentTime = from;
+            setT(v.currentTime);
           }}
-          onEnded={hand}
+          onEnded={(e) => {
+            e.currentTarget.currentTime = from;
+            if (playing) e.currentTarget.play().catch(() => {});
+          }}
         />
+        {active ? (
+          <div className={p.clipCtl}>
+            <button type="button" aria-pressed={!wanted} aria-label={wanted ? "Pause this clip" : "Play this clip"} onClick={() => onPlay(!wanted)}>
+              {wanted ? <PauseIcon /> : <PlayIcon />}
+              {wanted ? "Pause" : "Play"}
+            </button>
+            <button type="button" data-sound={sound ? "on" : "off"} aria-pressed={sound} aria-label={sound ? "Sound is on. Turn sound off" : "Sound is off. Turn sound on"} onClick={() => onSound(!sound)}>
+              <SoundIcon on={sound} />
+              {sound ? "Sound on" : "Sound off"}
+            </button>
+          </div>
+        ) : null}
       </div>
-      <p className={p.clipCap}>{cue?.text}</p>
+      <p className={p.cap}>{cue?.text}</p>
     </div>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <path d="M4.5 2.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L5.4 2.1a.6.6 0 0 0-.9.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <rect x="3.2" y="2.4" width="3.4" height="11.2" rx="1" fill="currentColor" />
+      <rect x="9.4" y="2.4" width="3.4" height="11.2" rx="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+function SoundIcon({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 18 16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 6h2.6L8.4 2.8v10.4L4.6 10H2z" fill="currentColor" />
+      {on ? <path d="M11.4 5.4a3.6 3.6 0 0 1 0 5.2M13.6 3.2a6.6 6.6 0 0 1 0 9.6" /> : <path d="M12 5.8l4 4.4M16 5.8l-4 4.4" />}
+    </svg>
   );
 }
