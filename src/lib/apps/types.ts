@@ -92,6 +92,8 @@ export type StoreBilling = {
     recent: { count: number; total: Money | null };
     /** False when some of the app's charges name no store: this store's may be among them, so "never" and totals are only what could be matched. */
     complete: boolean;
+    /** A charge naming no store is newer than this store's last matched one, so it may have been charged since. */
+    newerUnmatched: boolean;
   } | null;
 };
 

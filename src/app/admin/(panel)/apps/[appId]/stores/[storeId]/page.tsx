@@ -9,7 +9,7 @@ import { StarButton, StarMark } from "@/components/admin/apps/StoreTable";
 import { LocalTime } from "@/components/admin/overlay";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
-import { BILLING_STATE, formatMoney, formatPrice } from "@/lib/apps/billing";
+import { BILLING_STATE, formatMoney, formatPrice, mayCharge } from "@/lib/apps/billing";
 import { loadCharges, withCharges } from "@/lib/apps/charges";
 import { loadPlans, withPlans } from "@/lib/apps/plans";
 import { appSecret, dashboardUrl, fetchStores } from "@/lib/apps/connection";
@@ -64,11 +64,12 @@ function billingFacts(billing: StoreBilling) {
             ),
           },
         ]
-      : billing.state === "paying" && !billing.cancelled
-        ? [{ label: "Next charge", value: "Shopify gave no date" }]
+      : mayCharge(billing)
+        ? [{ label: "Next charge", value: <>{billing.nextChargeAmount ? `${formatMoney(billing.nextChargeAmount)}, ` : ""}Shopify gave no date</> }]
         : []),
     {
-      label: "Last charged",
+      /* A newer charge naming no store could be this store's. */
+      label: charges?.newerUnmatched ? "Last matched charge" : "Last charged",
       value: !charges ? (
         "No charge records"
       ) : charges.last ? (

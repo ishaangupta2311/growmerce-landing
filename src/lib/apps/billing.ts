@@ -32,6 +32,19 @@ export function formatMoney({ amount, currency }: Money): string {
   }
 }
 
+/**
+ * Whether the plan may still take a charge: a live plan (trial, paying, or
+ * free with a paid change waiting) that is not cancelled, unless its next
+ * charge is known to be $0.
+ */
+export function mayCharge(billing: StoreBilling): boolean {
+  return (
+    (billing.state === "trial" || billing.state === "paying" || billing.state === "free") &&
+    !billing.cancelled &&
+    billing.nextChargeAmount?.amount !== 0
+  );
+}
+
 /** "$99 / month". */
 export function formatPrice(billing: StoreBilling): string | null {
   if (!billing.price) return null;
@@ -56,7 +69,7 @@ export type BillingSummary = {
   paying: number;
   /** Charges falling within SOON_DAYS: trials ending and paid periods renewing. */
   dueSoon: { count: number; amount: Money | null };
-  /** Trials and paying plans that will be charged but whose date or price Shopify did not give: no due total is drawn while there are any. */
+  /** Plans that may still take a charge (`mayCharge`) whose date or amount Shopify did not give: no due total is drawn while there are any. */
   undated: number;
 };
 
@@ -76,19 +89,12 @@ export function summarizeBilling(billed: StoreBilling[], now = new Date()): Bill
   };
   const trials = billed.filter((billing) => billing.state === "trial");
   /* A charge of $0 (a discount or a change to a free plan) takes nothing and is not counted. */
-  const due = billed.filter(
-    (billing) => within(billing.nextChargeAt, SOON_DAYS) && billing.nextChargeAmount?.amount !== 0,
-  );
+  const due = billed.filter((billing) => mayCharge(billing) && within(billing.nextChargeAt, SOON_DAYS));
 
   const unread = billed.filter((billing) => billing.state === "unknown").length;
-  /* A paid plan still to be charged (not cancelled) whose date or amount is
-     missing: its charge may be due this week, so no total can be the whole. */
-  const undated = billed.filter(
-    (billing) =>
-      (billing.state === "trial" || billing.state === "paying") &&
-      !billing.cancelled &&
-      (!billing.nextChargeAt || !billing.nextChargeAmount),
-  ).length;
+  /* A plan that may still take a charge, whose date or amount is missing:
+     it may be due this week, so no total can be the whole. */
+  const undated = billed.filter((billing) => mayCharge(billing) && (!billing.nextChargeAt || !billing.nextChargeAmount)).length;
 
   return {
     unread,

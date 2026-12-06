@@ -93,7 +93,7 @@ type InstallNode = { type?: unknown; occurredAt?: unknown; shop?: { id?: unknown
  * could leave an uninstalled shop listed as installed.
  */
 export function installedShops(nodes: InstallNode[]): Map<string, string> | null {
-  const latest = new Map<string, { at: number; installed: boolean; domain: string | null }>();
+  const latest = new Map<string, { at: number; installed: boolean; domain: string | null; domainAt: number }>();
   for (const node of nodes) {
     const domain = node?.shop?.myshopifyDomain;
     const id = typeof node?.shop?.id === "string" ? /^gid:\/\/partners\/Shop\/(\d+)$/.exec(node.shop.id)?.[1] : undefined;
@@ -106,10 +106,13 @@ export function installedShops(nodes: InstallNode[]): Map<string, string> | null
     const seen = latest.get(id);
     /* On a tie the uninstall wins: a shop wrongly shown as uninstalled is read as no plan, never charged. */
     const newer = !seen || at > seen.at || (at === seen.at && type === "RELATIONSHIP_UNINSTALLED");
+    /* A shop can change its myshopify domain: the newest event that names one wins. */
+    const newerName = known !== null && (!seen?.domain || at >= seen.domainAt);
     latest.set(id, {
       at: newer ? at : seen.at,
       installed: newer ? type === "RELATIONSHIP_INSTALLED" : seen.installed,
-      domain: known ?? seen?.domain ?? null,
+      domain: newerName ? known : (seen?.domain ?? null),
+      domainAt: newerName ? at : (seen?.domainAt ?? -Infinity),
     });
   }
   const installed = new Map<string, string>();
@@ -291,30 +294,41 @@ export function planFromSubscription(subscription: Subscription, now = Date.now(
     interval: INTERVALS[String(subscription.billingPeriod)] ?? null,
     trialEndsAt: inTrial ? trialEnd : null,
     nextChargeAt: charged ? periodEnd : null,
-    nextChargeAmount: charged ? nextAmount : null,
+    /* Kept even when nothing is charged: a known $0 tells "nothing due" from "unknown". */
+    nextChargeAmount: nextAmount,
     cancelled,
     endsAt: cancelled ? periodEnd : null,
   };
 }
 
-/** One shop's plan. Throws nothing; `null` when it could not be read. */
-export async function readPlan(
+/** One shop's plan, or why it could not be read. Never throws. */
+async function lookUpPlan(
   partnerAppId: string,
   shopId: string,
   { config = partnerConfig(), fetchImpl, gapMs = REQUEST_GAP_MS, now = () => Date.now(), deadline }: Options & { deadline: number },
-): Promise<StoreBilling | null> {
-  if (typeof config === "string") return null;
+): Promise<{ ok: true; plan: StoreBilling } | { ok: false; reason: string }> {
+  if (typeof config === "string") return { ok: false, reason: config };
   const answer = await partnerRequest(
     config,
     PLAN_QUERY,
     { appId: `gid://shopify/App/${partnerAppId}`, shopId: `gid://shopify/Shop/${shopId}` },
     { deadline, permission: "Manage apps", fetchImpl, gapMs, now },
   );
-  if (!answer.ok) return null;
-  if (!("activeSubscription" in answer.data)) return null;
+  if (!answer.ok) return answer;
   const subscription = answer.data.activeSubscription;
-  if (subscription !== null && (typeof subscription !== "object" || Array.isArray(subscription))) return null;
-  return planFromSubscription(subscription as Subscription, now());
+  if (
+    !("activeSubscription" in answer.data) ||
+    (subscription !== null && (typeof subscription !== "object" || Array.isArray(subscription)))
+  ) {
+    return { ok: false, reason: "The Partner API sent a plan this admin does not understand." };
+  }
+  return { ok: true, plan: planFromSubscription(subscription as Subscription, now()) };
+}
+
+/** One shop's plan. Throws nothing; `null` when it could not be read. */
+export async function readPlan(...args: Parameters<typeof lookUpPlan>): Promise<StoreBilling | null> {
+  const result = await lookUpPlan(...args);
+  return result.ok ? result.plan : null;
 }
 
 export type Plans =
@@ -455,10 +469,10 @@ export async function checkPlans(app: AppRow): Promise<
   if (typeof config === "string" || !app.partnerAppId || first.done) {
     return { status: "ok", installed: installs.installed.size, checked: false };
   }
-  const plan = await readPlan(app.partnerAppId, first.value, { config, deadline: Date.now() + 10_000 });
-  return plan
+  const lookup = await lookUpPlan(app.partnerAppId, first.value, { config, deadline: Date.now() + 10_000 });
+  return lookup.ok
     ? { status: "ok", installed: installs.installed.size, checked: true }
-    : { status: "failed", reason: "The install history reads, but Shopify refused a plan lookup. The token needs the Manage apps permission." };
+    : { status: "failed", reason: `The install history reads, but a plan lookup failed. ${lookup.reason}` };
 }
 
 /**

@@ -8,7 +8,7 @@ import { setStarredAction } from "@/app/admin/_actions/apps";
 import { LocalTime, useToast } from "@/components/admin/overlay";
 import { EmptyState } from "@/components/admin/ui";
 import { clsx } from "@/lib/clsx";
-import { BILLING_STATE, formatMoney } from "@/lib/apps/billing";
+import { BILLING_STATE, formatMoney, mayCharge } from "@/lib/apps/billing";
 import { storeHref } from "@/lib/apps/paths";
 import { PLATFORM_LABEL, type Platform, type StoreRow } from "@/lib/apps/types";
 import { PlatformChip, Sparkline, StatusChip } from "./bits";
@@ -159,7 +159,7 @@ export function BillingCell({ store }: { store: StoreRow }) {
             next <LocalTime iso={billing.nextChargeAt} mode="date" />
           </span>
         ) : (
-          billing.state === "paying" && <span className="text-xs text-zinc-600">next date unknown</span>
+          mayCharge(billing) && <span className="text-xs text-zinc-600">next date unknown</span>
         )}
       </p>
       {last ? (

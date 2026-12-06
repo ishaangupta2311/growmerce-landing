@@ -266,8 +266,11 @@ export function loadCharges(app: AppRow, { fresh = false }: { fresh?: boolean } 
   return entry.charges;
 }
 
-function chargesFor(summary: ChargeSummary | undefined, now: number, complete: boolean): NonNullable<StoreBilling["charges"]> {
-  if (!summary) return { count: 0, total: null, last: null, recent: { count: 0, total: null }, complete };
+function chargesFor(summary: ChargeSummary | undefined, now: number, unattributed: Charge[]): NonNullable<StoreBilling["charges"]> {
+  const complete = !unattributed.length;
+  const lastAt = summary?.last ? Date.parse(summary.last.at) : -Infinity;
+  const newerUnmatched = unattributed.some((charge) => charge.at > lastAt);
+  if (!summary) return { count: 0, total: null, last: null, recent: { count: 0, total: null }, complete, newerUnmatched };
   const inWindow = summary.charges.filter((charge) => charge.at <= now && now - charge.at <= 30 * DAY_MS);
   return {
     count: summary.count,
@@ -275,6 +278,7 @@ function chargesFor(summary: ChargeSummary | undefined, now: number, complete: b
     last: summary.last,
     recent: { count: inWindow.length, total: addUp(inWindow) },
     complete,
+    newerUnmatched,
   };
 }
 
@@ -334,7 +338,7 @@ export function withCharges(stores: AppStore[], charges: Charges, now = Date.now
     const matchable = store.platform === "shopify" && domain.endsWith(".myshopify.com");
     return {
       ...store,
-      billing: { ...store.billing, charges: matchable ? chargesFor(charges.byShop.get(domain), now, !charges.unattributed.length) : null },
+      billing: { ...store.billing, charges: matchable ? chargesFor(charges.byShop.get(domain), now, charges.unattributed) : null },
     };
   });
 }
