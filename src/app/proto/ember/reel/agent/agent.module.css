@@ -737,56 +737,7 @@
     0 0 0 72px rgba(255, 183, 107, 0.07);
   transform: translate3d(-50%, calc(-50% - var(--p) * 110px), 0) scale(calc(1 + var(--p) * 0.12));
 }
-/* A camera's framing marks around the phone. */
-.heroFinder {
-  position: absolute;
-  inset: 8% 25.5% 31% 27.5%;
-  pointer-events: none;
-}
-.heroFinder i {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid rgba(42, 11, 18, 0.5);
-}
-.heroFinder i:nth-child(1) {
-  left: 0;
-  top: 0;
-  border-right: 0;
-  border-bottom: 0;
-}
-.heroFinder i:nth-child(2) {
-  right: 0;
-  top: 0;
-  border-left: 0;
-  border-bottom: 0;
-}
-.heroFinder i:nth-child(3) {
-  right: 0;
-  bottom: 0;
-  border-left: 0;
-  border-top: 0;
-}
-.heroFinder i:nth-child(4) {
-  left: 0;
-  bottom: 0;
-  border-right: 0;
-  border-top: 0;
-}
-.timecode {
-  position: absolute;
-  left: 30.5%;
-  top: 9.5%;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  font-variant-numeric: tabular-nums;
-  color: var(--tx);
-}
+
 /* What it does, on glass: three short rows. The row for the ask being answered lights. */
 .can {
   position: absolute;
@@ -1012,13 +963,6 @@
     left: 65.5%;
     top: 29%;
     margin-left: 0;
-  }
-  .timecode {
-    left: 66%;
-    top: 13%;
-  }
-  .heroFinder {
-    inset: 6% 10% 40% 24%;
   }
 }
 
@@ -1687,7 +1631,6 @@
   .bubble {
     font-size: 14.5px;
   }
-
 
   .tap .heard {
     left: -2%;

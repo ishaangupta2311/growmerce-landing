@@ -25,7 +25,7 @@ export default function Hero() {
     <section ref={root} className={a.hero} data-em-tone="bone" data-live={live ? "on" : "off"}>
       <div className={a.heroIn}>
         <div className={a.heroCopy}>
-          <Slate rec>
+          <Slate>
             Growmerce Agent <Status>Launching soon</Status>
           </Slate>
           <h1 className={a.heroH1}>
@@ -103,16 +103,6 @@ function Shot({ live }: { live: boolean }) {
           </p>
         </div>
       </PhotoPhone>
-      <div className={a.heroFinder} aria-hidden>
-        <i />
-        <i />
-        <i />
-        <i />
-      </div>
-      <p className={a.timecode} aria-hidden>
-        <i className={t.rec} />
-        <Timecode live={live} />
-      </p>
       {/* What it does, on glass: one row per ask. A row lights while the assistant answers that ask. */}
       <ul className={a.can} aria-label="What it does">
         {CAN.map((c, i) => (
@@ -128,22 +118,6 @@ function Shot({ live }: { live: boolean }) {
   );
 }
 
-/** A running film timecode, written straight to the DOM twelve times a second while the shot is on screen. */
-function Timecode({ live }: { live: boolean }) {
-  const el = useRef<HTMLSpanElement>(null);
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    if (!live || reduced) return;
-    const t0 = performance.now();
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const id = window.setInterval(() => {
-      const f = Math.floor(((performance.now() - t0) / 1000) * 24);
-      if (el.current) el.current.textContent = `00:${pad(Math.floor(f / 1440) % 60)}:${pad(Math.floor(f / 24) % 60)}:${pad(f % 24)}`;
-    }, 83);
-    return () => window.clearInterval(id);
-  }, [live, reduced]);
-  return <span ref={el}>00:00:00:00</span>;
-}
 
 function MicIcon() {
   return (

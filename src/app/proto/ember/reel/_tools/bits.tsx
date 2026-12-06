@@ -14,11 +14,10 @@ export const REEL = {
 
 export const PLUSH = "/r2/reel/plush";
 
-/** The clapper line that opens every scene: a number (or a rec dot), then the scene's name. */
-export function Slate({ n, rec = false, children, className = "" }: { n?: ReactNode; rec?: boolean; children: ReactNode; className?: string }) {
+/** The line that opens every scene: a number, if it has one, then the scene's name. */
+export function Slate({ n, children, className = "" }: { n?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <p className={`${t.slate} ${className}`}>
-      {rec ? <i className={t.rec} aria-hidden /> : null}
       {n !== undefined ? <b>{n}</b> : null}
       <span>{children}</span>
     </p>

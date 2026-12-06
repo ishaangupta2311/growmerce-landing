@@ -27,7 +27,6 @@ export function Ledger() {
           <div className={g.log}>
             <div className={g.logTop}>
               <span>
-                <i className={t.rec} aria-hidden />
                 Search log
               </span>
               <span>The {rows.length} searches on this page</span>
@@ -80,7 +79,7 @@ export function Close() {
   return (
     <Play className={`${t.end} ${g.end}`}>
       <div className={`${t.wrap} ${t.endIn}`}>
-        <Slate rec>
+        <Slate>
           Growsearch <Status live>Live on Shopify</Status>
         </Slate>
         <h2 className={t.h2}>{END.title}</h2>

@@ -10,7 +10,7 @@ export default function Close() {
   return (
     <Play className={`${t.end} ${a.end}`}>
       <div className={`${t.wrap} ${t.endIn}`}>
-        <Slate rec>
+        <Slate>
           Growmerce Agent <Status>Launching soon</Status>
         </Slate>
         <h2 className={t.h2}>{END.title}</h2>

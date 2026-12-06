@@ -7,7 +7,7 @@ import r from "./reels.module.css";
 /**
  * One reel: a tall frame with the furniture of a short video. The segmented
  * progress bar on top (one segment per cut), the "account" row (who this reel
- * is about, its status, the rec dot and reel number), and two invisible tap
+ * is about, its status and reel number), and two invisible tap
  * zones, left for back and right for on. The scene itself is the children.
  *
  * `cover` is an idle frame: it rests on its poster cut, its contents are
@@ -71,7 +71,7 @@ export default function ReelFrame({
               {meta.status ? <span className={r.status}>{meta.status}</span> : null}
             </span>
             <span className={r.count}>
-              <i className={r.rec} data-on={playing ? "" : undefined} aria-hidden />0{index + 1}
+              0{index + 1}
               <span>/0{REELS.length}</span>
             </span>
             <button type="button" className={r.hold} onClick={onHold} aria-label={held ? "Play the reels" : "Pause the reels"} aria-pressed={held}>

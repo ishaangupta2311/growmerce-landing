@@ -11,7 +11,6 @@ export default function Close() {
       <div className={a.endSun} aria-hidden />
       <Shot className={`${a.wrap} ${a.endIn} ${a.cut}`}>
         <p className={`${a.slate} ${a.slateOnHot}`}>
-          <i className={a.rec} aria-hidden />
           <b>05</b>
           <span>Growmerce · AI for online stores</span>
         </p>

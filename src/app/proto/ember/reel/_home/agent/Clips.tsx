@@ -35,7 +35,7 @@ const CUES: Cue[][] = F.problems.map((pr) => {
 
 /**
  * "Video": each card is the cover of one clip of the studio's problem film
- * (the covers are made by scripts/agent-thumbs). Nothing plays by itself.
+ * (a picture and nothing else: thumbs/p1.webp … p5.webp). Nothing plays by itself.
  * The card that faces the visitor has a play button: pressed, its clip
  * plays the highlight (`cut` in copy.ts) once, with sound, captioned under
  * it, and then the cover comes back. Scrolling to another problem, or the
@@ -57,9 +57,9 @@ function Clip({ i, active, up, sound, onStart, onDone, onSound }: { i: number; a
   const pr = F.problems[i];
   return (
     <div className={p.clip}>
-      <div className={p.clipVid} data-soft={pr.soft ? "" : undefined}>
+      <div className={p.clipVid}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${F.dir}/thumbs/p${i + 1}.webp`} alt={`Problem ${i + 1}: ${pr.title}`} width={1600} height={1150} loading="lazy" decoding="async" />
+        <img src={`${F.dir}/thumbs/p${i + 1}.webp`} alt={`Problem ${i + 1}: ${pr.title}`} width={1425} height={1024} loading="lazy" decoding="async" />
         {up ? (
           <Player i={i} sound={sound} onDone={onDone} onSound={onSound} />
         ) : active ? (
@@ -120,7 +120,6 @@ function Player({ i, sound, onDone, onSound }: { i: number; sound: boolean; onDo
         }}
         onEnded={onDone}
       />
-      {pr.soft ? <i className={p.clipSoft} aria-hidden /> : null}
       <p className={p.clipCap} data-on={cue ? "" : undefined}>
         {cue?.text}
       </p>

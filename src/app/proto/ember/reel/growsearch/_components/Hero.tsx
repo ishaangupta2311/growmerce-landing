@@ -38,7 +38,7 @@ export default function Hero() {
       <div className={t.heroLight} aria-hidden />
       <div className={t.heroIn}>
         <div className={`${t.heroCopy} ${g.heroCopy}`}>
-          <Slate rec>
+          <Slate>
             Growsearch <Status live>Live on Shopify</Status>
           </Slate>
           <h1 className={t.h1}>
@@ -161,7 +161,6 @@ function Shelf({ paused }: { paused: boolean }) {
             </ul>
           ) : (
             <p className={g.readWait}>
-              <i className={t.rec} />
               {mine ? "Your turn. Type it your way." : "Live demo. Type your own."}
             </p>
           )}

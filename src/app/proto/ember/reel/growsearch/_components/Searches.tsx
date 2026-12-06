@@ -177,7 +177,6 @@ const ART: Record<SceneKey, (o: SearchOutcome) => ReactNode> = {
         {o.recovery ? (
           <div className={g.memo}>
             <p className={g.memoK}>
-              <i className={t.rec} aria-hidden />
               Saved for you
             </p>
             <p className={g.memoQ}>“{o.recovery.asked}”</p>

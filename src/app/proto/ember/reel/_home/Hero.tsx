@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CATEGORY_LABEL, PRODUCTS, productThumb, type Category } from "@/components/proto/catalog";
 import { href } from "../../_components/data";
-import { useOnScreen, useReducedMotion, useScrollProgress } from "../../_components/hooks";
+import { useOnScreen, useReducedMotion } from "../../_components/hooks";
 import { SearchIcon } from "../../_components/icons";
 import Mascot3D from "../_tools/Mascot3D";
 import { HERO } from "./copy";
+import Sun from "./Sun";
 import a from "./home.module.css";
 
 const PLUSH = "/r2/reel/plush";
@@ -38,10 +39,6 @@ export default function Hero() {
   const gate = useRef<HTMLDivElement>(null);
   const live = useOnScreen(gate, "60px");
   const reduced = useReducedMotion();
-  const sun = useRef<HTMLDivElement>(null);
-  /* Written on the sun, the one thing that reads it: set on the section, it would restyle the whole hero every scroll frame. */
-  const onScroll = useCallback((p: number) => sun.current?.style.setProperty("--p", p.toFixed(4)), []);
-  useScrollProgress(root, "leave", onScroll);
 
   /* One hop per passing shop, and a new face with it. */
   const [hops, setHops] = useState(0);
@@ -53,10 +50,9 @@ export default function Hero() {
 
   return (
     <section ref={root} id="sc-title" className={a.hero} data-em-tone="bone" data-live={live ? "" : undefined}>
-      <div ref={sun} className={a.heroSun} aria-hidden />
+      <Sun where="hero" />
       <div className={a.heroCopy}>
         <p className={a.slate}>
-          <i className={a.rec} aria-hidden />
           <span>{HERO.slate}</span>
         </p>
         <h1 className={a.h1}>
@@ -97,19 +93,6 @@ export default function Hero() {
           action={hops ? "hop" : "idle"}
           actionKey={hops}
         />
-        <div className={a.finder} aria-hidden>
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-        <p className={a.timecode} aria-hidden>
-          <i className={a.rec} />
-          <Timecode live={live} />
-        </p>
-        <p className={a.take} aria-hidden>
-          Scene 00 · Take 1
-        </p>
       </div>
     </section>
   );
@@ -146,21 +129,4 @@ function Strip({ lit = false }: { lit?: boolean }) {
       ))}
     </ul>
   );
-}
-
-/** A running film timecode, written straight to the DOM twelve times a second while the shot is on screen. */
-function Timecode({ live }: { live: boolean }) {
-  const el = useRef<HTMLSpanElement>(null);
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    if (!live || reduced) return;
-    const t0 = performance.now();
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const id = window.setInterval(() => {
-      const f = Math.floor(((performance.now() - t0) / 1000) * 24);
-      if (el.current) el.current.textContent = `00:${pad(Math.floor(f / 1440) % 60)}:${pad(Math.floor(f / 24) % 60)}:${pad(f % 24)}`;
-    }, 83);
-    return () => window.clearInterval(id);
-  }, [live, reduced]);
-  return <span ref={el}>00:00:00:00</span>;
 }

@@ -7,12 +7,12 @@ import Rail from "./_home/Rail";
 import Reels from "./_home/Reels";
 import SearchFilm from "./_home/SearchFilm";
 import Studio from "./_home/Studio";
+import { SunTravel } from "./_home/Sun";
 import a from "./_home/home.module.css";
 
 export const metadata: Metadata = {
   title: "Growmerce: AI staff for every online store",
-  description:
-    "Growmerce is an AI studio that builds tools for online stores, so shoppers find the right thing and buy it. No hiring, no code. Growmerce Agent answers your shoppers. Growsearch understands how they type.",
+  description: "Growmerce is an AI studio that builds tools for online stores, so shoppers find the right thing and buy it. No hiring, no code. Growmerce Agent answers your shoppers. Growsearch understands how they type.",
 };
 
 /* Reel Light, the home page: a short film in daylight about the company.
@@ -31,6 +31,7 @@ export default function ReelHome() {
       <Reels />
       <Studio />
       <Close />
+      <SunTravel from="sc-title" to="sc-agent" />
     </div>
   );
 }

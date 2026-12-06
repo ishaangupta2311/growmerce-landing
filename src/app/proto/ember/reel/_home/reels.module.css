@@ -52,9 +52,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(58% 70% at 88% -12%, rgba(255, 183, 107, 0.62), rgba(255, 183, 107, 0) 62%),
-    radial-gradient(46% 52% at 4% 104%, rgba(255, 122, 51, 0.2), rgba(255, 122, 51, 0) 62%),
-    linear-gradient(180deg, var(--bone) 0%, #f8ecdf 100%);
+    radial-gradient(58% 70% at 88% -12%, rgba(255, 183, 107, 0.62), rgba(255, 183, 107, 0) 62%), radial-gradient(46% 52% at 4% 104%, rgba(255, 122, 51, 0.2), rgba(255, 122, 51, 0) 62%), linear-gradient(180deg, var(--bone) 0%, #f8ecdf 100%);
 }
 .slate {
   position: relative;
@@ -338,12 +336,7 @@
   --accent: var(--vermilion);
 }
 .slot[data-skin="orange"] {
-  --bg: radial-gradient(
-    130% 70% at 24% 0%,
-    #ff8242 0%,
-    var(--orange) 46%,
-    #f24c14 100%
-  );
+  --bg: radial-gradient(130% 70% at 24% 0%, #ff8242 0%, var(--orange) 46%, #f24c14 100%);
   --fg: #fff;
   --seg: rgba(255, 255, 255, 0.36);
   --seg-on: #fff;
@@ -357,13 +350,7 @@
   --accent: var(--vermilion);
 }
 .slot[data-skin="gold"] {
-  --bg: linear-gradient(
-    180deg,
-    #fff0dc 0%,
-    #ffd7a6 38%,
-    #ffac68 74%,
-    #ff8f4c 100%
-  );
+  --bg: linear-gradient(180deg, #fff0dc 0%, #ffd7a6 38%, #ffac68 74%, #ff8f4c 100%);
   --fg: var(--ink);
   --seg: rgba(20, 16, 16, 0.16);
   --seg-on: var(--ink);
@@ -489,23 +476,7 @@
   margin-left: -1.4cqw;
   opacity: 0.55;
 }
-.rec {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--vermilion);
-  box-shadow: 0 0 0 4px rgba(232, 67, 31, 0.16);
-}
-.count .rec {
-  width: 1.9cqw;
-  height: 1.9cqw;
-  background: var(--accent);
-  box-shadow: none;
-}
-.rec[data-on] {
-  animation: blink 1.6s steps(1) infinite;
-}
+
 @keyframes blink {
   50% {
     opacity: 0.25;
@@ -817,12 +788,7 @@
   height: 130cqw;
   margin-left: -65cqw;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 150, 70, 0.6) 0%,
-    rgba(255, 183, 107, 0.34) 36%,
-    rgba(255, 183, 107, 0) 68%
-  );
+  background: radial-gradient(circle, rgba(255, 150, 70, 0.6) 0%, rgba(255, 183, 107, 0.34) 36%, rgba(255, 183, 107, 0) 68%);
 }
 /* The store's search page, drawn flat: the bar, what it says, the shelf. */
 .panel {
@@ -1173,11 +1139,7 @@
   height: 10cqw;
   margin-left: -34cqw;
   border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgba(122, 21, 18, 0.42),
-    rgba(122, 21, 18, 0)
-  );
+  background: radial-gradient(closest-side, rgba(122, 21, 18, 0.42), rgba(122, 21, 18, 0));
 }
 .stand {
   position: absolute;

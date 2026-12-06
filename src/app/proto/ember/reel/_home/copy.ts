@@ -58,8 +58,6 @@ export const HERO = {
  */
 export const AGENT_FILM = {
   name: "Growmerce Agent",
-  /** As on the studio's credits (scene 04). */
-  role: "The one who talks",
   headline: ["Five ways a shopper gets", "stuck.", ""],
   cta: "See how Growmerce Agent fixes it",
   /** Where the carousel lands after the fifth problem. */
@@ -67,13 +65,13 @@ export const AGENT_FILM = {
   /** The two ways to watch, on the toggle. */
   modes: { video: "Video", scenes: "Animation" },
   dir: "/r2/reel/films/agent",
-  /** `accent` is the word of the title set in the italic serif. `soft`: the clip's own words run off its right edge, so that edge is faded. */
+  /** `accent` is the word of the title set in the italic serif. */
   problems: [
-    { title: "Too many results", accent: "results", from: 1.7, to: 10.472, cut: [0, 8.7], soft: false },
-    { title: "Filters fail", accent: "fail", from: 10.472, to: 23.53, cut: [4.5, 13], soft: false },
-    { title: "Choosing is exhausting", accent: "exhausting", from: 23.53, to: 59.424, cut: [3.3, 11.9], soft: false },
-    { title: "The store doesn’t speak your language", accent: "language", from: 59.424, to: 76.783, cut: [5.6, 16.6], soft: false },
-    { title: "No one to ask", accent: "ask", from: 76.783, to: 82.769, cut: [0, 5.9], soft: true },
+    { title: "Too many results", accent: "results", from: 1.7, to: 10.472, cut: [0, 8.7] },
+    { title: "Filters fail", accent: "fail", from: 10.472, to: 23.53, cut: [4.5, 13] },
+    { title: "Choosing is exhausting", accent: "exhausting", from: 23.53, to: 59.424, cut: [3.3, 11.9] },
+    { title: "The store doesn’t speak your language", accent: "language", from: 59.424, to: 76.783, cut: [5.6, 16.6] },
+    { title: "No one to ask", accent: "ask", from: 76.783, to: 82.769, cut: [0, 5.9] },
   ],
   lines: [
     { at: 2.25, dur: 4.03, text: ["Search Amazon for earbuds, and you get over fifty thousand results."] },
@@ -153,31 +151,30 @@ export const AGENT_SCENES = {
 /**
  * Scene 02: one dark shelf, one search bar and a lens, and six things an
  * ordinary store search gets wrong, one per step of the scroll; then the
- * lights come on (`payoff`; its price is Growsearch's own, as on the showreel). `said` is the shopper's
- * (or the owner's) reaction. `find` is the product the lens shows was on the
+ * lights come on (`payoff`; its price is Growsearch's own, as on the showreel). `find` is the product the lens shows was on the
  * shelf all along; names and prices are the demo catalogue's.
  */
 export const SEARCH_FILM = {
   name: "Growsearch",
   headline: ["It’s on the shelf. Search can’t", "see", "it."],
-  role: "The one who finds",
   cta: "See how Growsearch fixes it",
-  payoff: { line: "Search that sees it.", note: "From $49 a month. 14 days free." },
+  /** The live Growsearch page's own headline (growmerce.ai/growsearch), word for word: [before, the accent word, after], and its second half. */
+  payoff: { line: ["Storefront search that ", "never", " dead-ends"], sub: "and analytics that prove what search sells.", note: "From $49 a month. 14 days free." },
   zero: "0 results",
   problems: [
-    { title: "The search box doesn’t belong", accent: "belong", said: "It looks like another website." },
-    { title: "It doesn’t get how people type", accent: "type", said: "Nothing? I was one letter off." },
-    { title: "You can’t just say what you want", accent: "say", said: "Too many words for it." },
-    { title: "No “Add to cart” in the results", accent: "results", said: "Open the page. Add. Go back." },
-    { title: "It never read your blog", accent: "blog", said: "The blog recommends it. Search can’t find it." },
-    { title: "The owner can’t see any of it", accent: "see", said: "But what did they search for?" },
+    { title: "The search box doesn’t belong", accent: "belong" },
+    { title: "It doesn’t get how people type", accent: "type" },
+    { title: "You can’t just say what you want", accent: "say" },
+    { title: "No “Add to cart” in the results", accent: "results" },
+    { title: "It never read your blog", accent: "blog" },
+    { title: "The owner can’t see any of it", accent: "see" },
   ],
   /** 1: a stock search box, in nobody's colours. */
   stock: { placeholder: "Search site…", go: "Go", links: ["coffee mugs", "coffee beans", "gift card"] },
   /** 2, 3 and 5: a typo, a sentence and a word only the blog uses, each with the thing it should have found. */
-  typo: { q: "cofee gear under $50", find: { cut: "coffee-beans-ethiopia", name: "Ethiopia Beans · $16", note: "On the shelf all along" } },
-  sentence: { q: "waterproof jacket for hiking under $100", find: { cut: "rain-jacket-yellow", name: "Rain Jacket · $89", note: "Waterproof. Under $100." } },
-  blog: { q: "coffee set for beginners", find: { cut: "pour-over-set", name: "Pour-Over Set · $42", note: "The blog says “best for beginners”" } },
+  typo: { q: "cofee gear under $50", find: { cut: "coffee-beans-ethiopia", name: "Ethiopia Beans · $16" } },
+  sentence: { q: "waterproof jacket for hiking under $100", find: { cut: "rain-jacket-yellow", name: "Rain Jacket · $89" } },
+  blog: { q: "coffee set for beginners", find: { cut: "pour-over-set", name: "Pour-Over Set · $42" } },
   /** 4: results, with nothing to do but open each one. */
   results: {
     q: "mug, beans, tumbler",
@@ -189,8 +186,8 @@ export const SEARCH_FILM = {
       { cut: "travel-tumbler-black", name: "Travel Tumbler" },
     ],
   },
-  /** 6: the owner's reports, empty. */
-  admin: { placeholder: "Search…", title: "Store admin · Reports", rows: ["Top searches", "Searches with no results", "What shoppers typed"], none: "No data" },
+  /** 6: the owner's search analytics, empty. The rows are what the live Growsearch page says its analytics show. */
+  admin: { placeholder: "Search…", title: "Search analytics", rows: ["Top searches", "Zero-result rate", "Search-attributed revenue"], none: "No data" },
   /** The shelf, in order. The three finds sit where the lens can reach them on a laptop (ten across) and on a phone (the first twenty, five across). */
   shelf: [
     "linen-shirt-sky",

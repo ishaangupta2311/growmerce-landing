@@ -60,16 +60,7 @@
   font-weight: 500;
   color: var(--deep);
 }
-.rec {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-right: 2px;
-  border-radius: 50%;
-  background: var(--vermilion);
-  box-shadow: 0 0 0 4px rgba(232, 67, 31, 0.16);
-  animation: recBlink 2.4s steps(1) infinite;
-}
+
 .status {
   display: inline-flex;
   align-items: center;
@@ -227,8 +218,7 @@
   z-index: -1;
   background:
     radial-gradient(34% 44% at var(--sun-x, 73%) 56%, rgba(255, 183, 107, 0.95), rgba(255, 122, 51, 0.5) 46%, rgba(255, 122, 51, 0) 100%),
-    radial-gradient(60% 70% at var(--sun-x, 73%) 60%, rgba(255, 183, 107, 0.4), rgba(255, 183, 107, 0) 100%),
-    linear-gradient(180deg, var(--bone) 0%, var(--bone) 55%, var(--sand) 100%);
+    radial-gradient(60% 70% at var(--sun-x, 73%) 60%, rgba(255, 183, 107, 0.4), rgba(255, 183, 107, 0) 100%), linear-gradient(180deg, var(--bone) 0%, var(--bone) 55%, var(--sand) 100%);
   animation: fadeIn 1.4s var(--ease) both;
 }
 .heroIn {
@@ -412,9 +402,7 @@
   color: var(--sand);
 }
 .cut::before {
-  background:
-    radial-gradient(46% 50% at var(--lx, 76%) 52%, rgba(232, 67, 31, 0.34), rgba(232, 67, 31, 0) 72%),
-    radial-gradient(30% 36% at var(--lx, 76%) 52%, rgba(255, 183, 107, 0.2), rgba(255, 183, 107, 0) 100%);
+  background: radial-gradient(46% 50% at var(--lx, 76%) 52%, rgba(232, 67, 31, 0.34), rgba(232, 67, 31, 0) 72%), radial-gradient(30% 36% at var(--lx, 76%) 52%, rgba(255, 183, 107, 0.2), rgba(255, 183, 107, 0) 100%);
 }
 .cut .slate b {
   color: var(--ember);
@@ -527,9 +515,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(50% 62% at 50% 100%, rgba(255, 122, 51, 0.6), rgba(255, 122, 51, 0) 100%),
-    radial-gradient(90% 60% at 50% 100%, rgba(255, 183, 107, 0.55), rgba(255, 183, 107, 0) 100%);
+  background: radial-gradient(50% 62% at 50% 100%, rgba(255, 122, 51, 0.6), rgba(255, 122, 51, 0) 100%), radial-gradient(90% 60% at 50% 100%, rgba(255, 183, 107, 0.55), rgba(255, 183, 107, 0) 100%);
 }
 .endIn {
   display: grid;
@@ -655,9 +641,7 @@
     display: block;
   }
   .heroLight {
-    background:
-      radial-gradient(70% 34% at 50% 74%, rgba(255, 183, 107, 0.95), rgba(255, 122, 51, 0.5) 46%, rgba(255, 122, 51, 0) 100%),
-      linear-gradient(180deg, var(--bone) 0%, var(--bone) 50%, var(--sand) 100%);
+    background: radial-gradient(70% 34% at 50% 74%, rgba(255, 183, 107, 0.95), rgba(255, 122, 51, 0.5) 46%, rgba(255, 122, 51, 0) 100%), linear-gradient(180deg, var(--bone) 0%, var(--bone) 50%, var(--sand) 100%);
   }
   .heroIn {
     display: block;
@@ -743,8 +727,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .heroLight,
-  .heroCopy > *,
-  .rec {
+  .heroCopy > * {
     animation: none;
   }
   .word {

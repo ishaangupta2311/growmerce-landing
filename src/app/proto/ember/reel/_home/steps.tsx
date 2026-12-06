@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import p from "./problems.module.css";
 
 /**
@@ -28,76 +28,43 @@ export function useStep<T extends HTMLElement>() {
   return { ref, step };
 }
 
-/* TEMPORARY, while the look of these scenes is being chosen: ?top=d1|d2|d3
-   picks one of three (see "Three looks" in the stylesheet). Settle on one,
-   then delete this hook, the data-top attributes, the two looks not chosen
-   and whatever only they used. */
-const TOPS = ["d1", "d2", "d3"] as const;
-const noSubscribe = () => () => {};
-const readTop = () => new URLSearchParams(window.location.search).get("top");
-export function useTop() {
-  const top = useSyncExternalStore(noSubscribe, readTop, () => null);
-  return (TOPS as readonly (string | null)[]).includes(top) ? (top as (typeof TOPS)[number]) : "d2";
-}
-
 const two = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Who the scene is about, top left: the tool as an object, and its name.
- * `icon` is the tool's own mark; `art` is the render the studio's credits
- * (scene 04) use for it. Which is shown, and how big, is the look's
- * business. Before it in the markup, and so behind everything: the field
- * of colour or light the look stands the picture in.
+ * Who the scene is about, top left: the tool's own mark on a tile of glass,
+ * and its name. `cutout` says the mark is a cutout, not a square icon.
  */
-export function Identity({ name, role, icon, art, cutout }: { name: string; role: string; icon: string; art: string; cutout?: boolean }) {
+export function Identity({ name, icon, cutout }: { name: string; icon: string; cutout?: boolean }) {
   return (
-    <>
-      <span className={p.aura} aria-hidden />
-      <div className={p.id}>
-        <span className={p.idArt} aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={p.idIcon} src={icon} alt="" width={384} height={384} loading="lazy" data-cutout={cutout ? "" : undefined} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={p.idCard} src={art} alt="" width={900} height={900} loading="lazy" />
-        </span>
-        <div className={p.idText}>
-          <span className={p.idRole} aria-hidden>
-            {role}
-          </span>
-          <h2 className={p.tool}>{name}</h2>
-        </div>
-      </div>
-    </>
+    <div className={p.id}>
+      <span className={p.idArt} aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={p.idIcon} src={icon} alt="" width={384} height={384} loading="lazy" data-cutout={cutout ? "" : undefined} />
+      </span>
+      <h2 className={p.tool}>{name}</h2>
+    </div>
   );
 }
 
 /**
- * One problem, as the scene's biggest words: its label ("Problem 03 / 05"),
- * its number as a figure of its own, and its name with one word in the
- * italic serif. `said` is what the shopper says about it, where there is one.
+ * One problem, as the scene's biggest words: its label ("Problem 03 / 05")
+ * and its name, with one word in the italic serif.
  */
-export function Problem({ i, count, title, accent, said }: { i: number; count: number; title: string; accent: string; said?: string }) {
+export function Problem({ i, count, title, accent }: { i: number; count: number; title: string; accent: string }) {
   const at = title.lastIndexOf(accent);
   return (
     <>
       <small aria-hidden>
-        <i />
         Problem <b>{two(i + 1)}</b> / {two(count)}
       </small>
-      <i className={p.num} aria-hidden>
-        {i + 1}
-      </i>
-      <div className={p.name}>
-        <h3 style={{ "--len": title.length } as CSSProperties}>
-          <b>{i + 1}</b>
-          <span>
-            {title.slice(0, at)}
-            <em>{accent}</em>
-            {title.slice(at + accent.length)}
-          </span>
-        </h3>
-        {said ? <p>“{said}”</p> : null}
-      </div>
+      <h3 style={{ "--len": title.length } as CSSProperties}>
+        <b>{i + 1}</b>
+        <span>
+          {title.slice(0, at)}
+          <em>{accent}</em>
+          {title.slice(at + accent.length)}
+        </span>
+      </h3>
     </>
   );
 }

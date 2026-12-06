@@ -6,12 +6,12 @@ import { IMG } from "../../_components/assets";
 import { useOnScreen } from "../../_components/hooks";
 import { ArrowIcon, SearchIcon } from "../../_components/icons";
 import { CUTOUT, LINKS, SEARCH_FILM as F } from "./copy";
-import { Identity, Marks, Problem, Ticks, useStep, useTop } from "./steps";
+import { Identity, Marks, Problem, Ticks, useStep } from "./steps";
 import p from "./problems.module.css";
 
 const ID = "sc-search";
 const N = F.problems.length;
-const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), F.payoff.line];
+const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), F.payoff.line.join("")];
 
 /* Where the lens goes for each problem: over the product the search should
    have found (problems 2, 3 and 5), and otherwise parked on the shelf's last
@@ -61,21 +61,26 @@ export default function SearchFilm() {
   const { ref, step: k } = useStep<HTMLElement>();
   const live = useOnScreen(ref, "-25% 0px -25% 0px");
   const end = k === N;
-  const top = useTop();
   const [before, accent, after] = F.headline;
+  const [endBefore, endAccent, endAfter] = F.payoff.line;
   return (
-    <section ref={ref} id={ID} className={p.search} style={{ "--steps": N + 1 } as CSSProperties} data-em-tone="ink" data-top={top}>
+    <section ref={ref} id={ID} className={p.search} style={{ "--steps": N + 1 } as CSSProperties} data-em-tone="ink">
       <Marks id={ID} count={N + 1} />
       <div className={p.pin}>
         <div className={p.stage} data-end={on(end)} data-live={on(live)}>
-          <Identity name={F.name} role={F.role} icon={IMG.icons.search} art={IMG.icons.search} cutout />
+          {/* A red giant: the disc, its grain, and its limb. */}
+          <span className={p.giant} aria-hidden>
+            <i />
+            <i />
+          </span>
+          <Identity name={F.name} icon={IMG.icons.search} cutout />
           <p className={`${p.head} ${p.fade}`} aria-hidden={end || undefined}>
             {before} <em>{accent}</em> {after}
           </p>
           <ol className={p.now}>
             {F.problems.map((pr, i) => (
               <li key={pr.title} data-on={on(i === k)} aria-hidden={i !== k || undefined}>
-                <Problem i={i} count={N} title={pr.title} accent={pr.accent} said={pr.said} />
+                <Problem i={i} count={N} title={pr.title} accent={pr.accent} />
               </li>
             ))}
           </ol>
@@ -121,7 +126,6 @@ export default function SearchFilm() {
                 f ? (
                   <div key={f.cut} className={p.found} data-on={on(i === k)}>
                     <b>{f.name}</b>
-                    <span>{f.note}</span>
                   </div>
                 ) : null,
               )}
@@ -147,7 +151,12 @@ export default function SearchFilm() {
           </div>
 
           <div aria-hidden={!end}>
-            <p className={p.endLine}>{F.payoff.line}</p>
+            <p className={p.endLine}>
+              {endBefore}
+              <em>{endAccent}</em>
+              {endAfter}
+            </p>
+            <p className={p.endSub}>{F.payoff.sub}</p>
             <div className={p.endCta}>
               <Link href={LINKS.growsearch} className={p.cta} tabIndex={end ? undefined : -1}>
                 {F.cta}

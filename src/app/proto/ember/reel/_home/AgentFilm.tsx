@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useOnScreen } from "../../_components/hooks";
 import AgentClips from "./agent/Clips";
 import AgentScenes from "./agent/Scenes";
-import { AGENT_FILM as F, PLUSH } from "./copy";
-import { Identity, Marks, Problem, Ticks, useStep, useTop } from "./steps";
+import { AGENT_FILM as F } from "./copy";
+import { Identity, Marks, Problem, Ticks, useStep } from "./steps";
+import Sun from "./Sun";
 import p from "./problems.module.css";
 
 /* The two ways to watch the five problems. Each is one self-contained
@@ -32,27 +33,30 @@ const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), F
 export default function AgentFilm() {
   const { ref, step } = useStep<HTMLElement>();
   const live = useOnScreen(ref, "-25% 0px -25% 0px");
-  const top = useTop();
   const [mode, setMode] = useState<Mode>("video");
   const Cards = MODES[mode];
   const [before, accent, after] = F.headline;
   return (
-    <section ref={ref} id={ID} className={p.agent} style={{ "--steps": N + 1 } as React.CSSProperties} data-em-tone="bone" data-top={top}>
+    <section ref={ref} id={ID} className={p.agent} style={{ "--steps": N + 1 } as React.CSSProperties} data-em-tone="bone">
       <Marks id={ID} count={N + 1} />
       <div className={p.pin}>
         <div className={p.stage} data-end={step === N ? "" : undefined} data-live={live ? "" : undefined}>
-          <Identity name={F.name} role={F.role} icon="/r2/reel/agent/growmerce-agent-icon.png" art={`${PLUSH}/p-wave.webp`} />
-          <p className={`${p.head} ${p.fade}`} aria-hidden={step === N || undefined}>
-            {before} <em>{accent}</em>
-            {after}
-          </p>
-          <ol className={p.now}>
-            {F.problems.map((pr, i) => (
-              <li key={pr.title} data-on={i === step ? "" : undefined} aria-hidden={i !== step || undefined}>
-                <Problem i={i} count={N} title={pr.title} accent={pr.accent} />
-              </li>
-            ))}
-          </ol>
+          <Sun where="agent" />
+          {/* The words land as the sun does (data-sun-with: see sun.module.css). */}
+          <div className={p.top} data-sun-with="">
+            <Identity name={F.name} icon="/r2/reel/agent/growmerce-agent-icon.png" />
+            <p className={`${p.head} ${p.fade}`} aria-hidden={step === N || undefined}>
+              {before} <em>{accent}</em>
+              {after}
+            </p>
+            <ol className={p.now}>
+              {F.problems.map((pr, i) => (
+                <li key={pr.title} data-on={i === step ? "" : undefined} aria-hidden={i !== step || undefined}>
+                  <Problem i={i} count={N} title={pr.title} accent={pr.accent} />
+                </li>
+              ))}
+            </ol>
+          </div>
           <Cards step={step} live={live} />
           <div className={p.foot}>
             <Ticks id={ID} labels={LABELS} step={step} />
