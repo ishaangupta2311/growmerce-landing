@@ -75,7 +75,8 @@ export type StoreBilling = {
   charges?: {
     count: number;
     total: Money | null;
-    last: (Money & { at: string }) | null;
+    /** `amount` is null when Shopify gave no gross amount for it. */
+    last: { at: string; amount: number | null; currency: string | null } | null;
     /** Charges in the last 30 days. */
     recent: { count: number; total: Money | null };
   } | null;

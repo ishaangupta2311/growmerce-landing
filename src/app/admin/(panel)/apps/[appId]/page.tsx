@@ -183,25 +183,37 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
           paying and due counts below may be low by that many, and no due total is shown.
         </p>
       )}
-      {billing && (
+      {/* The charged card stands on the charge records alone, so it stays
+          when no listed store carries billing (the last payer uninstalled). */}
+      {(billing || charges.status !== "off") && (
         <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <Stat
-            label="On free trial"
-            value={billing.onTrial.toLocaleString()}
-            note={billing.trialsEndingSoon ? `${billing.trialsEndingSoon} end in the next ${SOON_DAYS} days` : undefined}
-            tone="warn"
-          />
-          <Stat label="Paying" value={billing.paying.toLocaleString()} tone="good" />
-          <Stat
-            label={`Charges due, ${SOON_DAYS} days`}
-            value={billing.dueSoon.count.toLocaleString()}
-            note={billing.dueSoon.amount ? `${formatMoney(billing.dueSoon.amount)} if they all go through` : undefined}
-          />
+          {billing && (
+            <>
+              <Stat
+                label="On free trial"
+                value={billing.onTrial.toLocaleString()}
+                note={billing.trialsEndingSoon ? `${billing.trialsEndingSoon} end in the next ${SOON_DAYS} days` : undefined}
+                tone="warn"
+              />
+              <Stat label="Paying" value={billing.paying.toLocaleString()} tone="good" />
+              <Stat
+                label={`Charges due, ${SOON_DAYS} days`}
+                value={billing.dueSoon.count.toLocaleString()}
+                note={billing.dueSoon.amount ? `${formatMoney(billing.dueSoon.amount)} if they all go through` : undefined}
+              />
+            </>
+          )}
           {charged30d ? (
             <Stat
               label="Charged, 30 days"
               value={charged30d.amount ? formatMoney(charged30d.amount) : "-"}
-              note={`${charged30d.count} store${charged30d.count === 1 ? "" : "s"} charged${charged30d.amount ? "" : ", in more than one currency"}`}
+              note={[
+                `${charged30d.count}${charged30d.countComplete ? "" : "+"} store${charged30d.count === 1 && charged30d.countComplete ? "" : "s"} charged`,
+                charged30d.why === "currencies" && "in more than one currency",
+                charged30d.why === "unknown" && "some amounts unknown",
+              ]
+                .filter(Boolean)
+                .join(", ")}
               tone="good"
             />
           ) : (

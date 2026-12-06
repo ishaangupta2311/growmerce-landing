@@ -57,7 +57,7 @@ function billingFacts(billing: StoreBilling) {
         "No charge records"
       ) : charges.last ? (
         <>
-          {formatMoney(charges.last)} on <LocalTime iso={charges.last.at} mode="date" />
+          {charges.last.amount === null ? "Amount unknown," : formatMoney({ amount: charges.last.amount, currency: charges.last.currency })} on <LocalTime iso={charges.last.at} mode="date" />
         </>
       ) : (
         "Never"

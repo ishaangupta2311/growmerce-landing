@@ -48,20 +48,33 @@ const QUERY = `
   }
 `;
 
-/** One store's charges: every subscription charge, what the merchant paid (before Shopify's fee). */
+/**
+ * One charge: what the merchant paid (Shopify's gross amount, before its
+ * fee). `amount` is null when Shopify gave no gross amount: the net payout
+ * is a different figure and is never used in its place.
+ */
+export type Charge = { at: number; amount: number | null; currency: string | null };
+
+/** One store's charges: every subscription charge. */
 export type ChargeSummary = {
   count: number;
-  /** Null when the charges are in more than one currency: there is no honest single total. */
+  /** Null when a charge has no amount or they are in more than one currency: there is no honest single total. */
   total: Money | null;
-  last: (Money & { at: string }) | null;
+  last: { at: string; amount: number | null; currency: string | null } | null;
   /** Each charge, for the last-30-days figure, which depends on when it is asked. */
-  charges: (Money & { at: number })[];
+  charges: Charge[];
 };
 
 export type Charges =
   | { status: "off"; reason: string }
   | { status: "failed"; reason: string }
-  | { status: "ok"; byShop: Map<string, ChargeSummary>; count: number };
+  | {
+      status: "ok";
+      byShop: Map<string, ChargeSummary>;
+      /** Charges Shopify names no shop for (it may leave the shop out). Counted in totals, matched to no store. */
+      unattributed: Charge[];
+      count: number;
+    };
 
 type PartnerConfig = { partnerId: string; token: string };
 
@@ -81,52 +94,80 @@ type Node = {
   netAmount?: { amount?: string | number; currencyCode?: string } | null;
 } | null;
 
-/** Pure: charges per store from Partner API transaction nodes, in any order. */
-export function summarizeCharges(nodes: Node[]): Map<string, ChargeSummary> {
+/**
+ * Pure: charges per store from Partner API transaction nodes, in any order,
+ * plus the charges Shopify names no shop for. Nodes are checked by
+ * `isCharge` first.
+ */
+export function summarizeCharges(nodes: Node[]): { byShop: Map<string, ChargeSummary>; unattributed: Charge[] } {
   const byShop = new Map<string, ChargeSummary>();
+  const unattributed: Charge[] = [];
   for (const node of nodes) {
+    const gross = node?.grossAmount;
+    const charge: Charge = {
+      at: Date.parse(node?.createdAt ?? ""),
+      amount: gross?.amount == null ? null : Number(gross.amount),
+      currency: gross?.currencyCode ?? null,
+    };
     const shop = node?.shop?.myshopifyDomain?.toLowerCase();
-    const money = node?.grossAmount ?? node?.netAmount;
-    const amount = Number(money?.amount);
-    const at = Date.parse(node?.createdAt ?? "");
-    if (!shop || money?.amount == null || !Number.isFinite(amount) || Number.isNaN(at)) continue;
-
-    const currency = money.currencyCode ?? null;
+    if (!shop) {
+      unattributed.push(charge);
+      continue;
+    }
     const entry = byShop.get(shop) ?? { count: 0, total: null, last: null, charges: [] };
     entry.count += 1;
-    entry.charges.push({ at, amount, currency });
-    if (!entry.last || at > Date.parse(entry.last.at)) entry.last = { at: new Date(at).toISOString(), amount, currency };
+    entry.charges.push(charge);
+    if (!entry.last || charge.at > Date.parse(entry.last.at)) {
+      entry.last = { at: new Date(charge.at).toISOString(), amount: charge.amount, currency: charge.currency };
+    }
     byShop.set(shop, entry);
   }
   for (const entry of byShop.values()) entry.total = addUp(entry.charges);
-  return byShop;
+  return { byShop, unattributed };
 }
 
-/** Adds charges in one currency; null for none, or when currencies differ. */
-function addUp(charges: Money[]): Money | null {
+/**
+ * Adds charges in one currency. Null for none, when any amount is unknown,
+ * when the currencies differ, or when the sum is not a usable number.
+ */
+function addUp(charges: { amount: number | null; currency: string | null }[]): Money | null {
   if (!charges.length) return null;
   const currency = charges[0].currency;
-  if (charges.some((charge) => charge.currency !== currency)) return null;
-  return { amount: Math.round(charges.reduce((sum, charge) => sum + charge.amount, 0) * 100) / 100, currency };
+  let sum = 0;
+  for (const charge of charges) {
+    if (charge.amount === null || charge.currency !== currency) return null;
+    sum += charge.amount;
+  }
+  return Math.abs(sum) <= MAX_AMOUNT ? { amount: Math.round(sum * 100) / 100, currency } : null;
 }
 
 /** Shopify's Money amount: a decimal string such as "49.0", or a number. */
 const AMOUNT = /^-?\d+(\.\d+)?$/;
+/** No real charge comes near this; anything past it is a broken record, and sums stay exact. */
+const MAX_AMOUNT = 1e12;
 
 /**
- * A charge summarizeCharges can count: a shop, a date and an amount, each
- * checked as Shopify sends it before anything is coerced (`Number(" ")` is 0).
+ * A charge summarizeCharges can count, each part checked as Shopify sends
+ * it before anything is coerced (`Number(" ")` is 0): a date; a shop, which
+ * Shopify may leave out (null) but never malformed; and a gross amount,
+ * which may be missing (the charge then counts with no amount) but never
+ * malformed or absurd.
  */
 function isCharge(node: Node): boolean {
-  const money = node?.grossAmount ?? node?.netAmount;
-  const amount = money?.amount;
+  if (typeof node?.createdAt !== "string" || Number.isNaN(Date.parse(node.createdAt))) return false;
+  const shop = node.shop;
+  if (
+    shop != null &&
+    !(typeof shop.myshopifyDomain === "string" && /^[a-z0-9][a-z0-9.-]*\.myshopify\.com$/i.test(shop.myshopifyDomain))
+  ) {
+    return false;
+  }
+  const gross = node.grossAmount;
+  if (gross == null) return true;
+  const amount = gross.amount;
   return (
-    typeof node?.shop?.myshopifyDomain === "string" &&
-    /^[a-z0-9][a-z0-9.-]*\.myshopify\.com$/i.test(node.shop.myshopifyDomain) &&
-    typeof node.createdAt === "string" &&
-    !Number.isNaN(Date.parse(node.createdAt)) &&
     (typeof amount === "string" ? AMOUNT.test(amount) : typeof amount === "number") &&
-    Number.isFinite(Number(amount))
+    Math.abs(Number(amount)) <= MAX_AMOUNT
   );
 }
 
@@ -242,7 +283,7 @@ export async function readCharges(
     }
     for (const edge of edges) nodes.push(edge.node);
     if (!connection.pageInfo.hasNextPage) {
-      return { status: "ok", byShop: summarizeCharges(nodes), count: nodes.length };
+      return { status: "ok", ...summarizeCharges(nodes), count: nodes.length };
     }
     if (!edges.length) return { status: "failed", reason: "The Partner API said more charges follow, then sent none." };
     after = edges[edges.length - 1].cursor ?? null;
@@ -306,23 +347,40 @@ function chargesFor(summary: ChargeSummary | undefined, now: number): NonNullabl
  * Every charge the app took in the last `days`, across all its shops, from
  * the charge records alone. Not joined to the store list: a shop the app no
  * longer lists (uninstalled, or missing from a partial list) still paid.
- * `amount` is null when the charges are in more than one currency. Null
- * without charge records.
+ * `amount` is null when it cannot be the whole truth (`why` says which);
+ * `countComplete` is false when some charges name no shop, so the store
+ * count may be low. Null without charge records.
  */
 export function chargedWithin(
   charges: Charges,
   now = Date.now(),
   days = 30,
-): { count: number; amount: Money | null } | null {
+): { count: number; countComplete: boolean; amount: Money | null; why: "unknown" | "currencies" | null } | null {
   if (charges.status !== "ok") return null;
+  const inWindow = (charge: Charge) => charge.at <= now && now - charge.at <= days * DAY_MS;
   let count = 0;
-  const inWindow: (Money & { at: number })[] = [];
+  const all: Charge[] = [];
   for (const summary of charges.byShop.values()) {
-    const shopCharges = summary.charges.filter((charge) => charge.at <= now && now - charge.at <= days * DAY_MS);
+    const shopCharges = summary.charges.filter(inWindow);
     if (shopCharges.length) count += 1;
-    inWindow.push(...shopCharges);
+    all.push(...shopCharges);
   }
-  return { count, amount: inWindow.length ? addUp(inWindow) : { amount: 0, currency: "USD" } };
+  const loose = charges.unattributed.filter(inWindow);
+  all.push(...loose);
+  if (!all.length) return { count: 0, countComplete: true, amount: { amount: 0, currency: "USD" }, why: null };
+  const amount = addUp(all);
+  return {
+    count,
+    countComplete: !loose.length,
+    amount,
+    why: amount
+      ? null
+      : all.some((charge) => charge.amount === null)
+        ? "unknown"
+        : all.some((charge) => charge.currency !== all[0].currency)
+          ? "currencies"
+          : "unknown",
+  };
 }
 
 /**
