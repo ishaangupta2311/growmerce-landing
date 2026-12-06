@@ -25,6 +25,8 @@ const DEADLINE_MS = 20_000;
 const PAGE_GAP_MS = 300;
 /** Charges change a few times a day per store, and a read pages through every charge the app ever took. */
 const REUSE_MS = 10 * 60 * 1000;
+/** How recent a read a fresh check still accepts. */
+const FRESH_REUSE_MS = 5_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const QUERY = `
@@ -49,11 +51,11 @@ const QUERY = `
 /** One store's charges: every subscription charge, what the merchant paid (before Shopify's fee). */
 export type ChargeSummary = {
   count: number;
-  total: number;
-  currency: string | null;
+  /** Null when the charges are in more than one currency: there is no honest single total. */
+  total: Money | null;
   last: (Money & { at: string }) | null;
-  /** Charge times, for the last-30-days figure, which depends on when it is asked. */
-  times: { at: number; amount: number }[];
+  /** Each charge, for the last-30-days figure, which depends on when it is asked. */
+  charges: (Money & { at: number })[];
 };
 
 export type Charges =
@@ -90,14 +92,22 @@ export function summarizeCharges(nodes: Node[]): Map<string, ChargeSummary> {
     if (!shop || money?.amount == null || !Number.isFinite(amount) || Number.isNaN(at)) continue;
 
     const currency = money.currencyCode ?? null;
-    const entry = byShop.get(shop) ?? { count: 0, total: 0, currency, last: null, times: [] };
+    const entry = byShop.get(shop) ?? { count: 0, total: null, last: null, charges: [] };
     entry.count += 1;
-    entry.total = Math.round((entry.total + amount) * 100) / 100;
-    entry.times.push({ at, amount });
+    entry.charges.push({ at, amount, currency });
     if (!entry.last || at > Date.parse(entry.last.at)) entry.last = { at: new Date(at).toISOString(), amount, currency };
     byShop.set(shop, entry);
   }
+  for (const entry of byShop.values()) entry.total = addUp(entry.charges);
   return byShop;
+}
+
+/** Adds charges in one currency; null for none, or when currencies differ. */
+function addUp(charges: Money[]): Money | null {
+  if (!charges.length) return null;
+  const currency = charges[0].currency;
+  if (charges.some((charge) => charge.currency !== currency)) return null;
+  return { amount: Math.round(charges.reduce((sum, charge) => sum + charge.amount, 0) * 100) / 100, currency };
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -182,7 +192,10 @@ export function loadCharges(app: AppRow, { fresh = false }: { fresh?: boolean } 
 
   const key = `${app.partnerAppId}\n${config.partnerId}\n${config.token}`;
   const kept = recent.get(key);
-  if (!fresh && kept && Date.now() - kept.at < REUSE_MS) return kept.charges;
+  /* A fresh read (the settings check) still shares one started moments ago,
+     so several settings pages opened together cannot exhaust the Partner
+     API's four requests a second. */
+  if (kept && Date.now() - kept.at < (fresh ? FRESH_REUSE_MS : REUSE_MS)) return kept.charges;
 
   const entry = { at: Date.now(), charges: readCharges(app.partnerAppId, { config }) };
   recent.set(key, entry);
@@ -194,16 +207,12 @@ export function loadCharges(app: AppRow, { fresh = false }: { fresh?: boolean } 
 
 function chargesFor(summary: ChargeSummary | undefined, now: number): NonNullable<StoreBilling["charges"]> {
   if (!summary) return { count: 0, total: null, last: null, recent: { count: 0, total: null } };
-  const inWindow = summary.times.filter((charge) => charge.at <= now && now - charge.at <= 30 * DAY_MS);
-  const recentTotal = Math.round(inWindow.reduce((sum, charge) => sum + charge.amount, 0) * 100) / 100;
+  const inWindow = summary.charges.filter((charge) => charge.at <= now && now - charge.at <= 30 * DAY_MS);
   return {
     count: summary.count,
-    total: { amount: summary.total, currency: summary.currency },
+    total: summary.total,
     last: summary.last,
-    recent: {
-      count: inWindow.length,
-      total: inWindow.length ? { amount: recentTotal, currency: summary.currency } : null,
-    },
+    recent: { count: inWindow.length, total: addUp(inWindow) },
   };
 }
 
@@ -211,13 +220,19 @@ function chargesFor(summary: ChargeSummary | undefined, now: number): NonNullabl
  * The app's stores with their charges filled in. Only stores the app sends
  * billing for get them: an app without billing looks as it did. Without
  * charge records `charges` stays null, which the pages show as unknown,
- * never as "never charged".
+ * never as "never charged". The Partner API names stores by their
+ * myshopify.com domain, so a store listed under any other domain cannot be
+ * matched and stays unknown too.
  */
 export function withCharges(stores: AppStore[], charges: Charges, now = Date.now()): AppStore[] {
   if (charges.status !== "ok") return stores.map((store) => (store.billing ? { ...store, billing: { ...store.billing, charges: null } } : store));
-  return stores.map((store) =>
-    store.billing && store.platform === "shopify"
-      ? { ...store, billing: { ...store.billing, charges: chargesFor(charges.byShop.get(store.domain.toLowerCase()), now) } }
-      : store,
-  );
+  return stores.map((store) => {
+    if (!store.billing) return store;
+    const domain = store.domain.toLowerCase();
+    const matchable = store.platform === "shopify" && domain.endsWith(".myshopify.com");
+    return {
+      ...store,
+      billing: { ...store.billing, charges: matchable ? chargesFor(charges.byShop.get(domain), now) : null },
+    };
+  });
 }

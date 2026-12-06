@@ -86,7 +86,11 @@ export function summarizeBilling(stores: AppStore[], now = new Date()): BillingS
     onTrial: trials.length,
     trialsEndingSoon: trials.filter((billing) => within(billing.trialEndsAt, SOON_DAYS)).length,
     paying: billed.filter((billing) => billing.state === "paying").length,
-    dueSoon: { count: due.length, amount: addUp(due.flatMap((billing) => (billing.price ? [billing.price] : []))) },
+    /* No total unless every charge due has a known price: a partial sum would read as the whole. */
+    dueSoon: {
+      count: due.length,
+      amount: due.every((billing) => billing.price) ? addUp(due.flatMap((billing) => (billing.price ? [billing.price] : []))) : null,
+    },
     charged30d: chargesKnown ? { count: recent.length, amount: addUp(recent) } : null,
   };
 }
