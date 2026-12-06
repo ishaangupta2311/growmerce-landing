@@ -10,6 +10,7 @@ import { LocalTime } from "@/components/admin/overlay";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
 import { BILLING_STATE, formatMoney, formatPrice } from "@/lib/apps/billing";
+import { loadCharges, withCharges } from "@/lib/apps/charges";
 import { appSecret, dashboardUrl, fetchStores } from "@/lib/apps/connection";
 import { storeIdFromSegment } from "@/lib/apps/paths";
 import { getApp, starredStores } from "@/lib/apps/store";
@@ -80,7 +81,7 @@ async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: s
     );
   }
 
-  const [answer, starred] = await Promise.all([fetchStores(app), starredStores(app.id)]);
+  const [answer, starred, charges] = await Promise.all([fetchStores(app), starredStores(app.id), loadCharges(app)]);
   if (!answer.ok) {
     return (
       <Card title={`Couldn't reach ${app.name}`}>
@@ -89,7 +90,7 @@ async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: s
     );
   }
 
-  const store = answer.data.stores.find((candidate) => candidate.id === storeId);
+  const store = withCharges(answer.data.stores, charges).find((candidate) => candidate.id === storeId);
   if (!store) notFound();
   const src = store.dashboard ? dashboardUrl(app, store.id) : null;
   const switchable = answer.data.stores

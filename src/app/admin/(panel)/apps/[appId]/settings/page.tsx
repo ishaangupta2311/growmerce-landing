@@ -6,6 +6,7 @@ import { StatusChip } from "@/components/admin/apps/bits";
 import AppSettingsForm, { RemoveAppCard, TestAgainButton } from "@/components/admin/apps/AppSettingsForm";
 import { Card, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
+import { loadCharges } from "@/lib/apps/charges";
 import { appSecret, checkConnection } from "@/lib/apps/connection";
 import { getApp } from "@/lib/apps/store";
 import { PLATFORM_LABEL, type AppRow, type Platform } from "@/lib/apps/types";
@@ -34,6 +35,11 @@ export default async function AppSettingsPage({ params }: PageProps<"/admin/apps
             <Suspense fallback={<p className="text-sm text-zinc-500">Asking {app.name}… A sleeping app can take up to a minute.</p>}>
               <ConnectionCheck app={app} />
             </Suspense>
+            {app.platforms.includes("shopify") && (
+              <Suspense fallback={<p className="mt-2 text-sm text-zinc-500">Asking Shopify for charge records…</p>}>
+                <ChargesCheck app={app} />
+              </Suspense>
+            )}
             <div className="mt-3">
               <TestAgainButton />
             </div>
@@ -109,6 +115,29 @@ async function ConnectionCheck({ app }: { app: AppRow }) {
           <StatusChip tone="off">None yet</StatusChip>
         )}
       </Row>
+    </div>
+  );
+}
+
+/** Whether the Partner API answers for this app: a fresh read, so a new token or app id shows at once. */
+async function ChargesCheck({ app }: { app: AppRow }) {
+  const charges = await loadCharges(app, { fresh: true });
+  return (
+    <div className="border-t border-zinc-100">
+      <Row label="Charge records">
+        {charges.status === "ok" ? (
+          <StatusChip tone="ok">
+            Yes · {charges.count.toLocaleString()} charge{charges.count === 1 ? "" : "s"}
+          </StatusChip>
+        ) : (
+          <StatusChip tone={charges.status === "failed" ? "bad" : "off"}>{charges.status === "failed" ? "No" : "Off"}</StatusChip>
+        )}
+      </Row>
+      {charges.status !== "ok" && (
+        <p className={charges.status === "failed" ? "mt-1 text-xs leading-relaxed text-red-700" : "mt-1 text-xs leading-relaxed text-zinc-500"}>
+          {charges.reason}
+        </p>
+      )}
     </div>
   );
 }

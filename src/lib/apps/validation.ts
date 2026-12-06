@@ -60,6 +60,13 @@ export const appSchema = z.object({
     .max(500)
     .refine((value) => value === "" || /^(\/[^/\\]|https:\/\/)/.test(value), "A site path like /brand/icon.svg, or an https address.")
     .transform((value) => value || null),
+  /* Optional, so an older form that sends none still saves. */
+  partnerAppId: z
+    .string()
+    .trim()
+    .regex(/^(\d{1,20})?$/, "Only the number after /apps/ in the app's Partner Dashboard address.")
+    .optional()
+    .transform((value) => value || null),
 });
 
 export type AppInput = z.input<typeof appSchema>;

@@ -9,6 +9,7 @@ import { LocalTime } from "@/components/admin/overlay";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
 import { formatMoney, SOON_DAYS, summarizeBilling } from "@/lib/apps/billing";
+import { loadCharges, withCharges } from "@/lib/apps/charges";
 import { appSecret, fetchStores } from "@/lib/apps/connection";
 import { getApp, starredStores } from "@/lib/apps/store";
 import { percentChange, QUIET_DAYS, summarize } from "@/lib/apps/summary";
@@ -119,7 +120,7 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
     );
   }
 
-  const [answer, starred] = await Promise.all([fetchStores(app), starredStores(app.id)]);
+  const [answer, starred, charges] = await Promise.all([fetchStores(app), starredStores(app.id), loadCharges(app)]);
   if (!answer.ok) {
     return (
       <Card title={`Couldn't reach ${app.name}`}>
@@ -131,7 +132,8 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
     );
   }
 
-  const { stores, generatedAt } = answer.data;
+  const { generatedAt } = answer.data;
+  const stores = withCharges(answer.data.stores, charges);
   const summary = summarize(stores);
   const billing = summarizeBilling(stores);
   const change = percentChange(summary.searches30d, summary.previous30d);
@@ -202,7 +204,12 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
               tone="good"
             />
           ) : (
-            <Stat label="Charged, 30 days" value="-" note={`${app.name} can't see charge records yet.`} />
+            <Stat
+              label="Charged, 30 days"
+              value="-"
+              note={charges.status === "ok" ? undefined : charges.reason}
+              tone={charges.status === "failed" ? "warn" : "muted"}
+            />
           )}
         </div>
       )}

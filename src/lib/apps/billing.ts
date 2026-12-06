@@ -74,16 +74,12 @@ export function summarizeBilling(stores: AppStore[], now = new Date()): BillingS
     (billing) => (billing.state === "trial" || billing.state === "paying") && within(billing.nextChargeAt, SOON_DAYS),
   );
 
-  const chargesKnown = billed.some((billing) => billing.charges !== null);
+  const chargesKnown = billed.some((billing) => billing.charges != null);
   /* Every charge in the window, not just each store's last: a renewal and a
-     plan change in the same month are two charges. An app that sends no
-     `recent` falls back to the last charge. */
+     plan change in the same month are two charges. */
   const recent = billed.flatMap((billing) => {
-    const charges = billing.charges;
-    if (!charges) return [];
-    if (charges.recent) return charges.recent.count && charges.recent.total ? [charges.recent.total] : [];
-    const last = charges.last;
-    return last && time - Date.parse(last.at) <= 30 * DAY_MS ? [last] : [];
+    const window = billing.charges?.recent;
+    return window?.count && window.total ? [window.total] : [];
   });
 
   return {

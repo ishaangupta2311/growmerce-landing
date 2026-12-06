@@ -18,6 +18,7 @@ type AppRecord = {
   base_url: string;
   secret_env: string;
   icon_url: string | null;
+  partner_app_id: string | null;
 };
 
 function toApp(row: AppRecord): AppRow {
@@ -28,13 +29,14 @@ function toApp(row: AppRecord): AppRow {
     baseUrl: row.base_url,
     secretEnv: row.secret_env,
     iconUrl: row.icon_url,
+    partnerAppId: row.partner_app_id,
   };
 }
 
 export async function listApps(): Promise<AppRow[]> {
   const sql = requireSql();
   const rows = await sql<AppRecord[]>`
-    select id, name, platforms, base_url, secret_env, icon_url
+    select id, name, platforms, base_url, secret_env, icon_url, partner_app_id
     from apps.app
     order by position, created_at
   `;
@@ -45,7 +47,7 @@ export async function listApps(): Promise<AppRow[]> {
 export const getApp = cache(async (id: string): Promise<AppRow | null> => {
   const sql = requireSql();
   const [row] = await sql<AppRecord[]>`
-    select id, name, platforms, base_url, secret_env, icon_url
+    select id, name, platforms, base_url, secret_env, icon_url, partner_app_id
     from apps.app
     where id = ${id}
   `;
@@ -67,6 +69,7 @@ export async function saveApp(id: string, values: AppValues, existing: boolean):
              base_url = ${values.baseUrl},
              secret_env = ${values.secretEnv},
              icon_url = ${values.iconUrl},
+             partner_app_id = ${values.partnerAppId},
              updated_at = now()
        where id = ${id}
     `;
@@ -75,9 +78,10 @@ export async function saveApp(id: string, values: AppValues, existing: boolean):
 
   try {
     await sql`
-      insert into apps.app (id, name, platforms, base_url, secret_env, icon_url, position)
+      insert into apps.app (id, name, platforms, base_url, secret_env, icon_url, partner_app_id, position)
       values (
         ${id}, ${values.name}, ${values.platforms}, ${values.baseUrl}, ${values.secretEnv}, ${values.iconUrl},
+        ${values.partnerAppId},
         (select coalesce(max(position), -1) + 1 from apps.app)
       )
     `;

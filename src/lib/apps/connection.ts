@@ -42,14 +42,7 @@ const billingSchema = z.object({
   interval: z.enum(["month", "year"]).nullable(),
   trialEndsAt: isoDate.nullable(),
   nextChargeAt: isoDate.nullable(),
-  charges: z
-    .object({
-      count: z.number().int().nonnegative(),
-      total: money.nullable(),
-      last: money.extend({ at: isoDate }).nullable(),
-      recent: z.object({ count: z.number().int().nonnegative(), total: money.nullable() }).optional(),
-    })
-    .nullable(),
+  /* No `charges`: this admin reads those itself (charges.ts). */
 });
 
 const storeSchema = z.object({
@@ -142,7 +135,7 @@ const LIST_REUSE_MS = 2 * 60 * 1000;
 const recentLists = new Map<string, { at: number; list: StoreList }>();
 
 async function requestStores(id: string, name: string, baseUrl: string, secretEnv: string): Promise<Answer<StoreList>> {
-  const app = { id, name, baseUrl, secretEnv, platforms: [], iconUrl: null };
+  const app = { id, name, baseUrl, secretEnv, platforms: [], iconUrl: null, partnerAppId: null };
   const answer = await post(app, "/api/portal/stores", {});
   if (!answer.ok) return answer;
 

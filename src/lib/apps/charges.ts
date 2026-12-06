@@ -1,0 +1,223 @@
+import "server-only";
+
+import type { AppRow, AppStore, Money, StoreBilling } from "./types";
+
+/**
+ * The charges Shopify has taken for each of your Shopify apps, read from the
+ * Partner API. Shopify does not tell an app its own charges through the Admin
+ * API, so this is the only place "has been charged" comes from.
+ *
+ * One Partner API client serves every app in the organisation:
+ * SHOPIFY_PARTNER_ID and SHOPIFY_PARTNER_API_TOKEN are set once here, and
+ * each app names its Partner Dashboard app id in App settings
+ * (`apps.app.partner_app_id`). Charges are matched to an app's stores by
+ * their myshopify.com domain.
+ */
+
+/** Partner API version; Shopify supports each for a year. */
+const API_VERSION = "2026-10";
+const PAGE_TIMEOUT_MS = 15_000;
+/** 100 charges a page. A read that needs more, or longer than DEADLINE_MS, gives up rather than show partial totals. */
+const MAX_PAGES = 50;
+/** The page also waits for the app's store list; this keeps the two inside a minute together. */
+const DEADLINE_MS = 20_000;
+/** The Partner API allows four requests a second per client. */
+const PAGE_GAP_MS = 300;
+/** Charges change a few times a day per store, and a read pages through every charge the app ever took. */
+const REUSE_MS = 10 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const QUERY = `
+  query AdminCharges($appId: ID!, $after: String) {
+    transactions(appId: $appId, types: [APP_SUBSCRIPTION_SALE], first: 100, after: $after) {
+      edges {
+        cursor
+        node {
+          createdAt
+          ... on AppSubscriptionSale {
+            shop { myshopifyDomain }
+            grossAmount { amount currencyCode }
+            netAmount { amount currencyCode }
+          }
+        }
+      }
+      pageInfo { hasNextPage }
+    }
+  }
+`;
+
+/** One store's charges: every subscription charge, what the merchant paid (before Shopify's fee). */
+export type ChargeSummary = {
+  count: number;
+  total: number;
+  currency: string | null;
+  last: (Money & { at: string }) | null;
+  /** Charge times, for the last-30-days figure, which depends on when it is asked. */
+  times: { at: number; amount: number }[];
+};
+
+export type Charges =
+  | { status: "off"; reason: string }
+  | { status: "failed"; reason: string }
+  | { status: "ok"; byShop: Map<string, ChargeSummary>; count: number };
+
+type PartnerConfig = { partnerId: string; token: string };
+
+/** The organisation's Partner API client, or a sentence saying what is missing. */
+export function partnerConfig(env: NodeJS.ProcessEnv = process.env): PartnerConfig | string {
+  const partnerId = env.SHOPIFY_PARTNER_ID?.trim();
+  const token = env.SHOPIFY_PARTNER_API_TOKEN?.trim();
+  if (!partnerId || !token) return "SHOPIFY_PARTNER_ID and SHOPIFY_PARTNER_API_TOKEN are not set on this site.";
+  if (!/^\d+$/.test(partnerId)) return "SHOPIFY_PARTNER_ID should be the number in the Partner Dashboard's address.";
+  return { partnerId, token };
+}
+
+type Node = {
+  createdAt?: string;
+  shop?: { myshopifyDomain?: string } | null;
+  grossAmount?: { amount?: string | number; currencyCode?: string } | null;
+  netAmount?: { amount?: string | number; currencyCode?: string } | null;
+} | null;
+
+/** Pure: charges per store from Partner API transaction nodes, in any order. */
+export function summarizeCharges(nodes: Node[]): Map<string, ChargeSummary> {
+  const byShop = new Map<string, ChargeSummary>();
+  for (const node of nodes) {
+    const shop = node?.shop?.myshopifyDomain?.toLowerCase();
+    const money = node?.grossAmount ?? node?.netAmount;
+    const amount = Number(money?.amount);
+    const at = Date.parse(node?.createdAt ?? "");
+    if (!shop || money?.amount == null || !Number.isFinite(amount) || Number.isNaN(at)) continue;
+
+    const currency = money.currencyCode ?? null;
+    const entry = byShop.get(shop) ?? { count: 0, total: 0, currency, last: null, times: [] };
+    entry.count += 1;
+    entry.total = Math.round((entry.total + amount) * 100) / 100;
+    entry.times.push({ at, amount });
+    if (!entry.last || at > Date.parse(entry.last.at)) entry.last = { at: new Date(at).toISOString(), amount, currency };
+    byShop.set(shop, entry);
+  }
+  return byShop;
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Every subscription charge one app has taken. Never throws. */
+export async function readCharges(
+  partnerAppId: string,
+  {
+    config = partnerConfig(),
+    fetchImpl = fetch,
+    gapMs = PAGE_GAP_MS,
+    deadlineMs = DEADLINE_MS,
+    now = () => Date.now(),
+  }: {
+    config?: PartnerConfig | string;
+    fetchImpl?: typeof fetch;
+    gapMs?: number;
+    deadlineMs?: number;
+    now?: () => number;
+  } = {},
+): Promise<Charges> {
+  if (typeof config === "string") return { status: "off", reason: config };
+  const url = `https://partners.shopify.com/${config.partnerId}/api/${API_VERSION}/graphql.json`;
+  const appId = `gid://partners/App/${partnerAppId}`;
+  const deadline = now() + deadlineMs;
+  const nodes: Node[] = [];
+  let after: string | null = null;
+
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    if (page) await wait(gapMs);
+    const left = deadline - now();
+    if (left <= 0) return { status: "failed", reason: `Shopify took longer than ${deadlineMs / 1000}s to list the charges.` };
+
+    let body: {
+      data?: { transactions?: { edges?: ({ cursor?: string; node: Node } | null)[]; pageInfo?: { hasNextPage?: boolean } } | null };
+      errors?: { message?: string }[];
+    };
+    try {
+      const response = await fetchImpl(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-shopify-access-token": config.token },
+        body: JSON.stringify({ query: QUERY, variables: { appId, after } }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(Math.min(PAGE_TIMEOUT_MS, left)),
+      });
+      if (response.status === 401 || response.status === 403) {
+        return { status: "failed", reason: "Shopify refused the Partner API token. It needs the View financials permission." };
+      }
+      if (!response.ok) return { status: "failed", reason: `The Partner API answered ${response.status}.` };
+      body = await response.json();
+    } catch {
+      return { status: "failed", reason: "The Partner API did not answer." };
+    }
+    if (body.errors?.length) {
+      console.warn(`[apps] Partner API refused the charges read: ${body.errors[0].message?.slice(0, 200)}`);
+      return { status: "failed", reason: `Shopify: ${body.errors[0].message?.slice(0, 160) ?? "the read was refused."}` };
+    }
+
+    const connection = body.data?.transactions;
+    const edges = (connection?.edges ?? []).filter((edge) => edge !== null);
+    for (const edge of edges) nodes.push(edge.node);
+    if (!connection?.pageInfo?.hasNextPage || !edges.length) {
+      return { status: "ok", byShop: summarizeCharges(nodes), count: nodes.length };
+    }
+    after = edges[edges.length - 1].cursor ?? null;
+    if (!after) return { status: "failed", reason: "The Partner API sent a page without a cursor." };
+  }
+  return { status: "failed", reason: `More than ${MAX_PAGES * 100} charges: too many to read on each visit.` };
+}
+
+/* Kept per app id and per token, so a new token or app id is read afresh.
+   Concurrent requests share one read; a failed read is not kept. */
+const recent = new Map<string, { at: number; charges: Promise<Charges> }>();
+
+/** The app's charges, reused for REUSE_MS. `off` when the app has no Partner app id. */
+export function loadCharges(app: AppRow, { fresh = false }: { fresh?: boolean } = {}): Promise<Charges> {
+  if (!app.partnerAppId) {
+    return Promise.resolve({ status: "off", reason: "No Shopify Partner app ID in this app's settings." });
+  }
+  const config = partnerConfig();
+  if (typeof config === "string") return Promise.resolve({ status: "off", reason: config });
+
+  const key = `${app.partnerAppId}\n${config.partnerId}\n${config.token}`;
+  const kept = recent.get(key);
+  if (!fresh && kept && Date.now() - kept.at < REUSE_MS) return kept.charges;
+
+  const entry = { at: Date.now(), charges: readCharges(app.partnerAppId, { config }) };
+  recent.set(key, entry);
+  void entry.charges.then((charges) => {
+    if (charges.status !== "ok" && recent.get(key) === entry) recent.delete(key);
+  });
+  return entry.charges;
+}
+
+function chargesFor(summary: ChargeSummary | undefined, now: number): NonNullable<StoreBilling["charges"]> {
+  if (!summary) return { count: 0, total: null, last: null, recent: { count: 0, total: null } };
+  const inWindow = summary.times.filter((charge) => charge.at <= now && now - charge.at <= 30 * DAY_MS);
+  const recentTotal = Math.round(inWindow.reduce((sum, charge) => sum + charge.amount, 0) * 100) / 100;
+  return {
+    count: summary.count,
+    total: { amount: summary.total, currency: summary.currency },
+    last: summary.last,
+    recent: {
+      count: inWindow.length,
+      total: inWindow.length ? { amount: recentTotal, currency: summary.currency } : null,
+    },
+  };
+}
+
+/**
+ * The app's stores with their charges filled in. Only stores the app sends
+ * billing for get them: an app without billing looks as it did. Without
+ * charge records `charges` stays null, which the pages show as unknown,
+ * never as "never charged".
+ */
+export function withCharges(stores: AppStore[], charges: Charges, now = Date.now()): AppStore[] {
+  if (charges.status !== "ok") return stores.map((store) => (store.billing ? { ...store, billing: { ...store.billing, charges: null } } : store));
+  return stores.map((store) =>
+    store.billing && store.platform === "shopify"
+      ? { ...store, billing: { ...store.billing, charges: chargesFor(charges.byShop.get(store.domain.toLowerCase()), now) } }
+      : store,
+  );
+}

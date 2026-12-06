@@ -20,6 +20,8 @@ export type AppRow = {
   /** The name of the environment variable holding the shared secret. */
   secretEnv: string;
   iconUrl: string | null;
+  /** The app's id in the Shopify Partner Dashboard, for its charges. Null for none. */
+  partnerAppId: string | null;
 };
 
 /**
@@ -55,9 +57,9 @@ export type AppStore = {
 export type Money = { amount: number; currency: string | null };
 
 /**
- * A store's plan and charges, as the app reads them from Shopify. The
- * contract is the "Billing" section of docs/admin-portal-stores.md in the
- * Growsearch repo.
+ * A store's plan, as the app reads it from Shopify (the "Billing" section of
+ * docs/admin-portal-stores.md in the Growsearch repo), plus the charges this
+ * admin reads from the Partner API (charges.ts).
  */
 export type StoreBilling = {
   /** `none`: no active plan (every uninstalled store). `unknown`: the app could not read it. */
@@ -69,13 +71,13 @@ export type StoreBilling = {
   trialEndsAt: string | null;
   /** ISO. The trial's end during a trial, the billing period's end once paying. */
   nextChargeAt: string | null;
-  /** Null when the app cannot see charge records, which is not the same as none. */
-  charges: {
+  /** Filled in by this admin. Missing or null when charge records are not available, which is not the same as none. */
+  charges?: {
     count: number;
     total: Money | null;
     last: (Money & { at: string }) | null;
-    /** Charges in the 30 days before the app built the list. Older apps leave it out. */
-    recent?: { count: number; total: Money | null };
+    /** Charges in the last 30 days. */
+    recent: { count: number; total: Money | null };
   } | null;
 };
 
