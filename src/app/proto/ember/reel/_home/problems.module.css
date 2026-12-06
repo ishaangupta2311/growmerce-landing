@@ -303,12 +303,13 @@
   border-radius: calc(34 * var(--u));
   transform: rotate(-7deg);
 }
+/* The Agent's tile is the plush kit's own setting: the toy on brand orange. */
 .agent .idArt {
-  background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.55));
+  background: linear-gradient(140deg, #ff9450, #fd571e 58%, #f2490f);
   box-shadow:
-    inset 0 0 0 1.5px #fff,
-    calc(-4 * var(--u)) calc(4 * var(--u)) 0 0 #ffd9b8,
-    calc(-9 * var(--u)) calc(9 * var(--u)) 0 0 #fdbb8b,
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.5),
+    calc(-4 * var(--u)) calc(4 * var(--u)) 0 0 #e9500f,
+    calc(-9 * var(--u)) calc(9 * var(--u)) 0 0 #c5400a,
     calc(-30 * var(--u)) calc(44 * var(--u)) calc(50 * var(--u)) calc(-18 * var(--u)) rgba(190, 70, 10, 0.7);
 }
 .search .idArt {
@@ -343,6 +344,20 @@
   height: calc(116 * var(--u));
   margin: calc(-12 * var(--u)) calc(-10 * var(--u)) calc(-8 * var(--u));
   border-radius: 0;
+}
+
+/* The end card has the plush on it, waving; the tile's plush steps out so
+   there is only ever one on screen. */
+.agent [data-end] .idArt {
+  opacity: 0;
+}
+
+/* The Agent's mark is the plush itself (p-front, 900 square with air round
+   it): sized so the toy fills the tile and its headband clears the top. */
+.idIcon[data-cutout="plush"] {
+  width: calc(150 * var(--u));
+  height: calc(150 * var(--u));
+  margin: calc(-32 * var(--u)) calc(-25 * var(--u)) calc(-20 * var(--u)) calc(-26 * var(--u));
 }
 
 /* 01 stands on the studio's sun (sun.module.css), which arrives from the
@@ -1609,9 +1624,9 @@
     transform: none;
   }
   .agent .idArt {
-    background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.55));
+    background: linear-gradient(140deg, #ff9450, #fd571e 58%, #f2490f);
     box-shadow:
-      inset 0 0 0 1px #fff,
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
       0 calc(18 * var(--u)) calc(26 * var(--u)) calc(-14 * var(--u)) rgba(150, 50, 0, 0.7);
   }
   .search .idArt {
@@ -1634,6 +1649,11 @@
     height: calc(66 * var(--u));
     margin: calc(-7 * var(--u)) calc(-5 * var(--u)) calc(-4 * var(--u));
     border-radius: 0;
+  }
+  .idIcon[data-cutout="plush"] {
+    width: calc(84 * var(--u));
+    height: calc(84 * var(--u));
+    margin: calc(-18 * var(--u)) calc(-14 * var(--u)) calc(-11 * var(--u)) calc(-15 * var(--u));
   }
 
   .foot {

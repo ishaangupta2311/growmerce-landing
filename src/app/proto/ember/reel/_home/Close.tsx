@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { href } from "../../_components/data";
+import { reelHref } from "../../_components/reel";
 import { InstallPill } from "../../_components/ui";
 import Shot from "./Shot";
 import a from "./home.module.css";
@@ -18,7 +18,7 @@ export default function Close() {
           Put someone at <em>your</em> counter.
         </h2>
         <div className={a.ctas}>
-          <Link href={href.contact} className={a.pill}>
+          <Link href={reelHref.contact} className={a.pill}>
             Get early access
           </Link>
           <InstallPill label="Get Growsearch" />

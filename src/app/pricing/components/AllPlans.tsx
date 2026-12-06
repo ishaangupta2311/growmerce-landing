@@ -1,41 +1,7 @@
 "use client";
 
 import { useState } from "react";
-
-const GROUPS = [
-  {
-    name: "Search and discovery",
-    items: [
-      "Natural-language queries: price, attributes and intent read from the sentence",
-      "Conversational refinement: combine, remove or reset filters mid-conversation",
-      "Never-zero-results recovery with typo correction and close alternatives",
-    ],
-  },
-  {
-    name: "Catalog understanding",
-    items: [
-      "Metafields and custom attributes indexed",
-      "Out-of-stock items ranked down, not hidden",
-      "Draft and archived products excluded",
-    ],
-  },
-  {
-    name: "Insights and reporting",
-    items: [
-      "Search-attributed checkouts captured through the Shopify Web Pixel",
-      "Click-through, add-to-cart and cart-to-purchase rates per query",
-      "Zero-result rate, trending terms and full query-to-purchase journey replay",
-    ],
-  },
-  {
-    name: "Setup and support",
-    items: [
-      "Install from the Shopify App Store. The search bar matches your theme automatically",
-      "Catalogue stays current from Shopify product webhooks, with no manual re-indexing",
-      "Deep theme-editor customisation, plus founder-led onboarding help",
-    ],
-  },
-];
+import { PLAN_GROUPS as GROUPS } from "@/lib/pricing-plans";
 
 function SearchGlyph({ className }: { className?: string }) {
   return (

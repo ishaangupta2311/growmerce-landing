@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CATEGORY_LABEL, PRODUCTS, productThumb, type Category } from "@/components/proto/catalog";
-import { href } from "../../_components/data";
+import { reelHref } from "../../_components/reel";
 import { useOnScreen, useReducedMotion } from "../../_components/hooks";
 import { SearchIcon } from "../../_components/icons";
 import Mascot3D from "../_tools/Mascot3D";
@@ -60,7 +60,7 @@ export default function Hero() {
         </h1>
         <p className={a.lede}>{HERO.line}</p>
         <div className={a.ctas}>
-          <Link href={href.contact} className={a.pill}>
+          <Link href={reelHref.contact} className={a.pill}>
             Get early access
           </Link>
           <a href="#sc-agent" className={a.cue}>

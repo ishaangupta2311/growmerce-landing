@@ -3,23 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { GROWSEARCH_HOME, PLAN_BUY_URL } from "@/lib/site-urls";
-
-type Plan = {
-  name: string;
-  monthly: number;
-  yearly: number;
-  savePct: number;
-  searches: string;
-  featured?: boolean;
-};
-
-/* Names, prices and allowances as they are on the App Store listing, where the
-   Buy buttons land: a card must not be called something the listing isn't. */
-const PLANS: Plan[] = [
-  { name: "Beacon", monthly: 49, yearly: 499, savePct: 15, searches: "Up to 5,000 searches per month" },
-  { name: "Compass", monthly: 99, yearly: 1099, savePct: 7, searches: "Up to 20,000 searches per month", featured: true },
-  { name: "Atlas", monthly: 199, yearly: 2199, savePct: 8, searches: "Unlimited searches per month" },
-];
+import { PLANS } from "@/lib/pricing-plans";
 
 /* Shared across every tier in Figma; only the search allowance differs. */
 const SHARED = [

@@ -54,9 +54,10 @@ export default function Footer() {
             <div>
               <p className={s.footHead}>Growmerce</p>
               <ul className={s.footList}>
-                {item("About", href.about)}
-                {item("Blog", href.blog)}
-                {item("Contact", href.contact)}
+                {item("About", reelHref.about)}
+                {item("Blog", reelHref.blog)}
+                {item("Affiliates", reelHref.affiliates)}
+                {item("Contact", reelHref.contact)}
               </ul>
             </div>
             <div>
@@ -73,10 +74,18 @@ export default function Footer() {
               </ul>
             </div>
             <div>
+              <p className={s.footHead}>Resources</p>
+              <ul className={s.footList}>
+                {item("Pricing", reelHref.pricing)}
+                {item("Try it on your store", reelHref.try)}
+                {item("Help centre", reelHref.help)}
+              </ul>
+            </div>
+            <div>
               <p className={s.footHead}>Legal</p>
               <ul className={s.footList}>
-                {item("Privacy", href.privacy)}
-                {item("Terms", href.terms)}
+                {item("Privacy", reelHref.privacy)}
+                {item("Terms", reelHref.terms)}
               </ul>
             </div>
           </div>

@@ -1,0 +1,46 @@
+/* The live site's working pages (help, try, privacy, terms, blog, affiliates)
+   shown inside the Ember shell. Their content is the live content, untouched;
+   this only stops the shell's own base styles from leaking into it.
+
+   Ember's `.root` is unlayered and the live site's Tailwind is layered, and an
+   unlayered rule beats a layered one whatever its specificity. So what `.root`
+   sets on the page (a dark ground, sand text, Archivo, plain links, buttons
+   that inherit their font, an amber focus ring) would win over the page's own
+   utilities. `revert-layer` hands each of those back to the layer that styled
+   it on the live site; `.live.live` is just enough specificity to beat
+   `.root a` and `.root :focus-visible`. */
+
+.live {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-variation-settings: normal;
+}
+
+/* Ember's nav is fixed and floats over the page, where the live Navbar sat
+   above it in cream: this strip is the room it floats over. */
+.live::before {
+  content: "";
+  display: block;
+  height: var(--nav-h);
+  background: var(--color-cream);
+}
+
+.live.live a {
+  text-decoration: revert-layer;
+}
+
+.live.live button {
+  font: revert-layer;
+  cursor: revert-layer;
+}
+
+.live.live :focus-visible {
+  outline: revert-layer;
+  outline-offset: revert-layer;
+}
+
+.live.live ::selection {
+  background: revert-layer;
+  color: revert-layer;
+}

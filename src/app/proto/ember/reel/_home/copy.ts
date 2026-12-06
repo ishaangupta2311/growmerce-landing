@@ -3,7 +3,7 @@
    products in the Agent's chat are never written here: they come from the
    demo engine at render. */
 
-import { href } from "../../_components/data";
+import { reelHref } from "../../_components/reel";
 
 const REEL = "/proto/ember/reel";
 
@@ -14,8 +14,8 @@ export const CUTOUT = (name: string) => `/proto/catalog/256/${name}.webp`;
 export const LINKS = {
   agent: `${REEL}/agent`,
   growsearch: `${REEL}/growsearch`,
-  /* "Get early access" goes to the contact form Ember already has. */
-  early: href.contact,
+  /* "Get early access" goes to the contact form on the reel About page. */
+  early: reelHref.contact,
 } as const;
 
 /** The scenes, in running order. `id` is the section's anchor; `name` is the rail's label; `dark` scenes turn the rail light. */

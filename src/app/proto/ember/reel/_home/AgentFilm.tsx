@@ -50,7 +50,7 @@ export default function AgentFilm() {
           <Sun where="agent" />
           {/* The words land as the sun does (data-sun-with: see sun.module.css). */}
           <div className={p.top} data-sun-with="1">
-            <Identity name={F.name} icon="/r2/reel/agent/growmerce-agent-icon.png" />
+            <Identity name={F.name} icon="/r2/reel/plush/p-front.webp" cutout="plush" />
             <p className={`${p.head} ${p.fade}`} aria-hidden={step === N || undefined}>
               {before} <em>{accent}</em>
               {after}

@@ -9,7 +9,7 @@ export const REEL = {
   home: "/proto/ember/reel",
   agent: "/proto/ember/reel/agent",
   growsearch: "/proto/ember/reel/growsearch",
-  earlyAccess: "/proto/ember/about#contact",
+  earlyAccess: "/proto/ember/reel/about#contact",
 } as const;
 
 export const PLUSH = "/r2/reel/plush";
