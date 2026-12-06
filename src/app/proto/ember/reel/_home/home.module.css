@@ -948,16 +948,6 @@ a.credit:hover .creditFoot svg {
     transform: translateX(-50%) translateY(12%);
   }
 }
-@keyframes aBlink {
-  0%,
-  55% {
-    opacity: 1;
-  }
-  56%,
-  100% {
-    opacity: 0.25;
-  }
-}
 @keyframes aNudge {
   0%,
   100% {

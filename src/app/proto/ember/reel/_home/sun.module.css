@@ -57,7 +57,8 @@
 .sun[data-sun="hero"] .noon {
   opacity: 0;
 }
-.sun[data-sun="hero"] > span {
+/* Both drawings rise in together, so a scroll during the rise cannot pull them apart. */
+.sun > span {
   animation: sunIn 1.6s var(--ease) both;
 }
 .sun[data-sun="agent"] {

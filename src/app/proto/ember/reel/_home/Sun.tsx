@@ -50,6 +50,7 @@ export function SunTravel({ from, to }: { from: string; to: string }) {
 
     const write = () => {
       raf = 0;
+      if (still.matches) return;
       const q = Math.min(1, Math.max(0, (window.scrollY - r0) / len)).toFixed(4);
       hero.style.setProperty("--q", q);
       if (on) agent.style.setProperty("--q", q);
@@ -102,8 +103,9 @@ export function SunTravel({ from, to }: { from: string; to: string }) {
     window.addEventListener("resize", remeasure);
     wide.addEventListener("change", remeasure);
     still.addEventListener("change", remeasure);
-    /* Only a browser without scroll-driven animations needs telling where the scroll is (and none does with reduced motion). */
-    const listen = !driven && !still.matches;
+    /* Only a browser without scroll-driven animations needs telling where the scroll is. It listens whatever the motion
+       setting, since that can change while the page is open; `write` stands still while reduced motion is on. */
+    const listen = !driven;
     if (listen) window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       ro.disconnect();

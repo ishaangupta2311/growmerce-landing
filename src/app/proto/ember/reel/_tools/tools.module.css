@@ -291,36 +291,6 @@
   color: var(--vermilion);
 }
 
-/* A camera's framing marks around the subject. */
-.finder {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--fc), var(--fc)) 0 0 / 22px 1.5px no-repeat,
-    linear-gradient(var(--fc), var(--fc)) 0 0 / 1.5px 22px no-repeat,
-    linear-gradient(var(--fc), var(--fc)) 100% 0 / 22px 1.5px no-repeat,
-    linear-gradient(var(--fc), var(--fc)) 100% 0 / 1.5px 22px no-repeat,
-    linear-gradient(var(--fc), var(--fc)) 0 100% / 22px 1.5px no-repeat,
-    linear-gradient(var(--fc), var(--fc)) 0 100% / 1.5px 22px no-repeat,
-    linear-gradient(var(--fc), var(--fc)) 100% 100% / 22px 1.5px no-repeat,
-    linear-gradient(var(--fc), var(--fc)) 100% 100% / 1.5px 22px no-repeat;
-  --fc: rgba(42, 11, 18, 0.42);
-}
-.finderTag {
-  position: absolute;
-  top: 12px;
-  left: 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--tx-2);
-}
-
 /* ------------------------------------------------------------------ */
 /* Scenes                                                              */
 /* ------------------------------------------------------------------ */
@@ -715,16 +685,6 @@
     opacity: 1;
   }
 }
-@keyframes recBlink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  70% {
-    opacity: 0.25;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .heroLight,
   .heroCopy > * {
