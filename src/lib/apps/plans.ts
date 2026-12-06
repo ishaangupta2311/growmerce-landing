@@ -1,5 +1,7 @@
 import "server-only";
 
+import { after } from "next/server";
+
 import { partnerConfig, partnerRequest, REQUEST_GAP_MS, type PartnerConfig } from "./partner";
 import type { AppRow, AppStore, Money, StoreBilling } from "./types";
 
@@ -198,12 +200,13 @@ const isoOrNull = (value: unknown): string | null => {
 };
 
 /**
- * What one billing cycle of these items charges, after discounts. Null when
- * it cannot be told: an item whose price is not a flat rate (usage is
- * billed apart and not known ahead), currencies that differ, an unreadable
- * amount, or a discount Shopify does not say still applies.
+ * What one billing cycle of these items charges: after discounts, or the
+ * list price with `discounts: false`. Null when it cannot be told: an item
+ * whose price is not a flat rate (usage is billed apart and not known
+ * ahead), currencies that differ, an unreadable amount, or a discount
+ * Shopify does not say still applies.
  */
-export function cyclePrice(items: unknown): Money | null {
+export function cyclePrice(items: unknown, { discounts = true }: { discounts?: boolean } = {}): Money | null {
   if (!Array.isArray(items) || !items.length) return null;
   let total = 0;
   let currency: string | null | undefined;
@@ -215,7 +218,7 @@ export function cyclePrice(items: unknown): Money | null {
     let amount = money(price.amount);
     if (amount === null) return null;
 
-    const discount = item.discount;
+    const discount = discounts ? item.discount : null;
     if (discount) {
       /* A blank original count means the discount never ends (Shopify's
          words); otherwise it applies while cycles remain. A limited
@@ -246,21 +249,33 @@ export const UNKNOWN_PLAN: StoreBilling = {
   interval: null,
   trialEndsAt: null,
   nextChargeAt: null,
+  nextChargeAmount: null,
+  cancelled: false,
   endsAt: null,
 };
 
 const NO_PLAN: StoreBilling = { ...UNKNOWN_PLAN, state: "none" };
 
-/** Pure: a store's billing from its `activeSubscription` (null: no plan). */
+/**
+ * Pure: a store's billing from its `activeSubscription` (null: no plan).
+ * The state, plan and price are the current subscription's; only the next
+ * charge looks ahead to a plan change waiting for the next cycle.
+ */
 export function planFromSubscription(subscription: Subscription, now = Date.now()): StoreBilling {
   if (!subscription) return NO_PLAN;
   const trialEnd = isoOrNull(subscription.trialEndsAt);
   const inTrial = trialEnd !== null && Date.parse(trialEnd) > now;
-  const chargeAt = inTrial ? trialEnd : isoOrNull(subscription.currentBillingCycle?.endTime);
+  const periodEnd = inTrial ? trialEnd : isoOrNull(subscription.currentBillingCycle?.endTime);
+  const cancelled = subscription.cancelAtEndOfCycle === true;
 
-  /* A plan change waiting for the next cycle sets what that cycle charges. */
+  const price = cyclePrice(subscription.items, { discounts: false });
+  const free = price?.amount === 0;
   const next = subscription.pendingUpdate ?? subscription;
-  const price = cyclePrice(next.items);
+  const nextAmount = cancelled ? null : cyclePrice(next.items);
+  /* A free plan with nothing paid ahead is never charged. A paid plan keeps
+     its renewal date even when a discount or a change makes it $0. */
+  const charged = !cancelled && !(free && nextAmount?.amount === 0);
+
   const firstItem = Array.isArray(subscription.items) ? (subscription.items[0] as Item | undefined) : undefined;
   const plan =
     typeof firstItem?.description === "string" && firstItem.description
@@ -268,21 +283,17 @@ export function planFromSubscription(subscription: Subscription, now = Date.now(
       : typeof firstItem?.handle === "string" && firstItem.handle
         ? firstItem.handle
         : null;
-  const interval = INTERVALS[String(next.billingPeriod)] ?? null;
-  const ending = subscription.cancelAtEndOfCycle === true;
 
-  /* Nothing is ever charged: a development store's no-charge approval or a free plan. */
-  if (price?.amount === 0) {
-    return { ...NO_PLAN, state: "free", plan, interval, endsAt: ending ? chargeAt : null };
-  }
   return {
-    state: inTrial ? "trial" : "paying",
+    state: free ? "free" : inTrial ? "trial" : "paying",
     plan,
-    price: ending ? null : price,
-    interval,
+    price,
+    interval: INTERVALS[String(subscription.billingPeriod)] ?? null,
     trialEndsAt: inTrial ? trialEnd : null,
-    nextChargeAt: ending ? null : chargeAt,
-    endsAt: ending ? chargeAt : null,
+    nextChargeAt: charged ? periodEnd : null,
+    nextChargeAmount: charged ? nextAmount : null,
+    cancelled,
+    endsAt: cancelled ? periodEnd : null,
   };
 }
 
@@ -319,11 +330,13 @@ type Kept<T> = { settled: boolean; value: Promise<T>; good?: { at: number; value
  * result younger than `staleMs` is answered at once instead of waiting.
  * A failed read (or one that threw) is never reused: the next call reads
  * again, and only an older good result can stand in, within `staleMs`.
+ * When a stale result is answered, the read still running is handed to
+ * `background`, so the caller can keep it alive past its response.
  */
 function shared<T>(
   cache: Map<string, Kept<T>>,
   key: string,
-  { reuseMs, staleMs = 0 }: { reuseMs: number; staleMs?: number },
+  { reuseMs, staleMs = 0, background }: { reuseMs: number; staleMs?: number; background?: (read: Promise<T>) => void },
   read: () => Promise<T>,
   keep: (value: T) => boolean,
   failed: T,
@@ -333,7 +346,11 @@ function shared<T>(
   const good = kept?.good;
   const usable = (ms: number) => (good && now - good.at < ms ? good : undefined);
   if (kept?.settled && usable(reuseMs)) return Promise.resolve(good!.value);
-  if (kept && !kept.settled) return usable(staleMs) ? Promise.resolve(good!.value) : kept.value;
+  if (kept && !kept.settled) {
+    if (!usable(staleMs)) return kept.value;
+    background?.(kept.value);
+    return Promise.resolve(good!.value);
+  }
 
   const entry: Kept<T> = { settled: false, value: Promise.resolve(failed), good };
   entry.value = read().then(
@@ -348,7 +365,23 @@ function shared<T>(
     },
   );
   cache.set(key, entry);
-  return usable(staleMs) ? Promise.resolve(good!.value) : entry.value;
+  if (!usable(staleMs)) return entry.value;
+  background?.(entry.value);
+  return Promise.resolve(good!.value);
+}
+
+/**
+ * Keeps refreshes that outlive the response running: on a serverless host
+ * the instance may freeze once the page is sent, before a refresh lands in
+ * the cache. Outside a request (scripts, checks) they simply run on.
+ */
+function keepAlive(reads: Promise<unknown>[]) {
+  if (!reads.length) return;
+  try {
+    after(() => Promise.allSettled(reads).then(() => undefined));
+  } catch {
+    /* Not in a request: nothing will freeze it. */
+  }
 }
 
 const installsCache = new Map<string, Kept<Installs>>();
@@ -389,12 +422,13 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
   const key = cacheKey(partnerAppId, config);
 
   const deadline = Date.now() + DEADLINE_MS;
+  const refreshing: Promise<unknown>[] = [];
   const entries = await Promise.all(
     [...installs.installed].map(async ([domain, shopId]) => {
       const plan = await shared(
         planCache,
         `${key}\n${shopId}`,
-        { reuseMs: REUSE_MS, staleMs: STALE_MS },
+        { reuseMs: REUSE_MS, staleMs: STALE_MS, background: (read) => refreshing.push(read) },
         () => readPlan(partnerAppId, shopId, { config, deadline }),
         (value) => value !== null,
         null,
@@ -402,7 +436,43 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
       return [domain, plan ?? UNKNOWN_PLAN] as const;
     }),
   );
+  keepAlive(refreshing);
   return { status: "ok", installed: new Map(entries) };
+}
+
+/**
+ * The settings check: the install history, then one plan lookup, both
+ * fresh, since each needs the token's Manage apps permission and either
+ * can fail alone. Never throws.
+ */
+export async function checkPlans(app: AppRow): Promise<
+  { status: "off" | "failed"; reason: string } | { status: "ok"; installed: number; checked: boolean }
+> {
+  const installs = await loadInstalls(app, { fresh: true });
+  if (installs.status !== "ok") return installs;
+  const config = partnerConfig();
+  const first = installs.installed.values().next();
+  if (typeof config === "string" || !app.partnerAppId || first.done) {
+    return { status: "ok", installed: installs.installed.size, checked: false };
+  }
+  const plan = await readPlan(app.partnerAppId, first.value, { config, deadline: Date.now() + 10_000 });
+  return plan
+    ? { status: "ok", installed: installs.installed.size, checked: true }
+    : { status: "failed", reason: "The install history reads, but Shopify refused a plan lookup. The token needs the Manage apps permission." };
+}
+
+/**
+ * Every plan the app-wide figures count: each installed shop Shopify lists,
+ * whether or not the app's store list has it yet, plus an unread entry for
+ * each active Shopify store the install history does not have yet. Null
+ * when plans are off; without plans, the listed stores' (unread) billing.
+ */
+export function plansForSummary(stores: AppStore[], plans: Plans): StoreBilling[] | null {
+  if (plans.status === "off") return null;
+  const listed = withPlans(stores, plans).flatMap((store) => (store.billing ? [store] : []));
+  if (plans.status !== "ok") return listed.map((store) => store.billing!);
+  const missing = listed.filter((store) => store.status === "active" && !plans.installed.has(store.domain.toLowerCase()));
+  return [...plans.installed.values(), ...missing.map(() => UNKNOWN_PLAN)];
 }
 
 /**

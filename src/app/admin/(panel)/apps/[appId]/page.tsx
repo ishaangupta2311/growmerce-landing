@@ -10,7 +10,7 @@ import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui"
 import { requireAccess } from "@/lib/admin/session";
 import { formatMoney, SOON_DAYS, summarizeBilling } from "@/lib/apps/billing";
 import { chargedWithin, loadCharges, withCharges } from "@/lib/apps/charges";
-import { loadPlans, withPlans } from "@/lib/apps/plans";
+import { loadPlans, plansForSummary, withPlans } from "@/lib/apps/plans";
 import { appSecret, fetchStores } from "@/lib/apps/connection";
 import { getApp, starredStores } from "@/lib/apps/store";
 import { percentChange, QUIET_DAYS, summarize } from "@/lib/apps/summary";
@@ -141,7 +141,9 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   const { generatedAt } = answer.data;
   const stores = withCharges(withPlans(answer.data.stores, plans), charges);
   const summary = summarize(stores);
-  const billing = summarizeBilling(stores);
+  /* App-wide figures count every installed shop Shopify lists, not only the
+     ones in the app's (possibly older) store list. */
+  const billing = summarizeBilling(plansForSummary(answer.data.stores, plans) ?? []);
   const charged30d = chargedWithin(charges);
   const change = percentChange(summary.searches30d, summary.previous30d);
   const rows = stores.map((store) => ({ ...store, starred: starred.has(store.id) }));

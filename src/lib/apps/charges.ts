@@ -94,7 +94,9 @@ export function summarizeCharges(nodes: Node[]): { byShop: Map<string, ChargeSum
       amount: gross?.amount == null ? null : Number(gross.amount),
       currency: gross?.currencyCode ?? null,
     };
-    const shop = node?.shop?.myshopifyDomain?.toLowerCase();
+    /* Shopify hides some shops' domain as "REDACTED": such a charge counts, matched to no store. */
+    const domain = node?.shop?.myshopifyDomain;
+    const shop = domain && domain !== "REDACTED" ? domain.toLowerCase() : null;
     if (!shop) {
       unattributed.push(charge);
       continue;
@@ -143,7 +145,10 @@ function isCharge(node: Node): boolean {
   const shop = node.shop;
   if (
     shop != null &&
-    !(typeof shop.myshopifyDomain === "string" && /^[a-z0-9][a-z0-9.-]*\.myshopify\.com$/i.test(shop.myshopifyDomain))
+    !(
+      typeof shop.myshopifyDomain === "string" &&
+      (shop.myshopifyDomain === "REDACTED" || /^[a-z0-9][a-z0-9.-]*\.myshopify\.com$/i.test(shop.myshopifyDomain))
+    )
   ) {
     return false;
   }
@@ -261,14 +266,15 @@ export function loadCharges(app: AppRow, { fresh = false }: { fresh?: boolean } 
   return entry.charges;
 }
 
-function chargesFor(summary: ChargeSummary | undefined, now: number): NonNullable<StoreBilling["charges"]> {
-  if (!summary) return { count: 0, total: null, last: null, recent: { count: 0, total: null } };
+function chargesFor(summary: ChargeSummary | undefined, now: number, complete: boolean): NonNullable<StoreBilling["charges"]> {
+  if (!summary) return { count: 0, total: null, last: null, recent: { count: 0, total: null }, complete };
   const inWindow = summary.charges.filter((charge) => charge.at <= now && now - charge.at <= 30 * DAY_MS);
   return {
     count: summary.count,
     total: summary.total,
     last: summary.last,
     recent: { count: inWindow.length, total: addUp(inWindow) },
+    complete,
   };
 }
 
@@ -328,7 +334,7 @@ export function withCharges(stores: AppStore[], charges: Charges, now = Date.now
     const matchable = store.platform === "shopify" && domain.endsWith(".myshopify.com");
     return {
       ...store,
-      billing: { ...store.billing, charges: matchable ? chargesFor(charges.byShop.get(domain), now) : null },
+      billing: { ...store.billing, charges: matchable ? chargesFor(charges.byShop.get(domain), now, !charges.unattributed.length) : null },
     };
   });
 }

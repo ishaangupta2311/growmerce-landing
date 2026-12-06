@@ -1,4 +1,4 @@
-import type { AppStore, Money, StoreBilling } from "./types";
+import type { Money, StoreBilling } from "./types";
 
 /**
  * Billing figures and wording for an app's stores, from the `billing` entry
@@ -60,9 +60,12 @@ export type BillingSummary = {
   undated: number;
 };
 
-/** Null when no store carries billing, so an app without it shows no billing cards. */
-export function summarizeBilling(stores: AppStore[], now = new Date()): BillingSummary | null {
-  const billed = stores.flatMap((store) => (store.billing ? [store.billing] : []));
+/**
+ * The app-wide billing figures from every plan counted (plans.ts,
+ * `plansForSummary`). Null when there are none, so an app without billing
+ * shows no billing cards.
+ */
+export function summarizeBilling(billed: StoreBilling[], now = new Date()): BillingSummary | null {
   if (!billed.length) return null;
 
   const time = now.getTime();
@@ -72,18 +75,19 @@ export function summarizeBilling(stores: AppStore[], now = new Date()): BillingS
     return at >= time && at - time <= days * DAY_MS;
   };
   const trials = billed.filter((billing) => billing.state === "trial");
+  /* A charge of $0 (a discount or a change to a free plan) takes nothing and is not counted. */
   const due = billed.filter(
-    (billing) => (billing.state === "trial" || billing.state === "paying") && within(billing.nextChargeAt, SOON_DAYS),
+    (billing) => within(billing.nextChargeAt, SOON_DAYS) && billing.nextChargeAmount?.amount !== 0,
   );
 
   const unread = billed.filter((billing) => billing.state === "unknown").length;
-  /* Still to be charged (not cancelled), yet the date or price is missing:
-     such a charge may be due this week, so no total can be the whole. */
+  /* A paid plan still to be charged (not cancelled) whose date or amount is
+     missing: its charge may be due this week, so no total can be the whole. */
   const undated = billed.filter(
     (billing) =>
       (billing.state === "trial" || billing.state === "paying") &&
-      !billing.endsAt &&
-      (!billing.nextChargeAt || !billing.price),
+      !billing.cancelled &&
+      (!billing.nextChargeAt || !billing.nextChargeAmount),
   ).length;
 
   return {
@@ -92,13 +96,13 @@ export function summarizeBilling(stores: AppStore[], now = new Date()): BillingS
     trialsEndingSoon: trials.filter((billing) => within(billing.trialEndsAt, SOON_DAYS)).length,
     paying: billed.filter((billing) => billing.state === "paying").length,
     /* No total unless it can be the whole: every charge due has a known
-       price, and no store's plan, date or price is missing (its charge may
-       be due too). */
+       amount, and no plan, date or amount is missing (its charge may be due
+       too). */
     dueSoon: {
       count: due.length,
       amount:
-        !unread && !undated && due.every((billing) => billing.price)
-          ? addUp(due.flatMap((billing) => (billing.price ? [billing.price] : [])))
+        !unread && !undated && due.every((billing) => billing.nextChargeAmount)
+          ? addUp(due.flatMap((billing) => (billing.nextChargeAmount ? [billing.nextChargeAmount] : [])))
           : null,
     },
     undated,

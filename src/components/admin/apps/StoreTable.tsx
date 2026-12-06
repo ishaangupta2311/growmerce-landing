@@ -142,15 +142,19 @@ export function BillingCell({ store }: { store: StoreRow }) {
     <div className="space-y-0.5">
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
         <StatusChip tone={tone}>{label}</StatusChip>
-        {billing.endsAt ? (
+        {billing.cancelled ? (
           <span className="text-xs text-zinc-600">
-            cancelled, ends <LocalTime iso={billing.endsAt} mode="date" />
+            cancelled{billing.endsAt && (
+              <>
+                , ends <LocalTime iso={billing.endsAt} mode="date" />
+              </>
+            )}
           </span>
         ) : billing.state === "trial" && billing.trialEndsAt ? (
           <span className="text-xs text-zinc-600">
             ends <LocalTime iso={billing.trialEndsAt} mode="date" />
           </span>
-        ) : billing.state === "paying" && billing.nextChargeAt ? (
+        ) : billing.nextChargeAt ? (
           <span className="text-xs text-zinc-600">
             next <LocalTime iso={billing.nextChargeAt} mode="date" />
           </span>
@@ -163,7 +167,9 @@ export function BillingCell({ store }: { store: StoreRow }) {
           Charged {last.amount === null ? "" : `${formatMoney({ amount: last.amount, currency: last.currency })} `}on <LocalTime iso={last.at} mode="date" />
         </p>
       ) : (
-        billing.charges?.count === 0 && <p className="text-xs text-zinc-500">Never charged</p>
+        billing.charges?.count === 0 && (
+          <p className="text-xs text-zinc-500">{billing.charges.complete ? "Never charged" : "No charges matched"}</p>
+        )
       )}
     </div>
   );
@@ -241,7 +247,7 @@ export default function StoreTable({
         </div>
         <p className="truncate text-xs text-zinc-500">{store.domain}</p>
       </td>
-      <td className="hidden px-3 py-2.5 whitespace-nowrap text-zinc-700 md:table-cell">{store.plan ?? "-"}</td>
+      <td className="hidden px-3 py-2.5 whitespace-nowrap text-zinc-700 md:table-cell">{store.billing?.plan ?? store.plan ?? "-"}</td>
       {hasBilling && (
         <td className="hidden px-3 py-2.5 whitespace-nowrap sm:table-cell">
           <BillingCell store={store} />

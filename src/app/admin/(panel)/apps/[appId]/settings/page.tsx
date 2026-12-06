@@ -7,7 +7,7 @@ import AppSettingsForm, { RemoveAppCard, TestAgainButton } from "@/components/ad
 import { Card, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
 import { loadCharges } from "@/lib/apps/charges";
-import { loadInstalls } from "@/lib/apps/plans";
+import { checkPlans } from "@/lib/apps/plans";
 import { appSecret, checkConnection } from "@/lib/apps/connection";
 import { getApp } from "@/lib/apps/store";
 import { PLATFORM_LABEL, type AppRow, type Platform } from "@/lib/apps/types";
@@ -144,23 +144,26 @@ async function ChargesCheck({ app }: { app: AppRow }) {
   );
 }
 
-/** Whether the Partner API client can read the app's installs, which every plan lookup starts from. */
+/** Whether the Partner API client can read the app's install history and a plan: both need Manage apps, and either can fail alone. */
 async function PlansCheck({ app }: { app: AppRow }) {
-  const installs = await loadInstalls(app, { fresh: true });
+  const check = await checkPlans(app);
   return (
     <div className="border-t border-zinc-100">
       <Row label="Plan lookups">
-        {installs.status === "ok" ? (
-          <StatusChip tone="ok">
-            Yes · {installs.installed.size.toLocaleString()} installed
+        {check.status === "ok" ? (
+          <StatusChip tone={check.checked ? "ok" : "off"}>
+            {check.checked ? "Yes" : "Not tried"} · {check.installed.toLocaleString()} installed
           </StatusChip>
         ) : (
-          <StatusChip tone={installs.status === "failed" ? "bad" : "off"}>{installs.status === "failed" ? "No" : "Off"}</StatusChip>
+          <StatusChip tone={check.status === "failed" ? "bad" : "off"}>{check.status === "failed" ? "No" : "Off"}</StatusChip>
         )}
       </Row>
-      {installs.status !== "ok" && (
-        <p className={installs.status === "failed" ? "mt-1 text-xs leading-relaxed text-red-700" : "mt-1 text-xs leading-relaxed text-zinc-500"}>
-          {installs.reason}
+      {check.status === "ok" && !check.checked && (
+        <p className="mt-1 text-xs leading-relaxed text-zinc-500">No store has the app installed, so no plan could be looked up yet.</p>
+      )}
+      {check.status !== "ok" && (
+        <p className={check.status === "failed" ? "mt-1 text-xs leading-relaxed text-red-700" : "mt-1 text-xs leading-relaxed text-zinc-500"}>
+          {check.reason}
         </p>
       )}
     </div>

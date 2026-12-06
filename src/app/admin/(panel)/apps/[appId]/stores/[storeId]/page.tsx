@@ -49,10 +49,22 @@ function billingFacts(billing: StoreBilling) {
   return [
     { label: "Billing", value: price ? `${BILLING_STATE[billing.state].label} · ${price}` : BILLING_STATE[billing.state].label },
     ...(billing.state === "trial" ? [{ label: "Trial ends", value: <LocalTime iso={billing.trialEndsAt} mode="date" /> }] : []),
-    ...(billing.endsAt ? [{ label: "Cancelled, ends", value: <LocalTime iso={billing.endsAt} mode="date" /> }] : []),
+    ...(billing.cancelled
+      ? [{ label: "Cancelled", value: billing.endsAt ? <>Runs out <LocalTime iso={billing.endsAt} mode="date" /></> : "Runs out at the end of the cycle" }]
+      : []),
     ...(billing.nextChargeAt
-      ? [{ label: billing.state === "trial" ? "First charge" : "Next charge", value: <LocalTime iso={billing.nextChargeAt} mode="date" /> }]
-      : billing.state === "paying" && !billing.endsAt
+      ? [
+          {
+            label: billing.state === "trial" ? "First charge" : "Next charge",
+            value: (
+              <>
+                {billing.nextChargeAmount ? `${formatMoney(billing.nextChargeAmount)} on ` : ""}
+                <LocalTime iso={billing.nextChargeAt} mode="date" />
+              </>
+            ),
+          },
+        ]
+      : billing.state === "paying" && !billing.cancelled
         ? [{ label: "Next charge", value: "Shopify gave no date" }]
         : []),
     {
@@ -63,12 +75,19 @@ function billingFacts(billing: StoreBilling) {
         <>
           {charges.last.amount === null ? "Amount unknown," : formatMoney({ amount: charges.last.amount, currency: charges.last.currency })} on <LocalTime iso={charges.last.at} mode="date" />
         </>
-      ) : (
+      ) : charges.complete ? (
         "Never"
+      ) : (
+        "None matched (some charges name no store)"
       ),
     },
     ...(charges?.count && charges.total
-      ? [{ label: "Paid so far", value: `${formatMoney(charges.total)} over ${charges.count} charge${charges.count === 1 ? "" : "s"}` }]
+      ? [
+          {
+            label: "Paid so far",
+            value: `${charges.complete ? "" : "At least "}${formatMoney(charges.total)} over ${charges.count} charge${charges.count === 1 ? "" : "s"}`,
+          },
+        ]
       : []),
   ];
 }

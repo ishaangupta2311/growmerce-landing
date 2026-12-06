@@ -62,20 +62,25 @@ export type Money = { amount: number; currency: string | null };
  */
 export type StoreBilling = {
   /**
-   * `free`: a plan whose charges come to $0, such as a development store's
-   * no-charge approval (Shopify does not mark those otherwise). `none`: no
+   * `free`: the current plan's price is $0, such as a development store's
+   * no-charge approval (Shopify does not mark those otherwise) or a free
+   * plan. A discount does not make a paid plan free. `none`: no
    * active plan (every uninstalled store). `unknown`: the plan could not be read.
    */
   state: "trial" | "paying" | "free" | "none" | "unknown";
   plan: string | null;
-  /** What the next charge takes, after any discount and plan change waiting for it. Null without a next charge, or when it cannot be told. */
+  /** The current plan's price per interval, before any discount. A change waiting for the next cycle does not change it. */
   price: Money | null;
   interval: "month" | "year" | null;
   /** ISO. Only during a trial. */
   trialEndsAt: string | null;
-  /** ISO. When the next charge falls: the trial's end during a trial, the billing period's end once paying. */
+  /** ISO. When the next charge falls: the trial's end during a trial, the billing period's end after it. Null when nothing more will be charged, or Shopify gave no date. */
   nextChargeAt: string | null;
-  /** ISO. Set when the merchant cancelled: the plan runs to here and is not charged again. */
+  /** What that charge takes, after discounts and any plan change waiting for it. Null when it cannot be told. */
+  nextChargeAmount: Money | null;
+  /** The merchant cancelled: the plan runs out at the end of the cycle and is not charged again. */
+  cancelled: boolean;
+  /** ISO. When a cancelled plan runs out, if Shopify gave the date. */
   endsAt: string | null;
   /** Filled in by this admin. Missing or null when charge records are not available, which is not the same as none. */
   charges?: {
@@ -85,6 +90,8 @@ export type StoreBilling = {
     last: { at: string; amount: number | null; currency: string | null } | null;
     /** Charges in the last 30 days. */
     recent: { count: number; total: Money | null };
+    /** False when some of the app's charges name no store: this store's may be among them, so "never" and totals are only what could be matched. */
+    complete: boolean;
   } | null;
 };
 
