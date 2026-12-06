@@ -65,8 +65,15 @@ export type PartnerOptions = {
   now?: () => number;
 };
 
-/** `tooLong`: the deadline passed while the request waited for its turn on this server, so it was never sent. */
-export type PartnerResult = { ok: true; data: Record<string, unknown> } | { ok: false; reason: string; tooLong?: boolean };
+/**
+ * `tooLong`: the deadline passed while the request waited for its turn on
+ * this server, so it was never sent. `cutShort`: it was sent, but the
+ * caller's deadline stopped the wait for Shopify's answer before the usual
+ * timeout, so Shopify was not given its full time.
+ */
+export type PartnerResult =
+  | { ok: true; data: Record<string, unknown> }
+  | { ok: false; reason: string; tooLong?: boolean; cutShort?: boolean };
 
 /**
  * One paced Partner API request. `data` when Shopify answered without
@@ -94,13 +101,14 @@ export async function partnerRequest(
   }
 
   let body: { data?: unknown; errors?: { message?: string }[] };
+  const signal = AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, left));
   try {
     const response = await fetchImpl(`https://partners.shopify.com/${config.partnerId}/api/${API_VERSION}/graphql.json`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-shopify-access-token": config.token },
       body: JSON.stringify({ query, variables }),
       cache: "no-store",
-      signal: AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, left)),
+      signal,
     });
     if (response.status === 401 || response.status === 403) {
       return { ok: false, reason: `Shopify refused the Partner API token. It needs the ${permission} permission.` };
@@ -108,6 +116,7 @@ export async function partnerRequest(
     if (!response.ok) return { ok: false, reason: `The Partner API answered ${response.status}.` };
     body = await response.json();
   } catch {
+    if (signal.aborted && left < REQUEST_TIMEOUT_MS) return { ok: false, reason: "Shopify's Partner API took too long.", cutShort: true };
     return { ok: false, reason: "The Partner API did not answer." };
   }
   if (!body || typeof body !== "object") {

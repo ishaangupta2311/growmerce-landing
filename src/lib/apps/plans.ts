@@ -312,7 +312,7 @@ async function lookUpPlan(
   partnerAppId: string,
   shopId: string,
   { config = partnerConfig(), fetchImpl, gapMs = REQUEST_GAP_MS, now = () => Date.now(), deadline }: Options & { deadline: number },
-): Promise<{ ok: true; plan: StoreBilling } | { ok: false; reason: string; tooLong?: boolean }> {
+): Promise<{ ok: true; plan: StoreBilling } | { ok: false; reason: string; tooLong?: boolean; cutShort?: boolean }> {
   if (typeof config === "string") return { ok: false, reason: config };
   const answer = await partnerRequest(
     config,
@@ -395,17 +395,80 @@ function keepAlive(reads: Promise<unknown>[]) {
 }
 
 const installsCache = new Map<string, Kept<Installs>>();
-/* Each shop's last good plan, when it was last asked, and the read running
-   for it, if any. A failed read is never kept: the shop stays due. */
+/* Each shop's last good plan, when Shopify was last given its full time to
+   answer about it, and its place in the app's line or the read running for
+   it. A failed read is never kept: the shop stays due. */
 type PlanEntry = {
+  shopId: string;
   good?: { at: number; value: StoreBilling };
-  /** When Shopify was last asked about this shop, answered or not. */
   asked?: number;
+  /** When a lookup last left this server at all, even one cut short. */
+  sent?: number;
+  /** In the line: the latest deadline a visit waiting for it gave. */
+  queued?: { deadline: number; promise: Promise<StoreBilling | null>; resolve: (value: StoreBilling | null) => void };
   running?: Promise<StoreBilling | null>;
 };
 const planCache = new Map<string, PlanEntry>();
-/* Lookups in flight at once for one page; the token's pacing still spaces them. */
+
+/* One line of plan lookups per app and token, shared by every visit, so an
+   overlapping visit extends the deadline of shops still waiting instead of
+   inheriting an earlier visit's. */
+type PlanLine = { partnerAppId: string; config: PartnerConfig; waiting: Set<PlanEntry>; readers: number };
+const planLines = new Map<string, PlanLine>();
+/* Lookups in flight at once per line; the token's pacing still spaces them. */
 const PLAN_READERS = 4;
+
+/**
+ * Next in line: shops with nothing usable on record first, then the rest;
+ * within each, the longest since Shopify was last given its full time on
+ * them (never first). A lookup never sent, or cut off by a visit's deadline
+ * before Shopify's own timeout, does not count, so a shop a visit ran out
+ * of time for goes ahead of retries next time; among those, the one sent
+ * longest ago (never first).
+ */
+function nextInLine(line: PlanLine): PlanEntry | undefined {
+  const now = Date.now();
+  const rank = (entry: PlanEntry) => [
+    entry.good && now - entry.good.at < STALE_MS ? 1 : 0,
+    entry.asked ?? -Infinity,
+    entry.sent ?? -Infinity,
+  ];
+  const before = (a: number[], b: number[]) => {
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i];
+    return false;
+  };
+  let best: PlanEntry | undefined;
+  for (const entry of line.waiting) if (!best || before(rank(entry), rank(best))) best = entry;
+  if (best) line.waiting.delete(best);
+  return best;
+}
+
+/** One reader of a line: takes shops in order until the line is empty. Never throws. */
+async function readLine(line: PlanLine) {
+  try {
+    for (let entry = nextInLine(line); entry; entry = nextInLine(line)) {
+      const queued = entry.queued!;
+      entry.queued = undefined;
+      entry.running = queued.promise;
+      let value: StoreBilling | null = null;
+      try {
+        if (Date.now() < queued.deadline) {
+          const lookup = await lookUpPlan(line.partnerAppId, entry.shopId, { config: line.config, deadline: queued.deadline });
+          if (lookup.ok || !lookup.tooLong) entry.sent = Date.now();
+          if (lookup.ok || !(lookup.tooLong || lookup.cutShort)) entry.asked = Date.now();
+          if (lookup.ok) value = lookup.plan;
+        }
+      } catch {
+        /* lookUpPlan never throws; a failure is simply not kept. */
+      }
+      if (value) entry.good = { at: Date.now(), value };
+      entry.running = undefined;
+      queued.resolve(value);
+    }
+  } finally {
+    line.readers--;
+  }
+}
 
 /* Keyed per app id and per token, so a new token or app id is read afresh. */
 const cacheKey = (partnerAppId: string, config: PartnerConfig) => `${partnerAppId}\n${config.partnerId}\n${config.token}`;
@@ -443,52 +506,52 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
 
   const start = Date.now();
   const deadline = start + DEADLINE_MS;
+  let line = planLines.get(key);
+  if (!line) planLines.set(key, (line = { partnerAppId, config, waiting: new Set(), readers: 0 }));
+
+  /* Every shop past REUSE_MS is put in the app's line, or, if already in it,
+     given this visit's deadline when that is later. One already sent is
+     joined as it is. */
+  const waits: Promise<StoreBilling | null>[] = [];
   const shops = installs.shops.map((shop) => {
     const cacheId = `${key}\n${shop.id}`;
     let entry = planCache.get(cacheId);
-    if (!entry) planCache.set(cacheId, (entry = {}));
-    return { ...shop, entry, usable: !!entry.good && start - entry.good.at < STALE_MS, asked: entry.asked ?? -Infinity };
-  });
-
-  /* Shops past REUSE_MS and not already being read join one queue: those
-     with nothing usable on record first, then the rest; within each, the
-     longest since Shopify was last asked about them (never asked first).
-     A visit that runs out of time leaves the rest of the queue for later,
-     and since the shops it did not reach were not asked, the next visit
-     starts with them instead of retrying the same ones. */
-  const queue = shops
-    .filter(({ entry }) => !entry.running && (!entry.good || start - entry.good.at >= REUSE_MS))
-    .sort((a, b) => Number(a.usable) - Number(b.usable) || (a.asked === b.asked ? 0 : a.asked < b.asked ? -1 : 1));
-  const done = new Map<PlanEntry, (value: StoreBilling | null) => void>();
-  for (const { entry } of queue) entry.running = new Promise((resolve) => done.set(entry, resolve));
-  const work = async () => {
-    for (let next = queue.shift(); next; next = queue.shift()) {
-      const { entry, id: shopId } = next;
-      let value: StoreBilling | null = null;
-      try {
-        const lookup = await lookUpPlan(partnerAppId, shopId, { config, deadline });
-        /* Only a lookup that left this server counts as asked. */
-        if (!(!lookup.ok && lookup.tooLong)) entry.asked = Date.now();
-        if (lookup.ok) value = lookup.plan;
-      } catch {
-        /* lookUpPlan never throws; a failure is simply not kept. */
-      }
-      if (value) entry.good = { at: Date.now(), value };
-      entry.running = undefined;
-      done.get(entry)?.(value);
+    if (!entry) planCache.set(cacheId, (entry = { shopId: shop.id }));
+    let wait: Promise<StoreBilling | null> | undefined;
+    if (entry.good && start - entry.good.at < REUSE_MS) wait = undefined;
+    else if (entry.running) wait = entry.running;
+    else if (entry.queued) {
+      entry.queued.deadline = Math.max(entry.queued.deadline, deadline);
+      wait = entry.queued.promise;
+    } else {
+      let resolve!: (value: StoreBilling | null) => void;
+      const promise = new Promise<StoreBilling | null>((done) => (resolve = done));
+      entry.queued = { deadline, promise, resolve };
+      line.waiting.add(entry);
+      wait = promise;
     }
-  };
-  keepAlive(queue.length ? [Promise.all(Array.from({ length: Math.min(PLAN_READERS, queue.length) }, work))] : []);
+    if (wait) waits.push(wait);
+    return { domain: shop.domain, entry, wait };
+  });
+  while (line.readers < PLAN_READERS && line.waiting.size) {
+    line.readers++;
+    void readLine(line);
+  }
+  keepAlive(waits);
 
   /* A shop with a good read in the last STALE_MS is answered at once; the
-     page waits only for shops with nothing usable on record. */
+     page waits only for shops with nothing usable on record, and no longer
+     than its own deadline. */
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeUp = new Promise<null>((done) => (timer = setTimeout(() => done(null), Math.max(0, deadline - Date.now()))));
   const entries = await Promise.all(
-    shops.map(async ({ domain, entry }) => {
+    shops.map(async ({ domain, entry, wait }) => {
       const good = entry.good && start - entry.good.at < STALE_MS ? entry.good.value : null;
-      const plan = good ?? (await (entry.running ?? Promise.resolve(null)));
+      const plan = good ?? (wait ? await Promise.race([wait, timeUp]) : null);
       return [domain, plan ?? UNKNOWN_PLAN] as const;
     }),
   );
+  clearTimeout(timer);
   return {
     status: "ok",
     all: entries.map(([, plan]) => plan),
