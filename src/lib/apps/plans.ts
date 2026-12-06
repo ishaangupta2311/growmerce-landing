@@ -17,7 +17,7 @@ import type { AppRow, AppStore, Money, StoreBilling } from "./types";
  * installed shop. Shopify answers those one at a time, about one a second,
  * so only the first read of a shop's plan is waited for: later visits show
  * the last plan read (see STALE_MS) while a new read runs. Shops a cold read
- * could not reach in time show as unread and are read on the next visit.
+ * could not reach in time show as unread and are read first on the next visit.
  */
 
 const MAX_PAGES = 50;
@@ -349,33 +349,22 @@ type Kept<T> = { settled: boolean; value: Promise<T>; good?: { at: number; value
 
 /**
  * Shares a read: one still running is joined, a good result (`keep`)
- * reused for `reuseMs`. Past that a new read starts; while it runs, a good
- * result younger than `staleMs` is answered at once instead of waiting.
- * A failed read (or one that threw) is never reused: the next call reads
- * again, and only an older good result can stand in, within `staleMs`.
- * When a stale result is answered, the read still running is handed to
- * `background`, so the caller can keep it alive past its response.
+ * reused for `reuseMs`. A failed read (or one that threw) is never reused:
+ * the next call reads again.
  */
 function shared<T>(
   cache: Map<string, Kept<T>>,
   key: string,
-  { reuseMs, staleMs = 0, background }: { reuseMs: number; staleMs?: number; background?: (read: Promise<T>) => void },
+  reuseMs: number,
   read: () => Promise<T>,
   keep: (value: T) => boolean,
   failed: T,
 ): Promise<T> {
-  const now = Date.now();
   const kept = cache.get(key);
-  const good = kept?.good;
-  const usable = (ms: number) => (good && now - good.at < ms ? good : undefined);
-  if (kept?.settled && usable(reuseMs)) return Promise.resolve(good!.value);
-  if (kept && !kept.settled) {
-    if (!usable(staleMs)) return kept.value;
-    background?.(kept.value);
-    return Promise.resolve(good!.value);
-  }
+  if (kept && !kept.settled) return kept.value;
+  if (kept?.good && Date.now() - kept.good.at < reuseMs) return Promise.resolve(kept.good.value);
 
-  const entry: Kept<T> = { settled: false, value: Promise.resolve(failed), good };
+  const entry: Kept<T> = { settled: false, value: Promise.resolve(failed), good: kept?.good };
   entry.value = read().then(
     (value) => {
       entry.settled = true;
@@ -388,9 +377,7 @@ function shared<T>(
     },
   );
   cache.set(key, entry);
-  if (!usable(staleMs)) return entry.value;
-  background?.(entry.value);
-  return Promise.resolve(good!.value);
+  return entry.value;
 }
 
 /**
@@ -408,7 +395,12 @@ function keepAlive(reads: Promise<unknown>[]) {
 }
 
 const installsCache = new Map<string, Kept<Installs>>();
-const planCache = new Map<string, Kept<StoreBilling | null>>();
+/* Each shop's last good plan, and the read running for it, if any. A failed
+   read is never kept: the shop stays due and is asked again next time. */
+type PlanEntry = { good?: { at: number; value: StoreBilling }; running?: Promise<StoreBilling | null> };
+const planCache = new Map<string, PlanEntry>();
+/* Lookups in flight at once for one page; the token's pacing still spaces them. */
+const PLAN_READERS = 4;
 
 /* Keyed per app id and per token, so a new token or app id is read afresh. */
 const cacheKey = (partnerAppId: string, config: PartnerConfig) => `${partnerAppId}\n${config.partnerId}\n${config.token}`;
@@ -425,7 +417,7 @@ export function loadInstalls(app: AppRow, { fresh = false }: { fresh?: boolean }
   return shared(
     installsCache,
     cacheKey(partnerAppId, config),
-    { reuseMs: fresh ? FRESH_REUSE_MS : INSTALLS_REUSE_MS },
+    fresh ? FRESH_REUSE_MS : INSTALLS_REUSE_MS,
     () => readInstalls(partnerAppId, { config }),
     (value) => value.status === "ok",
     { status: "failed", reason: "Reading the installs failed unexpectedly." },
@@ -444,22 +436,50 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
   const partnerAppId = app.partnerAppId;
   const key = cacheKey(partnerAppId, config);
 
-  const deadline = Date.now() + DEADLINE_MS;
-  const refreshing: Promise<unknown>[] = [];
+  const start = Date.now();
+  const deadline = start + DEADLINE_MS;
+  const shops = installs.shops.map((shop) => {
+    const cacheId = `${key}\n${shop.id}`;
+    let entry = planCache.get(cacheId);
+    if (!entry) planCache.set(cacheId, (entry = {}));
+    return { ...shop, entry, age: entry.good ? start - entry.good.at : Infinity };
+  });
+
+  /* Shops past REUSE_MS and not already being read join one queue, those
+     with nothing on record first, then the longest since a good read. A
+     visit that runs out of time leaves the rest of the queue for later; the
+     shops it did not reach are then the oldest, so the next visit starts
+     with them instead of reading the same ones again. */
+  const queue = shops
+    .filter(({ entry, age }) => !entry.running && age >= REUSE_MS)
+    .sort((a, b) => (a.age === b.age ? 0 : a.age < b.age ? 1 : -1));
+  const done = new Map<PlanEntry, (value: StoreBilling | null) => void>();
+  for (const { entry } of queue) entry.running = new Promise((resolve) => done.set(entry, resolve));
+  const work = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const { entry, id: shopId } = next;
+      let value: StoreBilling | null = null;
+      try {
+        value = await readPlan(partnerAppId, shopId, { config, deadline });
+      } catch {
+        /* readPlan never throws; a failure is simply not kept. */
+      }
+      if (value) entry.good = { at: Date.now(), value };
+      entry.running = undefined;
+      done.get(entry)?.(value);
+    }
+  };
+  keepAlive(queue.length ? [Promise.all(Array.from({ length: Math.min(PLAN_READERS, queue.length) }, work))] : []);
+
+  /* A shop with a good read in the last STALE_MS is answered at once; the
+     page waits only for shops with nothing usable on record. */
   const entries = await Promise.all(
-    installs.shops.map(async ({ id: shopId, domain }) => {
-      const plan = await shared(
-        planCache,
-        `${key}\n${shopId}`,
-        { reuseMs: REUSE_MS, staleMs: STALE_MS, background: (read) => refreshing.push(read) },
-        () => readPlan(partnerAppId, shopId, { config, deadline }),
-        (value) => value !== null,
-        null,
-      );
+    shops.map(async ({ domain, entry }) => {
+      const good = entry.good && start - entry.good.at < STALE_MS ? entry.good.value : null;
+      const plan = good ?? (await (entry.running ?? Promise.resolve(null)));
       return [domain, plan ?? UNKNOWN_PLAN] as const;
     }),
   );
-  keepAlive(refreshing);
   return {
     status: "ok",
     all: entries.map(([, plan]) => plan),
