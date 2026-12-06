@@ -473,14 +473,23 @@ export async function checkPlans(app: AppRow): Promise<
   const installs = await loadInstalls(app, { fresh: true });
   if (installs.status !== "ok") return installs;
   const config = partnerConfig();
-  const first = installs.shops[0];
-  if (typeof config === "string" || !app.partnerAppId || !first) {
+  /* A sample of up to three shops, those Shopify names first: one shop can
+     fail on its own (a closed store), which says nothing about the token. */
+  const sample = [...installs.shops].sort((a, b) => Number(a.domain === null) - Number(b.domain === null)).slice(0, 3);
+  if (typeof config === "string" || !app.partnerAppId || !sample.length) {
     return { status: "ok", installed: installs.shops.length, checked: false };
   }
-  const lookup = await lookUpPlan(app.partnerAppId, first.id, { config, deadline: Date.now() + 10_000 });
-  return lookup.ok
-    ? { status: "ok", installed: installs.shops.length, checked: true }
-    : { status: "failed", reason: `The install history reads, but a plan lookup failed. ${lookup.reason}` };
+  const deadline = Date.now() + 10_000;
+  let reason = "";
+  for (const shop of sample) {
+    const lookup = await lookUpPlan(app.partnerAppId, shop.id, { config, deadline });
+    if (lookup.ok) return { status: "ok", installed: installs.shops.length, checked: true };
+    reason = lookup.reason;
+  }
+  return {
+    status: "failed",
+    reason: `The install history reads, but plan lookups failed for ${sample.length === 1 ? "the one store tried" : `all ${sample.length} stores tried`}. ${reason}`,
+  };
 }
 
 /**
