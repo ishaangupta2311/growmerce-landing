@@ -132,11 +132,13 @@ async function ChargesCheck({ app }: { app: AppRow }) {
             Yes · {charges.count.toLocaleString()} charge{charges.count === 1 ? "" : "s"}
           </StatusChip>
         ) : (
-          <StatusChip tone={charges.status === "failed" ? "bad" : "off"}>{charges.status === "failed" ? "No" : "Off"}</StatusChip>
+          <StatusChip tone={charges.status === "failed" && !charges.busy ? "bad" : "off"}>
+            {charges.status === "failed" ? (charges.busy ? "Busy" : "No") : "Off"}
+          </StatusChip>
         )}
       </Row>
       {charges.status !== "ok" && (
-        <p className={charges.status === "failed" ? "mt-1 text-xs leading-relaxed text-red-700" : "mt-1 text-xs leading-relaxed text-zinc-500"}>
+        <p className={charges.status === "failed" && !charges.busy ? "mt-1 text-xs leading-relaxed text-red-700" : "mt-1 text-xs leading-relaxed text-zinc-500"}>
           {charges.reason}
         </p>
       )}

@@ -63,7 +63,8 @@ export type ChargeSummary = {
 
 export type Charges =
   | { status: "off"; reason: string }
-  | { status: "failed"; reason: string }
+  /** `busy`: the first request never left this server (other Partner API reads held every turn); nothing is known about Shopify. */
+  | { status: "failed"; reason: string; busy?: boolean }
   | {
       status: "ok";
       byShop: Map<string, ChargeSummary>;
@@ -193,6 +194,7 @@ export async function readCharges(
       now,
     });
     if (!answer.ok) {
+      if (answer.tooLong && page === 0) return { status: "failed", reason: "This server was busy reading from Shopify, so the request was never sent. Try again in a minute.", busy: true };
       return {
         status: "failed",
         reason: answer.tooLong ? `Shopify took longer than ${deadlineMs / 1000}s to list the charges.` : answer.reason,

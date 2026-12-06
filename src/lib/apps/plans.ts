@@ -78,7 +78,9 @@ const MAX_AMOUNT = 1e12;
 type Options = { config?: PartnerConfig | string; fetchImpl?: typeof fetch; gapMs?: number; now?: () => number };
 
 export type Installs =
-  | { status: "off" | "failed"; reason: string }
+  | { status: "off"; reason: string }
+  /** `busy`: the first request never left this server (other Partner API reads held every turn). */
+  | { status: "failed"; reason: string; busy?: boolean }
   | { status: "ok"; shops: InstalledShop[] };
 
 /** A shop with the app installed: its Shopify shop id (the number), and its myshopify.com domain in lower case, or null when Shopify hides it. */
@@ -140,7 +142,10 @@ export async function readInstalls(
       gapMs,
       now,
     });
-    if (!answer.ok) return { status: "failed", reason: answer.reason };
+    if (!answer.ok) {
+      if (answer.tooLong && page === 0) return { status: "failed", reason: "This server was busy reading from Shopify, so the request was never sent. Try again in a minute.", busy: true };
+      return { status: "failed", reason: answer.reason };
+    }
     const events = (answer.data.app as { events?: unknown } | null)?.events as
       | { edges?: unknown; pageInfo?: { hasNextPage?: unknown } }
       | undefined;
@@ -471,7 +476,8 @@ export async function checkPlans(app: AppRow): Promise<
   { status: "off" | "failed" | "busy"; reason: string } | { status: "ok"; installed: number; checked: boolean }
 > {
   const installs = await loadInstalls(app, { fresh: true });
-  if (installs.status !== "ok") return installs;
+  if (installs.status === "failed" && installs.busy) return { status: "busy", reason: installs.reason };
+  if (installs.status !== "ok") return { status: installs.status, reason: installs.reason };
   const config = partnerConfig();
   /* A sample of up to three shops, those Shopify names first: one shop can
      fail on its own (a closed store), which says nothing about the token. */
