@@ -176,6 +176,12 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
           tone={summary.quiet ? "warn" : "muted"}
         />
       </div>
+      {billing && billing.unread > 0 && (
+        <p className="mb-2 text-xs font-semibold text-amber-700">
+          {app.name} couldn&rsquo;t read the plan of {billing.unread} store{billing.unread === 1 ? "" : "s"}, so the trial,
+          paying and due counts below may be low by that many.
+        </p>
+      )}
       {billing && (
         <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Stat

@@ -48,6 +48,8 @@ function addUp(amounts: Money[]): Money | null {
 }
 
 export type BillingSummary = {
+  /** Stores whose plan the app could not read: the plan counts below may be low by this many. */
+  unread: number;
   onTrial: number;
   /** Trials ending within SOON_DAYS. */
   trialsEndingSoon: number;
@@ -90,6 +92,7 @@ export function summarizeBilling(stores: AppStore[], now = new Date()): BillingS
   const amount = complete && windowTotals.length === charged.length ? addUp(windowTotals) : null;
 
   return {
+    unread: billed.filter((billing) => billing.state === "unknown").length,
     onTrial: trials.length,
     trialsEndingSoon: trials.filter((billing) => within(billing.trialEndsAt, SOON_DAYS)).length,
     paying: billed.filter((billing) => billing.state === "paying").length,

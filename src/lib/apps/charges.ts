@@ -110,15 +110,22 @@ function addUp(charges: Money[]): Money | null {
   return { amount: Math.round(charges.reduce((sum, charge) => sum + charge.amount, 0) * 100) / 100, currency };
 }
 
-/** A charge summarizeCharges can count: a shop, a date and an amount. */
+/** Shopify's Money amount: a decimal string such as "49.0", or a number. */
+const AMOUNT = /^-?\d+(\.\d+)?$/;
+
+/**
+ * A charge summarizeCharges can count: a shop, a date and an amount, each
+ * checked as Shopify sends it before anything is coerced (`Number(" ")` is 0).
+ */
 function isCharge(node: Node): boolean {
   const money = node?.grossAmount ?? node?.netAmount;
+  const amount = money?.amount;
   return (
     typeof node?.shop?.myshopifyDomain === "string" &&
-    node.shop.myshopifyDomain.length > 0 &&
-    !Number.isNaN(Date.parse(node.createdAt ?? "")) &&
-    money?.amount != null &&
-    Number.isFinite(Number(money.amount))
+    /^[a-z0-9][a-z0-9.-]*\.myshopify\.com$/i.test(node.shop.myshopifyDomain) &&
+    typeof node.createdAt === "string" &&
+    !Number.isNaN(Date.parse(node.createdAt)) &&
+    ((typeof amount === "string" && AMOUNT.test(amount)) || (typeof amount === "number" && Number.isFinite(amount)))
   );
 }
 
@@ -225,10 +232,11 @@ export async function readCharges(
     if (!connection || !Array.isArray(connection.edges) || typeof connection.pageInfo?.hasNextPage !== "boolean") {
       return { status: "failed", reason: "The Partner API sent a reply this admin does not understand." };
     }
-    const edges = connection.edges.filter((edge) => edge !== null);
-    /* Every charge must be readable: one that summarizeCharges would skip
-       would make the totals quietly smaller than what Shopify took. */
-    if (!edges.every((edge) => isCharge(edge.node))) {
+    const edges = connection.edges;
+    /* Every charge must be readable, including every entry around it: one
+       that summarizeCharges would skip, or a null entry, would make the
+       totals quietly smaller than what Shopify took. */
+    if (!edges.every((edge): edge is { cursor?: string; node: Node } => edge !== null && isCharge(edge.node))) {
       return { status: "failed", reason: "The Partner API sent a charge this admin cannot read." };
     }
     for (const edge of edges) nodes.push(edge.node);
