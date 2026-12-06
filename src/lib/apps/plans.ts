@@ -479,10 +479,10 @@ export async function checkPlans(app: AppRow): Promise<
   if (typeof config === "string" || !app.partnerAppId || !sample.length) {
     return { status: "ok", installed: installs.shops.length, checked: false };
   }
-  const deadline = Date.now() + 10_000;
   let reason = "";
   for (const shop of sample) {
-    const lookup = await lookUpPlan(app.partnerAppId, shop.id, { config, deadline });
+    /* Each lookup gets its own time, so every store counted as tried was asked. */
+    const lookup = await lookUpPlan(app.partnerAppId, shop.id, { config, deadline: Date.now() + 8_000 });
     if (lookup.ok) return { status: "ok", installed: installs.shops.length, checked: true };
     reason = lookup.reason;
   }

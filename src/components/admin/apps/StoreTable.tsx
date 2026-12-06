@@ -164,7 +164,8 @@ export function BillingCell({ store }: { store: StoreRow }) {
       </p>
       {last ? (
         <p className="text-xs text-zinc-500">
-          Charged {last.amount === null ? "" : `${formatMoney({ amount: last.amount, currency: last.currency })} `}on <LocalTime iso={last.at} mode="date" />
+          {billing.charges?.newerUnmatched ? "Last matched charge:" : "Charged"}{" "}
+          {last.amount === null ? "" : `${formatMoney({ amount: last.amount, currency: last.currency })} `}on <LocalTime iso={last.at} mode="date" />
         </p>
       ) : (
         billing.charges?.count === 0 && (
