@@ -307,7 +307,7 @@ async function lookUpPlan(
   partnerAppId: string,
   shopId: string,
   { config = partnerConfig(), fetchImpl, gapMs = REQUEST_GAP_MS, now = () => Date.now(), deadline }: Options & { deadline: number },
-): Promise<{ ok: true; plan: StoreBilling } | { ok: false; reason: string }> {
+): Promise<{ ok: true; plan: StoreBilling } | { ok: false; reason: string; tooLong?: boolean }> {
   if (typeof config === "string") return { ok: false, reason: config };
   const answer = await partnerRequest(
     config,
@@ -468,7 +468,7 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
  * can fail alone. Never throws.
  */
 export async function checkPlans(app: AppRow): Promise<
-  { status: "off" | "failed"; reason: string } | { status: "ok"; installed: number; checked: boolean }
+  { status: "off" | "failed" | "busy"; reason: string } | { status: "ok"; installed: number; checked: boolean }
 > {
   const installs = await loadInstalls(app, { fresh: true });
   if (installs.status !== "ok") return installs;
@@ -480,15 +480,22 @@ export async function checkPlans(app: AppRow): Promise<
     return { status: "ok", installed: installs.shops.length, checked: false };
   }
   let reason = "";
+  let tried = 0;
   for (const shop of sample) {
-    /* Each lookup gets its own time, so every store counted as tried was asked. */
+    /* Each lookup gets its own time, so a slow store does not cost the others their turn. */
     const lookup = await lookUpPlan(app.partnerAppId, shop.id, { config, deadline: Date.now() + 8_000 });
     if (lookup.ok) return { status: "ok", installed: installs.shops.length, checked: true };
+    /* Never sent: other plan reads on this server held every turn. That says nothing about the token. */
+    if (lookup.tooLong) continue;
+    tried += 1;
     reason = lookup.reason;
+  }
+  if (!tried) {
+    return { status: "busy", reason: "This server was busy reading plans, so no lookup could be sent. Open this page again in a minute." };
   }
   return {
     status: "failed",
-    reason: `The install history reads, but plan lookups failed for ${sample.length === 1 ? "the one store tried" : `all ${sample.length} stores tried`}. ${reason}`,
+    reason: `The install history reads, but plan lookups failed for ${tried === 1 ? "the one store asked" : `all ${tried} stores asked`}. ${reason}`,
   };
 }
 

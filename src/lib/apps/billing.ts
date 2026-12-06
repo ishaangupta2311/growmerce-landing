@@ -1,4 +1,4 @@
-import type { Money, StoreBilling } from "./types";
+import type { AppStore, Money, StoreBilling } from "./types";
 
 /**
  * Billing figures and wording for an app's stores, from the `billing` entry
@@ -43,6 +43,16 @@ export function mayCharge(billing: StoreBilling): boolean {
     !billing.cancelled &&
     billing.nextChargeAmount?.amount !== 0
   );
+}
+
+/**
+ * The plan name to show: Shopify's once it has read the store's plan (none
+ * when Shopify says there is no plan), else what the app reports, which may
+ * be a tier kept after the plan ended.
+ */
+export function planName(store: AppStore): string | null {
+  if (store.billing && store.billing.state !== "unknown") return store.billing.plan;
+  return store.plan;
 }
 
 /** "$99 / month". */
@@ -102,7 +112,11 @@ export function summarizeBilling(
   const unread = billed.filter((billing) => billing.state === "unknown").length;
   /* A plan that may still take a charge, whose date or amount is missing:
      it may be due this week, so no total can be the whole. */
-  const undated = billed.filter((billing) => mayCharge(billing) && (!billing.nextChargeAt || !billing.nextChargeAmount)).length;
+  /* A missing amount only matters for a charge inside the window. */
+  const undated = billed.filter(
+    (billing) =>
+      mayCharge(billing) && (!billing.nextChargeAt || (!billing.nextChargeAmount && within(billing.nextChargeAt, SOON_DAYS))),
+  ).length;
 
   return {
     unread,

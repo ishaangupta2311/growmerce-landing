@@ -65,6 +65,7 @@ export type PartnerOptions = {
   now?: () => number;
 };
 
+/** `tooLong`: the deadline passed while the request waited for its turn on this server, so it was never sent. */
 export type PartnerResult = { ok: true; data: Record<string, unknown> } | { ok: false; reason: string; tooLong?: boolean };
 
 /**

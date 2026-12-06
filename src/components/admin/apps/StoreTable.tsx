@@ -8,7 +8,7 @@ import { setStarredAction } from "@/app/admin/_actions/apps";
 import { LocalTime, useToast } from "@/components/admin/overlay";
 import { EmptyState } from "@/components/admin/ui";
 import { clsx } from "@/lib/clsx";
-import { BILLING_STATE, formatMoney, mayCharge } from "@/lib/apps/billing";
+import { BILLING_STATE, formatMoney, mayCharge, planName } from "@/lib/apps/billing";
 import { storeHref } from "@/lib/apps/paths";
 import { PLATFORM_LABEL, type Platform, type StoreRow } from "@/lib/apps/types";
 import { PlatformChip, Sparkline, StatusChip } from "./bits";
@@ -248,7 +248,7 @@ export default function StoreTable({
         </div>
         <p className="truncate text-xs text-zinc-500">{store.domain}</p>
       </td>
-      <td className="hidden px-3 py-2.5 whitespace-nowrap text-zinc-700 md:table-cell">{store.billing?.plan ?? store.plan ?? "-"}</td>
+      <td className="hidden px-3 py-2.5 whitespace-nowrap text-zinc-700 md:table-cell">{planName(store) ?? "-"}</td>
       {hasBilling && (
         <td className="hidden px-3 py-2.5 whitespace-nowrap sm:table-cell">
           <BillingCell store={store} />

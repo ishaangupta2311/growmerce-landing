@@ -155,7 +155,9 @@ async function PlansCheck({ app }: { app: AppRow }) {
             {check.checked ? "Yes" : "Not tried"} · {check.installed.toLocaleString()} installed
           </StatusChip>
         ) : (
-          <StatusChip tone={check.status === "failed" ? "bad" : "off"}>{check.status === "failed" ? "No" : "Off"}</StatusChip>
+          <StatusChip tone={check.status === "failed" ? "bad" : "off"}>
+            {check.status === "failed" ? "No" : check.status === "busy" ? "Busy" : "Off"}
+          </StatusChip>
         )}
       </Row>
       {check.status === "ok" && !check.checked && (

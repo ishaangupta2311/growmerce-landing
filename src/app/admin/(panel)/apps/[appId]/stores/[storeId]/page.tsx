@@ -9,7 +9,7 @@ import { StarButton, StarMark } from "@/components/admin/apps/StoreTable";
 import { LocalTime } from "@/components/admin/overlay";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
-import { BILLING_STATE, formatMoney, formatPrice, mayCharge } from "@/lib/apps/billing";
+import { BILLING_STATE, formatMoney, formatPrice, mayCharge, planName } from "@/lib/apps/billing";
 import { loadCharges, withCharges } from "@/lib/apps/charges";
 import { loadPlans, withPlans } from "@/lib/apps/plans";
 import { appSecret, dashboardUrl, fetchStores } from "@/lib/apps/connection";
@@ -128,7 +128,7 @@ async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: s
     .map((candidate) => ({ id: candidate.id, name: candidate.name }));
 
   const facts = [
-    { label: "Plan", value: store.billing?.plan ?? store.plan ?? "-" },
+    { label: "Plan", value: planName(store) ?? "-" },
     ...(store.billing ? billingFacts(store.billing) : []),
     { label: store.status === "active" ? "First seen" : "Uninstalled", value: <LocalTime iso={store.status === "active" ? store.since : store.inactiveSince} mode="date" /> },
     {
