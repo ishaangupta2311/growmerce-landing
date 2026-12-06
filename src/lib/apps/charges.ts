@@ -112,6 +112,19 @@ function addUp(charges: Money[]): Money | null {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/* The Partner API's limit is per client, shared by every app's read. Each
+   request takes the next free slot for its token, PAGE_GAP_MS apart, so reads
+   for several apps at once stay inside it (on this server instance; other
+   instances have their own queue, and a 429 is then reported as a failure). */
+const nextSlot = new Map<string, number>();
+
+async function paced(token: string, gapMs: number): Promise<void> {
+  const now = Date.now();
+  const slot = Math.max(now, nextSlot.get(token) ?? 0);
+  nextSlot.set(token, slot + gapMs);
+  if (slot > now) await wait(slot - now);
+}
+
 /** Every subscription charge one app has taken. Never throws. */
 export async function readCharges(
   partnerAppId: string,
@@ -137,7 +150,7 @@ export async function readCharges(
   let after: string | null = null;
 
   for (let page = 0; page < MAX_PAGES; page += 1) {
-    if (page) await wait(gapMs);
+    await paced(config.token, gapMs);
     const left = deadline - now();
     if (left <= 0) return { status: "failed", reason: `Shopify took longer than ${deadlineMs / 1000}s to list the charges.` };
 
@@ -180,7 +193,7 @@ export async function readCharges(
 
 /* Kept per app id and per token, so a new token or app id is read afresh.
    Concurrent requests share one read; a failed read is not kept. */
-const recent = new Map<string, { at: number; charges: Promise<Charges> }>();
+const recent = new Map<string, { at: number; settled: boolean; charges: Promise<Charges> }>();
 
 /** The app's charges, reused for REUSE_MS. `off` when the app has no Partner app id. */
 export function loadCharges(app: AppRow, { fresh = false }: { fresh?: boolean } = {}): Promise<Charges> {
@@ -192,14 +205,15 @@ export function loadCharges(app: AppRow, { fresh = false }: { fresh?: boolean } 
 
   const key = `${app.partnerAppId}\n${config.partnerId}\n${config.token}`;
   const kept = recent.get(key);
-  /* A fresh read (the settings check) still shares one started moments ago,
-     so several settings pages opened together cannot exhaust the Partner
-     API's four requests a second. */
-  if (kept && Date.now() - kept.at < (fresh ? FRESH_REUSE_MS : REUSE_MS)) return kept.charges;
+  /* A read still running is always shared. A fresh read (the settings check)
+     also takes one finished moments ago, so several settings pages opened
+     together do not each ask Shopify. */
+  if (kept && (!kept.settled || Date.now() - kept.at < (fresh ? FRESH_REUSE_MS : REUSE_MS))) return kept.charges;
 
-  const entry = { at: Date.now(), charges: readCharges(app.partnerAppId, { config }) };
+  const entry = { at: Date.now(), settled: false, charges: readCharges(app.partnerAppId, { config }) };
   recent.set(key, entry);
   void entry.charges.then((charges) => {
+    entry.settled = true;
     if (charges.status !== "ok" && recent.get(key) === entry) recent.delete(key);
   });
   return entry.charges;

@@ -193,14 +193,14 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
           {billing.charged30d ? (
             <Stat
               label="Charged, 30 days"
-              value={
-                billing.charged30d.amount
-                  ? formatMoney(billing.charged30d.amount)
-                  : billing.charged30d.count
-                    ? "Mixed currencies"
-                    : "$0"
+              value={billing.charged30d.amount ? formatMoney(billing.charged30d.amount) : "-"}
+              note={
+                !billing.charged30d.complete
+                  ? `${billing.charged30d.count}+ stores charged. Some stores can't be matched to Shopify's charge records.`
+                  : billing.charged30d.amount
+                    ? `${billing.charged30d.count} store${billing.charged30d.count === 1 ? "" : "s"} charged`
+                    : `${billing.charged30d.count} store${billing.charged30d.count === 1 ? "" : "s"} charged, in more than one currency`
               }
-              note={`${billing.charged30d.count} store${billing.charged30d.count === 1 ? "" : "s"} charged`}
               tone="good"
             />
           ) : (

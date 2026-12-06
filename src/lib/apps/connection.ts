@@ -136,7 +136,9 @@ const recentLists = new Map<string, { at: number; list: StoreList }>();
 
 async function requestStores(id: string, name: string, baseUrl: string, secretEnv: string): Promise<Answer<StoreList>> {
   const app = { id, name, baseUrl, secretEnv, platforms: [], iconUrl: null, partnerAppId: null };
-  const answer = await post(app, "/api/portal/stores", {});
+  /* Only this side knows when it will give up, and a sleeping app can spend
+     most of that waking up: the app fits its slower reads before this. */
+  const answer = await post(app, "/api/portal/stores", { respondBy: new Date(Date.now() + TIMEOUT_MS).toISOString() });
   if (!answer.ok) return answer;
 
   const parsed = storeListSchema.safeParse(answer.data);

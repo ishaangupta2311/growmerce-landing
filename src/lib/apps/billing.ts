@@ -54,8 +54,14 @@ export type BillingSummary = {
   paying: number;
   /** Charges falling within SOON_DAYS: trials ending and paid periods renewing. */
   dueSoon: { count: number; amount: Money | null };
-  /** Stores charged in the last 30 days, and every charge they paid in that time. Null when the app cannot see charges. */
-  charged30d: { count: number; amount: Money | null } | null;
+  /**
+   * Stores charged in the last 30 days, and every charge they paid in that
+   * time. `amount` is null unless it can be the whole truth: every store's
+   * charges are known and the charges share one currency. `complete` says
+   * whether every store could be matched to charge records. Null when no
+   * charge records are available at all.
+   */
+  charged30d: { count: number; amount: Money | null; complete: boolean } | null;
 };
 
 /** Null when no store carries billing, so an app without it shows no billing cards. */
@@ -75,12 +81,13 @@ export function summarizeBilling(stores: AppStore[], now = new Date()): BillingS
   );
 
   const chargesKnown = billed.some((billing) => billing.charges != null);
+  const complete = billed.every((billing) => billing.charges != null);
   /* Every charge in the window, not just each store's last: a renewal and a
-     plan change in the same month are two charges. */
-  const recent = billed.flatMap((billing) => {
-    const window = billing.charges?.recent;
-    return window?.count && window.total ? [window.total] : [];
-  });
+     plan change in the same month are two charges. A store counts as charged
+     whether or not its charges add up to one currency. */
+  const charged = billed.flatMap((billing) => (billing.charges?.recent.count ? [billing.charges.recent] : []));
+  const windowTotals = charged.flatMap((window) => (window.total ? [window.total] : []));
+  const amount = complete && windowTotals.length === charged.length ? addUp(windowTotals) : null;
 
   return {
     onTrial: trials.length,
@@ -91,6 +98,8 @@ export function summarizeBilling(stores: AppStore[], now = new Date()): BillingS
       count: due.length,
       amount: due.every((billing) => billing.price) ? addUp(due.flatMap((billing) => (billing.price ? [billing.price] : []))) : null,
     },
-    charged30d: chargesKnown ? { count: recent.length, amount: addUp(recent) } : null,
+    charged30d: chargesKnown
+      ? { count: charged.length, amount: amount ?? (complete && !charged.length ? { amount: 0, currency: "USD" } : null), complete }
+      : null,
   };
 }
