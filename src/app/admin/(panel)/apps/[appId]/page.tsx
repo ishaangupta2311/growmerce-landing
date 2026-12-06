@@ -163,10 +163,15 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
     );
   }
 
-  /* All read at once; the Shopify reads (which never throw) are only waited
-     for once the app has answered, so an outage shows at once. */
-  const billingReads = Promise.all([loadCharges(app), loadPlans(app)]);
-  const [answer, starred, hidden] = await Promise.all([fetchStores(app), starredStores(app.id), hiddenStores(app.id)]);
+  /* The app and Shopify are asked at once; the Shopify reads (which never
+     throw) are only waited for once the app has answered, so an outage
+     shows at once. Hidden stores' plans are not looked up: the hidden list
+     comes first (one quick query) so they take no lookup time. */
+  const storesRead = fetchStores(app);
+  const chargesRead = loadCharges(app);
+  const [starred, hidden] = await Promise.all([starredStores(app.id), hiddenStores(app.id)]);
+  const billingReads = Promise.all([chargesRead, loadPlans(app, { skip: hidden.shopDomains })]);
+  const answer = await storesRead;
   if (!answer.ok) {
     const rows = unlistedHiddenRows(hidden.records, new Set(), starred);
     return (
@@ -206,7 +211,12 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   const planned = plans.status === "ok" ? billing : null;
   const charged30d = chargedWithin(trackedCharges);
   const change = percentChange(summary.searches30d, summary.previous30d);
-  const rows: StoreRow[] = stores.map((store) => ({ ...store, starred: starred.has(store.id), hidden: hidden.ids.has(store.id) }));
+  const rows: StoreRow[] = stores.map((store) =>
+    hidden.ids.has(store.id)
+      ? /* Not looked up, so no plan to show: "-" rather than "Couldn't read". */
+        { ...store, billing: undefined, starred: starred.has(store.id), hidden: true }
+      : { ...store, starred: starred.has(store.id), hidden: false },
+  );
   /* A hidden store the app no longer lists still gets a row under Hidden,
      so it can be tracked again. */
   rows.push(...unlistedHiddenRows(hidden.records, new Set(stores.map((store) => store.id)), starred));

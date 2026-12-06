@@ -512,7 +512,7 @@ export function loadInstalls(app: AppRow, { fresh = false }: { fresh?: boolean }
  * The plan of every shop that has the app installed. `off` when the app
  * has no Partner app id or this site no Partner API client. Never throws.
  */
-export async function loadPlans(app: AppRow): Promise<Plans> {
+export async function loadPlans(app: AppRow, { skip = new Set<string>() }: { skip?: Set<string> } = {}): Promise<Plans> {
   const installs = await loadInstalls(app);
   if (installs.status !== "ok") return installs;
   const config = partnerConfig();
@@ -529,7 +529,9 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
      given this visit's deadline when that is later. One already sent is
      joined as it is. */
   const waits: Promise<StoreBilling | null>[] = [];
-  const shops = installs.shops.map((shop) => {
+  /* Shops at `skip` (stores taken out of tracking) are not looked up, so
+     they never take the lookup time tracked stores need. */
+  const shops = installs.shops.filter((shop) => !shop.domain || !skip.has(shop.domain)).map((shop) => {
     const cacheId = `${key}\n${shop.id}`;
     let entry = planCache.get(cacheId);
     if (!entry) planCache.set(cacheId, (entry = { shopId: shop.id }));
