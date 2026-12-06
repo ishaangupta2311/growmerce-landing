@@ -45,6 +45,19 @@ const billingSchema = z.object({
   /* No `charges`: this admin reads those itself (charges.ts). */
 });
 
+/* A billing entry this admin cannot read keeps the store and shows it as
+   "Couldn't read", so its charges are still matched and no total is drawn
+   that leaves the store out. Missing (an app without billing) and null (a
+   store not billed) stay as they are. */
+const UNREADABLE_BILLING = {
+  state: "unknown" as const,
+  plan: null,
+  price: null,
+  interval: null,
+  trialEndsAt: null,
+  nextChargeAt: null,
+};
+
 const storeSchema = z.object({
   id: z.string().min(1).max(300),
   platform: z.string().max(40),
@@ -67,7 +80,7 @@ const storeSchema = z.object({
   dashboard: z.boolean(),
   /* Optional: apps without billing leave it out. A billing entry this admin
      cannot read is dropped rather than costing the store its row. */
-  billing: billingSchema.nullable().optional().catch(null),
+  billing: billingSchema.nullable().optional().catch(UNREADABLE_BILLING),
 });
 
 const storeListSchema = z.object({
@@ -76,6 +89,8 @@ const storeListSchema = z.object({
   /* Each store is checked on its own below, so one odd entry is dropped
      rather than costing the whole list. */
   stores: z.array(z.unknown()).max(10_000),
+  /* The app cut its slower reads short to answer in time: served, never kept. */
+  partial: z.boolean().optional(),
 });
 
 /** The app's secret, or null when its environment variable is not set here. */
@@ -152,7 +167,7 @@ async function requestStores(id: string, name: string, baseUrl: string, secretEn
   });
   const dropped = parsed.data.stores.length - stores.length;
   if (dropped) console.warn(`[apps] ${id} sent ${dropped} store${dropped === 1 ? "" : "s"} we could not read; left out`);
-  return { ok: true, data: { stores, generatedAt: parsed.data.generatedAt } };
+  return { ok: true, data: { stores, generatedAt: parsed.data.generatedAt, partial: parsed.data.partial === true } };
 }
 
 /* Keyed on plain values: `cache` matches arguments by identity, and each read
@@ -165,7 +180,7 @@ const fetchStoresOnce = cache(
     if (!fresh && kept && Date.now() - kept.at < LIST_REUSE_MS) return { ok: true, data: kept.list };
 
     const answer = await requestStores(id, name, baseUrl, secretEnv);
-    if (answer.ok) recentLists.set(key, { at: Date.now(), list: answer.data });
+    if (answer.ok && !answer.data.partial) recentLists.set(key, { at: Date.now(), list: answer.data });
     return answer;
   },
 );

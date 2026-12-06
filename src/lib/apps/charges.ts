@@ -112,17 +112,35 @@ function addUp(charges: Money[]): Money | null {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/* The Partner API's limit is per client, shared by every app's read. Each
-   request takes the next free slot for its token, PAGE_GAP_MS apart, so reads
-   for several apps at once stay inside it (on this server instance; other
-   instances have their own queue, and a 429 is then reported as a failure). */
-const nextSlot = new Map<string, number>();
+/* The Partner API's limit is per client, shared by every app's read. A
+   request goes out only when the last one on its token went out at least
+   `gapMs` before, checked at the moment it is sent, so a stalled server
+   waking several waiters at once still sends them one by one (on this server
+   instance; other instances keep their own, and a 429 then reads as a
+   failure). */
+const lastSent = new Map<string, number>();
 
-async function paced(token: string, gapMs: number): Promise<void> {
+/**
+ * Waits until the token's turn could be free. Does not take it: the caller
+ * takes it with `takeTurn` in the same step that sends, so nothing can run
+ * between the two. False when the turn comes after `deadline`.
+ */
+async function awaitTurn(token: string, gapMs: number, deadline: number): Promise<boolean> {
+  for (;;) {
+    const now = Date.now();
+    const free = (lastSent.get(token) ?? -Infinity) + gapMs;
+    if (now >= free) return true;
+    if (free > deadline) return false;
+    await wait(free - now);
+  }
+}
+
+/** Takes the turn if it is still free right now; false when another request took it first. */
+function takeTurn(token: string, gapMs: number): boolean {
   const now = Date.now();
-  const slot = Math.max(now, nextSlot.get(token) ?? 0);
-  nextSlot.set(token, slot + gapMs);
-  if (slot > now) await wait(slot - now);
+  if (now < (lastSent.get(token) ?? -Infinity) + gapMs) return false;
+  lastSent.set(token, now);
+  return true;
 }
 
 /** Every subscription charge one app has taken. Never throws. */
@@ -150,9 +168,16 @@ export async function readCharges(
   let after: string | null = null;
 
   for (let page = 0; page < MAX_PAGES; page += 1) {
-    await paced(config.token, gapMs);
-    const left = deadline - now();
-    if (left <= 0) return { status: "failed", reason: `Shopify took longer than ${deadlineMs / 1000}s to list the charges.` };
+    const tooLong = { status: "failed" as const, reason: `Shopify took longer than ${deadlineMs / 1000}s to list the charges.` };
+    /* Wait for a free turn, then take it and send in one synchronous step.
+       Whoever wakes first sends; the rest find it taken and wait again. */
+    let left = 0;
+    for (;;) {
+      if (!(await awaitTurn(config.token, gapMs, Date.now() + (deadline - now())))) return tooLong;
+      left = deadline - now();
+      if (left <= 0) return tooLong;
+      if (takeTurn(config.token, gapMs)) break;
+    }
 
     let body: {
       data?: { transactions?: { edges?: ({ cursor?: string; node: Node } | null)[]; pageInfo?: { hasNextPage?: boolean } } | null };
@@ -179,12 +204,18 @@ export async function readCharges(
       return { status: "failed", reason: `Shopify: ${body.errors[0].message?.slice(0, 160) ?? "the read was refused."}` };
     }
 
+    /* Only a well-formed page counts: a reply without the list, or a page
+       that is empty yet says more follow, must never read as "no charges". */
     const connection = body.data?.transactions;
-    const edges = (connection?.edges ?? []).filter((edge) => edge !== null);
+    if (!connection || !Array.isArray(connection.edges) || typeof connection.pageInfo?.hasNextPage !== "boolean") {
+      return { status: "failed", reason: "The Partner API sent a reply this admin does not understand." };
+    }
+    const edges = connection.edges.filter((edge) => edge !== null);
     for (const edge of edges) nodes.push(edge.node);
-    if (!connection?.pageInfo?.hasNextPage || !edges.length) {
+    if (!connection.pageInfo.hasNextPage) {
       return { status: "ok", byShop: summarizeCharges(nodes), count: nodes.length };
     }
+    if (!edges.length) return { status: "failed", reason: "The Partner API said more charges follow, then sent none." };
     after = edges[edges.length - 1].cursor ?? null;
     if (!after) return { status: "failed", reason: "The Partner API sent a page without a cursor." };
   }

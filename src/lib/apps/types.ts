@@ -85,6 +85,8 @@ export type StoreList = {
   stores: AppStore[];
   /** When the app built the list, ISO. */
   generatedAt: string;
+  /** The app cut slower reads short to answer in time; never reused. */
+  partial?: boolean;
 };
 
 /** A store plus whether an admin starred it, for the store table. */
