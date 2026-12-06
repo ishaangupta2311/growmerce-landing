@@ -13,7 +13,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const BILLING_STATE: Record<StoreBilling["state"], { label: string; tone: "ok" | "warn" | "bad" | "off" }> = {
   trial: { label: "Free trial", tone: "warn" },
   paying: { label: "Paying", tone: "ok" },
-  test: { label: "Test plan", tone: "off" },
+  free: { label: "No charge", tone: "off" },
   none: { label: "No plan", tone: "off" },
   unknown: { label: "Couldn't read", tone: "bad" },
 };
@@ -56,6 +56,8 @@ export type BillingSummary = {
   paying: number;
   /** Charges falling within SOON_DAYS: trials ending and paid periods renewing. */
   dueSoon: { count: number; amount: Money | null };
+  /** Trials and paying plans that will be charged but whose date or price Shopify did not give: no due total is drawn while there are any. */
+  undated: number;
 };
 
 /** Null when no store carries billing, so an app without it shows no billing cards. */
@@ -75,6 +77,14 @@ export function summarizeBilling(stores: AppStore[], now = new Date()): BillingS
   );
 
   const unread = billed.filter((billing) => billing.state === "unknown").length;
+  /* Still to be charged (not cancelled), yet the date or price is missing:
+     such a charge may be due this week, so no total can be the whole. */
+  const undated = billed.filter(
+    (billing) =>
+      (billing.state === "trial" || billing.state === "paying") &&
+      !billing.endsAt &&
+      (!billing.nextChargeAt || !billing.price),
+  ).length;
 
   return {
     unread,
@@ -82,13 +92,15 @@ export function summarizeBilling(stores: AppStore[], now = new Date()): BillingS
     trialsEndingSoon: trials.filter((billing) => within(billing.trialEndsAt, SOON_DAYS)).length,
     paying: billed.filter((billing) => billing.state === "paying").length,
     /* No total unless it can be the whole: every charge due has a known
-       price, and no store's plan went unread (its charge may be due too). */
+       price, and no store's plan, date or price is missing (its charge may
+       be due too). */
     dueSoon: {
       count: due.length,
       amount:
-        !unread && due.every((billing) => billing.price)
+        !unread && !undated && due.every((billing) => billing.price)
           ? addUp(due.flatMap((billing) => (billing.price ? [billing.price] : [])))
           : null,
     },
+    undated,
   };
 }

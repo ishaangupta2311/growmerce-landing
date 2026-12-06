@@ -168,7 +168,7 @@ export default function AppSettingsForm({ app, readOnly = false }: { app: AppRow
               error={errors.partnerAppId}
               hint={
                 <>
-                  For the charges Shopify takes. In the Partner Dashboard open Apps, then this app: it&rsquo;s the number
+                  For each store&rsquo;s plan and the charges Shopify takes. In the Partner Dashboard open Apps, then this app: it&rsquo;s the number
                   after <code className="font-mono">/apps/</code> in the address. The token is set once for every app, as
                   SHOPIFY_PARTNER_API_TOKEN.
                 </>

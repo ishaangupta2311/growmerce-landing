@@ -33,31 +33,6 @@ export type Answer<T> = { ok: true; data: T } | { ok: false; error: string };
 
 const isoDate = z.string().refine((value) => !Number.isNaN(Date.parse(value)), "not a date");
 
-const money = z.object({ amount: z.number(), currency: z.string().max(10).nullable() });
-
-const billingSchema = z.object({
-  state: z.enum(["trial", "paying", "test", "none", "unknown"]),
-  plan: z.string().max(100).nullable(),
-  price: money.nullable(),
-  interval: z.enum(["month", "year"]).nullable(),
-  trialEndsAt: isoDate.nullable(),
-  nextChargeAt: isoDate.nullable(),
-  /* No `charges`: this admin reads those itself (charges.ts). */
-});
-
-/* A billing entry this admin cannot read keeps the store and shows it as
-   "Couldn't read", so its charges are still matched and no total is drawn
-   that leaves the store out. Missing (an app without billing) and null (a
-   store not billed) stay as they are. */
-const UNREADABLE_BILLING = {
-  state: "unknown" as const,
-  plan: null,
-  price: null,
-  interval: null,
-  trialEndsAt: null,
-  nextChargeAt: null,
-};
-
 const storeSchema = z.object({
   id: z.string().min(1).max(300),
   platform: z.string().max(40),
@@ -78,9 +53,8 @@ const storeSchema = z.object({
     })
     .nullable(),
   dashboard: z.boolean(),
-  /* Optional: apps without billing leave it out. A billing entry this admin
-     cannot read is dropped rather than costing the store its row. */
-  billing: billingSchema.nullable().optional().catch(UNREADABLE_BILLING),
+  /* No `billing`: this admin reads each Shopify store's plan from the
+     Partner API itself (plans.ts); anything an app sends is ignored. */
 });
 
 const storeListSchema = z.object({
@@ -89,8 +63,6 @@ const storeListSchema = z.object({
   /* Each store is checked on its own below, so one odd entry is dropped
      rather than costing the whole list. */
   stores: z.array(z.unknown()).max(10_000),
-  /* The app cut its slower reads short to answer in time: served, never kept. */
-  partial: z.boolean().optional(),
 });
 
 /** The app's secret, or null when its environment variable is not set here. */
@@ -151,9 +123,7 @@ const recentLists = new Map<string, { at: number; list: StoreList }>();
 
 async function requestStores(id: string, name: string, baseUrl: string, secretEnv: string): Promise<Answer<StoreList>> {
   const app = { id, name, baseUrl, secretEnv, platforms: [], iconUrl: null, partnerAppId: null };
-  /* Only this side knows when it will give up, and a sleeping app can spend
-     most of that waking up: the app fits its slower reads before this. */
-  const answer = await post(app, "/api/portal/stores", { respondBy: new Date(Date.now() + TIMEOUT_MS).toISOString() });
+  const answer = await post(app, "/api/portal/stores", {});
   if (!answer.ok) return answer;
 
   const parsed = storeListSchema.safeParse(answer.data);
@@ -167,7 +137,7 @@ async function requestStores(id: string, name: string, baseUrl: string, secretEn
   });
   const dropped = parsed.data.stores.length - stores.length;
   if (dropped) console.warn(`[apps] ${id} sent ${dropped} store${dropped === 1 ? "" : "s"} we could not read; left out`);
-  return { ok: true, data: { stores, generatedAt: parsed.data.generatedAt, partial: parsed.data.partial === true } };
+  return { ok: true, data: { stores, generatedAt: parsed.data.generatedAt } };
 }
 
 /* Keyed on plain values: `cache` matches arguments by identity, and each read
@@ -180,7 +150,7 @@ const fetchStoresOnce = cache(
     if (!fresh && kept && Date.now() - kept.at < LIST_REUSE_MS) return { ok: true, data: kept.list };
 
     const answer = await requestStores(id, name, baseUrl, secretEnv);
-    if (answer.ok && !answer.data.partial) recentLists.set(key, { at: Date.now(), list: answer.data });
+    if (answer.ok) recentLists.set(key, { at: Date.now(), list: answer.data });
     return answer;
   },
 );

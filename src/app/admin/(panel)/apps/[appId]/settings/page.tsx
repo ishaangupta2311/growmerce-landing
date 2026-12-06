@@ -7,6 +7,7 @@ import AppSettingsForm, { RemoveAppCard, TestAgainButton } from "@/components/ad
 import { Card, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
 import { loadCharges } from "@/lib/apps/charges";
+import { loadInstalls } from "@/lib/apps/plans";
 import { appSecret, checkConnection } from "@/lib/apps/connection";
 import { getApp } from "@/lib/apps/store";
 import { PLATFORM_LABEL, type AppRow, type Platform } from "@/lib/apps/types";
@@ -38,6 +39,7 @@ export default async function AppSettingsPage({ params }: PageProps<"/admin/apps
             {app.platforms.includes("shopify") && (
               <Suspense fallback={<p className="mt-2 text-sm text-zinc-500">Asking Shopify for charge records…</p>}>
                 <ChargesCheck app={app} />
+                <PlansCheck app={app} />
               </Suspense>
             )}
             <div className="mt-3">
@@ -136,6 +138,29 @@ async function ChargesCheck({ app }: { app: AppRow }) {
       {charges.status !== "ok" && (
         <p className={charges.status === "failed" ? "mt-1 text-xs leading-relaxed text-red-700" : "mt-1 text-xs leading-relaxed text-zinc-500"}>
           {charges.reason}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Whether the Partner API client can read the app's installs, which every plan lookup starts from. */
+async function PlansCheck({ app }: { app: AppRow }) {
+  const installs = await loadInstalls(app, { fresh: true });
+  return (
+    <div className="border-t border-zinc-100">
+      <Row label="Plan lookups">
+        {installs.status === "ok" ? (
+          <StatusChip tone="ok">
+            Yes · {installs.installed.size.toLocaleString()} installed
+          </StatusChip>
+        ) : (
+          <StatusChip tone={installs.status === "failed" ? "bad" : "off"}>{installs.status === "failed" ? "No" : "Off"}</StatusChip>
+        )}
+      </Row>
+      {installs.status !== "ok" && (
+        <p className={installs.status === "failed" ? "mt-1 text-xs leading-relaxed text-red-700" : "mt-1 text-xs leading-relaxed text-zinc-500"}>
+          {installs.reason}
         </p>
       )}
     </div>

@@ -57,20 +57,26 @@ export type AppStore = {
 export type Money = { amount: number; currency: string | null };
 
 /**
- * A store's plan, as the app reads it from Shopify (the "Billing" section of
- * docs/admin-portal-stores.md in the Growsearch repo), plus the charges this
- * admin reads from the Partner API (charges.ts).
+ * A Shopify store's plan, read by this admin from the Partner API
+ * (plans.ts), plus its charges, also from the Partner API (charges.ts).
  */
 export type StoreBilling = {
-  /** `none`: no active plan (every uninstalled store). `unknown`: the app could not read it. */
-  state: "trial" | "paying" | "test" | "none" | "unknown";
+  /**
+   * `free`: a plan whose charges come to $0, such as a development store's
+   * no-charge approval (Shopify does not mark those otherwise). `none`: no
+   * active plan (every uninstalled store). `unknown`: the plan could not be read.
+   */
+  state: "trial" | "paying" | "free" | "none" | "unknown";
   plan: string | null;
+  /** What the next charge takes, after any discount and plan change waiting for it. Null without a next charge, or when it cannot be told. */
   price: Money | null;
   interval: "month" | "year" | null;
   /** ISO. Only during a trial. */
   trialEndsAt: string | null;
-  /** ISO. The trial's end during a trial, the billing period's end once paying. */
+  /** ISO. When the next charge falls: the trial's end during a trial, the billing period's end once paying. */
   nextChargeAt: string | null;
+  /** ISO. Set when the merchant cancelled: the plan runs to here and is not charged again. */
+  endsAt: string | null;
   /** Filled in by this admin. Missing or null when charge records are not available, which is not the same as none. */
   charges?: {
     count: number;
@@ -86,8 +92,6 @@ export type StoreList = {
   stores: AppStore[];
   /** When the app built the list, ISO. */
   generatedAt: string;
-  /** The app cut slower reads short to answer in time; never reused. */
-  partial?: boolean;
 };
 
 /** A store plus whether an admin starred it, for the store table. */

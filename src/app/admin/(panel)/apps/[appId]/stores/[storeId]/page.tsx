@@ -11,6 +11,7 @@ import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui"
 import { requireAccess } from "@/lib/admin/session";
 import { BILLING_STATE, formatMoney, formatPrice } from "@/lib/apps/billing";
 import { loadCharges, withCharges } from "@/lib/apps/charges";
+import { loadPlans, withPlans } from "@/lib/apps/plans";
 import { appSecret, dashboardUrl, fetchStores } from "@/lib/apps/connection";
 import { storeIdFromSegment } from "@/lib/apps/paths";
 import { getApp, starredStores } from "@/lib/apps/store";
@@ -48,9 +49,12 @@ function billingFacts(billing: StoreBilling) {
   return [
     { label: "Billing", value: price ? `${BILLING_STATE[billing.state].label} · ${price}` : BILLING_STATE[billing.state].label },
     ...(billing.state === "trial" ? [{ label: "Trial ends", value: <LocalTime iso={billing.trialEndsAt} mode="date" /> }] : []),
+    ...(billing.endsAt ? [{ label: "Cancelled, ends", value: <LocalTime iso={billing.endsAt} mode="date" /> }] : []),
     ...(billing.nextChargeAt
       ? [{ label: billing.state === "trial" ? "First charge" : "Next charge", value: <LocalTime iso={billing.nextChargeAt} mode="date" /> }]
-      : []),
+      : billing.state === "paying" && !billing.endsAt
+        ? [{ label: "Next charge", value: "Shopify gave no date" }]
+        : []),
     {
       label: "Last charged",
       value: !charges ? (
@@ -81,7 +85,12 @@ async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: s
     );
   }
 
-  const [answer, starred, charges] = await Promise.all([fetchStores(app), starredStores(app.id), loadCharges(app)]);
+  const [answer, starred, charges, plans] = await Promise.all([
+    fetchStores(app),
+    starredStores(app.id),
+    loadCharges(app),
+    loadPlans(app),
+  ]);
   if (!answer.ok) {
     return (
       <Card title={`Couldn't reach ${app.name}`}>
@@ -90,7 +99,7 @@ async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: s
     );
   }
 
-  const store = withCharges(answer.data.stores, charges).find((candidate) => candidate.id === storeId);
+  const store = withCharges(withPlans(answer.data.stores, plans), charges).find((candidate) => candidate.id === storeId);
   if (!store) notFound();
   const src = store.dashboard ? dashboardUrl(app, store.id) : null;
   const switchable = answer.data.stores

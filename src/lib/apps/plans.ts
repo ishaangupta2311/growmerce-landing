@@ -1,0 +1,428 @@
+import "server-only";
+
+import { partnerConfig, partnerRequest, REQUEST_GAP_MS, type PartnerConfig } from "./partner";
+import type { AppRow, AppStore, Money, StoreBilling } from "./types";
+
+/**
+ * Where each of an app's Shopify stores stands with its plan, read from the
+ * Partner API's `activeSubscription`, which Shopify names the source to
+ * trust for Shopify App Pricing. The Admin API's view can show a downgrade
+ * before it happens and leave the renewal date out, so it is not used.
+ *
+ * Two reads, both with the organisation's Partner API client (partner.ts,
+ * Manage apps permission): the app's install history, for which shops have
+ * it installed now and their Shopify ids, then one `activeSubscription` per
+ * installed shop. Shopify answers those one at a time, about one a second,
+ * so only the first read of a shop's plan is waited for: later visits show
+ * the last plan read (see STALE_MS) while a new read runs. Shops a cold read
+ * could not reach in time show as unread and are read on the next visit.
+ */
+
+const MAX_PAGES = 50;
+/** Plans and installs change a few times a day; the merchant's own app sees changes at once. */
+const REUSE_MS = 10 * 60 * 1000;
+/** The install history is one cheap request; re-read often so a new install soon gets its plan. */
+const INSTALLS_REUSE_MS = 2 * 60 * 1000;
+/**
+ * Shopify answers plan reads one after another, about one a second, so a
+ * page does not wait for them once it has read a store's plan: it shows the
+ * last plan read, up to this old, while a new read runs.
+ */
+const STALE_MS = 60 * 60 * 1000;
+/** How recent a read a fresh check still accepts. */
+const FRESH_REUSE_MS = 5_000;
+/** The page also waits for the app's store list; the plans are read alongside it. */
+const DEADLINE_MS = 20_000;
+
+const INSTALLS_QUERY = `
+  query AdminInstalls($appId: ID!, $after: String) {
+    app(id: $appId) {
+      events(types: [RELATIONSHIP_INSTALLED, RELATIONSHIP_UNINSTALLED], first: 100, after: $after) {
+        edges {
+          cursor
+          node { type occurredAt shop { id myshopifyDomain } }
+        }
+        pageInfo { hasNextPage }
+      }
+    }
+  }
+`;
+
+const ITEM = `
+  handle
+  description
+  price { __typename currency ... on FlatRatePrice { amount } }
+  discount { amount percentage originalDiscountCycles remainingDiscountCycles }
+`;
+
+const PLAN_QUERY = `
+  query AdminPlan($appId: ID!, $shopId: ID!) {
+    activeSubscription(appId: $appId, shopId: $shopId) {
+      billingPeriod
+      cancelAtEndOfCycle
+      trialEndsAt
+      currentBillingCycle { endTime }
+      items { ${ITEM} }
+      pendingUpdate { billingPeriod items { ${ITEM} } }
+    }
+  }
+`;
+
+const SHOP_DOMAIN = /^[a-z0-9][a-z0-9.-]*\.myshopify\.com$/i;
+const DECIMAL = /^-?\d+(\.\d+)?$/;
+/** No real price comes near this; past it the record is broken. */
+const MAX_AMOUNT = 1e12;
+
+type Options = { config?: PartnerConfig | string; fetchImpl?: typeof fetch; gapMs?: number; now?: () => number };
+
+export type Installs =
+  | { status: "off" | "failed"; reason: string }
+  /** Each installed shop's myshopify.com domain, lower case, to its Shopify shop id (the number). */
+  | { status: "ok"; installed: Map<string, string> };
+
+type InstallNode = { type?: unknown; occurredAt?: unknown; shop?: { id?: unknown; myshopifyDomain?: unknown } | null } | null;
+
+/**
+ * Pure: the shops whose latest install event is an install, from Partner
+ * API events in any order, by domain. Events are grouped by Shopify's shop
+ * id: Shopify hides the domain of some shops (it sends "REDACTED", seen on
+ * closed stores), and such a shop cannot be matched to a store, so it is
+ * left out. Null when an event is otherwise not readable: a skipped event
+ * could leave an uninstalled shop listed as installed.
+ */
+export function installedShops(nodes: InstallNode[]): Map<string, string> | null {
+  const latest = new Map<string, { at: number; installed: boolean; domain: string | null }>();
+  for (const node of nodes) {
+    const domain = node?.shop?.myshopifyDomain;
+    const id = typeof node?.shop?.id === "string" ? /^gid:\/\/partners\/Shop\/(\d+)$/.exec(node.shop.id)?.[1] : undefined;
+    const at = typeof node?.occurredAt === "string" ? Date.parse(node.occurredAt) : NaN;
+    const type = node?.type;
+    if (!id || Number.isNaN(at)) return null;
+    if (type !== "RELATIONSHIP_INSTALLED" && type !== "RELATIONSHIP_UNINSTALLED") return null;
+    if (typeof domain !== "string" || !(SHOP_DOMAIN.test(domain) || domain === "REDACTED")) return null;
+    const known = domain === "REDACTED" ? null : domain.toLowerCase();
+    const seen = latest.get(id);
+    /* On a tie the uninstall wins: a shop wrongly shown as uninstalled is read as no plan, never charged. */
+    const newer = !seen || at > seen.at || (at === seen.at && type === "RELATIONSHIP_UNINSTALLED");
+    latest.set(id, {
+      at: newer ? at : seen.at,
+      installed: newer ? type === "RELATIONSHIP_INSTALLED" : seen.installed,
+      domain: known ?? seen?.domain ?? null,
+    });
+  }
+  const installed = new Map<string, string>();
+  for (const [id, shop] of latest) if (shop.installed && shop.domain) installed.set(shop.domain, id);
+  return installed;
+}
+
+/** Which shops have the app installed now, from its install history. Never throws. */
+export async function readInstalls(
+  partnerAppId: string,
+  { config = partnerConfig(), fetchImpl, gapMs = REQUEST_GAP_MS, now = () => Date.now(), deadlineMs = DEADLINE_MS }: Options & {
+    deadlineMs?: number;
+  } = {},
+): Promise<Installs> {
+  if (typeof config === "string") return { status: "off", reason: config };
+  const deadline = now() + deadlineMs;
+  const nodes: InstallNode[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const answer = await partnerRequest(config, INSTALLS_QUERY, { appId: `gid://partners/App/${partnerAppId}`, after }, {
+      deadline,
+      permission: "Manage apps",
+      fetchImpl,
+      gapMs,
+      now,
+    });
+    if (!answer.ok) return { status: "failed", reason: answer.reason };
+    const events = (answer.data.app as { events?: unknown } | null)?.events as
+      | { edges?: unknown; pageInfo?: { hasNextPage?: unknown } }
+      | undefined;
+    if (!events || !Array.isArray(events.edges) || typeof events.pageInfo?.hasNextPage !== "boolean") {
+      return { status: "failed", reason: "The Partner API sent an install history this admin does not understand." };
+    }
+    const edges = events.edges as ({ cursor?: unknown; node?: InstallNode } | null)[];
+    if (edges.some((edge) => !edge || typeof edge !== "object")) {
+      return { status: "failed", reason: "The Partner API sent an install event this admin cannot read." };
+    }
+    for (const edge of edges) nodes.push(edge!.node ?? null);
+    if (!events.pageInfo.hasNextPage) {
+      const installed = installedShops(nodes);
+      return installed
+        ? { status: "ok", installed }
+        : { status: "failed", reason: "The Partner API sent an install event this admin cannot read." };
+    }
+    const cursor = edges.at(-1)?.cursor;
+    if (typeof cursor !== "string" || !cursor) {
+      return { status: "failed", reason: "The Partner API sent a page of installs without a cursor." };
+    }
+    after = cursor;
+  }
+  return { status: "failed", reason: `More than ${MAX_PAGES * 100} install events: too many to read on each visit.` };
+}
+
+type Item = {
+  handle?: unknown;
+  description?: unknown;
+  price?: { __typename?: unknown; currency?: unknown; amount?: unknown } | null;
+  discount?: {
+    amount?: unknown;
+    percentage?: unknown;
+    originalDiscountCycles?: unknown;
+    remainingDiscountCycles?: unknown;
+  } | null;
+};
+
+export type Subscription = {
+  billingPeriod?: unknown;
+  cancelAtEndOfCycle?: unknown;
+  trialEndsAt?: unknown;
+  currentBillingCycle?: { endTime?: unknown } | null;
+  items?: unknown;
+  pendingUpdate?: { billingPeriod?: unknown; items?: unknown } | null;
+} | null;
+
+const INTERVALS: Record<string, StoreBilling["interval"]> = { EVERY_30_DAYS: "month", ANNUAL: "year" };
+
+const money = (value: unknown): number | null => {
+  if (typeof value === "number") return Number.isFinite(value) && Math.abs(value) <= MAX_AMOUNT ? value : null;
+  if (typeof value !== "string" || !DECIMAL.test(value)) return null;
+  const amount = Number(value);
+  return Math.abs(amount) <= MAX_AMOUNT ? amount : null;
+};
+
+const isoOrNull = (value: unknown): string | null => {
+  if (typeof value !== "string") return null;
+  const at = Date.parse(value);
+  return Number.isNaN(at) ? null : new Date(at).toISOString();
+};
+
+/**
+ * What one billing cycle of these items charges, after discounts. Null when
+ * it cannot be told: an item whose price is not a flat rate (usage is
+ * billed apart and not known ahead), currencies that differ, an unreadable
+ * amount, or a discount Shopify does not say still applies.
+ */
+export function cyclePrice(items: unknown): Money | null {
+  if (!Array.isArray(items) || !items.length) return null;
+  let total = 0;
+  let currency: string | null | undefined;
+  for (const item of items as Item[]) {
+    const price = item?.price;
+    if (price?.__typename !== "FlatRatePrice" || typeof price.currency !== "string") return null;
+    if (currency !== undefined && currency !== price.currency) return null;
+    currency = price.currency;
+    let amount = money(price.amount);
+    if (amount === null) return null;
+
+    const discount = item.discount;
+    if (discount) {
+      /* A blank original count means the discount never ends (Shopify's
+         words); otherwise it applies while cycles remain. A limited
+         discount without a remaining count cannot be placed. */
+      const remaining = discount.remainingDiscountCycles;
+      const applies =
+        discount.originalDiscountCycles == null ? true : typeof remaining === "number" ? remaining > 0 : null;
+      if (applies === null) return null;
+      if (applies) {
+        const off = money(discount.amount);
+        const percentage = typeof discount.percentage === "number" && Number.isFinite(discount.percentage) ? discount.percentage : null;
+        if (off !== null) amount -= off;
+        else if (percentage !== null && percentage >= 0 && percentage <= 100) amount *= 1 - percentage / 100;
+        else return null;
+        amount = Math.max(0, amount);
+      }
+    }
+    total += amount;
+  }
+  return { amount: Math.round(total * 100) / 100, currency: currency ?? null };
+}
+
+/** The unread state: the plan could not be read. */
+export const UNKNOWN_PLAN: StoreBilling = {
+  state: "unknown",
+  plan: null,
+  price: null,
+  interval: null,
+  trialEndsAt: null,
+  nextChargeAt: null,
+  endsAt: null,
+};
+
+const NO_PLAN: StoreBilling = { ...UNKNOWN_PLAN, state: "none" };
+
+/** Pure: a store's billing from its `activeSubscription` (null: no plan). */
+export function planFromSubscription(subscription: Subscription, now = Date.now()): StoreBilling {
+  if (!subscription) return NO_PLAN;
+  const trialEnd = isoOrNull(subscription.trialEndsAt);
+  const inTrial = trialEnd !== null && Date.parse(trialEnd) > now;
+  const chargeAt = inTrial ? trialEnd : isoOrNull(subscription.currentBillingCycle?.endTime);
+
+  /* A plan change waiting for the next cycle sets what that cycle charges. */
+  const next = subscription.pendingUpdate ?? subscription;
+  const price = cyclePrice(next.items);
+  const firstItem = Array.isArray(subscription.items) ? (subscription.items[0] as Item | undefined) : undefined;
+  const plan =
+    typeof firstItem?.description === "string" && firstItem.description
+      ? firstItem.description
+      : typeof firstItem?.handle === "string" && firstItem.handle
+        ? firstItem.handle
+        : null;
+  const interval = INTERVALS[String(next.billingPeriod)] ?? null;
+  const ending = subscription.cancelAtEndOfCycle === true;
+
+  /* Nothing is ever charged: a development store's no-charge approval or a free plan. */
+  if (price?.amount === 0) {
+    return { ...NO_PLAN, state: "free", plan, interval, endsAt: ending ? chargeAt : null };
+  }
+  return {
+    state: inTrial ? "trial" : "paying",
+    plan,
+    price: ending ? null : price,
+    interval,
+    trialEndsAt: inTrial ? trialEnd : null,
+    nextChargeAt: ending ? null : chargeAt,
+    endsAt: ending ? chargeAt : null,
+  };
+}
+
+/** One shop's plan. Throws nothing; `null` when it could not be read. */
+export async function readPlan(
+  partnerAppId: string,
+  shopId: string,
+  { config = partnerConfig(), fetchImpl, gapMs = REQUEST_GAP_MS, now = () => Date.now(), deadline }: Options & { deadline: number },
+): Promise<StoreBilling | null> {
+  if (typeof config === "string") return null;
+  const answer = await partnerRequest(
+    config,
+    PLAN_QUERY,
+    { appId: `gid://shopify/App/${partnerAppId}`, shopId: `gid://shopify/Shop/${shopId}` },
+    { deadline, permission: "Manage apps", fetchImpl, gapMs, now },
+  );
+  if (!answer.ok) return null;
+  if (!("activeSubscription" in answer.data)) return null;
+  const subscription = answer.data.activeSubscription;
+  if (subscription !== null && (typeof subscription !== "object" || Array.isArray(subscription))) return null;
+  return planFromSubscription(subscription as Subscription, now());
+}
+
+export type Plans =
+  | { status: "off" | "failed"; reason: string }
+  /** Each installed shop's plan by domain; `unknown` for any not read in time. */
+  | { status: "ok"; installed: Map<string, StoreBilling> };
+
+type Kept<T> = { settled: boolean; value: Promise<T>; good?: { at: number; value: T } };
+
+/**
+ * Shares a read: one still running is joined, a good result (`keep`)
+ * reused for `reuseMs`. Past that a new read starts; while it runs, a good
+ * result younger than `staleMs` is answered at once instead of waiting.
+ * A failed read (or one that threw) is never reused: the next call reads
+ * again, and only an older good result can stand in, within `staleMs`.
+ */
+function shared<T>(
+  cache: Map<string, Kept<T>>,
+  key: string,
+  { reuseMs, staleMs = 0 }: { reuseMs: number; staleMs?: number },
+  read: () => Promise<T>,
+  keep: (value: T) => boolean,
+  failed: T,
+): Promise<T> {
+  const now = Date.now();
+  const kept = cache.get(key);
+  const good = kept?.good;
+  const usable = (ms: number) => (good && now - good.at < ms ? good : undefined);
+  if (kept?.settled && usable(reuseMs)) return Promise.resolve(good!.value);
+  if (kept && !kept.settled) return usable(staleMs) ? Promise.resolve(good!.value) : kept.value;
+
+  const entry: Kept<T> = { settled: false, value: Promise.resolve(failed), good };
+  entry.value = read().then(
+    (value) => {
+      entry.settled = true;
+      if (keep(value)) entry.good = { at: Date.now(), value };
+      return value;
+    },
+    () => {
+      entry.settled = true;
+      return failed;
+    },
+  );
+  cache.set(key, entry);
+  return usable(staleMs) ? Promise.resolve(good!.value) : entry.value;
+}
+
+const installsCache = new Map<string, Kept<Installs>>();
+const planCache = new Map<string, Kept<StoreBilling | null>>();
+
+/* Keyed per app id and per token, so a new token or app id is read afresh. */
+const cacheKey = (partnerAppId: string, config: PartnerConfig) => `${partnerAppId}\n${config.partnerId}\n${config.token}`;
+
+/**
+ * Which shops have the app installed now. `fresh` (the settings check)
+ * reads again unless a read finished moments ago. Never throws.
+ */
+export function loadInstalls(app: AppRow, { fresh = false }: { fresh?: boolean } = {}): Promise<Installs> {
+  if (!app.partnerAppId) return Promise.resolve({ status: "off", reason: "No Shopify Partner app ID in this app's settings." });
+  const config = partnerConfig();
+  if (typeof config === "string") return Promise.resolve({ status: "off", reason: config });
+  const partnerAppId = app.partnerAppId;
+  return shared(
+    installsCache,
+    cacheKey(partnerAppId, config),
+    { reuseMs: fresh ? FRESH_REUSE_MS : INSTALLS_REUSE_MS },
+    () => readInstalls(partnerAppId, { config }),
+    (value) => value.status === "ok",
+    { status: "failed", reason: "Reading the installs failed unexpectedly." },
+  );
+}
+
+/**
+ * The plan of every shop that has the app installed. `off` when the app
+ * has no Partner app id or this site no Partner API client. Never throws.
+ */
+export async function loadPlans(app: AppRow): Promise<Plans> {
+  const installs = await loadInstalls(app);
+  if (installs.status !== "ok") return installs;
+  const config = partnerConfig();
+  if (typeof config === "string" || !app.partnerAppId) return { status: "off", reason: "Partner API not set up." };
+  const partnerAppId = app.partnerAppId;
+  const key = cacheKey(partnerAppId, config);
+
+  const deadline = Date.now() + DEADLINE_MS;
+  const entries = await Promise.all(
+    [...installs.installed].map(async ([domain, shopId]) => {
+      const plan = await shared(
+        planCache,
+        `${key}\n${shopId}`,
+        { reuseMs: REUSE_MS, staleMs: STALE_MS },
+        () => readPlan(partnerAppId, shopId, { config, deadline }),
+        (value) => value !== null,
+        null,
+      );
+      return [domain, plan ?? UNKNOWN_PLAN] as const;
+    }),
+  );
+  return { status: "ok", installed: new Map(entries) };
+}
+
+/**
+ * The app's stores with their plans filled in. Only Shopify stores under
+ * their myshopify.com domain can be matched; other stores carry no billing.
+ * A store missing from the install history has no plan when the app also
+ * lists it as uninstalled (Shopify cancels the plan on uninstall), and is
+ * unread when the app lists it as active: an install newer than the
+ * history this admin holds. Without plans every Shopify store shows as
+ * unread, never as "no plan"; an app with no Partner app id shows none.
+ */
+export function withPlans(stores: AppStore[], plans: Plans): AppStore[] {
+  if (plans.status === "off") return stores;
+  return stores.map((store) => {
+    const domain = store.domain.toLowerCase();
+    if (store.platform !== "shopify" || !SHOP_DOMAIN.test(domain)) return store;
+    if (plans.status !== "ok") return { ...store, billing: UNKNOWN_PLAN };
+    return {
+      ...store,
+      billing: plans.installed.get(domain) ?? (store.status === "active" ? UNKNOWN_PLAN : NO_PLAN),
+    };
+  });
+}

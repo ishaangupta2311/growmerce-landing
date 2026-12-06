@@ -135,22 +135,27 @@ function SearchesCell({ store }: { store: StoreRow }) {
 /** Plan state, then the date that matters: the trial's end or the next charge, and the last charge taken. */
 export function BillingCell({ store }: { store: StoreRow }) {
   const billing = store.billing;
-  if (!billing) return <span className="text-zinc-400" title="The app sends no billing for this store.">-</span>;
+  if (!billing) return <span className="text-zinc-400" title="No plan is read for this store.">-</span>;
   const { label, tone } = BILLING_STATE[billing.state];
   const last = billing.charges?.last;
   return (
     <div className="space-y-0.5">
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
         <StatusChip tone={tone}>{label}</StatusChip>
-        {billing.state === "trial" && billing.trialEndsAt && (
+        {billing.endsAt ? (
+          <span className="text-xs text-zinc-600">
+            cancelled, ends <LocalTime iso={billing.endsAt} mode="date" />
+          </span>
+        ) : billing.state === "trial" && billing.trialEndsAt ? (
           <span className="text-xs text-zinc-600">
             ends <LocalTime iso={billing.trialEndsAt} mode="date" />
           </span>
-        )}
-        {billing.state === "paying" && billing.nextChargeAt && (
+        ) : billing.state === "paying" && billing.nextChargeAt ? (
           <span className="text-xs text-zinc-600">
             next <LocalTime iso={billing.nextChargeAt} mode="date" />
           </span>
+        ) : (
+          billing.state === "paying" && <span className="text-xs text-zinc-600">next date unknown</span>
         )}
       </p>
       {last ? (

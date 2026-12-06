@@ -1,5 +1,6 @@
 import "server-only";
 
+import { partnerConfig, partnerRequest, REQUEST_GAP_MS, type PartnerConfig } from "./partner";
 import type { AppRow, AppStore, Money, StoreBilling } from "./types";
 
 /**
@@ -14,15 +15,10 @@ import type { AppRow, AppStore, Money, StoreBilling } from "./types";
  * their myshopify.com domain.
  */
 
-/** Partner API version; Shopify supports each for a year. */
-const API_VERSION = "2026-10";
-const PAGE_TIMEOUT_MS = 15_000;
 /** 100 charges a page. A read that needs more, or longer than DEADLINE_MS, gives up rather than show partial totals. */
 const MAX_PAGES = 50;
 /** The page also waits for the app's store list; this keeps the two inside a minute together. */
 const DEADLINE_MS = 20_000;
-/** The Partner API allows four requests a second per client. */
-const PAGE_GAP_MS = 300;
 /** Charges change a few times a day per store, and a read pages through every charge the app ever took. */
 const REUSE_MS = 10 * 60 * 1000;
 /** How recent a read a fresh check still accepts. */
@@ -75,17 +71,6 @@ export type Charges =
       unattributed: Charge[];
       count: number;
     };
-
-type PartnerConfig = { partnerId: string; token: string };
-
-/** The organisation's Partner API client, or a sentence saying what is missing. */
-export function partnerConfig(env: NodeJS.ProcessEnv = process.env): PartnerConfig | string {
-  const partnerId = env.SHOPIFY_PARTNER_ID?.trim();
-  const token = env.SHOPIFY_PARTNER_API_TOKEN?.trim();
-  if (!partnerId || !token) return "SHOPIFY_PARTNER_ID and SHOPIFY_PARTNER_API_TOKEN are not set on this site.";
-  if (!/^\d+$/.test(partnerId)) return "SHOPIFY_PARTNER_ID should be the number in the Partner Dashboard's address.";
-  return { partnerId, token };
-}
 
 type Node = {
   createdAt?: string;
@@ -171,46 +156,13 @@ function isCharge(node: Node): boolean {
   );
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/* The Partner API's limit is per client, shared by every app's read. A
-   request goes out only when the last one on its token went out at least
-   `gapMs` before, checked at the moment it is sent, so a stalled server
-   waking several waiters at once still sends them one by one (on this server
-   instance; other instances keep their own, and a 429 then reads as a
-   failure). */
-const lastSent = new Map<string, number>();
-
-/**
- * Waits until the token's turn could be free. Does not take it: the caller
- * takes it with `takeTurn` in the same step that sends, so nothing can run
- * between the two. False when the turn comes after `deadline`.
- */
-async function awaitTurn(token: string, gapMs: number, deadline: number): Promise<boolean> {
-  for (;;) {
-    const now = Date.now();
-    const free = (lastSent.get(token) ?? -Infinity) + gapMs;
-    if (now >= free) return true;
-    if (free > deadline) return false;
-    await wait(free - now);
-  }
-}
-
-/** Takes the turn if it is still free right now; false when another request took it first. */
-function takeTurn(token: string, gapMs: number): boolean {
-  const now = Date.now();
-  if (now < (lastSent.get(token) ?? -Infinity) + gapMs) return false;
-  lastSent.set(token, now);
-  return true;
-}
-
 /** Every subscription charge one app has taken. Never throws. */
 export async function readCharges(
   partnerAppId: string,
   {
     config = partnerConfig(),
     fetchImpl = fetch,
-    gapMs = PAGE_GAP_MS,
+    gapMs = REQUEST_GAP_MS,
     deadlineMs = DEADLINE_MS,
     now = () => Date.now(),
   }: {
@@ -222,55 +174,32 @@ export async function readCharges(
   } = {},
 ): Promise<Charges> {
   if (typeof config === "string") return { status: "off", reason: config };
-  const url = `https://partners.shopify.com/${config.partnerId}/api/${API_VERSION}/graphql.json`;
   const appId = `gid://partners/App/${partnerAppId}`;
   const deadline = now() + deadlineMs;
   const nodes: Node[] = [];
   let after: string | null = null;
 
   for (let page = 0; page < MAX_PAGES; page += 1) {
-    const tooLong = { status: "failed" as const, reason: `Shopify took longer than ${deadlineMs / 1000}s to list the charges.` };
-    /* Wait for a free turn, then take it and send in one synchronous step.
-       Whoever wakes first sends; the rest find it taken and wait again. */
-    let left = 0;
-    for (;;) {
-      if (!(await awaitTurn(config.token, gapMs, Date.now() + (deadline - now())))) return tooLong;
-      left = deadline - now();
-      if (left <= 0) return tooLong;
-      if (takeTurn(config.token, gapMs)) break;
+    const answer = await partnerRequest(config, QUERY, { appId, after }, {
+      deadline,
+      permission: "View financials",
+      fetchImpl,
+      gapMs,
+      now,
+    });
+    if (!answer.ok) {
+      return {
+        status: "failed",
+        reason: answer.tooLong ? `Shopify took longer than ${deadlineMs / 1000}s to list the charges.` : answer.reason,
+      };
     }
-
-    let body: {
-      data?: { transactions?: { edges?: ({ cursor?: string; node: Node } | null)[]; pageInfo?: { hasNextPage?: boolean } } | null };
-      errors?: { message?: string }[];
+    const body = answer.data as {
+      transactions?: { edges?: ({ cursor?: string; node: Node } | null)[]; pageInfo?: { hasNextPage?: boolean } } | null;
     };
-    try {
-      const response = await fetchImpl(url, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-shopify-access-token": config.token },
-        body: JSON.stringify({ query: QUERY, variables: { appId, after } }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(Math.min(PAGE_TIMEOUT_MS, left)),
-      });
-      if (response.status === 401 || response.status === 403) {
-        return { status: "failed", reason: "Shopify refused the Partner API token. It needs the View financials permission." };
-      }
-      if (!response.ok) return { status: "failed", reason: `The Partner API answered ${response.status}.` };
-      body = await response.json();
-    } catch {
-      return { status: "failed", reason: "The Partner API did not answer." };
-    }
-    if (!body || typeof body !== "object") {
-      return { status: "failed", reason: "The Partner API sent a reply this admin does not understand." };
-    }
-    if (body.errors?.length) {
-      console.warn(`[apps] Partner API refused the charges read: ${body.errors[0].message?.slice(0, 200)}`);
-      return { status: "failed", reason: `Shopify: ${body.errors[0].message?.slice(0, 160) ?? "the read was refused."}` };
-    }
 
     /* Only a well-formed page counts: a reply without the list, or a page
        that is empty yet says more follow, must never read as "no charges". */
-    const connection = body.data?.transactions;
+    const connection = body.transactions;
     if (!connection || !Array.isArray(connection.edges) || typeof connection.pageInfo?.hasNextPage !== "boolean") {
       return { status: "failed", reason: "The Partner API sent a reply this admin does not understand." };
     }

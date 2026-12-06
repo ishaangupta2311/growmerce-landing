@@ -10,6 +10,7 @@ import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui"
 import { requireAccess } from "@/lib/admin/session";
 import { formatMoney, SOON_DAYS, summarizeBilling } from "@/lib/apps/billing";
 import { chargedWithin, loadCharges, withCharges } from "@/lib/apps/charges";
+import { loadPlans, withPlans } from "@/lib/apps/plans";
 import { appSecret, fetchStores } from "@/lib/apps/connection";
 import { getApp, starredStores } from "@/lib/apps/store";
 import { percentChange, QUIET_DAYS, summarize } from "@/lib/apps/summary";
@@ -120,7 +121,12 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
     );
   }
 
-  const [answer, starred, charges] = await Promise.all([fetchStores(app), starredStores(app.id), loadCharges(app)]);
+  const [answer, starred, charges, plans] = await Promise.all([
+    fetchStores(app),
+    starredStores(app.id),
+    loadCharges(app),
+    loadPlans(app),
+  ]);
   if (!answer.ok) {
     return (
       <Card title={`Couldn't reach ${app.name}`}>
@@ -133,7 +139,7 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   }
 
   const { generatedAt } = answer.data;
-  const stores = withCharges(answer.data.stores, charges);
+  const stores = withCharges(withPlans(answer.data.stores, plans), charges);
   const summary = summarize(stores);
   const billing = summarizeBilling(stores);
   const charged30d = chargedWithin(charges);
@@ -179,8 +185,15 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
       </div>
       {billing && billing.unread > 0 && (
         <p className="mb-2 text-xs font-semibold text-amber-700">
-          {app.name} couldn&rsquo;t read the plan of {billing.unread} store{billing.unread === 1 ? "" : "s"}, so the trial,
-          paying and due counts below may be low by that many, and no due total is shown.
+          Couldn&rsquo;t read the plan of {billing.unread} store{billing.unread === 1 ? "" : "s"}
+          {plans.status === "failed" ? ` (${plans.reason})` : ""}, so the trial, paying and due counts below may be low by
+          that many, and no due total is shown.
+        </p>
+      )}
+      {billing && billing.undated > 0 && (
+        <p className="mb-2 text-xs font-semibold text-amber-700">
+          Shopify gave no next charge date or price for {billing.undated} plan{billing.undated === 1 ? "" : "s"}, so no due
+          total is shown.
         </p>
       )}
       {/* The charged card stands on the charge records alone, so it stays
