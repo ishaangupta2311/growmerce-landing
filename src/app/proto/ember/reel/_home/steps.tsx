@@ -28,37 +28,31 @@ export function useStep<T extends HTMLElement>() {
   return { ref, step };
 }
 
-/* TEMPORARY, while the look of the top of these scenes is being chosen:
-   ?top=c1|c2|c3 picks one of three (see "The top, three ways" in the
-   stylesheet). Settle on one, then delete this hook, the data-top
-   attributes, the two looks not chosen and whatever only they used. */
-const TOPS = ["c1", "c2", "c3"] as const;
+/* TEMPORARY, while the look of these scenes is being chosen: ?top=d1|d2|d3
+   picks one of three (see "Three looks" in the stylesheet). Settle on one,
+   then delete this hook, the data-top attributes, the two looks not chosen
+   and whatever only they used. */
+const TOPS = ["d1", "d2", "d3"] as const;
 const noSubscribe = () => () => {};
 const readTop = () => new URLSearchParams(window.location.search).get("top");
 export function useTop() {
   const top = useSyncExternalStore(noSubscribe, readTop, () => null);
-  return (TOPS as readonly (string | null)[]).includes(top) ? (top as (typeof TOPS)[number]) : "c3";
+  return (TOPS as readonly (string | null)[]).includes(top) ? (top as (typeof TOPS)[number]) : "d2";
 }
 
 const two = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Who the scene is about, top left: the tool's icon as an object, and its
- * name. With it, the scene's film furniture: the take (which problem is
- * up), the viewfinder's corners round the picture, and the light behind it.
+ * Who the scene is about, top left: the tool as an object, and its name.
  * `icon` is the tool's own mark; `art` is the render the studio's credits
- * use for it, for the look that draws the tool as one of those cards.
+ * (scene 04) use for it. Which is shown, and how big, is the look's
+ * business. Before it in the markup, and so behind everything: the field
+ * of colour or light the look stands the picture in.
  */
-export function Identity({ scene, name, role, icon, art, cutout, step, count }: { scene: number; name: string; role: string; icon: string; art: string; cutout?: boolean; step: number; count: number }) {
+export function Identity({ name, role, icon, art, cutout }: { name: string; role: string; icon: string; art: string; cutout?: boolean }) {
   return (
     <>
       <span className={p.aura} aria-hidden />
-      <span className={p.finder} aria-hidden>
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
       <div className={p.id}>
         <span className={p.idArt} aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -73,21 +67,38 @@ export function Identity({ scene, name, role, icon, art, cutout, step, count }: 
           <h2 className={p.tool}>{name}</h2>
         </div>
       </div>
-      <p className={p.take} aria-hidden>
-        <i className={p.rec} />
-        Scene {two(scene)} · {step < count ? `Take ${step + 1}` : "Cut"}
-      </p>
     </>
   );
 }
 
-/** The slate a problem's title hangs from: "Problem 03 / 05". */
-export function ProblemSlate({ i, count }: { i: number; count: number }) {
+/**
+ * One problem, as the scene's biggest words: its label ("Problem 03 / 05"),
+ * its number as a figure of its own, and its name with one word in the
+ * italic serif. `said` is what the shopper says about it, where there is one.
+ */
+export function Problem({ i, count, title, accent, said }: { i: number; count: number; title: string; accent: string; said?: string }) {
+  const at = title.lastIndexOf(accent);
   return (
-    <small aria-hidden>
-      <i />
-      Problem <b>{two(i + 1)}</b> / {two(count)}
-    </small>
+    <>
+      <small aria-hidden>
+        <i />
+        Problem <b>{two(i + 1)}</b> / {two(count)}
+      </small>
+      <i className={p.num} aria-hidden>
+        {i + 1}
+      </i>
+      <div className={p.name}>
+        <h3 style={{ "--len": title.length } as CSSProperties}>
+          <b>{i + 1}</b>
+          <span>
+            {title.slice(0, at)}
+            <em>{accent}</em>
+            {title.slice(at + accent.length)}
+          </span>
+        </h3>
+        {said ? <p>“{said}”</p> : null}
+      </div>
+    </>
   );
 }
 

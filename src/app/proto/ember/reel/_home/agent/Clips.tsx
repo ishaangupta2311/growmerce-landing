@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "../../../_components/hooks";
+import { useEffect, useRef, useState } from "react";
 import { AGENT_FILM as F } from "../copy";
 import Carousel from "./Carousel";
 import p from "../problems.module.css";
@@ -35,124 +34,107 @@ const CUES: Cue[][] = F.problems.map((pr) => {
 });
 
 /**
- * "Video": each card is a window on the studio's problem film. The card
- * that faces the visitor plays the highlight of its clip (`cut` in copy.ts)
- * on a loop for as long as its step is on, with the narration captioned
- * under it. Only that card has a clip at all; the rest are their posters.
+ * "Video": each card is the cover of one clip of the studio's problem film
+ * (the covers are made by scripts/agent-thumbs). Nothing plays by itself.
+ * The card that faces the visitor has a play button: pressed, its clip
+ * plays the highlight (`cut` in copy.ts) once, with sound, captioned under
+ * it, and then the cover comes back. Scrolling to another problem, or the
+ * scene leaving the screen, also puts the cover back. Only a clip that is
+ * playing exists at all; every other card is an image.
  *
- * The clips start muted. Sound, once turned on, stays on from one problem
- * to the next until it is turned off. Pause holds the clip you are on, and
- * the next problem plays when you scroll to it. With reduced motion a clip
- * waits to be played.
+ * Sound is on to begin with, because playing is the visitor's own press;
+ * turned off, it stays off from one problem to the next.
  */
 export default function AgentClips({ step, live }: { step: number; live: boolean }) {
-  const reduced = useReducedMotion();
-  const [sound, setSound] = useState(false);
-  /* What the visitor last asked of a clip, and of which one. */
-  const [asked, setAsked] = useState<{ step: number; play: boolean } | null>(null);
-  /* Each visit to a problem starts fresh: a pause left on problem 1 does not hold when you come back to it. */
-  const [visit, setVisit] = useState(step);
-  if (visit !== step) {
-    setVisit(step);
-    setAsked(null);
-  }
-  const wanted = asked?.step === step ? asked.play : !reduced;
-  const onPlay = useCallback((play: boolean) => setAsked({ step, play }), [step]);
-  return <Carousel step={step}>{(i, active) => <Clip i={i} active={active} wanted={wanted} playing={active && live && wanted} sound={sound} onPlay={onPlay} onSound={setSound} />}</Carousel>;
+  const [sound, setSound] = useState(true);
+  /* Which problem's clip was started, if any; it is up only while that problem is the one on, and on screen. */
+  const [started, setStarted] = useState<number | null>(null);
+  if (started !== null && (started !== step || !live)) setStarted(null);
+  return <Carousel step={step}>{(i, active) => <Clip i={i} active={active} up={active && started === i} sound={sound} onStart={() => setStarted(i)} onDone={() => setStarted(null)} onSound={setSound} />}</Carousel>;
 }
 
-function Clip({ i, active, wanted, playing, sound, onPlay, onSound }: { i: number; active: boolean; wanted: boolean; playing: boolean; sound: boolean; onPlay: (play: boolean) => void; onSound: (on: boolean) => void }) {
+function Clip({ i, active, up, sound, onStart, onDone, onSound }: { i: number; active: boolean; up: boolean; sound: boolean; onStart: () => void; onDone: () => void; onSound: (on: boolean) => void }) {
+  const pr = F.problems[i];
+  return (
+    <div className={p.clip}>
+      <div className={p.clipVid} data-soft={pr.soft ? "" : undefined}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`${F.dir}/thumbs/p${i + 1}.webp`} alt={`Problem ${i + 1}: ${pr.title}`} width={1600} height={1150} loading="lazy" decoding="async" />
+        {up ? (
+          <Player i={i} sound={sound} onDone={onDone} onSound={onSound} />
+        ) : active ? (
+          <button type="button" className={p.clipPlay} aria-label={`Play the clip: ${pr.title}`} onClick={onStart}>
+            <PlayIcon />
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** The clip itself, for as long as it is up: the highlight, once, with its captions and its two controls. */
+function Player({ i, sound, onDone, onSound }: { i: number; sound: boolean; onDone: () => void; onSound: (on: boolean) => void }) {
   const pr = F.problems[i];
   const [from, to] = pr.cut;
   const ref = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(false);
   /* Where the clip is, for the caption. */
   const [t, setT] = useState<number>(from);
-
-  /* A card that has turned away gives its clip up: back to the poster, nothing held in memory. */
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || active) return;
-    v.pause();
-    if (v.readyState > 0) v.load();
-  }, [active]);
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
     v.muted = !sound;
-    if (!playing) {
+    if (paused) {
       v.pause();
       return;
     }
-    /* play() can settle after the visitor has paused, scrolled on or turned
-       sound off; an answer for a request that is no longer current is ignored. */
-    let stale = false;
-    const stopped = () => {
-      if (!stale) onPlay(false);
-    };
-    v.play().catch((err: unknown) => {
-      if (stale) return;
-      /* A browser may refuse sound it was not asked for on this very clip: play on, muted, and say so. */
-      if (!v.muted && err instanceof DOMException && err.name === "NotAllowedError") {
-        v.muted = true;
-        onSound(false);
-        v.play().catch(stopped);
-        return;
-      }
-      /* It would not start at all: the button says Play, so one press tries again. */
-      stopped();
+    /* A browser may still refuse sound: play on, muted, and say so. */
+    v.play().catch(() => {
+      if (v.muted) return;
+      v.muted = true;
+      onSound(false);
+      v.play().catch(() => {});
     });
-    return () => {
-      stale = true;
-    };
-  }, [playing, sound, onSound, onPlay]);
+  }, [paused, sound, onSound]);
 
-  /* Paused before a word has been said, the card shows the line that is coming. */
-  const cue = active ? (CUES[i].find((c) => t >= c.at && t < c.end) ?? (playing ? undefined : CUES[i].find((c) => c.end > t))) : undefined;
-
+  const cue = CUES[i].find((c) => t >= c.at && t < c.end);
   return (
-    <div className={p.clip}>
-      <div className={p.clipVid}>
-        <video
-          ref={ref}
-          src={active ? `${F.dir}/p${i + 1}.mp4` : undefined}
-          poster={`${F.dir}/p${i + 1}.jpg`}
-          width={1152}
-          height={828}
-          muted
-          playsInline
-          disablePictureInPicture
-          preload={playing ? "auto" : "none"}
-          aria-label={`From the problem film: ${pr.title}`}
-          onLoadedMetadata={(e) => {
-            if (from > 0) e.currentTarget.currentTime = from;
-          }}
-          onTimeUpdate={(e) => {
-            const v = e.currentTarget;
-            /* The highlight loops. */
-            if (v.currentTime >= to) v.currentTime = from;
-            setT(v.currentTime);
-          }}
-          onEnded={(e) => {
-            e.currentTarget.currentTime = from;
-            if (playing) e.currentTarget.play().catch(() => {});
-          }}
-        />
-        {active ? (
-          <div className={p.clipCtl}>
-            <button type="button" aria-pressed={!wanted} aria-label={wanted ? "Pause this clip" : "Play this clip"} onClick={() => onPlay(!wanted)}>
-              {wanted ? <PauseIcon /> : <PlayIcon />}
-              {wanted ? "Pause" : "Play"}
-            </button>
-            <button type="button" data-sound={sound ? "on" : "off"} aria-pressed={sound} aria-label={sound ? "Sound is on. Turn sound off" : "Sound is off. Turn sound on"} onClick={() => onSound(!sound)}>
-              <SoundIcon on={sound} />
-              {sound ? "Sound on" : "Sound off"}
-            </button>
-          </div>
-        ) : null}
+    <>
+      <video
+        ref={ref}
+        src={`${F.dir}/p${i + 1}.mp4`}
+        width={1152}
+        height={828}
+        playsInline
+        disablePictureInPicture
+        preload="auto"
+        aria-label={`From the problem film: ${pr.title}`}
+        onLoadedMetadata={(e) => {
+          if (from > 0) e.currentTarget.currentTime = from;
+        }}
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget;
+          if (v.currentTime >= to) onDone();
+          else setT(v.currentTime);
+        }}
+        onEnded={onDone}
+      />
+      {pr.soft ? <i className={p.clipSoft} aria-hidden /> : null}
+      <p className={p.clipCap} data-on={cue ? "" : undefined}>
+        {cue?.text}
+      </p>
+      <div className={p.clipCtl}>
+        <button type="button" aria-pressed={paused} aria-label={paused ? "Play this clip" : "Pause this clip"} onClick={() => setPaused(!paused)}>
+          {paused ? <PlayIcon /> : <PauseIcon />}
+          {paused ? "Play" : "Pause"}
+        </button>
+        <button type="button" data-sound={sound ? "on" : "off"} aria-pressed={sound} aria-label={sound ? "Sound is on. Turn sound off" : "Sound is off. Turn sound on"} onClick={() => onSound(!sound)}>
+          <SoundIcon on={sound} />
+          {sound ? "Sound on" : "Sound off"}
+        </button>
       </div>
-      <p className={p.cap}>{cue?.text}</p>
-    </div>
+    </>
   );
 }
 

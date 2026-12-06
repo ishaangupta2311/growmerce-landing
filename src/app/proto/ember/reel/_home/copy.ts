@@ -67,12 +67,13 @@ export const AGENT_FILM = {
   /** The two ways to watch, on the toggle. */
   modes: { video: "Video", scenes: "Animation" },
   dir: "/r2/reel/films/agent",
+  /** `accent` is the word of the title set in the italic serif. `soft`: the clip's own words run off its right edge, so that edge is faded. */
   problems: [
-    { title: "Too many results", from: 1.7, to: 10.472, cut: [0, 8.7] },
-    { title: "Filters fail", from: 10.472, to: 23.53, cut: [4.5, 13] },
-    { title: "Choosing is exhausting", from: 23.53, to: 59.424, cut: [3.3, 11.9] },
-    { title: "The store doesn’t speak your language", from: 59.424, to: 76.783, cut: [5.6, 16.6] },
-    { title: "No one to ask", from: 76.783, to: 82.769, cut: [0, 5.9] },
+    { title: "Too many results", accent: "results", from: 1.7, to: 10.472, cut: [0, 8.7], soft: false },
+    { title: "Filters fail", accent: "fail", from: 10.472, to: 23.53, cut: [4.5, 13], soft: false },
+    { title: "Choosing is exhausting", accent: "exhausting", from: 23.53, to: 59.424, cut: [3.3, 11.9], soft: false },
+    { title: "The store doesn’t speak your language", accent: "language", from: 59.424, to: 76.783, cut: [5.6, 16.6], soft: false },
+    { title: "No one to ask", accent: "ask", from: 76.783, to: 82.769, cut: [0, 5.9], soft: true },
   ],
   lines: [
     { at: 2.25, dur: 4.03, text: ["Search Amazon for earbuds, and you get over fifty thousand results."] },
@@ -164,12 +165,12 @@ export const SEARCH_FILM = {
   payoff: { line: "Search that sees it.", note: "From $49 a month. 14 days free." },
   zero: "0 results",
   problems: [
-    { title: "The search box doesn’t belong", said: "It looks like another website." },
-    { title: "It doesn’t get how people type", said: "Nothing? I was one letter off." },
-    { title: "You can’t just say what you want", said: "Too many words for it." },
-    { title: "No “Add to cart” in the results", said: "Open the page. Add. Go back." },
-    { title: "It never read your blog", said: "The blog recommends it. Search can’t find it." },
-    { title: "The owner can’t see any of it", said: "But what did they search for?" },
+    { title: "The search box doesn’t belong", accent: "belong", said: "It looks like another website." },
+    { title: "It doesn’t get how people type", accent: "type", said: "Nothing? I was one letter off." },
+    { title: "You can’t just say what you want", accent: "say", said: "Too many words for it." },
+    { title: "No “Add to cart” in the results", accent: "results", said: "Open the page. Add. Go back." },
+    { title: "It never read your blog", accent: "blog", said: "The blog recommends it. Search can’t find it." },
+    { title: "The owner can’t see any of it", accent: "see", said: "But what did they search for?" },
   ],
   /** 1: a stock search box, in nobody's colours. */
   stock: { placeholder: "Search site…", go: "Go", links: ["coffee mugs", "coffee beans", "gift card"] },

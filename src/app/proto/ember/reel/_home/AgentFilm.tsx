@@ -5,7 +5,7 @@ import { useOnScreen } from "../../_components/hooks";
 import AgentClips from "./agent/Clips";
 import AgentScenes from "./agent/Scenes";
 import { AGENT_FILM as F, PLUSH } from "./copy";
-import { Identity, Marks, ProblemSlate, Ticks, useStep, useTop } from "./steps";
+import { Identity, Marks, Problem, Ticks, useStep, useTop } from "./steps";
 import p from "./problems.module.css";
 
 /* The two ways to watch the five problems. Each is one self-contained
@@ -41,7 +41,7 @@ export default function AgentFilm() {
       <Marks id={ID} count={N + 1} />
       <div className={p.pin}>
         <div className={p.stage} data-end={step === N ? "" : undefined} data-live={live ? "" : undefined}>
-          <Identity scene={1} name={F.name} role={F.role} icon="/r2/reel/agent/growmerce-agent-icon.png" art={`${PLUSH}/p-wave.webp`} step={step} count={N} />
+          <Identity name={F.name} role={F.role} icon="/r2/reel/agent/growmerce-agent-icon.png" art={`${PLUSH}/p-wave.webp`} />
           <p className={`${p.head} ${p.fade}`} aria-hidden={step === N || undefined}>
             {before} <em>{accent}</em>
             {after}
@@ -49,11 +49,7 @@ export default function AgentFilm() {
           <ol className={p.now}>
             {F.problems.map((pr, i) => (
               <li key={pr.title} data-on={i === step ? "" : undefined} aria-hidden={i !== step || undefined}>
-                <ProblemSlate i={i} count={N} />
-                <h3>
-                  <b>{i + 1}</b>
-                  {pr.title}
-                </h3>
+                <Problem i={i} count={N} title={pr.title} accent={pr.accent} />
               </li>
             ))}
           </ol>

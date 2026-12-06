@@ -84,8 +84,7 @@
 /* ------------------------------------------------------------------ */
 
 /* Who the scene is about, top left, on the same left edge as the logo in
-   the nav (--edge): the tool's icon, as an object with some depth to it,
-   and its name beside it. */
+   the nav (--edge): the tool as an object, and its name beside it. */
 .id {
   position: absolute;
   left: var(--edge);
@@ -99,6 +98,7 @@
   position: relative;
   flex: none;
   display: block;
+  transition: opacity 0.5s;
 }
 .idArt img {
   display: block;
@@ -109,7 +109,7 @@
 .idText {
   display: flex;
   flex-direction: column;
-  gap: calc(9 * var(--u));
+  gap: calc(8 * var(--u));
 }
 /* One set of type, the home page's own (.h1 and .h2 in home.module.css):
    Archivo at weight 600, narrow on its width axis, tracked in; the accent
@@ -129,9 +129,29 @@
   font-size: calc(32 * var(--u));
   white-space: nowrap;
 }
-/* The site's slate type: mono capitals, spaced out. For labels only. */
+.head em,
+.now h3 em,
+.num {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: normal;
+  letter-spacing: -0.015em;
+  color: var(--accent);
+}
+.head em,
+.now h3 em {
+  font-size: 1.1em;
+  line-height: 0.8;
+}
+.agent {
+  --accent: var(--hot);
+}
+.search {
+  --accent: #ff6a5e;
+}
+/* The site's label type: mono capitals, spaced out. */
 .idRole,
-.take,
 .now small {
   font-family: var(--mono);
   font-size: calc(11.5 * var(--u));
@@ -144,83 +164,13 @@
   color: rgba(42, 11, 18, 0.7);
 }
 .search .idRole,
-.search .take,
 .search .now small {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.75);
 }
 .idRole {
   display: none;
 }
-/* Which take this is, top right, as on the hero's viewfinder. */
-.take {
-  position: absolute;
-  right: var(--edge);
-  top: calc(100 * var(--u));
-  z-index: 6;
-  display: none;
-  align-items: center;
-  gap: calc(10 * var(--u));
-  margin: 0;
-}
-.rec {
-  flex: none;
-  width: calc(8 * var(--u));
-  height: calc(8 * var(--u));
-  border-radius: 50%;
-  background: var(--vermilion);
-  box-shadow: 0 0 0 calc(4 * var(--u)) rgba(232, 67, 31, 0.16);
-}
-.search .rec {
-  background: #ff6a5e;
-  box-shadow: 0 0 0 calc(4 * var(--u)) rgba(255, 106, 94, 0.2);
-}
-[data-live] .rec {
-  animation: pBlink 1.8s steps(1) infinite;
-}
-/* The viewfinder's corners, round the picture. */
-.finder {
-  position: absolute;
-  left: calc(30 * var(--u));
-  right: calc(30 * var(--u));
-  top: calc(284 * var(--u));
-  bottom: calc(12 * var(--u));
-  display: none;
-  pointer-events: none;
-}
-.finder i {
-  position: absolute;
-  width: calc(24 * var(--u));
-  height: calc(24 * var(--u));
-  border: 1.5px solid rgba(42, 11, 18, 0.42);
-}
-.search .finder i {
-  border-color: rgba(255, 255, 255, 0.42);
-}
-.finder i:nth-child(1) {
-  left: 0;
-  top: 0;
-  border-right: 0;
-  border-bottom: 0;
-}
-.finder i:nth-child(2) {
-  right: 0;
-  top: 0;
-  border-left: 0;
-  border-bottom: 0;
-}
-.finder i:nth-child(3) {
-  left: 0;
-  bottom: 0;
-  border-right: 0;
-  border-top: 0;
-}
-.finder i:nth-child(4) {
-  right: 0;
-  bottom: 0;
-  border-left: 0;
-  border-top: 0;
-}
-/* The light behind the picture. */
+/* The field of colour or light a look stands the picture in. */
 .aura {
   position: absolute;
   display: none;
@@ -232,23 +182,10 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(100 * var(--u));
-  font-size: calc(28 * var(--u));
+  top: calc(98 * var(--u));
+  font-size: calc(26 * var(--u));
   text-align: center;
   text-wrap: balance;
-}
-.head em {
-  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.1em;
-  line-height: 0.8;
-  letter-spacing: -0.015em;
-  font-variation-settings: normal;
-  color: var(--hot);
-}
-.search .head em {
-  color: #ff6a5e;
 }
 /* On the end card the headline steps back and leaves the answer alone. */
 .fade {
@@ -258,14 +195,17 @@
   opacity: 0;
 }
 
-/* The problem that is on: its slate, and its name, the biggest words in
-   the scene. All of a scene's problems are stacked here; the one that is
-   on ([data-on]) shows. */
+/* The problem that is on: its label, and its name, the biggest words in
+   the scene, as big as the name's length lets them be (--len letters in
+   --tw of width, never over --tmax). All of a scene's problems are stacked
+   here; the one that is on ([data-on]) shows. */
 .now {
+  --tw: calc(960 * var(--u));
+  --tmax: calc(88 * var(--u));
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(160 * var(--u));
+  top: calc(152 * var(--u));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -295,20 +235,39 @@
   flex-direction: column;
   align-items: center;
 }
+.name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 .now h3 {
   display: flex;
   align-items: center;
   gap: calc(12 * var(--u));
-  font-size: calc(60 * var(--u));
-  line-height: calc(64 * var(--u));
+  height: calc(96 * var(--u));
+  margin-top: calc(4 * var(--u));
+  font-size: min(var(--tmax), var(--tw) / var(--len) / 0.4);
+  white-space: nowrap;
 }
-/* The slate: a clapper's stripes, "Problem 03 / 05". */
+/* The label: a glass chip, "Problem 03 / 05". */
 .now small {
   display: flex;
   align-items: center;
-  gap: calc(11 * var(--u));
-  height: calc(26 * var(--u));
-  margin-bottom: calc(6 * var(--u));
+  gap: calc(9 * var(--u));
+  height: calc(28 * var(--u));
+  padding: 0 calc(13 * var(--u)) 0 calc(11 * var(--u));
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.55));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(42, 11, 18, 0.07),
+    0 calc(10 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgba(190, 70, 10, 0.5);
+}
+.search .now small {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 calc(10 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgba(0, 0, 0, 0.8);
 }
 .now small b {
   font-weight: 500;
@@ -319,16 +278,16 @@
 }
 .now small i {
   flex: none;
-  width: calc(24 * var(--u));
-  height: calc(10 * var(--u));
-  border-radius: calc(2 * var(--u));
-  transform: skewX(-18deg);
-  background: repeating-linear-gradient(90deg, var(--plum) 0 calc(5 * var(--u)), transparent calc(5 * var(--u)) calc(9.5 * var(--u)));
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  border-radius: 50%;
+  background: var(--accent);
 }
-.search .now small i {
-  background: repeating-linear-gradient(90deg, #fff 0 calc(5 * var(--u)), transparent calc(5 * var(--u)) calc(9.5 * var(--u)));
+/* The problem's number as a figure of its own (one look only). */
+.num {
+  display: none;
 }
-/* The number in a disc: only where there is no room for the slate (phones).
+/* The number in a disc: only where there is no room for more (phones).
    The digit is centred on the disc by its own height, not by its line:
    Archivo's figures sit a little high in a line of their own height, so the
    line is set down by that much. */
@@ -354,260 +313,302 @@
 }
 /* What the shopper says about it (02). */
 .now p {
-  margin: calc(6 * var(--u)) 0 0;
+  margin: 0;
   font-size: calc(17 * var(--u));
   font-weight: 500;
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
-/* --- The top, three ways (TEMPORARY: ?top=c1|c2|c3, see useTop) ---
-   The layout is one; what changes is what the scene is made of.
-   C1: the tool is one of the studio's credit cards (scene 04), a tinted
-       card with its render breaking out of it.
-   C2: the reel: the icon as an object, the take top right, and the
-       viewfinder's corners round the picture.
-   C3: C2's film marks, in the tool pages' materials: the icon on a glass
-       tile with its own glow, the slate a glass chip, light behind the
-       picture. */
+/* --- Three looks (TEMPORARY: ?top=d1|d2|d3, see useTop) ---
+   The layout is one: the tool top left, a small headline, the problem in
+   big words, the picture under it. What changes is what it is made of.
+   D1, the field: the whole scene is one field of the tool's colour, as the
+       studio's credit cards are; the tool is a pane of glass on it with its
+       render breaking out of the frame.
+   D2, the sun: the picture stands in a sun that fills the lower screen
+       (a red one, for 02); the tool is a slab of glass, turned in depth.
+   D3, the figure: the problem's number is a figure of its own beside its
+       name, the tool's render is large and cut by the edge of the screen,
+       and the picture stands half on a panel of the tool's colour. */
 
-/* C1 */
-[data-top="c1"] .id {
-  top: calc(86 * var(--u));
-  align-items: flex-end;
-  width: calc(392 * var(--u));
-  height: calc(114 * var(--u));
-  padding: 0 calc(24 * var(--u)) calc(20 * var(--u));
-  border-radius: calc(28 * var(--u));
-  isolation: isolate;
+/* What sits on a field of colour is white. */
+.agent[data-top="d1"],
+.search[data-top="d1"],
+[data-top="d2"] .foot,
+[data-top="d3"] .foot {
+  --tick: #fff;
+  --tg-bg: rgba(255, 255, 255, 0.22);
+  --tg-fg: #fff;
+  --foot-fg: #fff;
 }
-.agent[data-top="c1"] .id {
-  background: var(--hot);
+
+/* D1 */
+.agent[data-top="d1"] {
+  --accent: var(--char);
+  background: radial-gradient(80% 60% at 88% 0%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #fd5c22, #f2490f);
   color: #fff;
-  box-shadow: 0 calc(30 * var(--u)) calc(50 * var(--u)) calc(-30 * var(--u)) rgba(190, 60, 10, 0.75);
 }
-.search[data-top="c1"] .id {
-  background: linear-gradient(160deg, #fff, #f3e4d3);
-  color: var(--plum);
+.search[data-top="d1"] {
+  --accent: #ffd2ad;
+  background: radial-gradient(80% 60% at 88% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #98201a, #5f0f0e);
+}
+.search[data-top="d1"] .pin {
+  background: none;
+}
+[data-top="d1"] .id {
+  top: calc(92 * var(--u));
+  height: calc(80 * var(--u));
+  padding: 0 calc(26 * var(--u)) 0 calc(158 * var(--u));
+  border-radius: calc(26 * var(--u));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
-    0 calc(34 * var(--u)) calc(60 * var(--u)) calc(-30 * var(--u)) rgba(0, 0, 0, 0.9);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 calc(30 * var(--u)) calc(50 * var(--u)) calc(-30 * var(--u)) rgba(110, 20, 0, 0.8);
 }
-[data-top="c1"] .id::before {
-  content: "";
+[data-top="d1"] .idArt {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(70% 60% at 85% 0%, rgba(255, 255, 255, 0.32), transparent 70%);
+  left: calc(-22 * var(--u));
+  top: calc(-34 * var(--u));
+  width: calc(190 * var(--u));
 }
-[data-top="c1"] .idArt {
-  position: absolute;
-  right: calc(-26 * var(--u));
-  top: calc(-24 * var(--u));
-  z-index: -1;
-  width: calc(176 * var(--u));
-  transition: opacity 0.5s;
+.search[data-top="d1"] .idArt {
+  left: calc(-6 * var(--u));
+  top: calc(-26 * var(--u));
+  width: calc(160 * var(--u));
 }
-.search[data-top="c1"] .idArt {
-  right: calc(14 * var(--u));
-  top: calc(-14 * var(--u));
-  width: calc(140 * var(--u));
-}
-/* Its shadow on the card: a soft ellipse under it, not a filter. */
-.search[data-top="c1"] .idArt::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 16%;
-  right: 16%;
-  bottom: -5%;
-  height: 16%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(122, 21, 18, 0.3), transparent);
-}
-[data-top="c1"] .idIcon {
+[data-top="d1"] .idIcon {
   display: none;
 }
-[data-top="c1"] .idCard {
+[data-top="d1"] .idCard {
   display: block !important;
   width: 100%;
   height: auto;
 }
 /* On the end card the assistant itself is on the stage: not here as well. */
-.agent[data-top="c1"] [data-end] .idArt {
+.agent[data-top="d1"] [data-end] .idArt,
+.agent[data-top="d3"] [data-end] .idArt {
   opacity: 0;
 }
-[data-top="c1"] .idRole {
+[data-top="d1"] .idRole {
   display: block;
   font-size: calc(10.5 * var(--u));
+  color: rgba(255, 255, 255, 0.85);
 }
-.agent[data-top="c1"] .idRole {
-  color: var(--char);
+[data-top="d1"] .tool {
+  font-size: calc(30 * var(--u));
 }
-.search[data-top="c1"] .idRole {
-  color: rgba(42, 11, 18, 0.7);
+[data-top="d1"] .now {
+  --tw: calc(900 * var(--u));
+  --tmax: calc(96 * var(--u));
 }
-[data-top="c1"] .tool {
-  font-size: calc(33 * var(--u));
+/* On the end card the render is on the stage itself, and the pane closes up. */
+.agent[data-top="d1"] [data-end] .id {
+  padding-left: calc(26 * var(--u));
 }
-/* The card is taller than a bare icon: the problem sits a little lower. */
-[data-top="c1"] .now {
-  top: calc(176 * var(--u));
+[data-top="d1"] .now small {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+[data-top="d1"] .now small b {
+  color: #fff;
+}
+[data-top="d1"] .now small i {
+  background: #fff;
+}
+.agent[data-top="d1"] .sun::before,
+.agent[data-top="d1"] .sun::after {
+  background: #ffd9b0;
+}
+.search[data-top="d1"] .cta,
+.search[data-top="d2"] .cta {
+  background: #fff4e8;
+  color: var(--plum);
 }
 
-/* C2 and C3: the icon as an object */
+/* D2 and D3: the tool's icon as an object */
 .idIcon {
   width: calc(96 * var(--u));
   height: calc(96 * var(--u));
   border-radius: 24%;
-  transform: rotate(-5deg);
-  box-shadow:
-    0 0 0 1px rgba(42, 11, 18, 0.08),
-    0 calc(7 * var(--u)) calc(10 * var(--u)) calc(-5 * var(--u)) rgba(122, 21, 18, 0.3),
-    0 calc(26 * var(--u)) calc(36 * var(--u)) calc(-18 * var(--u)) rgba(190, 60, 10, 0.6);
 }
-/* The Growsearch mark is a cutout, not a tile: it stands on its shadow. */
+/* The Growsearch mark is a cutout, not a tile. */
 .idIcon[data-cutout] {
-  width: calc(128 * var(--u));
-  height: calc(128 * var(--u));
-  margin: calc(-18 * var(--u)) calc(-12 * var(--u)) calc(-14 * var(--u)) calc(-16 * var(--u));
+  width: calc(116 * var(--u));
+  height: calc(116 * var(--u));
+  margin: calc(-12 * var(--u)) calc(-10 * var(--u)) calc(-8 * var(--u));
   border-radius: 0;
-  box-shadow: none;
-  transform: rotate(-3deg);
-}
-.search:not([data-top="c1"]) .idArt::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 8%;
-  right: 8%;
-  bottom: -10%;
-  height: 20%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
-}
-[data-top="c2"] .take,
-[data-top="c3"] .take {
-  display: flex;
-}
-[data-top="c2"] .finder,
-[data-top="c3"] .finder {
-  display: block;
 }
 
-/* C3 */
-[data-top="c3"] .idArt {
-  padding: calc(9 * var(--u));
-  border-radius: calc(32 * var(--u));
+/* D2: a slab of glass, turned in depth. Its thickness is two hard shadows
+   stepped down and left; its glow is its own. */
+[data-top="d2"] .id {
+  top: calc(82 * var(--u));
+  gap: calc(30 * var(--u));
 }
-.agent[data-top="c3"] .idArt {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.45));
+[data-top="d2"] .idArt {
+  padding: calc(10 * var(--u));
+  border-radius: calc(34 * var(--u));
+  transform: perspective(calc(700 * var(--u))) rotateY(24deg) rotateX(10deg) rotate(-5deg);
+}
+.agent[data-top="d2"] .idArt {
+  background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.55));
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.95),
-    0 0 0 1px rgba(253, 87, 30, 0.14),
-    0 calc(30 * var(--u)) calc(44 * var(--u)) calc(-22 * var(--u)) rgba(190, 70, 10, 0.6);
+    inset 0 0 0 1.5px #fff,
+    calc(-4 * var(--u)) calc(4 * var(--u)) 0 0 #ffd9b8,
+    calc(-9 * var(--u)) calc(9 * var(--u)) 0 0 #fdbb8b,
+    calc(-30 * var(--u)) calc(44 * var(--u)) calc(50 * var(--u)) calc(-18 * var(--u)) rgba(190, 70, 10, 0.7);
 }
-.search[data-top="c3"] .idArt {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04));
+.search[data-top="d2"] .idArt {
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.07));
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
-    0 calc(30 * var(--u)) calc(44 * var(--u)) calc(-22 * var(--u)) rgba(0, 0, 0, 0.9);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.4),
+    calc(-4 * var(--u)) calc(4 * var(--u)) 0 0 #7d2a24,
+    calc(-9 * var(--u)) calc(9 * var(--u)) 0 0 #561512,
+    calc(-30 * var(--u)) calc(44 * var(--u)) calc(50 * var(--u)) calc(-18 * var(--u)) rgba(0, 0, 0, 0.9);
 }
-/* The tile's own glow. */
-[data-top="c3"] .idArt::before {
+[data-top="d2"] .idArt::before {
   content: "";
   position: absolute;
-  inset: -60%;
+  inset: -75%;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(253, 150, 70, 0.5), rgba(253, 150, 70, 0));
+  background: radial-gradient(closest-side, rgba(253, 130, 50, 0.6), rgba(253, 150, 70, 0));
 }
-.search[data-top="c3"] .idArt::before {
-  background: radial-gradient(closest-side, rgba(213, 54, 43, 0.55), rgba(213, 54, 43, 0));
+.search[data-top="d2"] .idArt::before {
+  background: radial-gradient(closest-side, rgba(213, 54, 43, 0.7), rgba(213, 54, 43, 0));
 }
-.search[data-top="c3"] .idArt::after {
-  left: 18%;
-  right: 18%;
-  bottom: 6%;
-  height: 14%;
+[data-top="d2"] .idIcon {
+  border-radius: calc(25 * var(--u));
 }
-[data-top="c3"] .idIcon {
-  width: calc(94 * var(--u));
-  height: calc(94 * var(--u));
-  border-radius: calc(24 * var(--u));
-  transform: none;
-  box-shadow: 0 0 0 1px rgba(42, 11, 18, 0.06);
+[data-top="d2"] .tool {
+  font-size: calc(34 * var(--u));
 }
-[data-top="c3"] .idIcon[data-cutout] {
-  width: calc(112 * var(--u));
-  height: calc(112 * var(--u));
-  margin: calc(-12 * var(--u)) calc(-9 * var(--u)) calc(-6 * var(--u));
-  border-radius: 0;
-  box-shadow: none;
-}
-/* 01: the hero's sun, up behind the cards. On the end card the scene's own
-   sun rises in its place. */
-[data-top="c3"] .aura {
+/* The sun: a disc far bigger than the screen, so what shows is its upper
+   edge, a horizon that curves from just under the title down to the sides,
+   and everything under it is lit. */
+[data-top="d2"] .aura {
   display: block;
-  left: calc(330 * var(--u));
-  top: calc(262 * var(--u));
-  width: calc(780 * var(--u));
-  height: calc(780 * var(--u));
+  left: 50%;
+  top: calc(298 * var(--u));
+  width: calc(1560 * var(--u));
+  height: calc(1560 * var(--u));
+  margin-left: calc(-780 * var(--u));
   border-radius: 50%;
-  background: radial-gradient(closest-side, #fdbb82 0, #fbab68 62%, rgba(251, 171, 104, 0.6) 62.4%, rgba(251, 171, 104, 0.6) 81%, rgba(251, 171, 104, 0.32) 81.4%, rgba(251, 171, 104, 0.32) 99.6%, rgba(251, 171, 104, 0) 100%);
-  transition: opacity 0.6s;
+  background: radial-gradient(closest-side, #fd5f24 0, #fd6a2a 70%, #ff8d49 92%, #ffa35f 100%);
+  box-shadow: 0 0 calc(80 * var(--u)) calc(30 * var(--u)) rgba(253, 122, 56, 0.3);
 }
-.agent[data-top="c3"] [data-end] .aura {
-  opacity: 0;
+.search[data-top="d2"] .aura {
+  top: calc(316 * var(--u));
+  background: radial-gradient(closest-side, #6b100d 0, #86170f 70%, #b3261a 93%, #d5362b 100%);
+  box-shadow: 0 0 calc(80 * var(--u)) calc(30 * var(--u)) rgba(213, 54, 43, 0.32);
 }
-.agent[data-top="c3"] .sun {
-  opacity: 0;
+.search[data-top="d2"] .pin {
+  background: none;
 }
-.agent[data-top="c3"] [data-end] .sun {
-  opacity: 1;
+.agent[data-top="d2"] .sun::before,
+.agent[data-top="d2"] .sun::after {
+  background: #ffd9b0;
 }
-/* 02: a red lamp over the shelf. */
-.search[data-top="c3"] .aura {
-  left: calc(140 * var(--u));
-  top: calc(250 * var(--u));
-  width: calc(1160 * var(--u));
-  height: calc(760 * var(--u));
-  background: radial-gradient(closest-side, rgba(213, 54, 43, 0.42), rgba(213, 54, 43, 0.14) 55%, rgba(213, 54, 43, 0));
+[data-top="d2"] .now {
+  --tw: calc(940 * var(--u));
 }
-/* The slate as a glass chip, with the rec dot for its mark. */
-[data-top="c3"] .now small {
-  gap: calc(9 * var(--u));
-  padding: 0 calc(13 * var(--u)) 0 calc(11 * var(--u));
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.55));
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.95),
-    0 0 0 1px rgba(42, 11, 18, 0.07),
-    0 calc(10 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgba(190, 70, 10, 0.5);
-  margin-bottom: calc(9 * var(--u));
+
+/* D3 */
+[data-top="d3"] .id {
+  left: calc((var(--w) - 100vw) / 2);
+  top: 0;
+  height: 0;
 }
-.search[data-top="c3"] .now small {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 calc(10 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgba(0, 0, 0, 0.8);
+[data-top="d3"] .idArt {
+  position: absolute;
+  left: calc(-92 * var(--u));
+  top: calc(52 * var(--u));
+  width: calc(320 * var(--u));
 }
-[data-top="c3"] .now small i {
-  width: calc(7 * var(--u));
-  height: calc(7 * var(--u));
-  border-radius: 50%;
-  transform: none;
-  background: var(--vermilion);
+.search[data-top="d3"] .idArt {
+  left: calc(-84 * var(--u));
+  top: calc(62 * var(--u));
+  width: calc(290 * var(--u));
+  transform: rotate(-8deg);
 }
-.search[data-top="c3"] .now small i {
-  background: #ff6a5e;
+[data-top="d3"] .idIcon {
+  display: none;
 }
-[data-top="c3"] .now {
-  top: calc(162 * var(--u));
+[data-top="d3"] .idCard {
+  display: block !important;
+  width: 100%;
+  height: auto;
+}
+[data-top="d3"] .idText {
+  position: absolute;
+  left: calc(196 * var(--u));
+  top: calc(92 * var(--u));
+}
+/* The panel the picture stands half on. */
+[data-top="d3"] .aura {
+  display: block;
+  left: calc((var(--w) - 100vw) / 2 + calc(20 * var(--u)));
+  right: calc((var(--w) - 100vw) / 2 + calc(20 * var(--u)));
+  top: calc(380 * var(--u));
+  bottom: calc(16 * var(--u));
+  border-radius: calc(44 * var(--u));
+  background: radial-gradient(70% 80% at 90% 0%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #fd5c22, #f2490f);
+  box-shadow: 0 calc(40 * var(--u)) calc(60 * var(--u)) calc(-40 * var(--u)) rgba(190, 60, 10, 0.8);
+}
+.search[data-top="d3"] .aura {
+  top: calc(410 * var(--u));
+  background: radial-gradient(70% 80% at 90% 0%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #98201a, #5f0f0e);
+  box-shadow: 0 calc(40 * var(--u)) calc(60 * var(--u)) calc(-40 * var(--u)) rgba(0, 0, 0, 0.9);
+}
+.search[data-top="d3"] .pin {
+  background: none;
+}
+.agent[data-top="d3"] .sun::before,
+.agent[data-top="d3"] .sun::after {
+  background: #ffd9b0;
+}
+@media (min-width: 1024px) {
+  [data-top="d3"] .now {
+    --tw: calc(800 * var(--u));
+    --tmax: calc(78 * var(--u));
+    top: calc(150 * var(--u));
+  }
+  [data-top="d3"] .now li {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: calc(26 * var(--u));
+    height: calc(150 * var(--u));
+    padding-left: calc(120 * var(--u));
+  }
+  [data-top="d3"] .now small {
+    display: none;
+  }
+  [data-top="d3"] .num {
+    display: block;
+    font-size: calc(212 * var(--u));
+    line-height: calc(150 * var(--u));
+    height: calc(150 * var(--u));
+    padding-right: 0.06em;
+  }
+  [data-top="d3"] .name {
+    align-items: flex-start;
+    gap: calc(6 * var(--u));
+  }
+  [data-top="d3"] .now h3 {
+    height: auto;
+    margin-top: 0;
+  }
+  /* On the end card the render is on the stage itself: the name comes back to the edge. */
+  .agent[data-top="d3"] [data-end] .idText {
+    left: calc(var(--edge) + (100vw - var(--w)) / 2);
+  }
 }
 
 /* Where you are: a tick per step, each a link to it, and the count. */
 .foot {
+  color: var(--foot-fg, inherit);
   position: absolute;
   left: calc(64 * var(--u));
   right: calc(64 * var(--u));
@@ -655,10 +656,7 @@
 }
 .ticks a[aria-current]::before {
   opacity: 1;
-  background: var(--hot);
-}
-.search .ticks a[aria-current]::before {
-  background: #ff6a5e;
+  background: var(--tick, var(--accent));
 }
 .ticks a:focus-visible,
 .toggle button:focus-visible,
@@ -771,7 +769,7 @@
   gap: calc(2 * var(--u));
   padding: calc(3 * var(--u));
   border-radius: 999px;
-  background: rgba(42, 11, 18, 0.08);
+  background: var(--tg-bg, rgba(42, 11, 18, 0.08));
 }
 .toggle button {
   height: calc(26 * var(--u));
@@ -779,7 +777,7 @@
   border: 0;
   border-radius: 999px;
   background: none;
-  color: var(--ink-70);
+  color: var(--tg-fg, var(--ink-70));
   font: inherit;
   font-size: calc(12.5 * var(--u));
   font-weight: 620;
@@ -794,6 +792,9 @@
 /* The carousel. A card's place is its distance from the centre (data-p): 0
    faces you, 1 and 2 fall away to the sides, 3 is out of sight, and "out"
    is everything stepping back for the end card. */
+.car:has(.clip) {
+  --ct: calc(326 * var(--u));
+}
 .car {
   --cl: calc(400 * var(--u));
   --ct: calc(306 * var(--u));
@@ -963,13 +964,81 @@
 .clipVid {
   position: relative;
   aspect-ratio: 1152 / 828;
-  background: #111;
+  background: #fdebd8;
 }
+/* The cover, and over it, while it plays, the clip. */
+.clipVid img,
 .clipVid video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.clipVid video {
+  background: #111;
+}
+/* The clip whose own words run off its right edge: that edge fades out
+   instead of being cut. */
+.clipSoft {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  background: linear-gradient(90deg, rgba(18, 21, 27, 0), #12151b 78%);
+  pointer-events: none;
+}
+.clipPlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: calc(92 * var(--u));
+  height: calc(92 * var(--u));
+  margin: calc(-46 * var(--u)) 0 0 calc(-46 * var(--u));
+  padding: 0 0 0 calc(5 * var(--u));
+  border: 0;
+  border-radius: 50%;
+  background: var(--char);
+  color: #fff;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 calc(8 * var(--u)) rgba(255, 255, 255, 0.55),
+    0 calc(24 * var(--u)) calc(40 * var(--u)) calc(-14 * var(--u)) rgba(24, 32, 42, 0.8);
+  transition: transform 0.4s var(--ease);
+}
+.clipPlay:hover {
+  transform: scale(1.06);
+}
+.clipPlay:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.clipPlay svg {
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+}
+.clipCap {
+  position: absolute;
+  left: calc(12 * var(--u));
+  bottom: calc(12 * var(--u));
+  max-width: calc(100% - calc(250 * var(--u)));
+  margin: 0;
+  padding: calc(8 * var(--u)) calc(13 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: rgba(24, 32, 42, 0.88);
+  color: #fff;
+  font-size: calc(15 * var(--u));
+  font-weight: 560;
+  line-height: 1.25;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.clipCap[data-on] {
+  opacity: 1;
 }
 /* Play or pause, and sound: on the clip that faces you. */
 .clipCtl {
@@ -1594,102 +1663,138 @@
     --w: calc(390 * var(--u));
     height: calc(760 * var(--u));
   }
-  .id {
+  .id,
+  [data-top] .id,
+  .agent[data-top] [data-end] .id {
+    left: var(--edge);
     top: calc(80 * var(--u));
     gap: calc(12 * var(--u));
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
   }
-  .idText {
+  .idText,
+  [data-top] .idText {
+    position: static;
     gap: calc(5 * var(--u));
   }
-  .tool {
+  .tool,
+  [data-top] .tool {
     font-size: calc(22 * var(--u));
   }
-  [data-top] .take,
-  [data-top] .finder {
-    display: none;
+  [data-top] .idRole,
+  [data-top] .idCard {
+    display: none !important;
   }
-  .idIcon {
-    width: calc(56 * var(--u));
-    height: calc(56 * var(--u));
-  }
-  .idIcon[data-cutout] {
-    width: calc(76 * var(--u));
-    height: calc(76 * var(--u));
-    margin: calc(-11 * var(--u)) calc(-7 * var(--u)) calc(-9 * var(--u)) calc(-9 * var(--u));
-  }
-  [data-top="c1"] .id {
-    top: calc(76 * var(--u));
-    width: calc(252 * var(--u));
-    height: calc(68 * var(--u));
-    padding: 0 calc(16 * var(--u)) calc(11 * var(--u));
-    border-radius: calc(20 * var(--u));
-  }
-  [data-top="c1"] .idArt {
-    right: calc(-10 * var(--u));
-    top: calc(-14 * var(--u));
-    width: calc(98 * var(--u));
-  }
-  .search[data-top="c1"] .idArt {
-    right: calc(6 * var(--u));
-    top: calc(-8 * var(--u));
-    width: calc(78 * var(--u));
-  }
-  [data-top="c1"] .idRole {
-    font-size: calc(9 * var(--u));
-  }
-  [data-top="c1"] .tool {
-    font-size: calc(21 * var(--u));
-  }
-  [data-top="c3"] .idArt {
+  .agent[data-top] .idArt,
+  .search[data-top] .idArt,
+  .agent[data-top] [data-end] .idArt {
+    opacity: 1;
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
     padding: calc(6 * var(--u));
     border-radius: calc(21 * var(--u));
+    transform: none;
   }
-  [data-top="c3"] .idIcon {
+  .agent .idArt {
+    background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.55));
+    box-shadow:
+      inset 0 0 0 1px #fff,
+      0 calc(18 * var(--u)) calc(26 * var(--u)) calc(-14 * var(--u)) rgba(150, 50, 0, 0.7);
+  }
+  .search .idArt {
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.07));
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+      0 calc(18 * var(--u)) calc(26 * var(--u)) calc(-14 * var(--u)) rgba(0, 0, 0, 0.9);
+  }
+  [data-top] .idArt::before {
+    content: none;
+  }
+  .idIcon,
+  [data-top] .idIcon {
+    display: block;
     width: calc(54 * var(--u));
     height: calc(54 * var(--u));
     border-radius: calc(15 * var(--u));
   }
-  [data-top="c3"] .idIcon[data-cutout] {
+  .idIcon[data-cutout],
+  [data-top] .idIcon[data-cutout] {
     width: calc(66 * var(--u));
     height: calc(66 * var(--u));
     margin: calc(-7 * var(--u)) calc(-5 * var(--u)) calc(-4 * var(--u));
+    border-radius: 0;
   }
-  [data-top="c3"] .aura {
-    left: calc(-70 * var(--u));
-    top: calc(250 * var(--u));
-    width: calc(530 * var(--u));
-    height: calc(440 * var(--u));
+  /* The sun and the panel are a laptop's: a phone keeps the plain ground
+     (and D1 its field). */
+  [data-top="d2"] .aura,
+  [data-top="d3"] .aura {
+    display: none;
+  }
+  [data-top="d2"] .foot,
+  [data-top="d3"] .foot {
+    --tick: initial;
+    --tg-bg: initial;
+    --tg-fg: initial;
+    --foot-fg: initial;
   }
   .head {
     left: calc(16 * var(--u));
     right: calc(16 * var(--u));
-    top: calc(156 * var(--u));
+    top: calc(158 * var(--u));
     font-size: calc(19 * var(--u));
   }
   .now,
   [data-top] .now {
     left: calc(16 * var(--u));
     right: calc(16 * var(--u));
-    top: calc(192 * var(--u));
+    top: calc(194 * var(--u));
   }
   .now small,
   [data-top] .now small {
     display: none;
   }
+  .now li {
+    align-items: stretch;
+  }
+  .name {
+    align-items: flex-start;
+  }
   .now h3 {
     align-items: flex-start;
     gap: calc(9 * var(--u));
+    height: auto;
     font-size: calc(30 * var(--u));
     line-height: calc(32 * var(--u));
-    text-align: left;
+    white-space: normal;
   }
   .now h3 b {
     display: flex;
     margin-top: 0.12em;
   }
+  [data-top="d1"] .now h3 b {
+    background: #fff;
+    color: var(--plum);
+  }
   .now p {
-    margin-top: calc(4 * var(--u));
+    margin: calc(4 * var(--u)) 0 0 calc(calc(30 * var(--u)) * 0.54 * 1.75 + calc(9 * var(--u)));
     font-size: calc(14.5 * var(--u));
+  }
+  .clipPlay {
+    width: calc(72 * var(--u));
+    height: calc(72 * var(--u));
+    margin: calc(-36 * var(--u)) 0 0 calc(-36 * var(--u));
+  }
+  .clipCap {
+    left: calc(8 * var(--u));
+    right: calc(8 * var(--u));
+    bottom: calc(48 * var(--u));
+    max-width: none;
+    font-size: calc(13.5 * var(--u));
   }
   .foot {
     left: calc(16 * var(--u));
