@@ -7,7 +7,8 @@ import a from "./home.module.css";
 /**
  * The reel counter: which scene is playing. A column of numbered ticks at the
  * right edge on a laptop, a strip of frames at the bottom on a phone. An
- * observer on the scenes sets it; nothing runs on scroll.
+ * observer on the scenes sets it; nothing runs on scroll. Over a dark scene
+ * the laptop's ticks turn light.
  */
 export default function Rail() {
   const [active, setActive] = useState(0);
@@ -24,7 +25,7 @@ export default function Rail() {
   }, []);
   return (
     <div className={a.railTrack}>
-      <nav className={a.rail} aria-label="Scenes">
+      <nav className={a.rail} aria-label="Scenes" data-dark={SCENES[active]?.dark ? "" : undefined}>
         <ol>
           {SCENES.map((sc, i) => (
             <li key={sc.id}>

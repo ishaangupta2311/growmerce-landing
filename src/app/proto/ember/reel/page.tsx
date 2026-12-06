@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 
 /* Reel Light, the home page: a short film in daylight about the company.
    00 the title card (the studio ident: every shop on the film gets staffed),
-   01 Growmerce Agent and 02 Growsearch, each as its name and a short film of
-   the problem it is for (no fix shown; that is on the tool's own page),
+   01 Growmerce Agent and 02 Growsearch, each as its name and the problems it
+   is for, one at a time (no fix shown; that is on the tool's own page),
    03 the showreel (four short reels of what the studio's work does), 04 who
    made it, 05 the last frame. */
 export default function ReelHome() {
