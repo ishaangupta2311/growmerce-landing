@@ -48,6 +48,35 @@ export type AppStore = {
   } | null;
   /** Whether the app can show this store's dashboard. */
   dashboard: boolean;
+  /** Where the store stands with its plan. Left out by apps without billing. */
+  billing?: StoreBilling | null;
+};
+
+export type Money = { amount: number; currency: string | null };
+
+/**
+ * A store's plan and charges, as the app reads them from Shopify. The
+ * contract is the "Billing" section of docs/admin-portal-stores.md in the
+ * Growsearch repo.
+ */
+export type StoreBilling = {
+  /** `none`: no active plan (every uninstalled store). `unknown`: the app could not read it. */
+  state: "trial" | "paying" | "test" | "none" | "unknown";
+  plan: string | null;
+  price: Money | null;
+  interval: "month" | "year" | null;
+  /** ISO. Only during a trial. */
+  trialEndsAt: string | null;
+  /** ISO. The trial's end during a trial, the billing period's end once paying. */
+  nextChargeAt: string | null;
+  /** Null when the app cannot see charge records, which is not the same as none. */
+  charges: {
+    count: number;
+    total: Money | null;
+    last: (Money & { at: string }) | null;
+    /** Charges in the 30 days before the app built the list. Older apps leave it out. */
+    recent?: { count: number; total: Money | null };
+  } | null;
 };
 
 export type StoreList = {

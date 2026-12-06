@@ -8,6 +8,7 @@ import StoreTable from "@/components/admin/apps/StoreTable";
 import { LocalTime } from "@/components/admin/overlay";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
+import { formatMoney, SOON_DAYS, summarizeBilling } from "@/lib/apps/billing";
 import { appSecret, fetchStores } from "@/lib/apps/connection";
 import { getApp, starredStores } from "@/lib/apps/store";
 import { percentChange, QUIET_DAYS, summarize } from "@/lib/apps/summary";
@@ -132,6 +133,7 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
 
   const { stores, generatedAt } = answer.data;
   const summary = summarize(stores);
+  const billing = summarizeBilling(stores);
   const change = percentChange(summary.searches30d, summary.previous30d);
   const rows = stores.map((store) => ({ ...store, starred: starred.has(store.id) }));
 
@@ -172,6 +174,38 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
           tone={summary.quiet ? "warn" : "muted"}
         />
       </div>
+      {billing && (
+        <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <Stat
+            label="On free trial"
+            value={billing.onTrial.toLocaleString()}
+            note={billing.trialsEndingSoon ? `${billing.trialsEndingSoon} end in the next ${SOON_DAYS} days` : undefined}
+            tone="warn"
+          />
+          <Stat label="Paying" value={billing.paying.toLocaleString()} tone="good" />
+          <Stat
+            label={`Charges due, ${SOON_DAYS} days`}
+            value={billing.dueSoon.count.toLocaleString()}
+            note={billing.dueSoon.amount ? `${formatMoney(billing.dueSoon.amount)} if they all go through` : undefined}
+          />
+          {billing.charged30d ? (
+            <Stat
+              label="Charged, 30 days"
+              value={
+                billing.charged30d.amount
+                  ? formatMoney(billing.charged30d.amount)
+                  : billing.charged30d.count
+                    ? "Mixed currencies"
+                    : "$0"
+              }
+              note={`${billing.charged30d.count} store${billing.charged30d.count === 1 ? "" : "s"} charged`}
+              tone="good"
+            />
+          ) : (
+            <Stat label="Charged, 30 days" value="-" note={`${app.name} can't see charge records yet.`} />
+          )}
+        </div>
+      )}
       <StoreTable appId={app.id} platforms={app.platforms} stores={rows} canStar={allows(grant, appKey(app.id), "edit")} />
     </>
   );

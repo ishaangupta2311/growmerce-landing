@@ -8,9 +8,10 @@ import { setStarredAction } from "@/app/admin/_actions/apps";
 import { LocalTime, useToast } from "@/components/admin/overlay";
 import { EmptyState } from "@/components/admin/ui";
 import { clsx } from "@/lib/clsx";
+import { BILLING_STATE, formatMoney } from "@/lib/apps/billing";
 import { storeHref } from "@/lib/apps/paths";
 import { PLATFORM_LABEL, type Platform, type StoreRow } from "@/lib/apps/types";
-import { PlatformChip, Sparkline } from "./bits";
+import { PlatformChip, Sparkline, StatusChip } from "./bits";
 
 /**
  * An app's stores: starred ones pinned on top, then the rest, filtered on the
@@ -18,6 +19,7 @@ import { PlatformChip, Sparkline } from "./bits";
  */
 
 type StatusFilter = "active" | "uninstalled";
+type BillingFilter = "all" | "trial" | "paying";
 
 function SegmentedControl<T extends string>({
   label,
@@ -130,6 +132,38 @@ function SearchesCell({ store }: { store: StoreRow }) {
   );
 }
 
+/** Plan state, then the date that matters: the trial's end or the next charge, and the last charge taken. */
+export function BillingCell({ store }: { store: StoreRow }) {
+  const billing = store.billing;
+  if (!billing) return <span className="text-zinc-400" title="The app sends no billing for this store.">-</span>;
+  const { label, tone } = BILLING_STATE[billing.state];
+  const last = billing.charges?.last;
+  return (
+    <div className="space-y-0.5">
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        <StatusChip tone={tone}>{label}</StatusChip>
+        {billing.state === "trial" && billing.trialEndsAt && (
+          <span className="text-xs text-zinc-600">
+            ends <LocalTime iso={billing.trialEndsAt} mode="date" />
+          </span>
+        )}
+        {billing.state === "paying" && billing.nextChargeAt && (
+          <span className="text-xs text-zinc-600">
+            next <LocalTime iso={billing.nextChargeAt} mode="date" />
+          </span>
+        )}
+      </p>
+      {last ? (
+        <p className="text-xs text-zinc-500">
+          Charged {formatMoney(last)} on <LocalTime iso={last.at} mode="date" />
+        </p>
+      ) : (
+        billing.charges?.count === 0 && <p className="text-xs text-zinc-500">Never charged</p>
+      )}
+    </div>
+  );
+}
+
 export default function StoreTable({
   appId,
   platforms,
@@ -145,6 +179,7 @@ export default function StoreTable({
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState<"all" | Platform>("all");
   const [status, setStatus] = useState<StatusFilter>("active");
+  const [billingFilter, setBillingFilter] = useState<BillingFilter>("all");
   /* Stars change here before the server confirms, so a starred store moves up at once. */
   const [starOverrides, setStarOverrides] = useState<Map<string, boolean>>(new Map());
 
@@ -155,8 +190,10 @@ export default function StoreTable({
 
   const inPlatform = rows.filter((store) => platform === "all" || store.platform === platform);
   const needle = query.trim().toLowerCase();
-  const visible = inPlatform
-    .filter((store) => store.status === status)
+  const hasBilling = rows.some((store) => store.billing);
+  const inStatus = inPlatform.filter((store) => store.status === status);
+  const visible = inStatus
+    .filter((store) => billingFilter === "all" || store.billing?.state === billingFilter)
     .filter((store) => !needle || store.name.toLowerCase().includes(needle) || store.domain.toLowerCase().includes(needle))
     .sort((a, b) => (b.activity?.total ?? -1) - (a.activity?.total ?? -1) || a.name.localeCompare(b.name));
   const starredRows = visible.filter((store) => store.starred);
@@ -170,6 +207,7 @@ export default function StoreTable({
     })),
   ];
   const count = (value: StatusFilter) => inPlatform.filter((store) => store.status === value).length;
+  const billingCount = (value: BillingFilter) => inStatus.filter((store) => store.billing?.state === value).length;
 
   const renderRow = (store: StoreRow) => (
     <tr key={store.id} className={clsx("border-b border-zinc-100 last:border-0", store.starred && "bg-orange-50/40")}>
@@ -199,6 +237,11 @@ export default function StoreTable({
         <p className="truncate text-xs text-zinc-500">{store.domain}</p>
       </td>
       <td className="hidden px-3 py-2.5 whitespace-nowrap text-zinc-700 md:table-cell">{store.plan ?? "-"}</td>
+      {hasBilling && (
+        <td className="hidden px-3 py-2.5 whitespace-nowrap sm:table-cell">
+          <BillingCell store={store} />
+        </td>
+      )}
       <td className="px-3 py-2.5 whitespace-nowrap">
         <SearchesCell store={store} />
       </td>
@@ -250,12 +293,24 @@ export default function StoreTable({
           ]}
           onChange={setStatus}
         />
+        {hasBilling && (
+          <SegmentedControl
+            label="Billing"
+            value={billingFilter}
+            options={[
+              { value: "all", label: "Any plan" },
+              { value: "trial", label: `On trial ${billingCount("trial")}` },
+              { value: "paying", label: `Paying ${billingCount("paying")}` },
+            ]}
+            onChange={setBillingFilter}
+          />
+        )}
       </div>
 
       {visible.length === 0 ? (
         <EmptyState icon={<Search className="size-5" />} title={stores.length ? "No matching stores" : "No stores yet"}>
           {stores.length
-            ? "Try another search, platform or status."
+            ? "Try another search, platform, status or plan."
             : "Stores appear here as merchants install the app."}
         </EmptyState>
       ) : (
@@ -266,6 +321,7 @@ export default function StoreTable({
                 <th className="w-10 py-2 pl-3" aria-label="Starred" />
                 <th className="px-3 py-2">Store</th>
                 <th className="hidden px-3 py-2 md:table-cell">Plan</th>
+                {hasBilling && <th className="hidden px-3 py-2 sm:table-cell">Billing</th>}
                 <th className="px-3 py-2">Searches (30d)</th>
                 <th className="hidden px-3 py-2 lg:table-cell">{status === "active" ? "First seen" : "Uninstalled"}</th>
                 <th className="px-3 py-2">
@@ -276,7 +332,7 @@ export default function StoreTable({
             {starredRows.length > 0 && (
               <tbody>
                 <tr>
-                  <th colSpan={6} scope="colgroup" className="bg-orange-50/70 px-3 py-1.5 text-left text-[11px] font-extrabold tracking-wider text-brand uppercase">
+                  <th colSpan={hasBilling ? 7 : 6} scope="colgroup" className="bg-orange-50/70 px-3 py-1.5 text-left text-[11px] font-extrabold tracking-wider text-brand uppercase">
                     Starred
                   </th>
                 </tr>
@@ -287,7 +343,7 @@ export default function StoreTable({
               <tbody>
                 {starredRows.length > 0 && (
                   <tr>
-                    <th colSpan={6} scope="colgroup" className="bg-zinc-50 px-3 py-1.5 text-left text-[11px] font-extrabold tracking-wider text-zinc-500 uppercase">
+                    <th colSpan={hasBilling ? 7 : 6} scope="colgroup" className="bg-zinc-50 px-3 py-1.5 text-left text-[11px] font-extrabold tracking-wider text-zinc-500 uppercase">
                       All other stores
                     </th>
                   </tr>

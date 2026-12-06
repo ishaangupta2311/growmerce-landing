@@ -33,6 +33,25 @@ export type Answer<T> = { ok: true; data: T } | { ok: false; error: string };
 
 const isoDate = z.string().refine((value) => !Number.isNaN(Date.parse(value)), "not a date");
 
+const money = z.object({ amount: z.number(), currency: z.string().max(10).nullable() });
+
+const billingSchema = z.object({
+  state: z.enum(["trial", "paying", "test", "none", "unknown"]),
+  plan: z.string().max(100).nullable(),
+  price: money.nullable(),
+  interval: z.enum(["month", "year"]).nullable(),
+  trialEndsAt: isoDate.nullable(),
+  nextChargeAt: isoDate.nullable(),
+  charges: z
+    .object({
+      count: z.number().int().nonnegative(),
+      total: money.nullable(),
+      last: money.extend({ at: isoDate }).nullable(),
+      recent: z.object({ count: z.number().int().nonnegative(), total: money.nullable() }).optional(),
+    })
+    .nullable(),
+});
+
 const storeSchema = z.object({
   id: z.string().min(1).max(300),
   platform: z.string().max(40),
@@ -53,6 +72,9 @@ const storeSchema = z.object({
     })
     .nullable(),
   dashboard: z.boolean(),
+  /* Optional: apps without billing leave it out. A billing entry this admin
+     cannot read is dropped rather than costing the store its row. */
+  billing: billingSchema.nullable().optional().catch(null),
 });
 
 const storeListSchema = z.object({

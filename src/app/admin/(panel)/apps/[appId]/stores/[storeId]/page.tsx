@@ -9,10 +9,11 @@ import { StarButton, StarMark } from "@/components/admin/apps/StoreTable";
 import { LocalTime } from "@/components/admin/overlay";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
+import { BILLING_STATE, formatMoney, formatPrice } from "@/lib/apps/billing";
 import { appSecret, dashboardUrl, fetchStores } from "@/lib/apps/connection";
 import { storeIdFromSegment } from "@/lib/apps/paths";
 import { getApp, starredStores } from "@/lib/apps/store";
-import type { AppRow } from "@/lib/apps/types";
+import type { AppRow, StoreBilling } from "@/lib/apps/types";
 import { allows, appKey, APP_SETTINGS, type Grant } from "@/lib/team/permissions";
 
 export const metadata: Metadata = { title: "Store dashboard" };
@@ -37,6 +38,34 @@ export default async function StorePage({ params }: PageProps<"/admin/apps/[appI
       </Suspense>
     </>
   );
+}
+
+/** The plan's state and price, the date that matters next, and what Shopify has charged so far. */
+function billingFacts(billing: StoreBilling) {
+  const price = formatPrice(billing);
+  const charges = billing.charges;
+  return [
+    { label: "Billing", value: price ? `${BILLING_STATE[billing.state].label} · ${price}` : BILLING_STATE[billing.state].label },
+    ...(billing.state === "trial" ? [{ label: "Trial ends", value: <LocalTime iso={billing.trialEndsAt} mode="date" /> }] : []),
+    ...(billing.nextChargeAt
+      ? [{ label: billing.state === "trial" ? "First charge" : "Next charge", value: <LocalTime iso={billing.nextChargeAt} mode="date" /> }]
+      : []),
+    {
+      label: "Last charged",
+      value: !charges ? (
+        "No charge records"
+      ) : charges.last ? (
+        <>
+          {formatMoney(charges.last)} on <LocalTime iso={charges.last.at} mode="date" />
+        </>
+      ) : (
+        "Never"
+      ),
+    },
+    ...(charges?.count && charges.total
+      ? [{ label: "Paid so far", value: `${formatMoney(charges.total)} over ${charges.count} charge${charges.count === 1 ? "" : "s"}` }]
+      : []),
+  ];
 }
 
 async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: string; grant: Grant }) {
@@ -69,7 +98,8 @@ async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: s
     .map((candidate) => ({ id: candidate.id, name: candidate.name }));
 
   const facts = [
-    { label: "Plan", value: store.plan ?? "-" },
+    { label: "Plan", value: store.billing?.plan ?? store.plan ?? "-" },
+    ...(store.billing ? billingFacts(store.billing) : []),
     { label: store.status === "active" ? "First seen" : "Uninstalled", value: <LocalTime iso={store.status === "active" ? store.since : store.inactiveSince} mode="date" /> },
     {
       label: store.activity?.period === "month" ? "Searches this month" : "Searches, 30 days",
