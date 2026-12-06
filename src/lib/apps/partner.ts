@@ -38,14 +38,19 @@ const lastSent = new Map<string, number>();
 /**
  * Waits until the token's turn could be free. Does not take it: the caller
  * takes it with `takeTurn` in the same step that sends, so nothing can run
- * between the two. False when the turn comes after `deadline`.
+ * between the two. False when the turn comes after `deadline`; with
+ * `holdToDeadline`, only once the deadline is reached, so a caller whose
+ * deadline may be extended meanwhile can look again.
  */
-async function awaitTurn(token: string, gapMs: number, deadline: number): Promise<boolean> {
+async function awaitTurn(token: string, gapMs: number, deadline: number, holdToDeadline: boolean): Promise<boolean> {
   for (;;) {
     const now = Date.now();
     const free = (lastSent.get(token) ?? -Infinity) + gapMs;
     if (now >= free) return true;
-    if (free > deadline) return false;
+    if (free > deadline) {
+      if (holdToDeadline && now < deadline) await wait(deadline - now);
+      return false;
+    }
     await wait(free - now);
   }
 }
@@ -84,21 +89,34 @@ export async function partnerRequest(
   config: PartnerConfig,
   query: string,
   variables: Record<string, unknown>,
-  { deadline, permission, fetchImpl = fetch, gapMs = REQUEST_GAP_MS, now = () => Date.now() }: PartnerOptions & {
-    deadline: number;
+  { deadline, onSend, permission, fetchImpl = fetch, gapMs = REQUEST_GAP_MS, now = () => Date.now() }: PartnerOptions & {
+    /**
+     * A time, or a function giving it: then it is read again while the
+     * request waits for its turn, so a caller can extend it until the
+     * moment the request is sent (`onSend`).
+     */
+    deadline: number | (() => number);
+    onSend?: () => void;
     permission: string;
   },
 ): Promise<PartnerResult> {
+  const extendable = typeof deadline === "function";
+  const deadlineAt = () => (typeof deadline === "function" ? deadline() : deadline);
   const tooLong = { ok: false as const, reason: "Shopify's Partner API took too long.", tooLong: true };
   /* Wait for a free turn, then take it and send in one synchronous step.
      Whoever wakes first sends; the rest find it taken and wait again. */
   let left = 0;
   for (;;) {
-    if (!(await awaitTurn(config.token, gapMs, Date.now() + (deadline - now())))) return tooLong;
-    left = deadline - now();
+    const at = deadlineAt();
+    if (!(await awaitTurn(config.token, gapMs, Date.now() + (at - now()), extendable))) {
+      if (deadlineAt() > at) continue;
+      return tooLong;
+    }
+    left = deadlineAt() - now();
     if (left <= 0) return tooLong;
     if (takeTurn(config.token, gapMs)) break;
   }
+  onSend?.();
 
   let body: { data?: unknown; errors?: { message?: string }[] };
   const signal = AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, left));

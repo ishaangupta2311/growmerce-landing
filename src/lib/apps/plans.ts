@@ -311,14 +311,21 @@ export function planFromSubscription(subscription: Subscription, now = Date.now(
 async function lookUpPlan(
   partnerAppId: string,
   shopId: string,
-  { config = partnerConfig(), fetchImpl, gapMs = REQUEST_GAP_MS, now = () => Date.now(), deadline }: Options & { deadline: number },
+  {
+    config = partnerConfig(),
+    fetchImpl,
+    gapMs = REQUEST_GAP_MS,
+    now = () => Date.now(),
+    deadline,
+    onSend,
+  }: Options & { deadline: number | (() => number); onSend?: () => void },
 ): Promise<{ ok: true; plan: StoreBilling } | { ok: false; reason: string; tooLong?: boolean; cutShort?: boolean }> {
   if (typeof config === "string") return { ok: false, reason: config };
   const answer = await partnerRequest(
     config,
     PLAN_QUERY,
     { appId: `gid://shopify/App/${partnerAppId}`, shopId: `gid://shopify/Shop/${shopId}` },
-    { deadline, permission: "Manage apps", fetchImpl, gapMs, now },
+    { deadline, onSend, permission: "Manage apps", fetchImpl, gapMs, now },
   );
   if (!answer.ok) return answer;
   const subscription = answer.data.activeSubscription;
@@ -396,17 +403,24 @@ function keepAlive(reads: Promise<unknown>[]) {
 
 const installsCache = new Map<string, Kept<Installs>>();
 /* Each shop's last good plan, when Shopify was last given its full time to
-   answer about it, and its place in the app's line or the read running for
-   it. A failed read is never kept: the shop stays due. */
+   answer about it, and its lookup from joining the line until answered.
+   A failed read is never kept: the shop stays due. */
 type PlanEntry = {
   shopId: string;
   good?: { at: number; value: StoreBilling };
   asked?: number;
   /** When a lookup last left this server at all, even one cut short. */
   sent?: number;
-  /** In the line: the latest deadline a visit waiting for it gave. */
-  queued?: { deadline: number; promise: Promise<StoreBilling | null>; resolve: (value: StoreBilling | null) => void };
-  running?: Promise<StoreBilling | null>;
+  /**
+   * Its lookup, from joining the line until answered. Until the request is
+   * sent, `deadline` is the latest any visit waiting for it gave.
+   */
+  pending?: {
+    deadline: number;
+    sent: boolean;
+    promise: Promise<StoreBilling | null>;
+    resolve: (value: StoreBilling | null) => void;
+  };
 };
 const planCache = new Map<string, PlanEntry>();
 
@@ -447,13 +461,15 @@ function nextInLine(line: PlanLine): PlanEntry | undefined {
 async function readLine(line: PlanLine) {
   try {
     for (let entry = nextInLine(line); entry; entry = nextInLine(line)) {
-      const queued = entry.queued!;
-      entry.queued = undefined;
-      entry.running = queued.promise;
+      const pending = entry.pending!;
       let value: StoreBilling | null = null;
       try {
-        if (Date.now() < queued.deadline) {
-          const lookup = await lookUpPlan(line.partnerAppId, entry.shopId, { config: line.config, deadline: queued.deadline });
+        if (Date.now() < pending.deadline) {
+          const lookup = await lookUpPlan(line.partnerAppId, entry.shopId, {
+            config: line.config,
+            deadline: () => pending.deadline,
+            onSend: () => (pending.sent = true),
+          });
           if (lookup.ok || !lookup.tooLong) entry.sent = Date.now();
           if (lookup.ok || !(lookup.tooLong || lookup.cutShort)) entry.asked = Date.now();
           if (lookup.ok) value = lookup.plan;
@@ -462,8 +478,8 @@ async function readLine(line: PlanLine) {
         /* lookUpPlan never throws; a failure is simply not kept. */
       }
       if (value) entry.good = { at: Date.now(), value };
-      entry.running = undefined;
-      queued.resolve(value);
+      entry.pending = undefined;
+      pending.resolve(value);
     }
   } finally {
     line.readers--;
@@ -519,14 +535,13 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
     if (!entry) planCache.set(cacheId, (entry = { shopId: shop.id }));
     let wait: Promise<StoreBilling | null> | undefined;
     if (entry.good && start - entry.good.at < REUSE_MS) wait = undefined;
-    else if (entry.running) wait = entry.running;
-    else if (entry.queued) {
-      entry.queued.deadline = Math.max(entry.queued.deadline, deadline);
-      wait = entry.queued.promise;
+    else if (entry.pending) {
+      if (!entry.pending.sent) entry.pending.deadline = Math.max(entry.pending.deadline, deadline);
+      wait = entry.pending.promise;
     } else {
       let resolve!: (value: StoreBilling | null) => void;
       const promise = new Promise<StoreBilling | null>((done) => (resolve = done));
-      entry.queued = { deadline, promise, resolve };
+      entry.pending = { deadline, sent: false, promise, resolve };
       line.waiting.add(entry);
       wait = promise;
     }
