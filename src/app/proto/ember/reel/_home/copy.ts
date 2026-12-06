@@ -58,6 +58,8 @@ export const HERO = {
  */
 export const AGENT_FILM = {
   name: "Growmerce Agent",
+  /** As on the studio's credits (scene 04). */
+  role: "The one who talks",
   headline: ["Five ways a shopper gets", "stuck.", ""],
   cta: "See how Growmerce Agent fixes it",
   /** Where the carousel lands after the fifth problem. */
@@ -157,6 +159,7 @@ export const AGENT_SCENES = {
 export const SEARCH_FILM = {
   name: "Growsearch",
   headline: ["It’s on the shelf. Search can’t", "see", "it."],
+  role: "The one who finds",
   cta: "See how Growsearch fixes it",
   payoff: { line: "Search that sees it.", note: "From $49 a month. 14 days free." },
   zero: "0 results",

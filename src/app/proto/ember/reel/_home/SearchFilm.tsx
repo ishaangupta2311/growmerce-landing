@@ -6,7 +6,7 @@ import { IMG } from "../../_components/assets";
 import { useOnScreen } from "../../_components/hooks";
 import { ArrowIcon, SearchIcon } from "../../_components/icons";
 import { CUTOUT, LINKS, SEARCH_FILM as F } from "./copy";
-import { Marks, Ticks, useStep, useTop } from "./steps";
+import { Identity, Marks, ProblemSlate, Ticks, useStep, useTop } from "./steps";
 import p from "./problems.module.css";
 
 const ID = "sc-search";
@@ -68,22 +68,14 @@ export default function SearchFilm() {
       <Marks id={ID} count={N + 1} />
       <div className={p.pin}>
         <div className={p.stage} data-end={on(end)} data-live={on(live)}>
-          <div className={p.id}>
-            <h2 className={p.tool}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={IMG.icons.search} alt="" width={384} height={384} loading="lazy" data-cutout="" />
-              {F.name}
-            </h2>
-          </div>
+          <Identity scene={2} name={F.name} role={F.role} icon={IMG.icons.search} art={IMG.icons.search} cutout step={k} count={N} />
           <p className={`${p.head} ${p.fade}`} aria-hidden={end || undefined}>
             {before} <em>{accent}</em> {after}
           </p>
           <ol className={p.now}>
             {F.problems.map((pr, i) => (
               <li key={pr.title} data-on={on(i === k)} aria-hidden={i !== k || undefined}>
-                <small aria-hidden>
-                  Problem {i + 1} of {N}
-                </small>
+                <ProblemSlate i={i} count={N} />
                 <h3>
                   <b>{i + 1}</b>
                   {pr.title}

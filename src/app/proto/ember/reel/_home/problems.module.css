@@ -71,8 +71,10 @@
   position: relative;
   flex: none;
   --w: calc(1440 * var(--u));
-  /* The left edge of the logo in the nav, measured from the stage's own. */
-  --edge: calc(max(var(--gutter), (100vw - 1312px) / 2) - (100vw - var(--w)) / 2);
+  /* The left edge of the logo in the nav, measured from the stage's own. On
+     a very wide window the nav stops growing and the stage does not: there
+     the edge stops short, so the tool never reaches the headline. */
+  --edge: min(calc(96 * var(--u)), max(var(--gutter), (100vw - 1312px) / 2) - (100vw - var(--w)) / 2);
   width: var(--w);
   height: calc(900 * var(--u));
 }
@@ -81,12 +83,33 @@
 /* What both scenes share                                              */
 /* ------------------------------------------------------------------ */
 
-/* The tool, top left: its icon and its name, no bigger than a label, on
-   the same left edge as the logo in the nav (--edge). */
+/* Who the scene is about, top left, on the same left edge as the logo in
+   the nav (--edge): the tool's icon, as an object with some depth to it,
+   and its name beside it. */
 .id {
   position: absolute;
   left: var(--edge);
-  top: calc(88 * var(--u));
+  top: calc(84 * var(--u));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--u));
+}
+.idArt {
+  position: relative;
+  flex: none;
+  display: block;
+}
+.idArt img {
+  display: block;
+}
+.idCard {
+  display: none !important;
+}
+.idText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(9 * var(--u));
 }
 /* One set of type, the home page's own (.h1 and .h2 in home.module.css):
    Archivo at weight 600, narrow on its width axis, tracked in; the accent
@@ -103,33 +126,114 @@
   line-height: 1;
 }
 .tool {
-  display: flex;
-  align-items: center;
-  gap: calc(12 * var(--u));
-  font-size: calc(26 * var(--u));
+  font-size: calc(32 * var(--u));
   white-space: nowrap;
 }
-.tool img {
-  display: block;
-  width: calc(46 * var(--u));
-  height: calc(46 * var(--u));
-  border-radius: 24%;
-  box-shadow:
-    0 0 0 1px rgba(42, 11, 18, 0.08),
-    0 calc(12 * var(--u)) calc(20 * var(--u)) calc(-10 * var(--u)) rgba(122, 21, 18, 0.5);
+/* The site's slate type: mono capitals, spaced out. For labels only. */
+.idRole,
+.take,
+.now small {
+  font-family: var(--mono);
+  font-size: calc(11.5 * var(--u));
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: rgba(42, 11, 18, 0.7);
 }
-/* The Growsearch mark is a cutout, not a tile. */
-.tool img[data-cutout] {
-  width: calc(54 * var(--u));
-  height: calc(54 * var(--u));
-  margin: calc(-4 * var(--u)) calc(-3 * var(--u));
-  border-radius: 0;
-  box-shadow: none;
+.search .idRole,
+.search .take,
+.search .now small {
+  color: rgba(255, 255, 255, 0.72);
 }
+.idRole {
+  display: none;
+}
+/* Which take this is, top right, as on the hero's viewfinder. */
+.take {
+  position: absolute;
+  right: var(--edge);
+  top: calc(100 * var(--u));
+  z-index: 6;
+  display: none;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  margin: 0;
+}
+.rec {
+  flex: none;
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  border-radius: 50%;
+  background: var(--vermilion);
+  box-shadow: 0 0 0 calc(4 * var(--u)) rgba(232, 67, 31, 0.16);
+}
+.search .rec {
+  background: #ff6a5e;
+  box-shadow: 0 0 0 calc(4 * var(--u)) rgba(255, 106, 94, 0.2);
+}
+[data-live] .rec {
+  animation: pBlink 1.8s steps(1) infinite;
+}
+/* The viewfinder's corners, round the picture. */
+.finder {
+  position: absolute;
+  left: calc(30 * var(--u));
+  right: calc(30 * var(--u));
+  top: calc(284 * var(--u));
+  bottom: calc(12 * var(--u));
+  display: none;
+  pointer-events: none;
+}
+.finder i {
+  position: absolute;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  border: 1.5px solid rgba(42, 11, 18, 0.42);
+}
+.search .finder i {
+  border-color: rgba(255, 255, 255, 0.42);
+}
+.finder i:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+.finder i:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+.finder i:nth-child(3) {
+  left: 0;
+  bottom: 0;
+  border-right: 0;
+  border-top: 0;
+}
+.finder i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+/* The light behind the picture. */
+.aura {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
+/* The headline: one small line, centred, level with the tool. */
 .head {
   position: absolute;
   left: 0;
   right: 0;
+  top: calc(100 * var(--u));
+  font-size: calc(28 * var(--u));
   text-align: center;
   text-wrap: balance;
 }
@@ -154,12 +258,14 @@
   opacity: 0;
 }
 
-/* The problem that is on: its number and its name. All of a scene's
-   problems are stacked here; the one that is on ([data-on]) shows. */
+/* The problem that is on: its slate, and its name, the biggest words in
+   the scene. All of a scene's problems are stacked here; the one that is
+   on ([data-on]) shows. */
 .now {
   position: absolute;
   left: 0;
   right: 0;
+  top: calc(160 * var(--u));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -193,13 +299,42 @@
   display: flex;
   align-items: center;
   gap: calc(12 * var(--u));
+  font-size: calc(60 * var(--u));
+  line-height: calc(64 * var(--u));
 }
-/* The number, in a disc. The digit is centred on the disc by its own
-   height, not by its line: Archivo's figures sit a little high in a line
-   of their own height, so the line is set down by that much. */
+/* The slate: a clapper's stripes, "Problem 03 / 05". */
+.now small {
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--u));
+  height: calc(26 * var(--u));
+  margin-bottom: calc(6 * var(--u));
+}
+.now small b {
+  font-weight: 500;
+  color: var(--deep);
+}
+.search .now small b {
+  color: #ff8f86;
+}
+.now small i {
+  flex: none;
+  width: calc(24 * var(--u));
+  height: calc(10 * var(--u));
+  border-radius: calc(2 * var(--u));
+  transform: skewX(-18deg);
+  background: repeating-linear-gradient(90deg, var(--plum) 0 calc(5 * var(--u)), transparent calc(5 * var(--u)) calc(9.5 * var(--u)));
+}
+.search .now small i {
+  background: repeating-linear-gradient(90deg, #fff 0 calc(5 * var(--u)), transparent calc(5 * var(--u)) calc(9.5 * var(--u)));
+}
+/* The number in a disc: only where there is no room for the slate (phones).
+   The digit is centred on the disc by its own height, not by its line:
+   Archivo's figures sit a little high in a line of their own height, so the
+   line is set down by that much. */
 .now h3 b {
   flex: none;
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   width: 1.75em;
@@ -217,79 +352,258 @@
 .search .now h3 b {
   background: var(--fedora);
 }
-/* "Problem 3 of 5", for the arrangement that sets the number as a label. */
-.now small {
-  display: none;
-  font-family: var(--mono);
-  font-size: calc(12.5 * var(--u));
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
 /* What the shopper says about it (02). */
 .now p {
-  margin: calc(8 * var(--u)) 0 0;
+  margin: calc(6 * var(--u)) 0 0;
   font-size: calc(17 * var(--u));
   font-weight: 500;
   opacity: 0.75;
 }
 
-/* --- The top, three ways (TEMPORARY: ?top=a|b|c, see useTop) ---
-   A: the headline large and centred, the problem under it with its number.
-   B: the headline left, under the tool, and the problem centred over its
-      picture.
-   C: the headline a small centred line, and the problem the big words. */
-[data-top="a"] .head {
-  top: calc(112 * var(--u));
-  font-size: calc(62 * var(--u));
+/* --- The top, three ways (TEMPORARY: ?top=c1|c2|c3, see useTop) ---
+   The layout is one; what changes is what the scene is made of.
+   C1: the tool is one of the studio's credit cards (scene 04), a tinted
+       card with its render breaking out of it.
+   C2: the reel: the icon as an object, the take top right, and the
+       viewfinder's corners round the picture.
+   C3: C2's film marks, in the tool pages' materials: the icon on a glass
+       tile with its own glow, the slate a glass chip, light behind the
+       picture. */
+
+/* C1 */
+[data-top="c1"] .id {
+  top: calc(86 * var(--u));
+  align-items: flex-end;
+  width: calc(392 * var(--u));
+  height: calc(114 * var(--u));
+  padding: 0 calc(24 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(28 * var(--u));
+  isolation: isolate;
 }
-[data-top="a"] .now {
-  top: calc(204 * var(--u));
+.agent[data-top="c1"] .id {
+  background: var(--hot);
+  color: #fff;
+  box-shadow: 0 calc(30 * var(--u)) calc(50 * var(--u)) calc(-30 * var(--u)) rgba(190, 60, 10, 0.75);
 }
-[data-top="a"] .now h3 {
-  font-size: calc(32 * var(--u));
-  line-height: calc(44 * var(--u));
+.search[data-top="c1"] .id {
+  background: linear-gradient(160deg, #fff, #f3e4d3);
+  color: var(--plum);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+    0 calc(34 * var(--u)) calc(60 * var(--u)) calc(-30 * var(--u)) rgba(0, 0, 0, 0.9);
+}
+[data-top="c1"] .id::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(70% 60% at 85% 0%, rgba(255, 255, 255, 0.32), transparent 70%);
+}
+[data-top="c1"] .idArt {
+  position: absolute;
+  right: calc(-26 * var(--u));
+  top: calc(-24 * var(--u));
+  z-index: -1;
+  width: calc(176 * var(--u));
+  transition: opacity 0.5s;
+}
+.search[data-top="c1"] .idArt {
+  right: calc(14 * var(--u));
+  top: calc(-14 * var(--u));
+  width: calc(140 * var(--u));
+}
+/* Its shadow on the card: a soft ellipse under it, not a filter. */
+.search[data-top="c1"] .idArt::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  bottom: -5%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(122, 21, 18, 0.3), transparent);
+}
+[data-top="c1"] .idIcon {
+  display: none;
+}
+[data-top="c1"] .idCard {
+  display: block !important;
+  width: 100%;
+  height: auto;
+}
+/* On the end card the assistant itself is on the stage: not here as well. */
+.agent[data-top="c1"] [data-end] .idArt {
+  opacity: 0;
+}
+[data-top="c1"] .idRole {
+  display: block;
+  font-size: calc(10.5 * var(--u));
+}
+.agent[data-top="c1"] .idRole {
+  color: var(--char);
+}
+.search[data-top="c1"] .idRole {
+  color: rgba(42, 11, 18, 0.7);
+}
+[data-top="c1"] .tool {
+  font-size: calc(33 * var(--u));
+}
+/* The card is taller than a bare icon: the problem sits a little lower. */
+[data-top="c1"] .now {
+  top: calc(176 * var(--u));
 }
 
-[data-top="b"] .head {
-  left: var(--edge);
-  right: auto;
-  top: calc(152 * var(--u));
-  font-size: calc(46 * var(--u));
-  text-align: left;
-  white-space: nowrap;
+/* C2 and C3: the icon as an object */
+.idIcon {
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+  border-radius: 24%;
+  transform: rotate(-5deg);
+  box-shadow:
+    0 0 0 1px rgba(42, 11, 18, 0.08),
+    0 calc(7 * var(--u)) calc(10 * var(--u)) calc(-5 * var(--u)) rgba(122, 21, 18, 0.3),
+    0 calc(26 * var(--u)) calc(36 * var(--u)) calc(-18 * var(--u)) rgba(190, 60, 10, 0.6);
 }
-[data-top="b"] .now {
-  top: calc(238 * var(--u));
+/* The Growsearch mark is a cutout, not a tile: it stands on its shadow. */
+.idIcon[data-cutout] {
+  width: calc(128 * var(--u));
+  height: calc(128 * var(--u));
+  margin: calc(-18 * var(--u)) calc(-12 * var(--u)) calc(-14 * var(--u)) calc(-16 * var(--u));
+  border-radius: 0;
+  box-shadow: none;
+  transform: rotate(-3deg);
 }
-[data-top="b"] .now h3 {
-  font-size: calc(34 * var(--u));
-  line-height: calc(44 * var(--u));
+.search:not([data-top="c1"]) .idArt::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 8%;
+  right: 8%;
+  bottom: -10%;
+  height: 20%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+}
+[data-top="c2"] .take,
+[data-top="c3"] .take {
+  display: flex;
+}
+[data-top="c2"] .finder,
+[data-top="c3"] .finder {
+  display: block;
 }
 
-[data-top="c"] .head {
-  top: calc(97 * var(--u));
-  font-size: calc(28 * var(--u));
+/* C3 */
+[data-top="c3"] .idArt {
+  padding: calc(9 * var(--u));
+  border-radius: calc(32 * var(--u));
 }
-[data-top="c"] .now {
-  top: calc(150 * var(--u));
+.agent[data-top="c3"] .idArt {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.45));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(253, 87, 30, 0.14),
+    0 calc(30 * var(--u)) calc(44 * var(--u)) calc(-22 * var(--u)) rgba(190, 70, 10, 0.6);
 }
-.agent[data-top="c"] .now {
-  top: calc(168 * var(--u));
+.search[data-top="c3"] .idArt {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 calc(30 * var(--u)) calc(44 * var(--u)) calc(-22 * var(--u)) rgba(0, 0, 0, 0.9);
 }
-@media (min-width: 1024px) {
-  [data-top="c"] .now small {
-    display: block;
-    margin-bottom: calc(10 * var(--u));
-  }
-  [data-top="c"] .now h3 {
-    font-size: calc(58 * var(--u));
-    line-height: calc(62 * var(--u));
-  }
-  [data-top="c"] .now h3 b {
-    display: none;
-  }
+/* The tile's own glow. */
+[data-top="c3"] .idArt::before {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(253, 150, 70, 0.5), rgba(253, 150, 70, 0));
+}
+.search[data-top="c3"] .idArt::before {
+  background: radial-gradient(closest-side, rgba(213, 54, 43, 0.55), rgba(213, 54, 43, 0));
+}
+.search[data-top="c3"] .idArt::after {
+  left: 18%;
+  right: 18%;
+  bottom: 6%;
+  height: 14%;
+}
+[data-top="c3"] .idIcon {
+  width: calc(94 * var(--u));
+  height: calc(94 * var(--u));
+  border-radius: calc(24 * var(--u));
+  transform: none;
+  box-shadow: 0 0 0 1px rgba(42, 11, 18, 0.06);
+}
+[data-top="c3"] .idIcon[data-cutout] {
+  width: calc(112 * var(--u));
+  height: calc(112 * var(--u));
+  margin: calc(-12 * var(--u)) calc(-9 * var(--u)) calc(-6 * var(--u));
+  border-radius: 0;
+  box-shadow: none;
+}
+/* 01: the hero's sun, up behind the cards. On the end card the scene's own
+   sun rises in its place. */
+[data-top="c3"] .aura {
+  display: block;
+  left: calc(330 * var(--u));
+  top: calc(262 * var(--u));
+  width: calc(780 * var(--u));
+  height: calc(780 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fdbb82 0, #fbab68 62%, rgba(251, 171, 104, 0.6) 62.4%, rgba(251, 171, 104, 0.6) 81%, rgba(251, 171, 104, 0.32) 81.4%, rgba(251, 171, 104, 0.32) 99.6%, rgba(251, 171, 104, 0) 100%);
+  transition: opacity 0.6s;
+}
+.agent[data-top="c3"] [data-end] .aura {
+  opacity: 0;
+}
+.agent[data-top="c3"] .sun {
+  opacity: 0;
+}
+.agent[data-top="c3"] [data-end] .sun {
+  opacity: 1;
+}
+/* 02: a red lamp over the shelf. */
+.search[data-top="c3"] .aura {
+  left: calc(140 * var(--u));
+  top: calc(250 * var(--u));
+  width: calc(1160 * var(--u));
+  height: calc(760 * var(--u));
+  background: radial-gradient(closest-side, rgba(213, 54, 43, 0.42), rgba(213, 54, 43, 0.14) 55%, rgba(213, 54, 43, 0));
+}
+/* The slate as a glass chip, with the rec dot for its mark. */
+[data-top="c3"] .now small {
+  gap: calc(9 * var(--u));
+  padding: 0 calc(13 * var(--u)) 0 calc(11 * var(--u));
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.55));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(42, 11, 18, 0.07),
+    0 calc(10 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgba(190, 70, 10, 0.5);
+  margin-bottom: calc(9 * var(--u));
+}
+.search[data-top="c3"] .now small {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 calc(10 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgba(0, 0, 0, 0.8);
+}
+[data-top="c3"] .now small i {
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  border-radius: 50%;
+  transform: none;
+  background: var(--vermilion);
+}
+.search[data-top="c3"] .now small i {
+  background: #ff6a5e;
+}
+[data-top="c3"] .now {
+  top: calc(162 * var(--u));
 }
 
 /* Where you are: a tick per step, each a link to it, and the count. */
@@ -1281,59 +1595,97 @@
     height: calc(760 * var(--u));
   }
   .id {
-    top: calc(84 * var(--u));
+    top: calc(80 * var(--u));
+    gap: calc(12 * var(--u));
+  }
+  .idText {
+    gap: calc(5 * var(--u));
   }
   .tool {
-    gap: calc(9 * var(--u));
-    font-size: calc(20 * var(--u));
+    font-size: calc(22 * var(--u));
   }
-  .tool img {
-    width: calc(34 * var(--u));
-    height: calc(34 * var(--u));
+  [data-top] .take,
+  [data-top] .finder {
+    display: none;
   }
-  .tool img[data-cutout] {
-    width: calc(40 * var(--u));
-    height: calc(40 * var(--u));
-    margin: calc(-3 * var(--u)) calc(-2 * var(--u));
+  .idIcon {
+    width: calc(56 * var(--u));
+    height: calc(56 * var(--u));
   }
-  .head,
-  [data-top] .head {
+  .idIcon[data-cutout] {
+    width: calc(76 * var(--u));
+    height: calc(76 * var(--u));
+    margin: calc(-11 * var(--u)) calc(-7 * var(--u)) calc(-9 * var(--u)) calc(-9 * var(--u));
+  }
+  [data-top="c1"] .id {
+    top: calc(76 * var(--u));
+    width: calc(252 * var(--u));
+    height: calc(68 * var(--u));
+    padding: 0 calc(16 * var(--u)) calc(11 * var(--u));
+    border-radius: calc(20 * var(--u));
+  }
+  [data-top="c1"] .idArt {
+    right: calc(-10 * var(--u));
+    top: calc(-14 * var(--u));
+    width: calc(98 * var(--u));
+  }
+  .search[data-top="c1"] .idArt {
+    right: calc(6 * var(--u));
+    top: calc(-8 * var(--u));
+    width: calc(78 * var(--u));
+  }
+  [data-top="c1"] .idRole {
+    font-size: calc(9 * var(--u));
+  }
+  [data-top="c1"] .tool {
+    font-size: calc(21 * var(--u));
+  }
+  [data-top="c3"] .idArt {
+    padding: calc(6 * var(--u));
+    border-radius: calc(21 * var(--u));
+  }
+  [data-top="c3"] .idIcon {
+    width: calc(54 * var(--u));
+    height: calc(54 * var(--u));
+    border-radius: calc(15 * var(--u));
+  }
+  [data-top="c3"] .idIcon[data-cutout] {
+    width: calc(66 * var(--u));
+    height: calc(66 * var(--u));
+    margin: calc(-7 * var(--u)) calc(-5 * var(--u)) calc(-4 * var(--u));
+  }
+  [data-top="c3"] .aura {
+    left: calc(-70 * var(--u));
+    top: calc(250 * var(--u));
+    width: calc(530 * var(--u));
+    height: calc(440 * var(--u));
+  }
+  .head {
     left: calc(16 * var(--u));
     right: calc(16 * var(--u));
-    top: calc(146 * var(--u));
-    font-size: calc(29 * var(--u));
-    white-space: normal;
-  }
-  [data-top="b"] .head {
-    left: var(--edge);
-  }
-  [data-top="c"] .head {
-    top: calc(150 * var(--u));
+    top: calc(156 * var(--u));
     font-size: calc(19 * var(--u));
   }
   .now,
   [data-top] .now {
     left: calc(16 * var(--u));
     right: calc(16 * var(--u));
-    top: calc(248 * var(--u));
-  }
-  .agent[data-top="c"] .now {
     top: calc(192 * var(--u));
   }
-  .now h3,
-  [data-top] .now h3 {
-    align-items: flex-start;
-    gap: calc(8 * var(--u));
-    font-size: calc(23 * var(--u));
-    line-height: calc(27 * var(--u));
-    text-align: left;
+  .now small,
+  [data-top] .now small {
+    display: none;
   }
-  .agent[data-top="c"] .now h3 {
+  .now h3 {
+    align-items: flex-start;
+    gap: calc(9 * var(--u));
     font-size: calc(30 * var(--u));
     line-height: calc(32 * var(--u));
+    text-align: left;
   }
   .now h3 b {
-    margin-top: 0.1em;
+    display: flex;
+    margin-top: 0.12em;
   }
   .now p {
     margin-top: calc(4 * var(--u));
@@ -1446,6 +1798,7 @@
   }
   .search .now h3 {
     font-size: calc(21 * var(--u));
+    line-height: calc(25 * var(--u));
   }
   .bars {
     left: calc(16 * var(--u));
