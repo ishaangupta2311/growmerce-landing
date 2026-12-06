@@ -281,7 +281,9 @@ export default function StoreTable({
         ...store,
         starred: starOverrides.get(store.id) ?? store.starred,
         hidden: hideOverrides.get(store.id) ?? store.hidden,
-      })),
+      }))
+      /* A store hidden here shows no Shopify billing at once, as the server's rows will. */
+      .map((store) => (store.hidden && store.billing ? { ...store, billing: undefined } : store)),
     [stores, starOverrides, hideOverrides],
   );
 

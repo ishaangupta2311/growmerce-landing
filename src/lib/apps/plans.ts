@@ -525,24 +525,13 @@ export async function loadPlans(app: AppRow, { skip = new Set<string>() }: { ski
   let line = planLines.get(key);
   if (!line) planLines.set(key, (line = { partnerAppId, config, waiting: new Set(), readers: 0 }));
 
-  /* A shop hidden since it joined the line leaves it, unless already
-     taken by a reader: it would take a lookup a tracked shop needs. Any
-     visit still waiting for it gets no plan. */
-  for (const shop of installs.shops) {
-    if (!shop.domain || !skip.has(shop.domain)) continue;
-    const entry = planCache.get(`${key}\n${shop.id}`);
-    if (!entry?.pending || !line.waiting.delete(entry)) continue;
-    const { resolve } = entry.pending;
-    entry.pending = undefined;
-    resolve(null);
-  }
-
   /* Every shop past REUSE_MS is put in the app's line, or, if already in it,
      given this visit's deadline when that is later. One already sent is
      joined as it is. */
   const waits: Promise<StoreBilling | null>[] = [];
   /* Shops at `skip` (stores taken out of tracking) are not looked up, so
-     they never take the lookup time tracked stores need. */
+     they never take the lookup time tracked stores need. A lookup queued
+     before its store was hidden still goes out once. */
   const shops = installs.shops.filter((shop) => !shop.domain || !skip.has(shop.domain)).map((shop) => {
     const cacheId = `${key}\n${shop.id}`;
     let entry = planCache.get(cacheId);
