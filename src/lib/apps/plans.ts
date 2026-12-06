@@ -395,9 +395,14 @@ function keepAlive(reads: Promise<unknown>[]) {
 }
 
 const installsCache = new Map<string, Kept<Installs>>();
-/* Each shop's last good plan, and the read running for it, if any. A failed
-   read is never kept: the shop stays due and is asked again next time. */
-type PlanEntry = { good?: { at: number; value: StoreBilling }; running?: Promise<StoreBilling | null> };
+/* Each shop's last good plan, when it was last asked, and the read running
+   for it, if any. A failed read is never kept: the shop stays due. */
+type PlanEntry = {
+  good?: { at: number; value: StoreBilling };
+  /** When Shopify was last asked about this shop, answered or not. */
+  asked?: number;
+  running?: Promise<StoreBilling | null>;
+};
 const planCache = new Map<string, PlanEntry>();
 /* Lookups in flight at once for one page; the token's pacing still spaces them. */
 const PLAN_READERS = 4;
@@ -442,17 +447,18 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
     const cacheId = `${key}\n${shop.id}`;
     let entry = planCache.get(cacheId);
     if (!entry) planCache.set(cacheId, (entry = {}));
-    return { ...shop, entry, age: entry.good ? start - entry.good.at : Infinity };
+    return { ...shop, entry, usable: !!entry.good && start - entry.good.at < STALE_MS, asked: entry.asked ?? -Infinity };
   });
 
-  /* Shops past REUSE_MS and not already being read join one queue, those
-     with nothing on record first, then the longest since a good read. A
-     visit that runs out of time leaves the rest of the queue for later; the
-     shops it did not reach are then the oldest, so the next visit starts
-     with them instead of reading the same ones again. */
+  /* Shops past REUSE_MS and not already being read join one queue: those
+     with nothing usable on record first, then the rest; within each, the
+     longest since Shopify was last asked about them (never asked first).
+     A visit that runs out of time leaves the rest of the queue for later,
+     and since the shops it did not reach were not asked, the next visit
+     starts with them instead of retrying the same ones. */
   const queue = shops
-    .filter(({ entry, age }) => !entry.running && age >= REUSE_MS)
-    .sort((a, b) => (a.age === b.age ? 0 : a.age < b.age ? 1 : -1));
+    .filter(({ entry }) => !entry.running && (!entry.good || start - entry.good.at >= REUSE_MS))
+    .sort((a, b) => Number(a.usable) - Number(b.usable) || (a.asked === b.asked ? 0 : a.asked < b.asked ? -1 : 1));
   const done = new Map<PlanEntry, (value: StoreBilling | null) => void>();
   for (const { entry } of queue) entry.running = new Promise((resolve) => done.set(entry, resolve));
   const work = async () => {
@@ -460,9 +466,12 @@ export async function loadPlans(app: AppRow): Promise<Plans> {
       const { entry, id: shopId } = next;
       let value: StoreBilling | null = null;
       try {
-        value = await readPlan(partnerAppId, shopId, { config, deadline });
+        const lookup = await lookUpPlan(partnerAppId, shopId, { config, deadline });
+        /* Only a lookup that left this server counts as asked. */
+        if (!(!lookup.ok && lookup.tooLong)) entry.asked = Date.now();
+        if (lookup.ok) value = lookup.plan;
       } catch {
-        /* readPlan never throws; a failure is simply not kept. */
+        /* lookUpPlan never throws; a failure is simply not kept. */
       }
       if (value) entry.good = { at: Date.now(), value };
       entry.running = undefined;
