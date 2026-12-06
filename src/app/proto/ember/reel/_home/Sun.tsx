@@ -42,7 +42,8 @@ function restOf(sun: HTMLElement) {
  * coming unpinned (its end card) to Growsearch's being pinned. Measured
  * once and on resize, never per frame. `scenes` are the three sections' ids.
  * Anything in them marked data-sun-with="1" or "2" is told that leg's
- * stretch of scroll too (--r0, --r1 and data-travel), to time itself by.
+ * stretch of scroll too (--r0, --r1 and data-travel), to time itself by;
+ * without scroll-driven animations, how far along it the scroll is (--q).
  */
 export function SunTravel({ scenes }: { scenes: readonly [string, string, string] }) {
   const [one, two, three] = scenes;
@@ -77,11 +78,12 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
       const q = legs.map((l) => Math.min(1, Math.max(0, (y - l.at) / l.len)).toFixed(4));
       if (q[0] !== last[0]) {
         hero.style.setProperty("--q", q[0]);
-        if (on) agent.style.setProperty("--q", q[0]);
+        if (on) for (const el of [agent, ...also[0]]) el.style.setProperty("--q", q[0]);
       }
       if (on && q[1] !== last[1]) {
         agent.style.setProperty("--q2", q[1]);
         search.style.setProperty("--q2", q[1]);
+        for (const el of also[1]) el.style.setProperty("--q", q[1]);
       }
       last[0] = q[0];
       last[1] = on ? q[1] : "";

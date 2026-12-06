@@ -348,6 +348,14 @@
 /* 01 stands on the studio's sun (sun.module.css), which arrives from the
    title card; the words above it land as it does. Only where the sun
    travels ([data-travel], set with the stretch of scroll, --r0 to --r1). */
+/* Without scroll-driven animations SunTravel writes the leg's progress
+   (--q, 0 to 1) instead; this is topIn's curve. Where there are, the
+   animation overrides it. */
+.top[data-travel] {
+  --in: clamp(0, (var(--q, 0) - 0.86) / 0.14, 1);
+  opacity: var(--in);
+  transform: translate3d(0, calc((1 - var(--in)) * 16 * var(--u)), 0);
+}
 @supports (animation-timeline: scroll()) {
   .top[data-travel] {
     animation: topIn linear both;
@@ -404,6 +412,29 @@
 }
 .ground[data-out] i:nth-child(3) {
   background: #fbeee1;
+}
+/* Without scroll-driven animations: the same curves as the keyframes
+   below, from --q (see .top[data-travel]). */
+.ground[data-travel] i:nth-child(1) {
+  opacity: clamp(0, var(--q, 0) / 0.25, 1);
+}
+.ground[data-travel] i:nth-child(2) {
+  opacity: clamp(0, (var(--q, 0) - 0.25) / 0.3, 1);
+}
+.ground[data-travel] i:nth-child(3) {
+  opacity: clamp(0, (var(--q, 0) - 0.55) / 0.45, 1);
+}
+.ground[data-out][data-travel] i:nth-child(1) {
+  opacity: clamp(0, 1 - (var(--q, 0) - 0.55) / 0.45, 1);
+}
+.ground[data-out][data-travel] i:nth-child(2) {
+  opacity: clamp(0, 1 - (var(--q, 0) - 0.25) / 0.3, 1);
+}
+.ground[data-out][data-travel] i:nth-child(3) {
+  opacity: clamp(0, 1 - var(--q, 0) / 0.25, 1);
+}
+.sunOut[data-travel] {
+  opacity: clamp(0, 1 - var(--q, 0) / 0.14, 1);
 }
 @supports (animation-timeline: scroll()) {
   .ground[data-travel] i,

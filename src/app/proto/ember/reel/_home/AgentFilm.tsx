@@ -63,6 +63,13 @@ export default function AgentFilm() {
               ))}
             </ol>
           </div>
+          {/* The end card's small sun. It goes out as the scene starts to leave, so the big one is the only one on its way down.
+              Here, not in the cards: switching mode remounts those, and SunTravel finds this once. */}
+          <span className={p.sunOut} data-sun-with="2" aria-hidden>
+            <span className={p.sun}>
+              <i />
+            </span>
+          </span>
           <Cards step={step} live={live} />
           <div className={p.foot}>
             <Ticks id={ID} labels={LABELS} step={step} />
