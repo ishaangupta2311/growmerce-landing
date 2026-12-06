@@ -73,6 +73,8 @@ export type BillingSummary = {
   undated: number;
   /** Of those, the ones with no date: each may fall inside the window, so the due count is a floor. */
   dateless: number;
+  /** Active stores the app lists that Shopify's install list does not name: their plans may be missing from the counts, so no due total is drawn. */
+  unlisted: number;
 };
 
 /**
@@ -80,8 +82,12 @@ export type BillingSummary = {
  * `plansForSummary`). Null when there are none, so an app without billing
  * shows no billing cards.
  */
-export function summarizeBilling(billed: StoreBilling[], now = new Date()): BillingSummary | null {
-  if (!billed.length) return null;
+export function summarizeBilling(
+  billed: StoreBilling[],
+  now = new Date(),
+  { unlisted = 0 }: { unlisted?: number } = {},
+): BillingSummary | null {
+  if (!billed.length && !unlisted) return null;
 
   const time = now.getTime();
   const within = (iso: string | null, days: number) => {
@@ -109,11 +115,12 @@ export function summarizeBilling(billed: StoreBilling[], now = new Date()): Bill
     dueSoon: {
       count: due.length,
       amount:
-        !unread && !undated && due.every((billing) => billing.nextChargeAmount)
+        !unread && !undated && !unlisted && due.every((billing) => billing.nextChargeAmount)
           ? addUp(due.flatMap((billing) => (billing.nextChargeAmount ? [billing.nextChargeAmount] : [])))
           : null,
     },
     undated,
     dateless: billed.filter((billing) => mayCharge(billing) && !billing.nextChargeAt).length,
+    unlisted,
   };
 }

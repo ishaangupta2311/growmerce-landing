@@ -484,17 +484,20 @@ export async function checkPlans(app: AppRow): Promise<
 }
 
 /**
- * Every plan the app-wide figures count: each installed shop Shopify lists,
- * whether or not the app's store list has it yet, plus an unread entry for
- * each active Shopify store the install history does not have yet. Null
- * when plans are off; without plans, the listed stores' (unread) billing.
+ * What the app-wide figures count: every installed shop Shopify lists
+ * (`plans`), whether or not the app's store list has it yet, and how many
+ * active Shopify stores the app lists that Shopify's install list does not
+ * name (`unlisted`): a newer install, or a shop whose domain Shopify hides.
+ * The two are kept apart because such a store may be one of the plans
+ * already counted. Null when plans are off; without plans, the listed
+ * stores' (unread) billing.
  */
-export function plansForSummary(stores: AppStore[], plans: Plans): StoreBilling[] | null {
+export function plansForSummary(stores: AppStore[], plans: Plans): { plans: StoreBilling[]; unlisted: number } | null {
   if (plans.status === "off") return null;
   const listed = withPlans(stores, plans).flatMap((store) => (store.billing ? [store] : []));
-  if (plans.status !== "ok") return listed.map((store) => store.billing!);
-  const missing = listed.filter((store) => store.status === "active" && !plans.byDomain.has(store.domain.toLowerCase()));
-  return [...plans.all, ...missing.map(() => UNKNOWN_PLAN)];
+  if (plans.status !== "ok") return { plans: listed.map((store) => store.billing!), unlisted: 0 };
+  const unlisted = listed.filter((store) => store.status === "active" && !plans.byDomain.has(store.domain.toLowerCase())).length;
+  return { plans: plans.all, unlisted };
 }
 
 /**

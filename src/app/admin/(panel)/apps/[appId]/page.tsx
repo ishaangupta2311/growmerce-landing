@@ -143,7 +143,8 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   const summary = summarize(stores);
   /* App-wide figures count every installed shop Shopify lists, not only the
      ones in the app's (possibly older) store list. */
-  const billing = summarizeBilling(plansForSummary(answer.data.stores, plans) ?? []);
+  const counted = plansForSummary(answer.data.stores, plans);
+  const billing = counted ? summarizeBilling(counted.plans, new Date(), { unlisted: counted.unlisted }) : null;
   /* Plan figures only when Shopify's install list was read: without it the
      shortfall is unknown, so no count is shown at all. */
   const planned = plans.status === "ok" ? billing : null;
@@ -197,6 +198,13 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
         <p className="mb-2 text-xs font-semibold text-amber-700">
           Couldn&rsquo;t read the plan of {planned.unread} store{planned.unread === 1 ? "" : "s"}, so the trial, paying and due
           counts below may be low by that many, and no due total is shown.
+        </p>
+      )}
+      {planned && planned.unlisted > 0 && (
+        <p className="mb-2 text-xs font-semibold text-amber-700">
+          {planned.unlisted} active store{planned.unlisted === 1 ? " isn" : "s aren"}&rsquo;t in Shopify&rsquo;s install list yet
+          (a very new install, or a store whose address Shopify hides), so the counts below may be low and no due total is
+          shown.
         </p>
       )}
       {planned && planned.undated > 0 && (
