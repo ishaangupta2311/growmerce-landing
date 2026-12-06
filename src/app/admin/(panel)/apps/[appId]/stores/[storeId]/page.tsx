@@ -14,7 +14,7 @@ import { loadCharges, withCharges } from "@/lib/apps/charges";
 import { loadPlans, withPlans } from "@/lib/apps/plans";
 import { appSecret, dashboardUrl, fetchStores } from "@/lib/apps/connection";
 import { storeIdFromSegment } from "@/lib/apps/paths";
-import { getApp, starredStores } from "@/lib/apps/store";
+import { getApp, hiddenStores, starredStores } from "@/lib/apps/store";
 import type { AppRow, StoreBilling } from "@/lib/apps/types";
 import { allows, appKey, APP_SETTINGS, type Grant } from "@/lib/team/permissions";
 
@@ -105,12 +105,14 @@ async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: s
     );
   }
 
-  const [answer, starred, charges, plans] = await Promise.all([
-    fetchStores(app),
-    starredStores(app.id),
-    loadCharges(app),
-    loadPlans(app),
-  ]);
+  /* Hidden stores' plans are not looked up (they would take the lookup
+     time tracked stores need), except this store's own when it is hidden. */
+  const storesRead = fetchStores(app);
+  const chargesRead = loadCharges(app);
+  const [starred, hidden] = await Promise.all([starredStores(app.id), hiddenStores(app.id)]);
+  const own = hidden.records.find((record) => record.id === storeId)?.shopDomain;
+  const skip = new Set([...hidden.shopDomains].filter((domain) => domain !== own));
+  const [answer, charges, plans] = await Promise.all([storesRead, chargesRead, loadPlans(app, { skip })]);
   if (!answer.ok) {
     return (
       <Card title={`Couldn't reach ${app.name}`}>

@@ -298,9 +298,10 @@ export default function StoreTable({
   if (status === "hidden" && !hiddenCount) setStatus("active");
   const tab = status === "hidden" && !hiddenCount ? "active" : status;
   const inStatus = inPlatform.filter((store) => inTab(store, tab));
+  const showBilling = hasBilling && tab !== "hidden";
   const visible = inStatus
-    /* The plan filter only applies while its control shows. */
-    .filter((store) => !hasBilling || billingFilter === "all" || store.billing?.state === billingFilter)
+    /* The plan filter only applies while its control shows: never under Hidden, whose stores carry no plan. */
+    .filter((store) => !showBilling || billingFilter === "all" || store.billing?.state === billingFilter)
     .filter((store) => !needle || store.name.toLowerCase().includes(needle) || store.domain.toLowerCase().includes(needle))
     .sort((a, b) => (b.activity?.total ?? -1) - (a.activity?.total ?? -1) || a.name.localeCompare(b.name));
   const starredRows = visible.filter((store) => store.starred);
@@ -411,7 +412,7 @@ export default function StoreTable({
           ]}
           onChange={setStatus}
         />
-        {hasBilling && (
+        {showBilling && (
           <SegmentedControl
             label="Billing"
             value={billingFilter}
