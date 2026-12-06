@@ -105,9 +105,11 @@ export function StarButton({
 }
 
 /**
- * Hide and track changes shown before the server confirms them: per store
- * id, the state to show. One whose outcome is unknown ("refresh") lasts
- * until the server's next data arrives (a new `stores`), which then decides.
+ * Hide and track changes shown before the server's data shows them: per
+ * store id, the state to show. Once the request has an outcome ("settle"),
+ * the change lasts until the server's next data arrives (a new `stores`),
+ * which then decides: an action's answer can arrive before its re-rendered
+ * rows, and a failure is followed by a refresh.
  */
 function useHideOverrides(stores: StoreRow[]) {
   const [overrides, setOverrides] = useState<Map<string, { hidden: boolean; untilData: boolean }>>(new Map());
@@ -117,14 +119,12 @@ function useHideOverrides(stores: StoreRow[]) {
     setOverrides((map) => new Map([...map].filter(([, entry]) => !entry.untilData)));
   }
   const shown = useMemo(() => new Map([...overrides].map(([id, entry]) => [id, entry.hidden])), [overrides]);
-  const change = (id: string) => (hidden: boolean | "refresh" | null) =>
+  const change = (id: string) => (hidden: boolean | "settle") =>
     setOverrides((map) => {
       const next = new Map(map);
       const current = next.get(id);
-      if (hidden === null) next.delete(id);
-      else if (hidden === "refresh") {
-        if (current) next.set(id, { ...current, untilData: true });
-      } else next.set(id, { hidden, untilData: false });
+      if (hidden !== "settle") next.set(id, { hidden, untilData: false });
+      else if (current) next.set(id, { ...current, untilData: true });
       return next;
     });
   return [shown, change] as const;
@@ -140,12 +140,8 @@ function HideButton({
   appId: string;
   store: { id: string; name: string; domain: string };
   hidden: boolean;
-  /**
-   * `null` once the server has confirmed: the stores passed in then say the
-   * store's state. `"refresh"` when the outcome is unknown: keep the change
-   * shown until the page's next data replaces it.
-   */
-  onChange: (hidden: boolean | "refresh" | null) => void;
+  /** The state to show at once, then `"settle"` once the request has an outcome: the page's next data decides. */
+  onChange: (hidden: boolean | "settle") => void;
 }) {
   const notify = useToast();
   const router = useRouter();
@@ -163,16 +159,16 @@ function HideButton({
           let error: string;
           try {
             const result = await setHiddenAction(appId, store.id, next, store.domain);
-            /* The action re-renders the page, so the stores passed in now say
-               what the server holds, including changes made elsewhere. */
-            if (result.ok) return onChange(null);
+            /* The action re-renders the page; its rows then say what the
+               server holds, including changes made elsewhere. */
+            if (result.ok) return onChange("settle");
             error = result.error;
           } catch {
             error = "Couldn't confirm the change with the server.";
           }
           /* The change may have been saved even so (an answer lost on the
              way back): read the page again, and let its data settle it. */
-          onChange("refresh");
+          onChange("settle");
           router.refresh();
           notify(`${error} Reloading the list to show what is saved.`, "error");
         });
