@@ -110,6 +110,18 @@ function addUp(charges: Money[]): Money | null {
   return { amount: Math.round(charges.reduce((sum, charge) => sum + charge.amount, 0) * 100) / 100, currency };
 }
 
+/** A charge summarizeCharges can count: a shop, a date and an amount. */
+function isCharge(node: Node): boolean {
+  const money = node?.grossAmount ?? node?.netAmount;
+  return (
+    typeof node?.shop?.myshopifyDomain === "string" &&
+    node.shop.myshopifyDomain.length > 0 &&
+    !Number.isNaN(Date.parse(node.createdAt ?? "")) &&
+    money?.amount != null &&
+    Number.isFinite(Number(money.amount))
+  );
+}
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /* The Partner API's limit is per client, shared by every app's read. A
@@ -199,6 +211,9 @@ export async function readCharges(
     } catch {
       return { status: "failed", reason: "The Partner API did not answer." };
     }
+    if (!body || typeof body !== "object") {
+      return { status: "failed", reason: "The Partner API sent a reply this admin does not understand." };
+    }
     if (body.errors?.length) {
       console.warn(`[apps] Partner API refused the charges read: ${body.errors[0].message?.slice(0, 200)}`);
       return { status: "failed", reason: `Shopify: ${body.errors[0].message?.slice(0, 160) ?? "the read was refused."}` };
@@ -211,6 +226,11 @@ export async function readCharges(
       return { status: "failed", reason: "The Partner API sent a reply this admin does not understand." };
     }
     const edges = connection.edges.filter((edge) => edge !== null);
+    /* Every charge must be readable: one that summarizeCharges would skip
+       would make the totals quietly smaller than what Shopify took. */
+    if (!edges.every((edge) => isCharge(edge.node))) {
+      return { status: "failed", reason: "The Partner API sent a charge this admin cannot read." };
+    }
     for (const edge of edges) nodes.push(edge.node);
     if (!connection.pageInfo.hasNextPage) {
       return { status: "ok", byShop: summarizeCharges(nodes), count: nodes.length };
@@ -243,10 +263,22 @@ export function loadCharges(app: AppRow, { fresh = false }: { fresh?: boolean } 
 
   const entry = { at: Date.now(), settled: false, charges: readCharges(app.partnerAppId, { config }) };
   recent.set(key, entry);
-  void entry.charges.then((charges) => {
+  /* A failed read, or one that threw, is never kept. */
+  const forget = () => {
     entry.settled = true;
-    if (charges.status !== "ok" && recent.get(key) === entry) recent.delete(key);
-  });
+    if (recent.get(key) === entry) recent.delete(key);
+  };
+  entry.charges = entry.charges.then(
+    (charges) => {
+      if (charges.status === "ok") entry.settled = true;
+      else forget();
+      return charges;
+    },
+    (): Charges => {
+      forget();
+      return { status: "failed", reason: "Reading the charges failed unexpectedly." };
+    },
+  );
   return entry.charges;
 }
 
