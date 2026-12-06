@@ -9,7 +9,7 @@ import { LocalTime } from "@/components/admin/overlay";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
 import { formatMoney, SOON_DAYS, summarizeBilling } from "@/lib/apps/billing";
-import { loadCharges, withCharges } from "@/lib/apps/charges";
+import { chargedWithin, loadCharges, withCharges } from "@/lib/apps/charges";
 import { appSecret, fetchStores } from "@/lib/apps/connection";
 import { getApp, starredStores } from "@/lib/apps/store";
 import { percentChange, QUIET_DAYS, summarize } from "@/lib/apps/summary";
@@ -136,6 +136,7 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
   const stores = withCharges(answer.data.stores, charges);
   const summary = summarize(stores);
   const billing = summarizeBilling(stores);
+  const charged30d = chargedWithin(charges);
   const change = percentChange(summary.searches30d, summary.previous30d);
   const rows = stores.map((store) => ({ ...store, starred: starred.has(store.id) }));
 
@@ -179,7 +180,7 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
       {billing && billing.unread > 0 && (
         <p className="mb-2 text-xs font-semibold text-amber-700">
           {app.name} couldn&rsquo;t read the plan of {billing.unread} store{billing.unread === 1 ? "" : "s"}, so the trial,
-          paying and due counts below may be low by that many.
+          paying and due counts below may be low by that many, and no due total is shown.
         </p>
       )}
       {billing && (
@@ -196,17 +197,11 @@ async function AppStores({ app, grant }: { app: AppRow; grant: Grant }) {
             value={billing.dueSoon.count.toLocaleString()}
             note={billing.dueSoon.amount ? `${formatMoney(billing.dueSoon.amount)} if they all go through` : undefined}
           />
-          {billing.charged30d ? (
+          {charged30d ? (
             <Stat
               label="Charged, 30 days"
-              value={billing.charged30d.amount ? formatMoney(billing.charged30d.amount) : "-"}
-              note={
-                !billing.charged30d.complete
-                  ? `${billing.charged30d.count}+ stores charged. Some stores can't be matched to Shopify's charge records.`
-                  : billing.charged30d.amount
-                    ? `${billing.charged30d.count} store${billing.charged30d.count === 1 ? "" : "s"} charged`
-                    : `${billing.charged30d.count} store${billing.charged30d.count === 1 ? "" : "s"} charged, in more than one currency`
-              }
+              value={charged30d.amount ? formatMoney(charged30d.amount) : "-"}
+              note={`${charged30d.count} store${charged30d.count === 1 ? "" : "s"} charged${charged30d.amount ? "" : ", in more than one currency"}`}
               tone="good"
             />
           ) : (

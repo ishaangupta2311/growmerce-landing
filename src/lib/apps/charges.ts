@@ -125,7 +125,8 @@ function isCharge(node: Node): boolean {
     /^[a-z0-9][a-z0-9.-]*\.myshopify\.com$/i.test(node.shop.myshopifyDomain) &&
     typeof node.createdAt === "string" &&
     !Number.isNaN(Date.parse(node.createdAt)) &&
-    ((typeof amount === "string" && AMOUNT.test(amount)) || (typeof amount === "number" && Number.isFinite(amount)))
+    (typeof amount === "string" ? AMOUNT.test(amount) : typeof amount === "number") &&
+    Number.isFinite(Number(amount))
   );
 }
 
@@ -299,6 +300,29 @@ function chargesFor(summary: ChargeSummary | undefined, now: number): NonNullabl
     last: summary.last,
     recent: { count: inWindow.length, total: addUp(inWindow) },
   };
+}
+
+/**
+ * Every charge the app took in the last `days`, across all its shops, from
+ * the charge records alone. Not joined to the store list: a shop the app no
+ * longer lists (uninstalled, or missing from a partial list) still paid.
+ * `amount` is null when the charges are in more than one currency. Null
+ * without charge records.
+ */
+export function chargedWithin(
+  charges: Charges,
+  now = Date.now(),
+  days = 30,
+): { count: number; amount: Money | null } | null {
+  if (charges.status !== "ok") return null;
+  let count = 0;
+  const inWindow: (Money & { at: number })[] = [];
+  for (const summary of charges.byShop.values()) {
+    const shopCharges = summary.charges.filter((charge) => charge.at <= now && now - charge.at <= days * DAY_MS);
+    if (shopCharges.length) count += 1;
+    inWindow.push(...shopCharges);
+  }
+  return { count, amount: inWindow.length ? addUp(inWindow) : { amount: 0, currency: "USD" } };
 }
 
 /**

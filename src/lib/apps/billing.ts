@@ -56,14 +56,6 @@ export type BillingSummary = {
   paying: number;
   /** Charges falling within SOON_DAYS: trials ending and paid periods renewing. */
   dueSoon: { count: number; amount: Money | null };
-  /**
-   * Stores charged in the last 30 days, and every charge they paid in that
-   * time. `amount` is null unless it can be the whole truth: every store's
-   * charges are known and the charges share one currency. `complete` says
-   * whether every store could be matched to charge records. Null when no
-   * charge records are available at all.
-   */
-  charged30d: { count: number; amount: Money | null; complete: boolean } | null;
 };
 
 /** Null when no store carries billing, so an app without it shows no billing cards. */
@@ -82,27 +74,21 @@ export function summarizeBilling(stores: AppStore[], now = new Date()): BillingS
     (billing) => (billing.state === "trial" || billing.state === "paying") && within(billing.nextChargeAt, SOON_DAYS),
   );
 
-  const chargesKnown = billed.some((billing) => billing.charges != null);
-  const complete = billed.every((billing) => billing.charges != null);
-  /* Every charge in the window, not just each store's last: a renewal and a
-     plan change in the same month are two charges. A store counts as charged
-     whether or not its charges add up to one currency. */
-  const charged = billed.flatMap((billing) => (billing.charges?.recent.count ? [billing.charges.recent] : []));
-  const windowTotals = charged.flatMap((window) => (window.total ? [window.total] : []));
-  const amount = complete && windowTotals.length === charged.length ? addUp(windowTotals) : null;
+  const unread = billed.filter((billing) => billing.state === "unknown").length;
 
   return {
-    unread: billed.filter((billing) => billing.state === "unknown").length,
+    unread,
     onTrial: trials.length,
     trialsEndingSoon: trials.filter((billing) => within(billing.trialEndsAt, SOON_DAYS)).length,
     paying: billed.filter((billing) => billing.state === "paying").length,
-    /* No total unless every charge due has a known price: a partial sum would read as the whole. */
+    /* No total unless it can be the whole: every charge due has a known
+       price, and no store's plan went unread (its charge may be due too). */
     dueSoon: {
       count: due.length,
-      amount: due.every((billing) => billing.price) ? addUp(due.flatMap((billing) => (billing.price ? [billing.price] : []))) : null,
+      amount:
+        !unread && due.every((billing) => billing.price)
+          ? addUp(due.flatMap((billing) => (billing.price ? [billing.price] : [])))
+          : null,
     },
-    charged30d: chargesKnown
-      ? { count: charged.length, amount: amount ?? (complete && !charged.length ? { amount: 0, currency: "USD" } : null), complete }
-      : null,
   };
 }
