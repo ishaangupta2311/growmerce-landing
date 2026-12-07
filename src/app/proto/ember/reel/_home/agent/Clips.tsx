@@ -55,11 +55,12 @@ export default function AgentProblems({ step, live }: { step: number; live: bool
      starts, and back to the play button when it goes, if it was in the clip. */
   const [pauseFirst, setPauseFirst] = useState(false);
   const [back, setBack] = useState(false);
-  const stop = () => {
-    setBack(!!document.activeElement?.closest(`.${p.clipVid}`));
+  /* Not when the scene has left the screen: focus would pull the page back to it. */
+  const stop = (stay: boolean) => {
+    setBack(stay && !!document.activeElement?.closest(`.${p.clipVid}`));
     setStarted(null);
   };
-  if (started !== null && (started !== step || !live)) stop();
+  if (started !== null && (started !== step || !live)) stop(live);
   return (
     <Carousel step={step}>
       {(i, active) => (
@@ -68,14 +69,16 @@ export default function AgentProblems({ step, live }: { step: number; live: bool
           over={
             active && started === i ? (
               <div className={p.clipVid}>
-                <Player i={i} sound={sound} focusPause={pauseFirst} onDone={stop} onSound={setSound} />
+                <Player i={i} sound={sound} focusPause={pauseFirst} onDone={() => stop(true)} onSound={setSound} />
               </div>
             ) : active ? (
               <button
                 type="button"
                 className={p.clipPlay}
                 aria-label={`Click to play video: ${F.problems[i].title}`}
-                autoFocus={back}
+                ref={(el) => {
+                  if (el && back) el.focus({ preventScroll: true });
+                }}
                 onFocus={() => setBack(false)}
                 onClick={(e) => {
                   setPauseFirst(document.activeElement === e.currentTarget);
