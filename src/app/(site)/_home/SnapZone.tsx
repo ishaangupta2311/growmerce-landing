@@ -23,16 +23,16 @@ export default function SnapZone() {
     if (!end) return;
     const root = document.documentElement;
     let raf = 0;
-    let on: boolean | null = null;
     /* On while the showreel's top is still below the top of the window.
        Resting on that stop itself counts as past it: below it there is no
-       stop, so snapping there would hold the page in place. */
+       stop, so snapping there would hold the page in place. Off while a link
+       glides the page (data-glide, SmoothScroll): the glide may be going past
+       the last stop, which would otherwise catch it. */
     const read = () => {
       raf = 0;
-      const next = end.getBoundingClientRect().top > 1;
-      if (next === on) return;
-      on = next;
-      root.style.scrollSnapType = on ? "y mandatory" : "";
+      const on = !root.hasAttribute("data-glide") && end.getBoundingClientRect().top > 1;
+      const type = on ? "y mandatory" : "";
+      if (root.style.scrollSnapType !== type) root.style.scrollSnapType = type;
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);

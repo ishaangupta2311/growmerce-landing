@@ -73,7 +73,12 @@ export default function EdgeTint() {
     const late = window.setTimeout(read, 300);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    /* The menu and the modals come and go without a scroll: look again
+       whenever something is added to or taken off the page. */
+    const mo = new MutationObserver(onScroll);
+    mo.observe(body, { childList: true, subtree: true });
     return () => {
+      mo.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
