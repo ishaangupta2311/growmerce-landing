@@ -706,6 +706,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--sand);
+  /* Safari's bands on an iPhone (EdgeTint): the ends of the gradient. */
+  --edge-top: #2a0b12;
+  --edge-bot: #d24a22;
   background:
     radial-gradient(600px 400px at 50% 110%, rgba(255, 183, 107, 0.45), transparent 70%),
     linear-gradient(180deg, #2a0b12 0%, #6e1313 45%, #c8341b 100%);

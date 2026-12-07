@@ -57,10 +57,13 @@ export default function EdgeTint() {
     const read = () => {
       raf = 0;
       const x = window.innerWidth / 2;
-      /* The top: the first thing under the nav, not the nav itself. */
-      const t = document.elementsFromPoint(x, 2).find((e) => !e.closest("header"));
-      const b = document.elementFromPoint(x, window.innerHeight - 2);
-      const nt = colourOf(t ?? null, "top", page);
+      /* What is at each edge, looking through the nav at the top and through
+         a modal's see-through backdrop (Safari lays those over the band
+         itself) to what is under them: the page, or a sheet's own panel. */
+      const under = (y: number) => document.elementsFromPoint(x, y).find((e) => !e.closest("header") && !e.matches(BACKDROPS)) ?? null;
+      const t = under(2);
+      const b = under(window.innerHeight - 2);
+      const nt = colourOf(t, "top", page);
       const nb = colourOf(b, "bot", page);
       if (nt !== top) body.style.backgroundColor = top = nt;
       if (nb !== bot) paintFoot((bot = nb));
@@ -119,6 +122,9 @@ function colourOf(el: Element | null, side: "top" | "bot", page: string): string
   }
   return page;
 }
+
+/* The see-through backdrops behind the site's modals. */
+const BACKDROPS = `.${s.modalBack}, .gate-backdrop`;
 
 /** An rgb() colour, or an rgba() one that is fully opaque. */
 const solid = (c: string) => c.startsWith("rgb(") || (c.startsWith("rgba(") && /,\s*1\)$/.test(c));
