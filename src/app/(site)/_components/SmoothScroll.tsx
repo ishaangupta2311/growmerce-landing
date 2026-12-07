@@ -26,8 +26,10 @@ export default function SmoothScroll() {
       target.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" });
       if (location.hash !== a.hash) history.pushState(history.state, "", a.hash);
     };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    /* Capture: ahead of next/link, which would otherwise take a hash link
+       itself and jump. It stands aside for a click already handled. */
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, []);
   return null;
 }

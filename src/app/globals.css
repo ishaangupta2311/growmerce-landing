@@ -604,6 +604,9 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    /* A delay would still wait before the snap: an item handing over to
+       the next (one out, then one in) would leave a blank in between. */
+    transition-delay: 0s !important;
   }
   html {
     scroll-behavior: auto;
