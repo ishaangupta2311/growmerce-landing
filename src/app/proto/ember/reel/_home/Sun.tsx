@@ -25,6 +25,9 @@ export default function Sun({ where }: { where: "hero" | "agent" | "search" }) {
 }
 
 const WIDE = "(min-width: 1024px)";
+/* How long the Agent's end card holds before its scene leaves, as a share of the scroll it takes to leave; and so how far into leg 2 it lets go. */
+const TAIL = 0.8;
+const HELD = TAIL / (1 + TAIL);
 const STILL = "(prefers-reduced-motion: reduce)";
 
 /** Where a sun rests on the screen once its scene is pinned: its place on the stage, and the stage's in the pin. */
@@ -69,6 +72,8 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
     let on = false;
     let raf = 0;
     const last = ["", ""];
+    /* Leg 2's sinking, without scroll-driven animations (see sunSink). */
+    const sink = { drop: 0, k: 1, total: 1 };
 
     /* Without scroll-driven animations: how far along each leg the scroll is, written only when it changes. */
     const write = () => {
@@ -81,8 +86,12 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
         if (on) for (const el of [agent, ...also[0]]) el.style.setProperty("--q", q[0]);
       }
       if (on && q[1] !== last[1]) {
-        agent.style.setProperty("--q2", q[1]);
-        search.style.setProperty("--q2", q[1]);
+        const q2 = +q[1];
+        const m2 = ((sink.drop * q2 + Math.max(0, q2 - HELD) * sink.total) / sink.k).toFixed(4);
+        for (const el of [agent, search]) {
+          el.style.setProperty("--q2", q[1]);
+          el.style.setProperty("--m2", m2);
+        }
         for (const el of also[1]) el.style.setProperty("--q", q[1]);
       }
       last[0] = q[0];
@@ -100,6 +109,7 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
       legs[0] = { at: ra.top + y, len: Math.max(1, top(b) - (ra.top + y)) };
       last[0] = last[1] = "";
       if (!on) {
+        b.style.removeProperty("--tail");
         for (const el of all) {
           el.removeAttribute("data-travel");
           el.removeAttribute("data-dusk");
@@ -126,17 +136,27 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
       set(agent, "data-travel", { ...range, "--y0": px(start - len - rest.top), "--y1": "0px", "--s0": (d0 / d1).toFixed(6), "--s1": "1" });
       for (const el of also[0]) set(el, "data-travel", range);
 
-      /* Leg 2 starts when the Agent's pin lets go (the bottom of its scene reaches the bottom of the screen) and ends with Growsearch pinned.
-         The two suns are the same size, so the sun only sinks: from the Agent's rest to Growsearch's, `drop` further down the screen. In the
-         Agent's scene, which is leaving upward, that is the whole stretch of scroll and the drop; in Growsearch's, arriving, the reverse. */
+      /* Leg 2 starts while the Agent's scene is still pinned: its end card holds on for a tail (--tail, 4/5 of a pass) while the
+         dusk begins, then the pin lets go (the bottom of its scene reaches the bottom of the screen) and the leg ends with Growsearch
+         pinned. The two suns are the same size, so the sun only sinks: from the Agent's rest to Growsearch's, `drop` further down
+         the screen, at an even pace over the whole leg. While held, the Agent's drawing only sinks; once its scene is leaving upward
+         it also has to make up for the scene's travel, so its offset ends at the pass plus the drop (`k`). Growsearch's, arriving,
+         is the same less `k`, so across the join the two are one disc. */
       const dusk = restOf(search);
+      const pinH = rest.pin?.getBoundingClientRect().height ?? window.innerHeight;
       const end = top(c);
-      const from = top(b) + b.getBoundingClientRect().height - (rest.pin?.getBoundingClientRect().height ?? window.innerHeight);
-      legs[1] = { at: from, len: Math.max(1, end - from) };
-      const k = legs[1].len + dusk.top - rest.top;
+      const pass = Math.max(1, end - (top(b) + b.getBoundingClientRect().height - pinH));
+      const tail = TAIL * pass;
+      b.style.setProperty("--tail", px(tail));
+      const from = end - pass - tail;
+      legs[1] = { at: from, len: pass + tail };
+      const drop = dusk.top - rest.top;
+      const k = pass + drop;
+      Object.assign(sink, { drop, k, total: pass + tail });
+      const tm = drop * HELD;
       const range2 = { "--k0": px(from), "--k1": px(end) };
-      set(agent, "data-dusk", { ...range2, "--t0": "0px", "--t1": px(k) });
-      set(search, "data-dusk", { ...range2, "--t0": px(-k), "--t1": "0px" });
+      set(agent, "data-dusk", { ...range2, "--t0": "0px", "--tm": px(tm), "--t1": px(k) });
+      set(search, "data-dusk", { ...range2, "--t0": px(-k), "--tm": px(tm - k), "--t1": "0px" });
       for (const el of also[1]) set(el, "data-travel", { "--r0": px(from), "--r1": px(end) });
       if (!driven) write();
     };
@@ -164,6 +184,7 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
       if (listen) window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(again);
+      b.style.removeProperty("--tail");
       for (const el of all) {
         el.removeAttribute("data-travel");
         el.removeAttribute("data-dusk");

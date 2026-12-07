@@ -28,7 +28,7 @@
   --u: min(1.3px, 100vw / 1440, 100svh / 900);
   --gap: 85svh;
   position: relative;
-  height: calc(100svh + (var(--steps) - 1) * var(--gap));
+  height: calc(100svh + (var(--steps) - 1) * var(--gap) + var(--tail, 0px));
   line-height: 1.2;
 }
 .agent {
@@ -50,6 +50,11 @@
   width: 1px;
   height: var(--gap);
   scroll-margin-top: calc(50svh - var(--gap) / 2);
+}
+/* The end card holds on through the scene's tail, if it has one (--tail:
+   the first part of the sun's way down to Growsearch, set by SunTravel). */
+.mark:last-of-type {
+  height: calc(var(--gap) + var(--tail, 0px));
   pointer-events: none;
 }
 .mark[data-step="0"] {

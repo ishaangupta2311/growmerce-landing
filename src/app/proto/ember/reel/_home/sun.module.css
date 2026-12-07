@@ -10,7 +10,7 @@
    drawings either side of a join are kept on the same spot of the screen
    at the same size, so across the line where the scenes meet they are one
    disc. Leg 2 has its own numbers (--k0 --k1 for the stretch of scroll,
-   --t0 --t1 for the sinking, on the translate property, so it adds to
+   --t0 --tm --t1 for the sinking, on the translate property, so it adds to
    leg 1's transform and never fights it; --q2 where --q is used). <SunTravel>
    measures the two resting places once (and on resize) and hands each
    drawing its start and end (--y0 --y1, --s0 --s1) and the stretch of
@@ -113,7 +113,7 @@
   opacity: 1;
 }
 .sun[data-dusk] {
-  translate: 0 calc(var(--t0) + var(--q2, 0) * (var(--t1) - var(--t0)));
+  translate: 0 calc(var(--t0) + var(--m2, 0) * (var(--t1) - var(--t0)));
   will-change: transform;
 }
 .sun[data-dusk] .dusk {
@@ -167,9 +167,16 @@
     animation-name: sunWarm;
   }
 }
+/* 4/9 of the way is where the Agent's scene lets go (SunTravel makes its
+   tail 4/5 of the scroll that follows). Up to there the sun only sinks;
+   after it, it also rides the scene up, so on the screen it keeps sinking
+   at the same pace all the way to Growsearch's place. */
 @keyframes sunSink {
   from {
     translate: 0 var(--t0);
+  }
+  44.4444% {
+    translate: 0 var(--tm);
   }
   to {
     translate: 0 var(--t1);

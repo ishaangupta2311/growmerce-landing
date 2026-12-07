@@ -51,7 +51,15 @@ export default function AgentProblems({ step, live }: { step: number; live: bool
   const [sound, setSound] = useState(true);
   /* Which problem's clip was started, if any; it is up only while that problem is the one on, and on screen. */
   const [started, setStarted] = useState<number | null>(null);
-  if (started !== null && (started !== step || !live)) setStarted(null);
+  /* Focus follows the swap: from the play button to Pause when a clip
+     starts, and back to the play button when it goes, if it was in the clip. */
+  const [pauseFirst, setPauseFirst] = useState(false);
+  const [back, setBack] = useState(false);
+  const stop = () => {
+    setBack(!!document.activeElement?.closest(`.${p.clipVid}`));
+    setStarted(null);
+  };
+  if (started !== null && (started !== step || !live)) stop();
   return (
     <Carousel step={step}>
       {(i, active) => (
@@ -60,10 +68,20 @@ export default function AgentProblems({ step, live }: { step: number; live: bool
           over={
             active && started === i ? (
               <div className={p.clipVid}>
-                <Player i={i} sound={sound} onDone={() => setStarted(null)} onSound={setSound} />
+                <Player i={i} sound={sound} focusPause={pauseFirst} onDone={stop} onSound={setSound} />
               </div>
             ) : active ? (
-              <button type="button" className={p.clipPlay} aria-label={`Click to play video: ${F.problems[i].title}`} onClick={() => setStarted(i)}>
+              <button
+                type="button"
+                className={p.clipPlay}
+                aria-label={`Click to play video: ${F.problems[i].title}`}
+                autoFocus={back}
+                onFocus={() => setBack(false)}
+                onClick={(e) => {
+                  setPauseFirst(document.activeElement === e.currentTarget);
+                  setStarted(i);
+                }}
+              >
                 <PlayIcon />
                 Click to play video
               </button>
@@ -76,7 +94,7 @@ export default function AgentProblems({ step, live }: { step: number; live: bool
 }
 
 /** The clip itself, for as long as it is up: the highlight, once, with its captions and its two controls. */
-function Player({ i, sound, onDone, onSound }: { i: number; sound: boolean; onDone: () => void; onSound: (on: boolean) => void }) {
+function Player({ i, sound, focusPause, onDone, onSound }: { i: number; sound: boolean; focusPause: boolean; onDone: () => void; onSound: (on: boolean) => void }) {
   const pr = F.problems[i];
   const [from, to] = pr.cut;
   const ref = useRef<HTMLVideoElement>(null);
@@ -127,7 +145,7 @@ function Player({ i, sound, onDone, onSound }: { i: number; sound: boolean; onDo
         {cue?.text}
       </p>
       <div className={p.clipCtl}>
-        <button type="button" aria-pressed={paused} aria-label={paused ? "Play this clip" : "Pause this clip"} onClick={() => setPaused(!paused)}>
+        <button type="button" autoFocus={focusPause} aria-pressed={paused} aria-label={paused ? "Play this clip" : "Pause this clip"} onClick={() => setPaused(!paused)}>
           {paused ? <PlayIcon /> : <PauseIcon />}
           {paused ? "Play" : "Pause"}
         </button>
