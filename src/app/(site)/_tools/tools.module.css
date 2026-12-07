@@ -1,0 +1,673 @@
+/* Reel Light, the two tool pages (Growmerce Agent and Growsearch).
+   The film language of the Search Reel (slates, a rec dot, scene numbers,
+   hard cuts, a scene rail) in daylight: bone and sand, plum ink, ember light.
+   Everything shared by both pages lives here so they read as siblings.
+   Colours, fonts and easing are the Ember tokens set on the layout's root.
+   Motion is transform and opacity only, started by [data-on] and paused off
+   screen by [data-live="off"]. */
+
+.page {
+  --tx: #2a0b12;
+  --tx-2: rgba(42, 11, 18, 0.7);
+  --tx-3: rgba(42, 11, 18, 0.5);
+  --rule: rgba(42, 11, 18, 0.12);
+  --card: #fffdfa;
+  --tile: radial-gradient(120% 90% at 50% 0%, #fffaf3, #f3dfca);
+  --lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 40px 64px -40px rgba(122, 21, 18, 0.42), 0 8px 20px -12px rgba(42, 11, 18, 0.14);
+  --brand: #fd571e;
+  background: var(--bone);
+  color: var(--tx);
+  overflow-x: clip;
+}
+.wrap {
+  width: min(100% - 2 * var(--gutter), 1312px);
+  margin-inline: auto;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Loops rest while their scene is off screen. */
+.page [data-live="off"] *,
+.page [data-live="off"] *::before,
+.page [data-live="off"] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Type                                                                */
+/* ------------------------------------------------------------------ */
+
+.slate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.slate b {
+  font-weight: 500;
+  color: var(--deep);
+}
+
+/* Headlines sit a little narrow on Archivo's width axis: taller, like a title card. */
+.h1,
+.h2 {
+  margin: 0;
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  text-wrap: balance;
+  color: var(--tx);
+}
+.h1 em,
+.h2 em {
+  font-style: normal;
+  color: var(--vermilion);
+}
+.h1 {
+  font-size: clamp(44px, 6vw, 96px);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+}
+.h2 {
+  font-size: clamp(34px, 3.9vw, 60px);
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+}
+.line {
+  margin: 18px 0 0;
+  max-width: 30ch;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.4;
+  letter-spacing: -0.008em;
+  color: var(--tx-2);
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 26px;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--tx);
+  color: var(--bone);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  box-shadow: 0 16px 30px -16px rgba(42, 11, 18, 0.6);
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.5s var(--ease),
+    background-color 0.3s;
+}
+.cta svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.5s var(--ease);
+}
+.cta:hover {
+  transform: translateY(-1px);
+  background: var(--deep);
+  box-shadow:
+    0 20px 34px -16px rgba(185, 46, 20, 0.6),
+    0 0 0 6px rgba(232, 67, 31, 0.14);
+}
+.cta:hover svg {
+  transform: translateX(3px);
+}
+/* A transcript: each word fades in on its own delay. */
+.word {
+  opacity: 0;
+  animation: wordIn 0.24s ease-out var(--d, 0ms) forwards;
+}
+
+/* ------------------------------------------------------------------ */
+/* Opening shot                                                        */
+/* ------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: max(100svh, 720px);
+  display: flex;
+  background: var(--bone);
+}
+/* Daylight: a low warm sun behind the subject, fading to paper. */
+.heroLight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(34% 44% at var(--sun-x, 73%) 56%, rgba(255, 183, 107, 0.95), rgba(255, 122, 51, 0.5) 46%, rgba(255, 122, 51, 0) 100%),
+    radial-gradient(60% 70% at var(--sun-x, 73%) 60%, rgba(255, 183, 107, 0.4), rgba(255, 183, 107, 0) 100%), linear-gradient(180deg, var(--bone) 0%, var(--bone) 55%, var(--sand) 100%);
+  animation: fadeIn 1.4s var(--ease) both;
+}
+.heroIn {
+  width: min(100% - 2 * var(--gutter), 1312px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  padding-top: var(--nav-h);
+}
+.heroCopy {
+  position: relative;
+  z-index: 2;
+  max-width: min(620px, 48vw);
+  padding-block: 40px 104px;
+}
+.heroCopy > * {
+  animation: rise 1s var(--ease) both;
+}
+.heroCopy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.heroCopy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.heroCopy > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.heroCopy .h1 {
+  margin-top: 24px;
+}
+.lede {
+  margin: 26px 0 34px;
+  max-width: 28ch;
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  color: var(--tx-2);
+}
+/* The bottom edge of the opening frame: what comes next, and the way home. */
+.heroFoot {
+  position: absolute;
+  z-index: 4;
+  left: max(var(--gutter), calc((100% - 1312px) / 2));
+  right: max(var(--gutter), calc((100% - 1312px) / 2));
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  pointer-events: none;
+}
+.heroFoot > * {
+  pointer-events: auto;
+}
+.cue {
+  display: inline-flex;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+  transition: color 0.3s;
+}
+.cue:hover {
+  color: var(--tx);
+}
+.cue i {
+  font-style: normal;
+  color: var(--vermilion);
+}
+
+/* ------------------------------------------------------------------ */
+/* Scenes                                                              */
+/* ------------------------------------------------------------------ */
+
+.film {
+  position: relative;
+}
+.scene {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  padding-block: clamp(100px, 8.6vw, 128px) clamp(60px, 5.5vw, 88px);
+  background: var(--bone);
+}
+.sand {
+  background: var(--sand);
+}
+/* Each scene is lit from somewhere else. Static gradients, nothing blended. */
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(42% 46% at var(--lx, 80%) var(--ly, 55%), rgba(255, 150, 80, var(--la, 0.3)), rgba(255, 150, 80, 0) 72%);
+}
+.sceneIn {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(20px, 2.4vw, 32px);
+  align-items: center;
+}
+.copy {
+  grid-column: 1 / span 4;
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease);
+}
+.scene[data-on] .copy {
+  opacity: 1;
+  transform: none;
+}
+.copy .slate {
+  margin-bottom: 22px;
+}
+.art {
+  grid-column: 6 / -1;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 0.9s var(--ease) 0.1s,
+    transform 1.1s var(--ease) 0.1s;
+}
+.scene[data-on] .art {
+  opacity: 1;
+  transform: none;
+}
+/* Mirrored: the picture leads, the words follow. */
+.flip .copy {
+  grid-column: 9 / -1;
+  order: 2;
+}
+.flip .art {
+  grid-column: 1 / span 7;
+}
+
+/* The one dark band on each page: the cut to the owner's side. */
+.cut {
+  --tx: var(--sand);
+  --tx-2: var(--sand-78);
+  --tx-3: var(--sand-60);
+  --rule: rgba(246, 231, 216, 0.14);
+  background: #150b0b;
+  color: var(--sand);
+}
+.cut::before {
+  background: radial-gradient(46% 50% at var(--lx, 76%) 52%, rgba(232, 67, 31, 0.34), rgba(232, 67, 31, 0) 72%), radial-gradient(30% 36% at var(--lx, 76%) 52%, rgba(255, 183, 107, 0.2), rgba(255, 183, 107, 0) 100%);
+}
+.cut .slate b {
+  color: var(--ember);
+}
+.cut .h2 em {
+  color: var(--amber);
+}
+
+/* ------------------------------------------------------------------ */
+/* Scene rail                                                          */
+/* ------------------------------------------------------------------ */
+
+.rail {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .rail {
+    display: block;
+    position: sticky;
+    top: calc(50vh - 110px);
+    height: 0;
+    z-index: 6;
+    --rc: var(--tx-3);
+    --rc-on: var(--deep);
+    --rc-hi: var(--tx);
+  }
+  .rail[data-dark] {
+    --rc: var(--sand-40);
+    --rc-on: var(--ember);
+    --rc-hi: var(--sand);
+  }
+  .railIn {
+    position: absolute;
+    right: 14px;
+    top: 24px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .railDot {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--rc);
+    transition: color 0.3s;
+  }
+  .railNum::after {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 1px;
+    margin-left: 6px;
+    vertical-align: middle;
+    background: currentColor;
+    transform-origin: 100% 50%;
+    transition: transform 0.4s var(--ease);
+  }
+  .railName {
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid rgba(42, 11, 18, 0.12);
+    color: #2a0b12;
+    white-space: nowrap;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateX(6px);
+    transition:
+      opacity 0.3s,
+      transform 0.4s var(--ease);
+    pointer-events: none;
+  }
+  .railDot:hover,
+  .railDot:focus-visible {
+    color: var(--rc-hi);
+  }
+  .railDot:hover .railName,
+  .railDot:focus-visible .railName {
+    opacity: 1;
+    transform: none;
+  }
+  .railDot[aria-current] {
+    color: var(--rc-on);
+  }
+  .railDot[aria-current] .railNum::after {
+    transform: scaleX(1.8);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Last frame: the call, then the sibling tool and the way home         */
+/* ------------------------------------------------------------------ */
+
+.end {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--sand);
+  padding-top: clamp(88px, 9vw, 140px);
+}
+.end::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(50% 62% at 50% 100%, rgba(255, 122, 51, 0.6), rgba(255, 122, 51, 0) 100%), radial-gradient(90% 60% at 50% 100%, rgba(255, 183, 107, 0.55), rgba(255, 183, 107, 0) 100%);
+}
+.endIn {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.endIn .h2 {
+  margin: 22px 0 0;
+  font-size: clamp(42px, 6vw, 92px);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+}
+.endIn .line {
+  max-width: 34ch;
+}
+.endIn .ctas {
+  justify-content: center;
+  margin-top: 34px;
+}
+.sib {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 28px;
+  padding-block: 22px 26px;
+  border-top: 1px solid var(--rule);
+}
+.sibCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 10px 14px 10px 10px;
+  border-radius: 22px;
+  background: rgba(255, 253, 250, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 24px 40px -28px rgba(122, 21, 18, 0.5);
+  backdrop-filter: blur(14px);
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.sibCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 30px 44px -26px rgba(122, 21, 18, 0.6);
+}
+.sibArt {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--tile);
+}
+.sibArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sibText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.sibK {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tx-3);
+}
+.sibName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.sibLine {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--tx-2);
+}
+.sibGo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: 6px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tx);
+  color: var(--bone);
+  transition: background-color 0.3s;
+}
+.sibCard:hover .sibGo {
+  background: var(--deep);
+}
+.sibGo svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Small screens                                                       */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 899px) {
+  .hero {
+    min-height: 0;
+    display: block;
+  }
+  .heroLight {
+    background: radial-gradient(70% 34% at 50% 74%, rgba(255, 183, 107, 0.95), rgba(255, 122, 51, 0.5) 46%, rgba(255, 122, 51, 0) 100%), linear-gradient(180deg, var(--bone) 0%, var(--bone) 50%, var(--sand) 100%);
+  }
+  .heroIn {
+    display: block;
+    padding-top: calc(var(--nav-h) + 22px);
+  }
+  .heroCopy {
+    max-width: none;
+    padding-block: 0;
+  }
+  .lede {
+    margin: 20px 0 26px;
+  }
+  .heroFoot {
+    position: relative;
+    inset: auto;
+    width: min(100% - 2 * var(--gutter), 1312px);
+    margin-inline: auto;
+    padding-block: 18px 22px;
+  }
+  .cue {
+    display: none;
+  }
+  .scene {
+    min-height: 0;
+    padding-block: 72px 64px;
+  }
+  .sceneIn {
+    display: block;
+  }
+  .copy .slate {
+    margin-bottom: 16px;
+  }
+  .art {
+    margin-top: 36px;
+  }
+  .line {
+    margin-top: 14px;
+  }
+  .sib {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sibCard {
+    justify-content: flex-start;
+  }
+  .sibGo {
+    margin-left: auto;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wordIn {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroLight,
+  .heroCopy > * {
+    animation: none;
+  }
+  .word {
+    animation: none;
+    opacity: 1;
+  }
+  .copy,
+  .art {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .cta,
+  .cta svg,
+  .sibCard {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The live 3D plush (Mascot3D.tsx)                                    */
+/* ------------------------------------------------------------------ */
+
+/* The box is the plush photo's box. The photo fills it; the 3D toy is laid
+   over it so that it stands where the photo's toy stands (the 3D frame keeps
+   room to hop and wave, so the toy sits a little bigger and lower in it). */
+/* The page's own class positions the box (it must be positioned). */
+.m3d {
+  aspect-ratio: var(--m3d-ratio, 1);
+}
+.m3dStill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.45s ease;
+}
+.m3dStill[data-flip] {
+  transform: scaleX(-1);
+}
+.m3d[data-3d] .m3dStill {
+  opacity: 0;
+}
+.m3d .m3dToy {
+  position: absolute;
+  left: var(--m3d-x, 1%);
+  top: var(--m3d-y, -2%);
+  width: var(--m3d-w, 91%);
+}

@@ -1,0 +1,380 @@
+/* Reel Light, the pricing page. Shared type, slate and tokens are the tool
+   pages' (../_tools/tools.module.css). Motion is transform and opacity,
+   started by [data-on] (Play). */
+
+.h em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+  color: var(--vermilion);
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. The three plans                                                  */
+/* ------------------------------------------------------------------ */
+
+.plans {
+  position: relative;
+  isolation: isolate;
+  min-height: max(100svh, 700px);
+  display: grid;
+  align-content: center;
+  padding-block: calc(var(--nav-h) + clamp(16px, 3svh, 36px)) clamp(28px, 4svh, 56px);
+  background: linear-gradient(180deg, var(--bone) 0%, var(--bone) 50%, var(--sand) 100%);
+}
+/* The sun, low behind the middle plan. */
+.plans::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(34% 46% at 50% 72%, rgba(255, 150, 80, 0.5), rgba(255, 150, 80, 0) 72%);
+}
+.plansIn {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.plansH {
+  margin-top: 16px;
+  font-size: clamp(36px, 4.6vw, 68px);
+}
+.cards {
+  list-style: none;
+  width: min(100%, 1080px);
+  margin: clamp(28px, 5svh, 52px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 22px);
+  text-align: left;
+}
+.card {
+  display: grid;
+  padding: clamp(20px, 2vw, 28px);
+  border-radius: 28px;
+  background: linear-gradient(160deg, #fffdfa, rgba(255, 253, 250, 0.72));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 44px 60px -44px rgba(122, 21, 18, 0.5),
+    0 8px 20px -12px rgba(42, 11, 18, 0.12);
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s var(--ease) calc(120ms + var(--k) * 110ms),
+    transform 1s var(--ease) calc(120ms + var(--k) * 110ms);
+}
+.plans[data-on] .card {
+  opacity: 1;
+  transform: none;
+}
+/* The one most stores pick is the sun: brand orange, a little taller. */
+.card[data-top] {
+  padding-block: clamp(28px, 2.9vw, 42px);
+  background: radial-gradient(120% 90% at 30% 0%, #ff8a3c, #fd571e 58%, #f04a14);
+  border-color: rgba(255, 190, 140, 0.9);
+  box-shadow:
+    0 0 0 8px rgba(253, 87, 30, 0.12),
+    0 50px 64px -40px rgba(190, 70, 10, 0.85);
+}
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+}
+.name {
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  letter-spacing: -0.02em;
+}
+.tag {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--tx);
+  color: var(--bone);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.price {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: clamp(10px, 1.6svh, 18px) 0 0;
+}
+.num {
+  display: flex;
+  align-items: flex-start;
+  font-size: clamp(64px, 7.4vw, 112px);
+  font-weight: 700;
+  font-variation-settings: "wdth" 78;
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  color: var(--vermilion);
+}
+.num sup {
+  margin: 0.08em 0.06em 0 0;
+  font-size: 0.42em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.card[data-top] .num {
+  color: #fff;
+}
+.per {
+  padding-bottom: 0.5em;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.year {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--deep);
+}
+.card[data-top] .per,
+.card[data-top] .year {
+  color: var(--tx);
+}
+.searches {
+  margin: clamp(12px, 2svh, 20px) 0 0;
+  padding-top: clamp(12px, 2svh, 18px);
+  border-top: 1px solid var(--rule);
+  font-size: clamp(15px, 1.3vw, 18px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.card[data-top] .searches {
+  border-top-color: rgba(42, 11, 18, 0.25);
+}
+.buy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 46px;
+  margin-top: clamp(14px, 2.2svh, 22px);
+  border-radius: 999px;
+  border: 1.5px solid var(--tx);
+  color: var(--tx);
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    transform 0.5s var(--ease);
+}
+.buy svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.5s var(--ease);
+}
+.card[data-top] .buy,
+.buy:hover {
+  background: var(--tx);
+  color: var(--bone);
+}
+.buy:hover {
+  transform: translateY(-1px);
+}
+.buy:hover svg {
+  transform: translateX(3px);
+}
+.facts {
+  list-style: none;
+  margin: clamp(18px, 3.4svh, 34px) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+}
+.facts li {
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 30px -20px rgba(122, 21, 18, 0.45);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. What every plan carries, and the questions                       */
+/* ------------------------------------------------------------------ */
+
+.more {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  padding-block: clamp(96px, 8.6vw, 128px) clamp(56px, 5.5vw, 88px);
+  background: var(--sand);
+}
+.moreIn {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(28px, 5vw, 88px);
+}
+.moreH {
+  font-size: clamp(34px, 4vw, 60px);
+}
+.groups {
+  list-style: none;
+  margin: clamp(22px, 2.6vw, 36px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.group {
+  display: grid;
+  align-content: space-between;
+  gap: clamp(18px, 3svh, 34px);
+  padding: clamp(16px, 1.6vw, 22px);
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 30px 44px -34px rgba(122, 21, 18, 0.5);
+  font-size: clamp(17px, 1.5vw, 21px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s var(--ease) calc(var(--k) * 90ms),
+    transform 0.8s var(--ease) calc(var(--k) * 90ms);
+}
+.more[data-on] .group {
+  opacity: 1;
+  transform: none;
+}
+.group svg {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--brand);
+  color: #fff;
+}
+.faq {
+  border-top: 1px solid var(--rule);
+}
+.q {
+  border-bottom: 1px solid var(--rule);
+}
+.q summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: clamp(15px, 2.4svh, 22px);
+  list-style: none;
+  cursor: pointer;
+  font-size: clamp(17px, 1.5vw, 21px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.q summary::-webkit-details-marker {
+  display: none;
+}
+/* A plus that turns into a cross. */
+.q summary i {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--card);
+  transition: transform 0.4s var(--ease);
+}
+.q summary i::before,
+.q summary i::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--deep);
+}
+.q summary i::after {
+  transform: rotate(90deg);
+}
+.q[open] summary i {
+  transform: rotate(45deg);
+}
+.q p {
+  margin: 0;
+  padding: 0 46px 20px 0;
+  max-width: 62ch;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--tx-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. The last frame                                                   */
+/* ------------------------------------------------------------------ */
+
+.end {
+  padding-top: clamp(88px, 8vw, 120px);
+}
+.endIcon {
+  display: block;
+  width: min(60vw, 300px);
+  height: auto;
+  margin: clamp(10px, 2vw, 24px) 0 -4%;
+  transform: translateY(30%) rotate(-10deg);
+  transition: transform 1.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;
+}
+.end[data-on] .endIcon {
+  transform: rotate(-6deg);
+}
+
+@media (max-width: 860px) {
+  .plans,
+  .more {
+    min-height: 0;
+  }
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+  }
+  .moreIn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .group,
+  .endIcon {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+  .endIcon {
+    transform: rotate(-6deg);
+  }
+}

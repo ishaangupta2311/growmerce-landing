@@ -1,0 +1,261 @@
+/* The studio's sun. There is one, and the page shows it three times: low
+   behind the plush on the title card, as the ground the Agent's problems
+   stand on, and burnt down to an ember under Growsearch's. Between them it
+   travels. Leg 1: as the title card scrolls away the sun stays where it is
+   on the screen and grows into the Agent's. Leg 2: as the Agent's scene
+   leaves, it sinks a little and goes out, orange to ember, while the
+   ground goes through dusk (.ground, in the scenes' stylesheet).
+
+   It is drawn in every scene (each clips it to itself), and the two
+   drawings either side of a join are kept on the same spot of the screen
+   at the same size, so across the line where the scenes meet they are one
+   disc. Leg 2 has its own numbers (--k0 --k1 for the stretch of scroll,
+   --t0 --tm --t1 for the sinking, on the translate property, so it adds to
+   leg 1's transform and never fights it; --q2 where --q is used). <SunTravel>
+   measures the two resting places once (and on resize) and hands each
+   drawing its start and end (--y0 --y1, --s0 --s1) and the stretch of
+   scroll the trip takes (--r0 --r1). The trip itself is a scroll-driven
+   animation of transform and opacity; where a browser has none, a variable
+   (--q, 0 to 1) written once a frame does the same.
+
+   Not travelling (phones, reduced motion, before the measuring): each sun
+   simply sits in its own place, as drawn. */
+
+.sun {
+  position: absolute;
+  left: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin-left: calc(var(--d) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+  transform-origin: 50% 0;
+}
+.sun span,
+.sun i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+/* The low sun: the studio's logo disc, and the rings round it. */
+.day {
+  background: radial-gradient(circle at 50% 28%, #ffd09a 0%, #fbb36f 34%, #f79a50 66%, #f58a3c 100%);
+}
+.rings {
+  box-shadow:
+    0 0 0 calc(var(--d) * 0.05) rgba(250, 170, 100, 0.2),
+    0 0 0 calc(var(--d) * 0.12) rgba(250, 170, 100, 0.1),
+    0 0 calc(var(--d) * 0.3) calc(var(--d) * 0.08) rgba(255, 160, 80, 0.28);
+}
+/* The high sun: far bigger than the screen, so what shows is its upper
+   edge, a horizon, and everything under it is lit. */
+.noon {
+  background: radial-gradient(closest-side, #fd5f24 0, #fd6a2a 70%, #ff8d49 92%, #ffa35f 100%);
+  box-shadow: 0 0 calc(var(--d) * 0.0513) calc(var(--d) * 0.0192) rgba(253, 122, 56, 0.3);
+}
+
+.sun[data-sun="hero"] {
+  --d: var(--sun);
+  z-index: 0;
+  bottom: 0;
+  transform: translate3d(0, calc(34% - var(--q, 0) * 70px), 0);
+}
+.sun[data-sun="hero"] .noon,
+.sun[data-sun="hero"] .dusk,
+.sun[data-sun="agent"] .dusk,
+.sun[data-sun="search"] .warm {
+  opacity: 0;
+}
+/* The ember: the same sun at dusk. Dim and deep, so that everything set on
+   it reads first; no line on its limb, which is soft; a faint glow into
+   the dark. */
+.dusk {
+  background: radial-gradient(closest-side, #81291a 0, #6e2016 36%, #561712 64%, #40110f 86%, #300d0d 96.5%, rgba(48, 13, 13, 0) 100%);
+  box-shadow: 0 0 calc(var(--d) * 0.06) calc(var(--d) * 0.012) rgba(120, 36, 24, 0.22);
+}
+.sun[data-sun="search"] {
+  --d: calc(1560 * var(--u));
+  top: calc(396 * var(--u));
+}
+/* Both drawings rise in together, so a scroll during the rise cannot pull them apart. */
+.sun > span {
+  animation: sunIn 1.6s var(--ease) both;
+}
+.sun[data-sun="agent"] {
+  --d: calc(1560 * var(--u));
+  top: calc(298 * var(--u));
+}
+.sun[data-sun="agent"] .day,
+.sun[data-sun="agent"] .rings,
+.sun[data-sun="search"] .day,
+.sun[data-sun="search"] .rings {
+  opacity: 0;
+}
+@keyframes sunIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18%, 0);
+  }
+}
+
+/* The trip, where there is no scroll-driven animation: --q does it. */
+.sun[data-travel] {
+  transform: translate3d(0, calc(var(--y0) + var(--q, 0) * (var(--y1) - var(--y0))), 0) scale(calc(var(--s0) + var(--q, 0) * (var(--s1) - var(--s0))));
+  will-change: transform;
+}
+.sun[data-travel] .noon {
+  opacity: clamp(0, (var(--q, 0) - 0.3) / 0.7, 1);
+}
+.sun[data-travel] .rings {
+  opacity: clamp(0, 1 - var(--q, 0) / 0.7, 1);
+}
+.sun[data-travel] .day {
+  opacity: 1;
+}
+.sun[data-dusk] {
+  translate: 0 calc(var(--t0) + var(--m2, 0) * (var(--t1) - var(--t0)));
+  will-change: transform;
+}
+.sun[data-dusk] .dusk {
+  opacity: clamp(0, (var(--q2, 0) - 0.35) / 0.65, 1);
+}
+.sun[data-dusk] .warm {
+  opacity: clamp(0, (1 - var(--q2, 0)) / 0.4, 1);
+}
+
+@supports (animation-timeline: scroll()) {
+  /* Standing still, the low sun drifts up a little as its scene leaves. */
+  .sun[data-sun="hero"]:not([data-travel]) {
+    animation: sunDrift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px max(100svh, 700px);
+  }
+  .sun[data-travel],
+  .sun[data-travel] .noon,
+  .sun[data-travel] .rings {
+    animation: sunTrip linear both;
+    animation-timeline: scroll(root);
+    animation-range: var(--r0) var(--r1);
+  }
+  .sun[data-travel] .noon {
+    animation-name: sunNoon;
+  }
+  .sun[data-travel] .rings {
+    animation-name: sunRings;
+  }
+  /* Leg 2, on its own stretch of scroll. The Agent's drawing runs both legs. */
+  .sun[data-sun="search"][data-dusk],
+  .sun[data-dusk] .dusk,
+  .sun[data-dusk] .warm {
+    animation: sunSink linear both;
+    animation-timeline: scroll(root);
+    animation-range: var(--k0) var(--k1);
+  }
+  .sun[data-sun="agent"][data-dusk] {
+    animation:
+      sunTrip linear both,
+      sunSink linear both;
+    animation-timeline: scroll(root), scroll(root);
+    animation-range:
+      var(--r0) var(--r1),
+      var(--k0) var(--k1);
+  }
+  .sun[data-dusk] .dusk {
+    animation-name: sunEmber;
+  }
+  .sun[data-dusk] .warm {
+    animation-name: sunWarm;
+  }
+}
+/* 4/9 of the way is where the Agent's scene lets go (SunTravel makes its
+   tail 4/5 of the scroll that follows). Up to there the sun only sinks;
+   after it, it also rides the scene up, so on the screen it keeps sinking
+   at the same pace all the way to Growsearch's place. */
+@keyframes sunSink {
+  from {
+    translate: 0 var(--t0);
+  }
+  44.4444% {
+    translate: 0 var(--tm);
+  }
+  to {
+    translate: 0 var(--t1);
+  }
+}
+/* The sun goes out more slowly than the ground darkens, so it is always
+   the brightest thing in the sky; its rim and its glow go last. */
+@keyframes sunEmber {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes sunWarm {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sunDrift {
+  to {
+    transform: translate3d(0, calc(34% - 70px), 0);
+  }
+}
+@keyframes sunTrip {
+  from {
+    transform: translate3d(0, var(--y0), 0) scale(var(--s0));
+  }
+  to {
+    transform: translate3d(0, var(--y1), 0) scale(var(--s1));
+  }
+}
+@keyframes sunNoon {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes sunRings {
+  0% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A phone's stage is 390 by 760: the sun rises behind the card and the
+   shelf, smaller, with the same drop between its two places. */
+@media (max-width: 1023px) {
+  .sun[data-sun="agent"] {
+    --d: calc(960 * var(--u));
+    top: calc(330 * var(--u));
+  }
+  .sun[data-sun="search"] {
+    --d: calc(960 * var(--u));
+    top: calc(400 * var(--u));
+  }
+}
+/* Reduced motion: no trip (the page switches every animation off, and
+   <SunTravel> stands down). Each sun is in its place and fades in. */
+@media (prefers-reduced-motion: reduce) {
+  .sun.sun > span {
+    animation: sunFade 0.4s both !important;
+  }
+}
+@keyframes sunFade {
+  from {
+    opacity: 0;
+  }
+}

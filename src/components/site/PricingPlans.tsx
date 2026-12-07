@@ -3,23 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { GROWSEARCH_HOME, PLAN_BUY_URL } from "@/lib/site-urls";
-
-type Plan = {
-  name: string;
-  monthly: number;
-  yearly: number;
-  savePct: number;
-  searches: string;
-  featured?: boolean;
-};
-
-/* Names, prices and allowances as they are on the App Store listing, where the
-   Buy buttons land: a card must not be called something the listing isn't. */
-const PLANS: Plan[] = [
-  { name: "Beacon", monthly: 49, yearly: 499, savePct: 15, searches: "Up to 5,000 searches per month" },
-  { name: "Compass", monthly: 99, yearly: 1099, savePct: 7, searches: "Up to 20,000 searches per month", featured: true },
-  { name: "Atlas", monthly: 199, yearly: 2199, savePct: 8, searches: "Unlimited searches per month" },
-];
+import { PLANS } from "@/lib/pricing-plans";
 
 /* Shared across every tier in Figma; only the search allowance differs. */
 const SHARED = [
@@ -52,7 +36,7 @@ export default function PricingPlans() {
         <div
           role="group"
           aria-label="Billing period"
-          className="inline-flex items-center gap-1 rounded-full border border-line bg-white p-1.5 shadow-[0_10px_30px_-18px_rgba(23,23,23,0.35)]"
+          className="inline-flex items-center gap-1 rounded-full border border-line bg-white p-1.5 shadow-[0_10px_30px_-18px_color-mix(in_srgb,var(--color-charcoal)_35%,transparent)]"
         >
           {[
             { label: "Monthly", value: false },
@@ -65,7 +49,7 @@ export default function PricingPlans() {
               onClick={() => setYearly(opt.value)}
               className={`rounded-full px-8 py-2.5 font-poppins text-[clamp(1rem,1.5vw,1.375rem)] transition-colors duration-200 ${
                 yearly === opt.value
-                  ? "bg-brand font-bold text-white"
+                  ? "bg-brand font-bold text-on-brand"
                   : "font-medium text-charcoal hover:text-brand"
               }`}
             >
@@ -81,8 +65,8 @@ export default function PricingPlans() {
             key={plan.name}
             className={`flex flex-col rounded-[20px] bg-white ring-1 transition-transform duration-300 hover-lift [--lift:4px] ${
               plan.featured
-                ? "ring-2 ring-brand shadow-[0_28px_60px_-34px_rgba(255,90,31,0.75)]"
-                : "ring-line shadow-[0_18px_40px_-30px_rgba(23,23,23,0.4)]"
+                ? "ring-2 ring-brand shadow-[0_28px_60px_-34px_color-mix(in_srgb,var(--color-brand)_75%,transparent)]"
+                : "ring-line shadow-[0_18px_40px_-30px_color-mix(in_srgb,var(--color-charcoal)_40%,transparent)]"
             }`}
           >
             <div className="flex-1 p-7">
@@ -132,7 +116,7 @@ export default function PricingPlans() {
               </ul>
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-b-[20px] border-t border-line bg-[#f5f5f5] px-7 py-4">
+            <div className="flex items-center justify-between gap-4 rounded-b-[20px] border-t border-line bg-panel px-7 py-4">
               <p className="text-[14px] font-semibold">14 days free trial</p>
               <a
                 href={PLAN_BUY_URL}

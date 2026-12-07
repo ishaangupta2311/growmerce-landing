@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { ArticleCard } from "@/lib/blog/types";
 import BlogImage from "./BlogImage";
 
-export default function BlogCard({ post, priority = false }: { post: ArticleCard; priority?: boolean }) {
-  const href = `/blog/${post.slug}`;
+/** `base` is where the blog is mounted: the live site's `/blog` unless a host moves it. */
+export default function BlogCard({ post, priority = false, base = "/blog" }: { post: ArticleCard; priority?: boolean; base?: string }) {
+  const href = `${base}/${post.slug}`;
   return (
     <article className="group flex h-full flex-col rounded-[20px] border border-peach bg-white transition-[transform,box-shadow] duration-300 hover-lift [--lift:4px] hover:shadow-glow">
       <Link href={href} tabIndex={-1} aria-hidden className="relative block aspect-[16/10] overflow-hidden rounded-t-[19px] bg-cream">

@@ -103,7 +103,7 @@ function Check({ className }: GlyphProps) {
 function StepCard({ card }: { card: (typeof CARDS)[number] }) {
   const Glyph = card.icon;
   return (
-    <article className="relative rounded-[20px] border border-peach bg-gradient-to-br from-white to-cream p-5 shadow-[0_18px_44px_-28px_rgba(96,44,14,0.45)] sm:p-6">
+    <article className="relative rounded-[20px] border border-peach bg-gradient-to-br from-white to-cream p-5 shadow-[0_18px_44px_-28px_color-mix(in_srgb,var(--color-shadow-warm)_45%,transparent)] sm:p-6">
       <div className="flex items-start gap-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-brand ring-1 ring-peach">
           <Glyph className="size-6" />
@@ -199,7 +199,7 @@ export default function SearchGrowth() {
               width={720}
               height={560}
               sizes="(min-width: 1024px) 46vw, 100vw"
-              className="w-full drop-shadow-[0_24px_50px_rgba(96,44,14,0.16)]"
+              className="w-full drop-shadow-[0_24px_50px_color-mix(in_srgb,var(--color-shadow-warm)_16%,transparent)]"
             />
           </Reveal>
 
@@ -221,7 +221,7 @@ export default function SearchGrowth() {
         {/* The mark Figma parks on the last bend of the route. */}
         <span
           aria-hidden
-          className="absolute right-[18%] -bottom-1 hidden size-14 place-items-center rounded-full bg-white text-brand shadow-[0_14px_30px_-16px_rgba(96,44,14,0.6)] ring-1 ring-peach lg:grid"
+          className="absolute right-[18%] -bottom-1 hidden size-14 place-items-center rounded-full bg-white text-brand shadow-[0_14px_30px_-16px_color-mix(in_srgb,var(--color-shadow-warm)_60%,transparent)] ring-1 ring-peach lg:grid"
         >
           <Sparkle className="size-6" />
         </span>

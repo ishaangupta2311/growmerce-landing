@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Growmerce · Round 2 · Concept 2 “Daylight” — hero mock</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#111113;--graphite:#5E5E6B;--hair:#E9E9EE;--peach:#FFB088;--rose:#FF6F91;--violet:#8A6CFF;--sun:#FFD37A}
+  *{box-sizing:border-box;margin:0;padding:0}
+  a{text-decoration:none;color:inherit}
+  body{background:#fff;color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .stage{position:relative;width:1440px;height:900px;margin:0 auto;overflow:hidden;background:#fff}
+
+  nav{position:absolute;top:0;left:0;right:0;height:88px;display:flex;align-items:center;justify-content:space-between;padding:0 72px;z-index:6}
+  .brand{display:flex;align-items:center;gap:9px;font-family:"Inter Tight",sans-serif;font-weight:600;font-size:19px;letter-spacing:-.02em}
+  .brand svg{width:26px;height:26px;color:var(--ink)}
+  .links{display:flex;gap:30px;font-size:13.5px;color:#3A3A44}
+  .links b{font-weight:500;color:var(--ink)}
+  .outline{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 18px;border:1px solid #D9D9E0;border-radius:999px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;background:rgba(255,255,255,.7);backdrop-filter:blur(8px)}
+
+  .copy{position:absolute;top:112px;left:0;right:0;text-align:center;z-index:5}
+  .serif{font-family:"Instrument Serif",serif;font-style:italic;font-size:30px;color:var(--ink);letter-spacing:-.005em}
+  h1{margin-top:8px;font-family:"Inter Tight",sans-serif;font-weight:700;font-size:88px;line-height:.98;letter-spacing:-.045em;color:var(--ink)}
+  .sub{margin:20px auto 0;max-width:560px;font-size:17px;line-height:1.55;color:var(--graphite)}
+  .cta{margin-top:24px;display:inline-flex;align-items:center;gap:12px;height:54px;padding:0 26px;border-radius:999px;background:var(--ink);color:#fff;font-size:14.5px;font-weight:500;box-shadow:0 20px 40px -22px rgba(17,17,19,.6)}
+  .cta svg{width:16px;height:16px}
+  .more{display:block;margin-top:14px;font-size:13px;color:var(--graphite)}
+  .more u{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#C9C9D2}
+
+  /* silk aurora: blurred ellipses, masked so it dies into white at every edge */
+  .silk{position:absolute;left:0;right:0;top:440px;height:460px;z-index:1;
+    -webkit-mask-image:radial-gradient(78% 62% at 50% 52%, #000 28%, transparent 100%);mask-image:radial-gradient(78% 62% at 50% 52%, #000 28%, transparent 100%)}
+  .blob{position:absolute;border-radius:50%;filter:blur(64px)}
+  .b1{left:170px;top:70px;width:600px;height:190px;background:var(--peach);opacity:.95}
+  .b2{left:400px;top:150px;width:800px;height:190px;background:var(--rose);opacity:.9}
+  .b3{left:840px;top:60px;width:540px;height:220px;background:var(--violet);opacity:.72}
+  .b4{left:220px;top:250px;width:640px;height:170px;background:var(--sun);opacity:.85}
+  .b5{left:720px;top:300px;width:560px;height:150px;background:#9B7BFF;opacity:.5}
+  .grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:multiply;z-index:2;pointer-events:none}
+
+  /* phone rising from the bottom edge */
+  .phone{position:absolute;left:50%;top:548px;width:306px;height:640px;margin-left:-153px;transform:rotate(-7deg);transform-origin:50% 100%;z-index:4;
+    border-radius:50px;background:linear-gradient(160deg,#2B2B33,#0E0E12 60%,#1E1E25);padding:11px;
+    box-shadow:0 60px 120px -40px rgba(60,30,90,.55), 0 0 0 1px rgba(255,255,255,.12) inset, 0 0 0 2px #050507}
+  .phone:before{content:"";position:absolute;left:-3px;top:150px;width:3px;height:60px;border-radius:2px;background:#2A2A32}
+  .phone:after{content:"";position:absolute;right:-3px;top:120px;width:3px;height:90px;border-radius:2px;background:#2A2A32}
+  .screen{position:relative;width:100%;height:100%;border-radius:40px;background:#FBFBFC;overflow:hidden;color:var(--ink)}
+  .island{position:absolute;left:50%;top:12px;width:96px;height:28px;margin-left:-48px;border-radius:999px;background:#050507}
+  .sbar{display:flex;justify-content:space-between;padding:16px 28px 0;font-size:12.5px;font-weight:600}
+  .batt{width:22px;height:11px;border:1.5px solid #222;border-radius:3px;position:relative;display:inline-block;top:3px}.batt:after{content:"";position:absolute;left:2px;top:2px;bottom:2px;width:12px;background:#222;border-radius:1px}
+  .shop{display:flex;justify-content:space-between;align-items:center;padding:30px 20px 0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#777}
+  .search{margin:14px 16px 0;height:46px;border-radius:14px;background:#fff;border:1px solid #E6E6EC;box-shadow:0 10px 24px -16px rgba(0,0,0,.25);display:flex;align-items:center;gap:9px;padding:0 12px;font-size:13px;font-weight:500}
+  .search .sp{width:16px;height:16px;color:var(--rose)}
+  .read{display:flex;gap:6px;padding:12px 16px 0;flex-wrap:wrap}
+  .ch{font-size:10.5px;font-weight:500;padding:5px 8px;border-radius:999px;background:#F2F2F6;color:#444}
+  .ch.on{background:#FFEAF0;color:#B8245A}
+  .assist{margin:12px 16px 0;font-size:11.5px;line-height:1.4;color:#555}
+  .assist b{font-weight:600;color:var(--ink)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 0}
+  .p{border-radius:14px;background:#F4F4F7;padding:8px;position:relative}
+  .p .img{aspect-ratio:1/0.9;position:relative}
+  .p img{position:absolute;left:8%;top:0;width:84%}
+  .p .n{font-size:10.5px;font-weight:500;margin-top:6px}
+  .p .pr{display:flex;justify-content:space-between;align-items:center;margin-top:3px;font-size:10.5px;color:#666}
+  .p .add{font-size:9.5px;font-weight:600;background:var(--ink);color:#fff;padding:4px 8px;border-radius:999px}
+
+  .card{position:absolute;z-index:5;border-radius:20px;padding:16px 18px;background:rgba(255,255,255,.58);backdrop-filter:blur(22px) saturate(140%);border:1px solid rgba(255,255,255,.85);
+    box-shadow:0 30px 60px -30px rgba(80,40,120,.35), inset 0 1px 0 #fff}
+  .card .k{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#6B6B76;font-weight:500}
+  .card .v{font-family:"Inter Tight",sans-serif;font-weight:600;font-size:36px;letter-spacing:-.03em;margin-top:6px;line-height:1}
+  .card .v small{font-size:13px;font-weight:400;color:#6B6B76;letter-spacing:0;margin-left:6px;font-family:Inter,sans-serif}
+  .card .chips{display:flex;gap:6px;margin-top:10px}
+  .card .ch{background:rgba(255,255,255,.8);border:1px solid rgba(0,0,0,.06);font-size:11px}
+  .mini{display:flex;gap:6px;margin-top:12px}
+  .mini span{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.85);position:relative;overflow:hidden}
+  .mini img{position:absolute;left:8%;top:6%;width:84%}
+  .tools{position:absolute;left:72px;bottom:40px;display:flex;flex-direction:column;gap:9px;font-size:12.5px;color:#6B6B76;z-index:5}
+  .tools span{display:flex;align-items:center;gap:8px}
+  .tools .h{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+  .proof{position:absolute;right:72px;bottom:40px;text-align:right;font-size:12.5px;line-height:1.7;color:#6B6B76;z-index:5}
+  .proof b{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;margin-bottom:2px}
+  .tools i{width:6px;height:6px;border-radius:50%;background:#C9C9D2}
+  .tools i.live{background:#FF6F91;box-shadow:0 0 0 3px rgba(255,111,145,.2)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <nav>
+    <div class="brand"><svg viewBox="0 0 100 100" aria-hidden><g transform="translate(-51.232 -33.972) scale(0.16056)"><g transform="translate(0 1254) scale(0.1 -0.1)" fill="currentColor"><path d="M5265 9863 c-454 -59 -891 -280 -1205 -609 -257 -269 -457 -627 -545 -973 -68 -268 -67 -266 -72 -961 -3 -430 -1 -670 7 -744 92 -888 732 -1604 1599 -1786 177 -38 337 -41 1611 -38 1357 4 1261 -1 1408 69 81 39 186 142 230 225 63 122 62 102 62 929 0 819 1 807 -57 892 -25 37 -481 522 -660 701 -125 126 -63 117 -808 120 -705 3 -690 4 -782 -59 -108 -75 -133 -154 -133 -424 0 -282 27 -355 156 -420 l59 -30 385 -5 385 -5 51 -27 c68 -36 127 -104 148 -172 15 -46 17 -93 14 -347 -3 -329 -7 -347 -80 -402 -64 -49 -62 -48 -933 -45 -808 4 -821 4 -896 26 -410 118 -702 444 -758 846 -15 105 -15 1151 0 1271 59 484 340 843 764 977 l70 22 1205 6 c1285 6 1237 4 1326 56 61 35 139 125 166 192 21 53 23 72 23 247 l0 190 -31 65 c-44 92 -93 143 -172 182 l-67 33 -1220 1 c-671 1 -1233 -1 -1250 -3z M7682 8370 c-69 -43 -72 -56 -72 -335 0 -382 -21 -365 445 -365 l320 0 0 -317 c0 -457 -26 -428 397 -428 331 0 323 -2 376 75 21 32 22 39 22 305 0 399 29 375 -452 375 l-338 0 0 298 c0 433 25 406 -378 410 -273 2 -289 1 -320 -18z"/></g></g></svg>Growmerce</div>
+    <div class="links"><b>Home</b><span>Growsearch</span><span>Tools</span><span>Pricing</span><span>About</span></div>
+    <a class="outline" href="#">Try it free <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </nav>
+
+  <div class="copy">
+    <div class="serif">An ecommerce AI studio.</div>
+    <h1>Shoppers talk.<br>Your store listens.</h1>
+    <p class="sub">Growmerce builds AI tools that plug into Shopify. The first, Growsearch, is live today.</p>
+    <a class="cta" href="#">Install Growsearch — free for 14 days <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <span class="more"><u>See the lineup</u></span>
+  </div>
+
+  <div class="silk"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="blob b5"></div></div>
+  <svg class="grain" width="1440" height="900"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="sbar"><span>9:41</span><span class="batt"></span></div>
+      <div class="shop"><span>Northfield General</span><span>Cart · 0</span></div>
+      <div class="search"><svg class="sp" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.3 3.2 8.4 10.5 10.5C15.2 14.1 12.6 17.2 12 22.5c-.6-5.3-3.2-8.4-10.5-10.5C8.8 9.9 11.4 6.8 12 1.5Z"/></svg>gift for someone who loves coffee</div>
+      <div class="read"><span class="ch on">gift</span><span class="ch on">coffee</span><span class="ch">6 matches</span></div>
+      <div class="assist"><b>Assistant</b> · Six things a coffee person would actually use.</div>
+      <div class="grid">
+        <div class="p"><div class="img"><img src="../../public/proto/catalog/pour-over-set.webp" alt=""></div><div class="n">Glass Pour-Over Set</div><div class="pr">$42<span class="add">Add</span></div></div>
+        <div class="p"><div class="img"><img src="../../public/proto/catalog/hand-grinder-steel.webp" alt=""></div><div class="n">Hand Coffee Grinder</div><div class="pr">$65<span class="add">Add</span></div></div>
+        <div class="p"><div class="img"><img src="../../public/proto/catalog/mug-sage.webp" alt=""></div><div class="n">Stoneware Mug</div><div class="pr">$18<span class="add">Add</span></div></div>
+        <div class="p"><div class="img"><img src="../../public/proto/catalog/coffee-beans-ethiopia.webp" alt=""></div><div class="n">Ethiopia Beans</div><div class="pr">$16<span class="add">Add</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="left:272px;top:612px;width:250px">
+    <div class="k">Understood</div>
+    <div class="chips"><span class="ch">gift</span><span class="ch">coffee</span></div>
+    <p style="margin-top:12px;font-size:12.5px;line-height:1.45;color:#3A3A44">Growsearch reads the sentence, not the keywords in it.</p>
+  </div>
+
+  <div class="card" style="left:900px;top:572px;width:236px">
+    <div class="k">Results</div>
+    <div class="v">6<small>in 0.4 s</small></div>
+    <div class="mini"><span><img src="../../public/proto/catalog/pour-over-set.webp" alt=""></span><span><img src="../../public/proto/catalog/hand-grinder-steel.webp" alt=""></span><span><img src="../../public/proto/catalog/mug-sage.webp" alt=""></span></div>
+  </div>
+
+  <div class="tools"><span class="h">The lineup</span><span><i class="live"></i>Growsearch · live</span><span><i></i>Assistant · soon</span><span><i></i>Analytics · soon</span><span><i></i>Voice · soon</span></div>
+  <div class="proof"><b>Shopify App Store</b>14-day free trial<br>No card. Billed through Shopify.</div>
+</div>
+</body>
+</html>

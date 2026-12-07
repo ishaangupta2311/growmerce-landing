@@ -1,0 +1,1182 @@
+/* Scene 03 of the home page, the showreel: four short vertical reels.
+   Tokens (--bone, --sand, --ember, --ease, --mono, --nav-h …) come from
+   ../../ember.module.css. Everything inside a reel is sized in cqw, so a
+   frame is one drawing that scales: 100cqw is the frame's width.
+   Rules kept here: only transform and opacity are animated, entrance
+   animations run only in the reel that is in the spotlight, and the small
+   glass card carries the only backdrop blur.
+   (A second stylesheet in this folder, so that the reels' class names, which
+   came over from the old "Reels" home, cannot collide with the home's.) */
+
+.track {
+  /* Brand colours from the plush kit. */
+  --orange: #fd571e;
+  --charcoal: #18202a;
+  position: relative;
+  color: var(--ink);
+}
+/* The film's edge along the top, as on every other scene. */
+.track::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 18px 0 auto;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, rgba(42, 11, 18, 0.12) 0 14px, transparent 14px 30px);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  pointer-events: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone and tablet: the reels stand in a row you swipe sideways       */
+/* ------------------------------------------------------------------ */
+
+.stage {
+  --fw: min(78vw, 340px);
+  --fh: calc(var(--fw) * 16 / 9);
+  --gap: 14px;
+  position: relative;
+  overflow: hidden;
+  padding: 84px 0 84px;
+}
+/* Late-afternoon sun from the top right, a warm bounce from the floor. */
+.sunlight {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(58% 70% at 88% -12%, rgba(255, 183, 107, 0.62), rgba(255, 183, 107, 0) 62%), radial-gradient(46% 52% at 4% 104%, rgba(255, 122, 51, 0.2), rgba(255, 122, 51, 0) 62%), linear-gradient(180deg, var(--bone) 0%, #f8ecdf 100%);
+}
+.slate {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--plum);
+}
+.slate b {
+  font-weight: 500;
+  color: var(--deep);
+}
+/* The clapper's stripes, as on the home's other slates. */
+.clap {
+  flex: none;
+  width: 24px;
+  height: 10px;
+  border-radius: 2px;
+  transform: skewX(-18deg);
+  background: repeating-linear-gradient(90deg, var(--plum) 0 5px, transparent 5px 9.5px);
+}
+.row {
+  position: relative;
+  display: flex;
+  gap: var(--gap);
+  /* Room inside the scroller for the frames' shadows, and side padding so
+     the first and last reel can rest in the middle. */
+  padding: 14px calc((100% - var(--fw)) / 2) 46px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.row::-webkit-scrollbar {
+  display: none;
+}
+.slot {
+  --s: 0.94;
+  position: relative;
+  flex: none;
+  width: var(--fw);
+  height: var(--fh);
+  scroll-snap-align: center;
+  transform: scale(var(--s));
+  transition: transform 0.6s var(--ease);
+}
+.slot[data-live] {
+  --s: 1;
+}
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  overflow: hidden;
+  color: var(--fg);
+  border-radius: calc(var(--fw) * 0.085);
+  background: var(--bg);
+  /* A thin white bezel, then the frame's shadow on the stage. */
+  box-shadow:
+    0 0 0 calc(var(--fw) * 0.016) #fff,
+    0 0 0 calc(var(--fw) * 0.016 + 1px) rgba(42, 11, 18, 0.1),
+    0 calc(var(--fw) * 0.12) calc(var(--fw) * 0.2) calc(var(--fw) * -0.09) rgba(122, 21, 18, 0.38),
+    0 calc(var(--fw) * 0.03) calc(var(--fw) * 0.06) calc(var(--fw) * -0.02) rgba(42, 11, 18, 0.18);
+}
+.inner {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+/* An idle frame is one big button. */
+.cover {
+  display: grid;
+  place-items: end center;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 0 0 7cqw;
+  border: 0;
+  border-radius: inherit;
+  background: rgba(251, 245, 238, 0.16);
+  color: #fff;
+  transition: background-color 0.4s;
+}
+.cover span {
+  display: grid;
+  place-items: center;
+  width: 15cqw;
+  height: 15cqw;
+  border-radius: 50%;
+  background: rgba(20, 16, 16, 0.78);
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.3s,
+    transform 0.5s var(--ease);
+}
+.cover svg {
+  width: 5.6cqw;
+  height: 5.6cqw;
+}
+.cover:hover,
+.cover:focus-visible {
+  background: rgba(251, 245, 238, 0);
+}
+.cover:hover span,
+.cover:focus-visible span {
+  opacity: 1;
+  transform: none;
+}
+
+/* The scene's header: what it is, big, and the four reels as tabs. */
+.intro {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  margin: 0 var(--gutter) 18px;
+}
+.title {
+  margin: 10px 0 0;
+  font-size: clamp(30px, min(3vw, 4.6vh), 46px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  color: var(--plum);
+  text-wrap: balance;
+}
+.title em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08em;
+  color: var(--vermilion);
+}
+.tabs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.14);
+  color: var(--plum);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+}
+.tab span {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--vermilion);
+}
+.tab:hover {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.3);
+}
+.tab[aria-current] {
+  background: var(--plum);
+  box-shadow: none;
+  color: #fff;
+}
+.tab[aria-current] span {
+  color: #ffb48a;
+}
+.tab:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 2px;
+}
+/* Phone: the four tabs on one line, without their numbers. */
+@media (max-width: 899px) {
+  .tabs ol {
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .tab span {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Laptop: a row of frames on a sunlit stage                           */
+/* ------------------------------------------------------------------ */
+
+@media (min-width: 900px) {
+  /* The stage sticks while the page scrolls through the track; the scroll
+     position picks the reel in the spotlight. 55vh of scroll per reel. */
+  .track {
+    height: calc(100vh + 3 * 55vh);
+  }
+  .stage {
+    --k: 0.74; /* an idle frame's scale */
+    --gap: 24px;
+    --fh: max(380px, min(calc(100vh - var(--nav-h) - 172px), calc((100vw - 2 * var(--gutter) - 3 * var(--gap)) / (1 + 3 * var(--k)) * 16 / 9)));
+    --fw: calc(var(--fh) * 9 / 16);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 600px;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    align-items: center;
+    padding: calc(var(--nav-h) + 20px) 0 28px;
+  }
+  .intro,
+  .row {
+    width: calc(var(--fw) * (1 + 3 * var(--k)) + 3 * var(--gap));
+  }
+  /* Words on the left, the tabs on the right, on one baseline. */
+  .intro {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    margin: 0 0 28px;
+  }
+  .row {
+    display: block;
+    height: var(--fh);
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  /* Every frame is drawn full size and scaled down while idle. Its place in
+     the row: its index times an idle frame's width, plus the extra room the
+     spotlit frame takes if that one stands to its left. */
+  .slot {
+    --after: clamp(0, var(--i) - var(--a), 1);
+    --s: var(--k);
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 50%;
+    transform: translateX(calc(var(--i) * (var(--fw) * var(--k) + var(--gap)) + var(--after) * var(--fw) * (1 - var(--k)))) scale(var(--s));
+    transition: transform 0.9s var(--ease);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Skins                                                               */
+/* ------------------------------------------------------------------ */
+
+.slot[data-skin="bone"] {
+  --bg: linear-gradient(180deg, #fdf8f2 0%, var(--bone) 40%, #f9e8d6 100%);
+  --fg: var(--ink);
+  --seg: rgba(20, 16, 16, 0.14);
+  --seg-on: var(--ink);
+  --accent: var(--vermilion);
+}
+.slot[data-skin="orange"] {
+  --bg: radial-gradient(130% 70% at 24% 0%, #ff8242 0%, var(--orange) 46%, #f24c14 100%);
+  --fg: #fff;
+  --seg: rgba(255, 255, 255, 0.36);
+  --seg-on: #fff;
+  --accent: #fff;
+}
+.slot[data-skin="sand"] {
+  --bg: linear-gradient(180deg, #fbf1e4 0%, var(--sand) 46%, #f3d3b3 100%);
+  --fg: var(--ink);
+  --seg: rgba(20, 16, 16, 0.14);
+  --seg-on: var(--ink);
+  --accent: var(--vermilion);
+}
+.slot[data-skin="gold"] {
+  --bg: linear-gradient(180deg, #fff0dc 0%, #ffd7a6 38%, #ffac68 74%, #ff8f4c 100%);
+  --fg: var(--ink);
+  --seg: rgba(20, 16, 16, 0.16);
+  --seg-on: var(--ink);
+  --accent: var(--oxblood);
+}
+
+/* ------------------------------------------------------------------ */
+/* The furniture of a reel                                             */
+/* ------------------------------------------------------------------ */
+
+.segs {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  gap: 1.2cqw;
+  padding: 4.4cqw 5cqw 0;
+}
+.seg {
+  flex: 1;
+  height: max(3px, 0.8cqw);
+  border-radius: 99px;
+  background: var(--seg);
+  overflow: hidden;
+}
+.seg i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--seg-on);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.seg[data-s="done"] i {
+  transform: none;
+}
+.slot[data-live] .seg[data-s="on"] i {
+  animation: fill linear both;
+}
+.slot[data-live]:not([data-play]) .seg[data-s="on"] i {
+  animation-play-state: paused;
+}
+@keyframes fill {
+  to {
+    transform: none;
+  }
+}
+
+.head {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2.6cqw;
+  padding: 3.2cqw 5cqw 0;
+}
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 9.4cqw;
+  height: 9.4cqw;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--bone);
+}
+.avatar svg {
+  width: 52%;
+  height: 52%;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.avatar[data-kind="agent"] {
+  background: var(--orange);
+  box-shadow: 0 0 0 0.5cqw #fff;
+}
+.avatar[data-kind="agent"] img {
+  transform: scale(1.22) translateY(6%);
+}
+.avatar[data-kind="search"] {
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(42, 11, 18, 0.1);
+}
+.avatar[data-kind="search"] img {
+  transform: scale(0.82);
+}
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+.who b {
+  font-size: 3.7cqw;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  margin-top: 0.5cqw;
+  font-family: var(--mono);
+  font-size: 2.6cqw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.76;
+}
+.count {
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 2.9cqw;
+  letter-spacing: 0.1em;
+}
+.count span {
+  margin-left: -1.4cqw;
+  opacity: 0.55;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.hold {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 8.4cqw;
+  height: 8.4cqw;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+  color: inherit;
+  transition: background-color 0.3s;
+}
+.hold:hover {
+  background: color-mix(in srgb, var(--fg) 22%, transparent);
+}
+.hold svg {
+  width: 3.6cqw;
+  height: 3.6cqw;
+}
+
+/* The two tap zones: left third goes back, the rest goes on. */
+.tapPrev,
+.tapNext {
+  position: absolute;
+  top: 20cqw;
+  bottom: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tapPrev {
+  left: 0;
+  width: 30%;
+  cursor: w-resize;
+}
+.tapNext {
+  left: 30%;
+  right: 0;
+  cursor: e-resize;
+}
+.tapPrev:focus-visible,
+.tapNext:focus-visible {
+  outline-offset: -8px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Words: one headline, one line                                       */
+/* ------------------------------------------------------------------ */
+
+.copy {
+  position: relative;
+  padding: 5cqw 6cqw 0;
+}
+.h {
+  margin: 0;
+  font-size: 10.8cqw;
+  line-height: 0.96;
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.h em {
+  font-style: normal;
+  color: var(--vermilion);
+}
+.line {
+  margin: 2.8cqw 0 0;
+  font-size: 4cqw;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  opacity: 0.8;
+  text-wrap: balance;
+}
+.slot[data-skin="orange"] .line {
+  color: var(--charcoal);
+  opacity: 0.92;
+  font-weight: 500;
+}
+
+.scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The link out of a tool's reel, bottom left like a reel's own button. */
+.go {
+  position: absolute;
+  z-index: 3;
+  left: 5cqw;
+  bottom: 5cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 2.2cqw;
+  height: 11cqw;
+  padding: 0 4.8cqw;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bone);
+  font-size: 3.7cqw;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  box-shadow: 0 3.4cqw 6cqw -3cqw rgba(20, 16, 16, 0.6);
+  transition: transform 0.5s var(--ease);
+}
+.go svg {
+  width: 3.6cqw;
+  height: 3.6cqw;
+  transition: transform 0.5s var(--ease);
+}
+.go:hover {
+  transform: translateY(-1px);
+}
+.go:hover svg {
+  transform: translateX(3px);
+}
+/* The plush rising from the bottom edge. The close-ups are 9:16 with the
+   face in the lower half, so the image is simply pinned to the floor. */
+.pop {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 76cqw;
+  height: auto;
+  margin-left: -38cqw;
+  pointer-events: none;
+}
+.slot[data-live] .pop {
+  animation: popUp 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes popUp {
+  from {
+    transform: translateY(58%);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(5cqw);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reel 01 · Growmerce Agent: what else you can ask it for             */
+/* ------------------------------------------------------------------ */
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  padding: 5cqw 5cqw 0;
+}
+/* What the shopper says out loud: the dark caption with the orange mic. */
+.said {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  max-width: 100%;
+  margin: 0;
+  padding: 2cqw 4.2cqw 2cqw 2cqw;
+  border-radius: 3.6cqw;
+  background: #14161b;
+  color: #fff;
+  font-size: 3.7cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  box-shadow: 0 3cqw 6cqw -2.4cqw rgba(20, 16, 16, 0.6);
+}
+.said i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 6.6cqw;
+  height: 6.6cqw;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.said svg {
+  width: 3.8cqw;
+  height: 3.8cqw;
+}
+.slot[data-live] .said {
+  animation: slideIn 0.5s var(--ease) both;
+}
+.slot[data-live] .word {
+  animation: say 0.3s both;
+  animation-delay: calc(0.35s + var(--k) * 0.16s);
+}
+@keyframes say {
+  from {
+    opacity: 0.2;
+  }
+}
+
+@keyframes bump {
+  from {
+    transform: scale(0);
+  }
+}
+/* The three things, as a short list: the one being asked for is lit. */
+.does {
+  display: grid;
+  gap: 2.2cqw;
+  margin: 4cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+.does li {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding: 2.8cqw 3.4cqw;
+  border-radius: 4.4cqw;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  transition:
+    background-color 0.4s,
+    transform 0.6s var(--ease);
+}
+.does li[data-s="on"],
+.does li[data-s="done"] {
+  background: #fff;
+  color: var(--charcoal);
+  box-shadow: 0 4cqw 8cqw -4cqw rgba(110, 24, 0, 0.6);
+}
+.does li[data-s="on"] {
+  transform: scale(1.03);
+}
+.does i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 7cqw;
+  height: 7cqw;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.26);
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 2.9cqw;
+}
+.does li[data-s="on"] i,
+.does li[data-s="done"] i {
+  background: #1f9d55;
+  color: #fff;
+}
+.does svg {
+  width: 3.8cqw;
+  height: 3.8cqw;
+}
+.slot[data-live] .does li[data-s="on"] i {
+  animation: bump 0.6s cubic-bezier(0.3, 1.8, 0.5, 1) 0.9s both;
+}
+.doesText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.doesText b {
+  font-size: 4cqw;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.doesText span {
+  margin-top: 0.6cqw;
+  font-family: var(--mono);
+  font-size: 2.5cqw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+/* The pleased face comes up in the bottom right, clear of the button. */
+.popSide {
+  z-index: 1;
+  left: auto;
+  right: -18cqw;
+  bottom: -4cqw;
+  width: 60cqw;
+  margin-left: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reel 02 · Growsearch: the thing the shop does not sell              */
+/* ------------------------------------------------------------------ */
+
+.search {
+  overflow: hidden;
+  padding: 5cqw 5cqw 0;
+}
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 130cqw;
+  height: 130cqw;
+  margin-left: -65cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 150, 70, 0.6) 0%, rgba(255, 183, 107, 0.34) 36%, rgba(255, 183, 107, 0) 68%);
+}
+/* The store's search page, drawn flat: the bar, what it says, the shelf. */
+.panel {
+  position: relative;
+  height: 100%;
+  padding: 4cqw 3.6cqw 0;
+  border-radius: 5.4cqw 5.4cqw 0 0;
+  background: #fffaf3;
+  box-shadow:
+    0 0 0 1px rgba(42, 11, 18, 0.06),
+    0 6cqw 10cqw -5cqw rgba(122, 21, 18, 0.5);
+}
+.slot[data-live] .panel {
+  animation: slideIn 0.6s var(--ease) both;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  height: 11cqw;
+  padding: 0 3.6cqw;
+  border-radius: 3.6cqw;
+  background: #fff;
+  box-shadow:
+    0 2cqw 5cqw -2.4cqw rgba(122, 21, 18, 0.35),
+    0 0 0 1px rgba(42, 11, 18, 0.07);
+  font-size: 4cqw;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.bar svg {
+  flex: none;
+  width: 4.2cqw;
+  height: 4.2cqw;
+  color: var(--vermilion);
+}
+.caret {
+  width: 0.5cqw;
+  height: 4.8cqw;
+  margin-left: -1.6cqw;
+  background: var(--vermilion);
+  animation: blink 0.9s steps(1) infinite;
+}
+.msg,
+.note {
+  margin: 2.8cqw 0.6cqw 0;
+  font-family: var(--mono);
+  font-size: 2.7cqw;
+  line-height: 1.45;
+  color: var(--plum-60);
+}
+.note {
+  margin-inline: 0;
+  padding: 2.2cqw 2.8cqw;
+  border-radius: 2.8cqw;
+  background: rgba(255, 122, 51, 0.16);
+  color: var(--oxblood);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.2cqw;
+  margin: 2.6cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gridTile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.6cqw 1.6cqw 2.2cqw;
+  border-radius: 3.6cqw;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(42, 11, 18, 0.06);
+}
+.slot[data-live] .gridTile {
+  animation: tileIn 0.45s var(--ease) both;
+  animation-delay: calc(var(--k) * 70ms);
+}
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translateY(3cqw);
+  }
+}
+.gridImg {
+  aspect-ratio: 1 / 0.66;
+  border-radius: 2.4cqw;
+  background: #f8f1e8;
+}
+.gridImg img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 5%;
+}
+.gridName {
+  margin: 1.6cqw 1cqw 0;
+  font-size: 3cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gridPrice {
+  margin: 0.3cqw 1cqw 0;
+  font-size: 3cqw;
+  color: var(--vermilion);
+}
+/* What was understood: the glass card from Search Reel, in daylight. */
+.read {
+  position: absolute;
+  z-index: 1;
+  right: 4cqw;
+  bottom: 5cqw;
+  display: grid;
+  gap: 1.8cqw;
+  min-width: 36cqw;
+  max-width: 46cqw;
+  margin: 0;
+  padding: 3.2cqw 3.6cqw;
+  list-style: none;
+  border-radius: 4.4cqw;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 5cqw 9cqw -5cqw rgba(122, 21, 18, 0.45),
+    inset 0 1px 0 #fff;
+  backdrop-filter: blur(10px);
+  font-size: 3.5cqw;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.read b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 2.5cqw;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--deep);
+}
+.slot[data-live] .read {
+  animation: slideIn 0.5s var(--ease) both;
+}
+.slot[data-live] .read li {
+  animation: slideIn 0.45s var(--ease) both;
+  animation-delay: calc(0.12s + var(--k) * 0.1s);
+}
+
+/* ------------------------------------------------------------------ */
+/* Reel 03 · The owner: its settings, and every conversation            */
+/* ------------------------------------------------------------------ */
+
+.owner {
+  padding: 6cqw 5cqw 0;
+}
+.sheet {
+  position: relative;
+  padding: 4.6cqw 4.4cqw 3.4cqw;
+  border-radius: 5.4cqw;
+  background: #fff;
+  color: var(--charcoal);
+  box-shadow:
+    0 0 0 1px rgba(42, 11, 18, 0.06),
+    0 6cqw 10cqw -5cqw rgba(122, 21, 18, 0.45);
+}
+.slot[data-live] .sheet {
+  animation: slideIn 0.6s var(--ease) both;
+}
+.sheetK {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 3.4cqw;
+  font-size: 4.4cqw;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sheetK span {
+  padding: 0.8cqw 2.4cqw;
+  border-radius: 99px;
+  background: rgba(22, 163, 74, 0.12);
+  color: #125a32;
+  font-family: var(--mono);
+  font-size: 2.5cqw;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.field {
+  display: grid;
+  gap: 1.4cqw;
+  padding: 2.8cqw 0;
+  border-top: 1px solid #eef0f2;
+}
+.field > span:first-child {
+  font-family: var(--mono);
+  font-size: 2.5cqw;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+.field b {
+  display: flex;
+  align-items: center;
+  min-height: 10cqw;
+  padding: 2.2cqw 3cqw;
+  border-radius: 3cqw;
+  background: #f3f4f6;
+  font-size: 3.8cqw;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.field b .caret {
+  margin-left: 0.6cqw;
+  background: var(--orange);
+}
+.fieldRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.looks {
+  display: flex;
+  gap: 2.6cqw;
+  padding-right: 1.4cqw;
+}
+.looks i {
+  width: 7.6cqw;
+  height: 7.6cqw;
+  border-radius: 50%;
+  background: var(--charcoal);
+  box-shadow: inset 0 0 0 1px rgba(24, 32, 42, 0.14);
+}
+.looks i:nth-child(2) {
+  background: var(--orange);
+  box-shadow:
+    0 0 0 0.8cqw #fff,
+    0 0 0 1.4cqw var(--orange);
+}
+.looks i:nth-child(3) {
+  background: #fff;
+}
+.inbox {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inbox li {
+  display: flex;
+  align-items: center;
+  gap: 2.8cqw;
+  padding: 3.2cqw 0;
+  border-top: 1px solid #eef0f2;
+  font-size: 3.6cqw;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.slot[data-live] .inbox li {
+  animation: slideIn 0.5s var(--ease) both;
+  animation-delay: calc(0.2s + var(--k) * 0.12s);
+}
+.inbox i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 7.6cqw;
+  height: 7.6cqw;
+  border-radius: 50%;
+  background: #14161b;
+  color: var(--orange);
+}
+.inbox i svg {
+  width: 4cqw;
+  height: 4cqw;
+}
+.inbox li > span {
+  flex: 1;
+  min-width: 0;
+}
+.inbox li > svg {
+  flex: none;
+  width: 3.4cqw;
+  height: 3.4cqw;
+  color: #9ca3af;
+  transform: rotate(-90deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Reel 04 · Setup: where it runs                                      */
+/* ------------------------------------------------------------------ */
+
+.setup {
+  overflow: hidden;
+}
+.plats {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 5cqw;
+  margin: 6cqw 6cqw 0;
+  padding: 0;
+  list-style: none;
+}
+.plats li {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+  opacity: 0.5;
+}
+.plats li[data-now] {
+  opacity: 1;
+}
+.platLogo {
+  display: block;
+  width: fit-content;
+}
+.plats img {
+  display: block;
+  width: auto;
+  height: 4.6cqw;
+}
+.plats li[data-now] img {
+  height: 5.4cqw;
+}
+/* Not yet: the logo as a dark silhouette, painted through the logo as a mask. */
+.plats li:not([data-now]) .platLogo {
+  background: #1f1c1b;
+  mask: var(--logo) center / contain no-repeat;
+}
+.plats li:not([data-now]) img {
+  visibility: hidden;
+}
+.plats span {
+  font-family: var(--mono);
+  font-size: 2.5cqw;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.floor {
+  position: absolute;
+  left: 50%;
+  bottom: 5cqw;
+  width: 68cqw;
+  height: 10cqw;
+  margin-left: -34cqw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(122, 21, 18, 0.42), rgba(122, 21, 18, 0));
+}
+.stand {
+  position: absolute;
+  left: 50%;
+  bottom: -5cqw;
+  width: 100cqw;
+  height: auto;
+  margin-left: -50cqw;
+  pointer-events: none;
+}
+.slot[data-live] .stand {
+  animation: popUp 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.slot[data-live] .stand[data-hop] {
+  animation: hop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes hop {
+  from {
+    transform: translateY(10cqw);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: every cut is a still; taps and arrow keys change it  */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .slot *,
+  .slot *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .seg[data-s="on"] i {
+    transform: none;
+  }
+  .hold {
+    display: none;
+  }
+}

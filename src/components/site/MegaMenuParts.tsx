@@ -21,9 +21,9 @@ export const MENU_TILE = "grid size-11 shrink-0 place-items-center rounded-[10px
 
 const TINTS = {
   orange: "bg-peach text-brand",
-  blue: "bg-[#eaf1fd] text-[#3a6fd8]",
-  green: "bg-[#e7f6ee] text-[#2b9a5e]",
-  purple: "bg-[#f1ebfb] text-[#7a4bd6]",
+  blue: "bg-tile-a text-tile-a-ink",
+  green: "bg-tile-b text-tile-b-ink",
+  purple: "bg-tile-c text-tile-c-ink",
 } as const;
 
 export type MenuIcon = { icon: LucideIcon; tint: keyof typeof TINTS };

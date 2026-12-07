@@ -1,0 +1,990 @@
+/* Reel Light, the home page: "AI staff for every online store."
+   Search Reel's film language (slates, scene numbers, a rec dot, a rail) in
+   Clear story's daylight: bone and sand, plum ink, ember orange. Scoped to
+   this page; colours, fonts and easing are the Ember tokens on the layout's
+   root. Motion is transform and opacity only. Loops run only inside an
+   element marked [data-live] (on screen), and reveals start on [data-on]. */
+
+.page {
+  --hot: #fd571e; /* the plush kit's brand orange */
+  --char: #18202a; /* the plush kit's charcoal */
+  --line: rgba(42, 11, 18, 0.12);
+  --ink-70: rgba(42, 11, 18, 0.7);
+  --tile: radial-gradient(120% 90% at 50% 0%, #fffdf9, #f4e4d2);
+  --glass-bg: rgba(255, 252, 247, 0.58);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  position: relative;
+  background: var(--bone);
+  color: var(--plum);
+  overflow-x: clip;
+}
+.wrap {
+  width: min(100% - 2 * var(--gutter), 1312px);
+  margin-inline: auto;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Type and small parts                                                */
+/* ------------------------------------------------------------------ */
+
+/* The slate: a clapper's line, in mono capitals. */
+.slate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-70);
+}
+.slate b {
+  font-weight: 500;
+  color: var(--deep);
+}
+.slateOnHot,
+.slateOnHot b {
+  color: var(--char);
+}
+/* The clapper's stripes. */
+.clap {
+  flex: none;
+  width: 24px;
+  height: 10px;
+  border-radius: 2px;
+  transform: skewX(-18deg);
+  background: repeating-linear-gradient(90deg, var(--plum) 0 5px, transparent 5px 9.5px);
+}
+
+.tag,
+.tagLive {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--plum);
+  border: 1px solid rgba(42, 11, 18, 0.28);
+}
+.tagLive {
+  color: #125a32;
+  border-color: rgba(18, 90, 50, 0.3);
+  background: rgba(22, 163, 74, 0.1);
+}
+.tagLive::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+/* Headlines sit narrow on Archivo's width axis, like a title card. The one
+   accent word is Clear story's italic serif, in orange. */
+.h1,
+.h2,
+.endH {
+  margin: 0;
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  text-wrap: balance;
+}
+.h1 em,
+.h2 em,
+.endH em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+  color: var(--vermilion);
+}
+.h1 {
+  font-size: clamp(46px, 6.2vw, 98px);
+  line-height: 0.93;
+  letter-spacing: -0.03em;
+}
+.h2 {
+  font-size: clamp(40px, 5vw, 78px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.body,
+.lede {
+  margin: 22px 0 0;
+  max-width: 30ch;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--ink-70);
+  text-wrap: balance;
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 26px;
+  margin-top: 34px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--plum);
+  color: var(--bone);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  box-shadow: 0 16px 30px -16px rgba(42, 11, 18, 0.55);
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.pill:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 34px -16px rgba(42, 11, 18, 0.6),
+    0 0 0 6px rgba(253, 87, 30, 0.2);
+}
+.cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-70);
+  padding-block: 12px;
+}
+.cue i {
+  font-style: normal;
+  color: var(--vermilion);
+}
+[data-live] .cue i {
+  animation: aNudge 1.8s var(--ease) infinite;
+}
+
+/* The cut in: a scene's words rise into frame, one after another. */
+.cut > * {
+  opacity: 0;
+  transform: translateY(26px);
+}
+.cut[data-on] > * {
+  animation: aRise 0.9s var(--ease) both;
+}
+.cut[data-on] > :nth-child(2) {
+  animation-delay: 0.09s;
+}
+.cut[data-on] > :nth-child(3) {
+  animation-delay: 0.18s;
+}
+.cut[data-on] > :nth-child(4) {
+  animation-delay: 0.27s;
+}
+.cut[data-on] > :nth-child(5) {
+  animation-delay: 0.36s;
+}
+
+/* A strip of sprocket holes along the top of a scene: the film's edge. */
+.studio::before {
+  content: "";
+  position: absolute;
+  inset: 18px 0 auto;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 14px, transparent 14px 30px);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* The rail                                                            */
+/* ------------------------------------------------------------------ */
+
+/* A viewport-tall sticky track, pulled out of the flow, so the rail rides
+   along with the page and leaves with its last scene. */
+.railTrack {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  z-index: 30;
+  pointer-events: none;
+}
+.rail {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.7);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 10px 24px -14px rgba(42, 11, 18, 0.4);
+  backdrop-filter: blur(10px);
+}
+.rail ol {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.railDot {
+  display: block;
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(42, 11, 18, 0.22);
+  transition:
+    background-color 0.3s,
+    width 0.5s var(--ease);
+}
+.railDot[aria-current] {
+  width: 30px;
+  background: var(--vermilion);
+}
+.railNum,
+.railName {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .rail {
+    left: auto;
+    right: 10px;
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .rail ol {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .railDot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: auto;
+    height: 30px;
+    padding-right: 4px;
+    background: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(42, 11, 18, 0.5);
+    transition: color 0.3s;
+  }
+  .railDot[aria-current] {
+    width: auto;
+    background: none;
+    color: var(--plum);
+  }
+  .railNum {
+    display: block;
+  }
+  .railName {
+    display: block;
+    opacity: 0;
+    transform: translateX(6px);
+    transition:
+      opacity 0.3s,
+      transform 0.5s var(--ease);
+  }
+  .railDot:hover .railName,
+  .railDot:focus-visible .railName {
+    opacity: 1;
+    transform: none;
+  }
+  .railDot::after {
+    content: "";
+    width: 10px;
+    height: 1.5px;
+    background: currentColor;
+    transform-origin: 100% 50%;
+    transition: transform 0.5s var(--ease);
+  }
+  .railDot[aria-current]::after {
+    transform: scaleX(2.2);
+  }
+  /* Over a dark scene (02) the ticks are light. */
+  .rail[data-dark] .railDot {
+    color: rgba(246, 231, 216, 0.5);
+  }
+  .rail[data-dark] .railDot[aria-current] {
+    color: var(--sand);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 00 · Title card: the studio ident                                   */
+/* ------------------------------------------------------------------ */
+
+/* A strip of film crosses the frame; each frame of it is an online shop.
+   It arrives from the right dark, passes the plush at --gx, and leaves lit.
+   Everything on the film is sized in em: 1em is a 25th of a frame's width. */
+.hero {
+  --p: 0;
+  --fw: 190px; /* one frame of film */
+  --fgap: 12px;
+  --sp: 15px; /* the sprocket margin above and below the frames */
+  --sun: min(118vw, 600px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: max(100svh, 700px);
+  background: linear-gradient(180deg, #fffaf4 0%, var(--bone) 42%, var(--sand) 100%);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: var(--grain-img);
+  background-size: 220px 220px;
+  opacity: 0.6;
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100% - 2 * var(--gutter), 1100px);
+  margin-inline: auto;
+  padding-top: calc(var(--nav-h) + 14px);
+  text-align: center;
+}
+.heroCopy > * {
+  animation: aRise 1s var(--ease) both;
+}
+.heroCopy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.heroCopy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.heroCopy > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.heroCopy .slate {
+  flex-wrap: nowrap;
+  justify-content: center;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.heroCopy .h1 {
+  margin-top: 18px;
+  max-width: 10.5em;
+  font-size: clamp(42px, min(6.6vw, 10.4svh), 104px);
+}
+.heroCopy .lede {
+  margin-top: 18px;
+  max-width: 34ch;
+}
+.heroCopy .ctas {
+  justify-content: center;
+  margin-top: 24px;
+}
+
+/* The film gate: everything under the words. */
+.gate {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: clamp(300px, 44svh, 480px);
+  margin-top: 10px;
+}
+.film {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: 35%;
+  height: calc(var(--fw) * 0.66 + 2 * var(--sp));
+  font-size: calc(var(--fw) / 25);
+  transform: translateY(-50%) rotate(-2.5deg);
+  animation: aFilm 1.5s var(--ease) 0.1s both;
+}
+.filmDark,
+.filmLit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.filmDark {
+  background: linear-gradient(180deg, #34101a, var(--plum));
+  box-shadow: 0 30px 50px -30px rgba(42, 11, 18, 0.55);
+}
+/* The gate itself: a line of light where the film is lit. On a laptop the
+   plush stands in front of it; on a phone it shows above its head. */
+.filmGate {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -7px;
+  bottom: -7px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow:
+    0 0 14px 4px rgba(255, 226, 180, 0.95),
+    0 0 44px 14px rgba(255, 170, 90, 0.6);
+}
+/* The same film, lit: only the half that has passed the plush is shown. */
+.filmLit {
+  clip-path: inset(0 50% 0 0);
+  background: radial-gradient(60% 160% at 100% 50%, rgba(255, 214, 160, 0.55), transparent 70%), linear-gradient(180deg, #ff6a2c, var(--hot));
+}
+.strip {
+  position: relative;
+  flex: none;
+  display: flex;
+  gap: var(--fgap);
+  margin: 0;
+  padding: 0 calc(var(--fgap) / 2);
+  list-style: none;
+  animation: aDrift 76s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+.hero[data-live] .strip {
+  animation-play-state: running;
+}
+/* Sprocket holes, ten to a frame, so the loop has no seam. */
+.strip::before,
+.strip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(var(--sp) * 0.46);
+  --hole: calc((var(--fw) + var(--fgap)) / 10);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(var(--hole) * 0.28), rgba(251, 245, 238, 0.82) calc(var(--hole) * 0.28) calc(var(--hole) * 0.72), transparent calc(var(--hole) * 0.72) var(--hole));
+  border-radius: 2px;
+}
+.strip::before {
+  top: calc(var(--sp) * -0.73);
+}
+.strip::after {
+  bottom: calc(var(--sp) * -0.73);
+}
+.strip:not([data-lit])::before,
+.strip:not([data-lit])::after {
+  opacity: 0.3;
+}
+
+/* One frame: a shop's front page under its awning. */
+.shop {
+  position: relative;
+  flex: none;
+  width: var(--fw);
+  height: calc(var(--fw) * 0.66);
+  border-radius: 1.3em;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  color: rgba(251, 245, 238, 0.6);
+}
+.awning {
+  display: block;
+  position: relative;
+  height: 1.5em;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0 1.6em, rgba(255, 255, 255, 0.09) 1.6em 3.2em);
+}
+.shopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 1.5em 1.3em 0;
+}
+.shopBar b {
+  font-size: 1.3em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.shopSearch {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 7.6em;
+  height: 2.1em;
+  padding: 0 0.7em;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.shopSearch svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+.shopSearch i {
+  width: 3.2em;
+  height: 0.3em;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.4;
+}
+.shopShelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7em;
+  padding: 0.9em 1.3em 0;
+}
+.shopShelf img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 0.86;
+  padding: 7%;
+  border-radius: 0.8em;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.07);
+  opacity: 0.5;
+}
+.shopSign {
+  position: absolute;
+  left: 1.4em;
+  bottom: 0.95em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--mono);
+  font-size: 0.9em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.shopSign::before {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* The same frame once it has passed the plush: lights on, somebody in. */
+.strip[data-lit] .shop {
+  background: linear-gradient(180deg, #fffdf9, #fdf1e3);
+  color: var(--plum);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 1.2em 2em -1em rgba(110, 20, 0, 0.7),
+    0 0 2.6em rgba(255, 226, 180, 0.6);
+}
+.strip[data-lit] .awning {
+  background: repeating-linear-gradient(90deg, var(--hot) 0 1.6em, #fff 1.6em 3.2em);
+}
+/* The awning's scalloped edge. */
+.strip[data-lit] .awning::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: calc(0.8em + 2px);
+  background:
+    radial-gradient(circle at 50% 0, var(--hot) 0 0.78em, transparent 0.82em) -0.8em 0 / 3.2em 100%,
+    radial-gradient(circle at 50% 0, #fff 0 0.78em, transparent 0.82em) 0.8em 0 / 3.2em 100%,
+    /* Its shadow: the same scallops a pixel lower, in a faint ink, under both. */ radial-gradient(circle at 50% 0, rgba(42, 11, 18, 0.16) 0 0.78em, transparent 0.86em) -0.8em 1px / 3.2em 100%,
+    radial-gradient(circle at 50% 0, rgba(42, 11, 18, 0.16) 0 0.78em, transparent 0.86em) 0.8em 1px / 3.2em 100%;
+}
+.strip[data-lit] .shopSearch {
+  background: #fff;
+  box-shadow: 0 0 0 1.5px var(--hot);
+  color: var(--vermilion);
+}
+.strip[data-lit] .shopShelf img {
+  background: #f8efe4;
+  opacity: 1;
+}
+.strip[data-lit] .shopSign {
+  color: #125a32;
+}
+.strip[data-lit] .shopSign::before {
+  background: #16a34a;
+  opacity: 1;
+}
+/* Somebody at the counter: the assistant's launcher, bottom right as on a real store. */
+.shopStaff {
+  position: absolute;
+  right: 0.9em;
+  bottom: 0.7em;
+  width: 3.9em;
+  height: 3.9em;
+  border-radius: 50%;
+  background: var(--hot);
+  box-shadow:
+    0 0 0 0.26em #fff,
+    0 0.7em 1.2em -0.3em rgba(110, 20, 0, 0.6);
+}
+.shopStaff img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  transform: scale(1.18) translateY(5%);
+  clip-path: circle(42% at 50% 46%);
+}
+.shopStaff::after {
+  content: "";
+  position: absolute;
+  right: -0.1em;
+  bottom: -0.1em;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 0.2em #fff;
+}
+
+/* The studio's character, live, in front of the film. */
+.star {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 1%;
+  height: min(62%, 470px);
+  transform: translateX(-50%);
+  animation: aStar 1.2s var(--ease) 0.25s both;
+}
+
+@media (min-width: 700px) {
+  .hero {
+    --fw: clamp(210px, 17.6vw, 268px);
+    --fgap: 16px;
+    --sp: 21px;
+    --sun: min(96vw, 92svh, 860px);
+  }
+  .heroCopy .slate {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+  }
+  .film {
+    top: 57%;
+  }
+  .star {
+    height: min(100%, 470px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 04 · Made by Growmerce                                              */
+/* ------------------------------------------------------------------ */
+
+.studio {
+  position: relative;
+  background: var(--bone);
+  padding-block: clamp(90px, 12vh, 120px);
+}
+.studioIn {
+  display: grid;
+  gap: clamp(40px, 7vh, 72px);
+}
+.studioCopy .h2 {
+  margin-top: 22px;
+  max-width: 11em;
+}
+.credits {
+  display: grid;
+  gap: 14px;
+}
+.credit {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 290px;
+  padding: 24px;
+  border-radius: 32px;
+  color: var(--plum);
+  opacity: 0;
+  transform: translateY(34px);
+  transition:
+    transform 0.6s var(--ease),
+    box-shadow 0.6s var(--ease);
+}
+.credits[data-on] .credit {
+  animation: aRise 0.9s var(--ease) both;
+}
+.credits[data-on] .credit:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.credits[data-on] .credit:nth-child(3) {
+  animation-delay: 0.2s;
+}
+a.credit:hover {
+  box-shadow: 0 50px 70px -50px rgba(122, 21, 18, 0.7);
+}
+a.credit:hover .creditArt {
+  transform: translateY(-8px) rotate(-3deg) scale(1.04);
+}
+a.credit:hover .creditFoot svg {
+  transform: translateX(5px);
+}
+.creditAgent {
+  background: var(--hot);
+  color: #fff;
+}
+.creditAgent::before,
+.creditSearch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(70% 60% at 85% 0%, rgba(255, 255, 255, 0.32), transparent 70%);
+}
+.creditSearch {
+  background: linear-gradient(160deg, #fff, var(--sand));
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+.creditNext {
+  min-height: 120px;
+  border: 1.5px dashed rgba(42, 11, 18, 0.25);
+}
+.creditArt {
+  position: absolute;
+  right: -3%;
+  top: -4%;
+  z-index: -1;
+  width: min(50%, 300px);
+  transition: transform 0.7s var(--ease);
+}
+.creditSearch .creditArt {
+  right: 2%;
+  top: 4%;
+  width: min(48%, 230px);
+}
+/* Its shadow on the card: a soft ellipse under it, not a filter (Safari
+   redraws filtered images whenever anything near them moves). */
+.creditSearch .creditArt::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  bottom: -9%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(122, 21, 18, 0.3), transparent);
+}
+.creditArt img {
+  width: 100%;
+  height: auto;
+}
+.creditRole {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-70);
+}
+.creditAgent .creditRole {
+  color: var(--char);
+}
+.creditName {
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 84;
+}
+.creditNext .creditName {
+  font-size: clamp(22px, 2vw, 28px);
+  color: var(--ink-70);
+}
+.creditFoot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.creditFoot svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.5s var(--ease);
+}
+@media (min-width: 900px) {
+  .credits {
+    grid-template-columns: 1.2fr 1fr 0.62fr;
+    gap: 18px;
+  }
+  .credit,
+  .creditNext {
+    min-height: clamp(320px, 42vh, 400px);
+    padding: 30px;
+  }
+  .creditArt {
+    width: min(62%, 300px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 05 · The last frame                                                 */
+/* ------------------------------------------------------------------ */
+
+.end {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--bone);
+}
+.endSun {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: clamp(36px, 6vw, 90px) clamp(36px, 6vw, 90px) 0 0;
+  background: radial-gradient(60% 50% at 50% 100%, rgba(255, 196, 140, 0.55), transparent 70%), var(--hot);
+}
+.endIn {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding-top: clamp(90px, 14vh, 150px);
+}
+.endH {
+  margin-top: 26px;
+  font-size: clamp(48px, 7.6vw, 124px);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: #fff;
+}
+.endH em {
+  color: var(--plum);
+}
+.end .ctas {
+  justify-content: center;
+}
+.endMascot {
+  position: relative;
+  width: min(74vw, 400px);
+  margin-top: clamp(10px, 3vh, 30px);
+  margin-bottom: -3%;
+}
+.endMascot::before {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 9%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(110, 20, 0, 0.5), transparent);
+}
+.endMascot img {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+[data-live] .endMascot img {
+  animation: aBob 3.6s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes aRise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes aFilm {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) rotate(-2.5deg) translateX(7%);
+  }
+}
+@keyframes aStar {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12%);
+  }
+}
+@keyframes aNudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+@keyframes aBob {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes aDrift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::before,
+  .page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cut > *,
+  .credit {
+    opacity: 1;
+    transform: none;
+  }
+  .hero {
+    --p: 0;
+  }
+}

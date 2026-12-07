@@ -1,0 +1,6 @@
+.root{position:relative;width:100%;height:100%;isolation:isolate;pointer-events:none;overflow:hidden}
+.root canvas{display:block;pointer-events:none}
+.poster{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 22% 55%,#ffb088b3,transparent 45%),radial-gradient(ellipse at 50% 50%,#ff6f9199,transparent 48%),radial-gradient(ellipse at 80% 50%,#8a6cff99,transparent 45%);background-size:contain;background-position:center;background-repeat:no-repeat;transition:opacity .9s cubic-bezier(.22,1,.36,1);animation:daylightBreathe 9s ease-in-out infinite}
+.root[data-reduced-motion=true] .poster{animation:none;transition:none}
+@keyframes daylightBreathe{50%{transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.poster{animation:none;transition:none}}

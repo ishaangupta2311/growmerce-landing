@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { GROWSEARCH_FEATURES, GROWSEARCH_HOME } from "./src/lib/site-urls";
+import { GROWSEARCH_HOME, SITE_ORIGIN } from "./src/lib/site-urls";
 
 /**
  * Addresses people type from memory that are not where the page is: the
@@ -17,11 +17,9 @@ const ALIASES: Record<string, string[]> = {
   "/affiliates/login": ["/login", "/signin", "/sign-in"],
   "/affiliates/signup": ["/signup", "/sign-up", "/register", "/apply"],
   "/pricing": ["/price", "/prices", "/plans"],
-  "/products/ai-search": ["/product", "/products"],
-  "/solutions": ["/solution"],
-  "/compare": ["/comparison"],
+  [GROWSEARCH_HOME]: ["/product", "/products", "/solution", "/comparison"],
   "/blog": ["/blogs"],
-  "/contact": ["/contact-us"],
+  "/about#contact": ["/contact", "/contact-us"],
   "/about": ["/about-us"],
   "/help": ["/faq", "/faqs", "/support"],
   "/try": ["/demo"],
@@ -29,7 +27,20 @@ const ALIASES: Record<string, string[]> = {
   "/terms": ["/tos", "/terms-of-service", "/terms-and-conditions"],
 };
 
+/* The old site's pages that the new one has no page for. Each was about
+   Growsearch, so each goes to it, for good. */
+const RETIRED = ["/products/ai-search", "/solutions", "/compare", "/fit", "/growsearch/features"];
+
 const nextConfig: NextConfig = {
+  /* On the production build the site's links are absolute (see
+     src/app/(site)/_components/reel.ts): the Growsearch page is also served at
+     search.growmerce.ai, where a relative link would stay on that host.
+     Previews and local builds leave this empty and keep links relative.
+     VERCEL_ENV is Vercel's, read when the build runs. */
+  env: {
+    SITE_LINK_ORIGIN: process.env.VERCEL_ENV === "production" ? SITE_ORIGIN : "",
+  },
+
   // The iMac dev server is viewed from the MacBook over Tailscale. Next
   // blocks dev-only assets and HMR requests from that hostname unless it is
   // explicitly allowed.
@@ -93,6 +104,20 @@ const nextConfig: NextConfig = {
       { source: "/affiliate/:path*", destination: "/affiliates/:path*", permanent: true },
       /* A post address with the same slip keeps its slug. */
       { source: "/blogs/:path+", destination: "/blog/:path+", permanent: false },
+      ...RETIRED.map((source) => ({ source, destination: GROWSEARCH_HOME, permanent: true })),
+      /* Growsearch's own host had a features page too; it is the one page now. */
+      {
+        source: "/features",
+        has: [{ type: "host" as const, value: "search.growmerce.ai" }],
+        destination: "/",
+        permanent: true,
+      },
+      /* The new site was built at /proto/ember/reel; links shared while it was
+         a prototype land on its page at the real address. */
+      { source: "/proto/ember/reel", destination: "/", permanent: false },
+      /* Except the mascot showcase, which stayed a prototype. */
+      { source: "/proto/ember/reel/mascot", destination: "/proto/mascot", permanent: false },
+      { source: "/proto/ember/reel/:path*", destination: "/:path*", permanent: false },
       ...Object.entries(ALIASES).flatMap(([destination, sources]) =>
         sources.map((source) => ({ source, destination, permanent: false })),
       ),
@@ -104,12 +129,6 @@ const nextConfig: NextConfig = {
           source: "/growsearch",
           has: [{ type: "host" as const, value: host }],
           destination: GROWSEARCH_HOME,
-          permanent: true,
-        },
-        {
-          source: "/growsearch/features",
-          has: [{ type: "host" as const, value: host }],
-          destination: GROWSEARCH_FEATURES,
           permanent: true,
         },
         {
@@ -134,11 +153,6 @@ const nextConfig: NextConfig = {
           source: "/",
           has: [{ type: "host", value: "search.growmerce.ai" }],
           destination: "/growsearch",
-        },
-        {
-          source: "/features",
-          has: [{ type: "host", value: "search.growmerce.ai" }],
-          destination: "/growsearch/features",
         },
         /* This host's own sitemap and robots.txt. The root ones belong to the
            main site and name its pages. */

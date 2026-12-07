@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Growmerce · Round 2 · Concept 4 “Prism” — hero mock</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--frost:#F3F2FA;--lavender:#E4E1F7;--iris:#6B5BFF;--iris-d:#5546E0;--plum:#1B1733;--ink:#16142B;--mauve:#6F6B8C;--apricot:#FFC89A;--line:rgba(22,20,43,.08)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  a{text-decoration:none;color:inherit}
+  body{background:var(--frost);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .stage{position:relative;width:1440px;height:900px;margin:0 auto;overflow:hidden;background:var(--frost)}
+  .panel{position:absolute;left:16px;top:16px;width:1408px;height:744px;border-radius:36px;overflow:hidden;
+    background:linear-gradient(180deg,#FFFFFF 0%,#F1F1FB 50%,#E3E0F6 100%);border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 30px 80px -40px rgba(60,50,120,.25), inset 0 1px 0 #fff}
+  .bokeh{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
+  nav{position:absolute;top:0;left:0;right:0;height:84px;display:flex;align-items:center;justify-content:space-between;padding:0 44px;z-index:5}
+  .brand{display:flex;align-items:center;gap:10px;font-family:Outfit,sans-serif;font-weight:600;font-size:20px;letter-spacing:-.01em}
+  .brand svg{width:28px;height:28px;color:var(--iris)}
+  .links{display:flex;gap:30px;font-size:14px;color:#4E4A6A}
+  .links b{color:var(--ink);font-weight:500}
+  .pill{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(180deg,#7A6BFF,#5B4BEF);color:#fff;font-size:14px;font-weight:500;box-shadow:0 14px 30px -14px rgba(107,91,255,.9), inset 0 1px 0 rgba(255,255,255,.35)}
+  .pill.ghost{background:rgba(255,255,255,.6);color:var(--ink);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 30px -20px rgba(60,50,120,.3);backdrop-filter:blur(10px)}
+
+  .copy{position:absolute;left:72px;top:150px;width:600px;z-index:5}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mauve)}
+  .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--iris)}
+  h1{margin-top:18px;font-family:Outfit,sans-serif;font-weight:700;font-size:78px;line-height:.98;letter-spacing:-.03em;color:var(--ink)}
+  .sub{margin-top:22px;max-width:470px;font-size:18px;line-height:1.5;color:var(--mauve)}
+  .ctas{margin-top:28px;display:flex;gap:12px}
+  .ctas .pill{height:52px;padding:0 24px;font-size:15px}
+
+  .dark{position:absolute;left:72px;top:474px;width:600px;height:232px;border-radius:26px;z-index:5;padding:18px 20px;color:#fff;
+    background:radial-gradient(500px 200px at 90% 0%, rgba(107,91,255,.45), transparent 60%), linear-gradient(135deg,#1B1733,#231D47);box-shadow:0 40px 80px -40px rgba(27,23,51,.6)}
+  .dark .k{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);display:flex;align-items:center;gap:8px}
+  .dark .k i{width:7px;height:7px;border-radius:50%;background:var(--apricot);box-shadow:0 0 10px var(--apricot)}
+  .bar{margin-top:12px;height:44px;border-radius:13px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--ink);font-size:14px;font-weight:500;width:360px}
+  .bar svg{width:17px;height:17px;color:var(--iris)}
+  .chips{display:flex;gap:6px;margin-top:10px}
+  .chip{font-family:"DM Mono",monospace;font-size:11px;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}
+  .chip.x{border-color:rgba(255,200,154,.55);color:var(--apricot)}
+  .res{position:absolute;right:20px;top:18px;display:flex;gap:10px}
+  .p{width:118px;border-radius:16px;background:rgba(255,255,255,.96);padding:8px;color:var(--ink)}
+  .p .img{aspect-ratio:1/.84;position:relative}
+  .p img{position:absolute;left:6%;top:0;width:88%}
+  .p .n{font-size:11px;font-weight:500;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p .pr{display:flex;justify-content:space-between;align-items:center;margin-top:3px;font-size:11px;color:#666}
+  .p .add{font-size:10px;font-weight:600;background:var(--iris);color:#fff;padding:4px 9px;border-radius:999px}
+  .stat{position:absolute;left:20px;bottom:18px;display:flex;align-items:baseline;gap:10px}
+  .stat b{font-family:Outfit,sans-serif;font-size:34px;font-weight:600;letter-spacing:-.03em}
+  .stat span{font-size:12.5px;color:rgba(255,255,255,.65)}
+
+  /* glass instrument: dish + four cylinders + three cubes */
+  .lab{position:absolute;left:760px;top:120px;width:620px;height:580px;z-index:4}
+  .dish{position:absolute;left:60px;top:400px;width:500px;height:130px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.75),rgba(228,225,247,.55) 55%,rgba(170,160,230,.35) 100%);
+    border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 -14px 30px rgba(107,91,255,.18), inset 0 6px 14px rgba(255,255,255,.9), 0 40px 60px -30px rgba(60,50,120,.4)}
+  .dish:after{content:"";position:absolute;left:8%;right:8%;top:14%;bottom:14%;border-radius:50%;border:1px solid rgba(255,255,255,.7);opacity:.7}
+  .cyl{position:absolute;width:78px;bottom:122px;border-radius:39px/14px;
+    background:linear-gradient(90deg,rgba(107,91,255,.55) 0%,rgba(205,198,255,.45) 38%,rgba(255,255,255,.55) 52%,rgba(160,148,255,.5) 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.6), inset -12px 0 24px rgba(107,91,255,.25), 0 30px 40px -24px rgba(60,50,160,.45)}
+  .cyl:before{content:"";position:absolute;left:0;right:0;top:-14px;height:28px;border-radius:50%;background:linear-gradient(180deg,#FFFFFF,#E9E6FF);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 -3px 8px rgba(107,91,255,.18)}
+  .cyl .liq{position:absolute;left:3px;right:3px;bottom:3px;border-radius:36px/12px;background:linear-gradient(90deg,rgba(107,91,255,.9),rgba(140,126,255,.85) 50%,rgba(85,70,224,.95))}
+  .cyl .liq:before{content:"";position:absolute;left:0;right:0;top:-10px;height:20px;border-radius:50%;background:linear-gradient(180deg,#A99CFF,#7C6CFF)}
+  .cyl .l{position:absolute;left:50%;top:-40px;transform:translateX(-50%);font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mauve);white-space:nowrap}
+  .cube{position:absolute;width:92px;height:92px;border-radius:24px;display:grid;place-items:center;
+    background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(236,234,252,.55) 50%,rgba(205,198,255,.6));border:1px solid rgba(255,255,255,.95);
+    box-shadow:inset 0 1px 0 #fff, inset -10px -10px 24px rgba(107,91,255,.18), 0 30px 50px -24px rgba(60,50,160,.45);backdrop-filter:blur(8px)}
+  .cube svg{width:34px;height:34px;color:var(--iris)}
+  .cube.dim svg{opacity:.5}
+  .cube .t{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mauve);white-space:nowrap}
+  .cube.live:after{content:"LIVE";position:absolute;top:-8px;right:-10px;font:500 9px/1 "DM Mono",monospace;letter-spacing:.08em;background:var(--apricot);color:#5A3A1A;padding:5px 7px;border-radius:999px}
+  .glow{position:absolute;left:50%;top:12px;width:300px;height:300px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,154,.45),transparent);filter:blur(10px);pointer-events:none}
+
+  .facts{position:absolute;left:16px;right:16px;top:784px;display:flex;gap:14px}
+  .f{flex:1;height:84px;border-radius:22px;background:rgba(255,255,255,.7);border:1px solid #fff;backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;padding:0 22px;box-shadow:0 20px 40px -30px rgba(60,50,120,.3)}
+  .f .n{font-family:Outfit,sans-serif;font-size:26px;font-weight:600;letter-spacing:-.02em}
+  .f .n small{font-size:13px;font-weight:500;color:var(--mauve);margin-left:6px;letter-spacing:0;font-family:"DM Sans",sans-serif}
+  .f .tag{font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;background:var(--lavender);color:#4B3FBF;padding:7px 10px;border-radius:999px}
+  .blob{position:absolute;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(220,214,255,.8) 40%,rgba(120,105,255,.55));box-shadow:inset 0 0 0 1px rgba(255,255,255,.8), 0 20px 30px -16px rgba(60,50,160,.5)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="panel">
+    <div class="bokeh" style="right:-60px;top:-80px;width:520px;height:420px;background:rgba(107,91,255,.22)"></div>
+    <div class="bokeh" style="right:260px;bottom:-120px;width:460px;height:320px;background:rgba(255,200,154,.45)"></div>
+    <div class="bokeh" style="left:-100px;bottom:-80px;width:460px;height:300px;background:rgba(107,91,255,.12)"></div>
+
+    <nav>
+      <div class="brand"><svg viewBox="0 0 100 100" aria-hidden><g transform="translate(-51.232 -33.972) scale(0.16056)"><g transform="translate(0 1254) scale(0.1 -0.1)" fill="currentColor"><path d="M5265 9863 c-454 -59 -891 -280 -1205 -609 -257 -269 -457 -627 -545 -973 -68 -268 -67 -266 -72 -961 -3 -430 -1 -670 7 -744 92 -888 732 -1604 1599 -1786 177 -38 337 -41 1611 -38 1357 4 1261 -1 1408 69 81 39 186 142 230 225 63 122 62 102 62 929 0 819 1 807 -57 892 -25 37 -481 522 -660 701 -125 126 -63 117 -808 120 -705 3 -690 4 -782 -59 -108 -75 -133 -154 -133 -424 0 -282 27 -355 156 -420 l59 -30 385 -5 385 -5 51 -27 c68 -36 127 -104 148 -172 15 -46 17 -93 14 -347 -3 -329 -7 -347 -80 -402 -64 -49 -62 -48 -933 -45 -808 4 -821 4 -896 26 -410 118 -702 444 -758 846 -15 105 -15 1151 0 1271 59 484 340 843 764 977 l70 22 1205 6 c1285 6 1237 4 1326 56 61 35 139 125 166 192 21 53 23 72 23 247 l0 190 -31 65 c-44 92 -93 143 -172 182 l-67 33 -1220 1 c-671 1 -1233 -1 -1250 -3z M7682 8370 c-69 -43 -72 -56 -72 -335 0 -382 -21 -365 445 -365 l320 0 0 -317 c0 -457 -26 -428 397 -428 331 0 323 -2 376 75 21 32 22 39 22 305 0 399 29 375 -452 375 l-338 0 0 298 c0 433 25 406 -378 410 -273 2 -289 1 -320 -18z"/></g></g></svg>Growmerce</div>
+      <div class="links"><b>Home</b><span>Growsearch</span><span>Tools</span><span>Pricing</span><span>About</span></div>
+      <a class="pill" href="#">Install Growsearch</a>
+    </nav>
+
+    <div class="copy">
+      <span class="eyebrow"><i></i>Growmerce · ecommerce AI studio</span>
+      <h1>Instruments for the modern store.</h1>
+      <p class="sub">Growmerce builds AI tools for Shopify stores. Growsearch is live. Assistant, Analytics and Voice are next.</p>
+      <div class="ctas"><a class="pill" href="#">Install Growsearch <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="pill ghost" href="#">See the lineup</a></div>
+    </div>
+
+    <div class="dark">
+      <div class="k"><i></i>Growsearch · live on Shopify</div>
+      <div class="bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>sneakers not black</div>
+      <div class="chips"><span class="chip">sneakers</span><span class="chip x">not black</span></div>
+      <div class="res">
+        <div class="p"><div class="img"><img src="../../public/proto/catalog/leather-sneaker-white.webp" alt=""></div><div class="n">Leather Court Sneaker</div><div class="pr">$120<span class="add">Add</span></div></div>
+        <div class="p"><div class="img"><img src="../../public/proto/catalog/running-shoe-white.webp" alt=""></div><div class="n">Everyday Running Shoe</div><div class="pr">$95<span class="add">Add</span></div></div>
+      </div>
+      <div class="stat"><b>2</b><span>matches · the black pair left out, as asked</span></div>
+    </div>
+
+    <div class="lab">
+      <div class="glow"></div>
+      <div class="dish"></div>
+      <div class="cyl" style="left:86px;height:300px"><span class="l">Searches</span><div class="liq" style="height:92%"></div></div>
+      <div class="cyl" style="left:196px;height:246px"><span class="l">Results</span><div class="liq" style="height:88%"></div></div>
+      <div class="cyl" style="left:306px;height:176px"><span class="l">Add to cart</span><div class="liq" style="height:74%"></div></div>
+      <div class="cyl" style="left:416px;height:122px"><span class="l">Orders</span><div class="liq" style="height:62%"></div></div>
+      <div class="cube live" style="left:2px;top:-16px;transform:rotate(-8deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="t">Growsearch</span></div>
+      <div class="cube dim" style="left:400px;top:0px;transform:rotate(10deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg><span class="t">Assistant · soon</span></div>
+      <div class="cube dim" style="left:520px;top:150px;transform:rotate(-6deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 14v-4M8 18V6M12 15V9M16 20V4M20 13v-2"/></svg><span class="t">Voice · soon</span></div>
+      <div class="blob" style="left:-10px;top:330px"></div>
+      <div class="blob" style="left:560px;top:460px;width:34px;height:34px"></div>
+    </div>
+  </div>
+
+  <div class="facts">
+    <div class="f"><span class="n">14 days<small>free</small></span><span class="tag">Trial</span></div>
+    <div class="f"><span class="n">$49<small>/ month, from</small></span><span class="tag">Pricing</span></div>
+    <div class="f"><span class="n">Minutes<small>to install</small></span><span class="tag">Setup</span></div>
+    <div class="f"><span class="n">0<small>dead ends</small></span><span class="tag">Search</span></div>
+  </div>
+</div>
+</body>
+</html>

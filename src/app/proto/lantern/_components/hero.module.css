@@ -1,0 +1,522 @@
+/* The home hero. Above 900px the scene fills a 450px band and the cards sit
+   on a stage as wide as the page content (at most 1248px); each card scales
+   by --s (0.9–1) so small screens keep legible labels. Under 900px the
+   mobile stack takes over. */
+@layer components {
+.hero {
+  position: relative;
+  padding-top: 134px;
+  overflow-anchor: none;
+  --ln-px: 0.5;
+  --ln-py: 0.5;
+  --ln-yaw: 0;
+  --ln-pitch: 0;
+  --ln-p: 0;
+}
+.copy {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+}
+.h1 {
+  margin-top: 26px;
+}
+.sub {
+  margin: 22px auto 0;
+  max-width: 620px;
+}
+.ctas {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.band {
+  position: relative;
+  z-index: 3;
+  margin-top: 16px;
+  height: 450px;
+}
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 2;
+  width: min(1248px, calc(100% - 2 * clamp(20px, 4.45vw, 64px)));
+  height: 450px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Scene stand-in */
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 200px;
+  width: 980px;
+  height: 330px;
+  transform: translate(-50%, -50%) rotate(-9deg);
+  pointer-events: none;
+  opacity: calc(1 - var(--ln-p, 0));
+}
+.orbit ellipse {
+  fill: none;
+  stroke: rgba(143, 164, 255, 0.45);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 9;
+}
+.aurora {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  width: calc(640px * var(--s, 1));
+  height: calc(360px * var(--s, 1));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  filter: blur(50px);
+  background:
+    radial-gradient(closest-side at 34% 58%, rgba(255, 177, 92, 0.75), transparent 68%),
+    radial-gradient(closest-side at 66% 40%, rgba(96, 124, 255, 1), transparent 70%),
+    radial-gradient(closest-side at 50% 80%, rgba(150, 130, 255, 0.45), transparent 70%);
+  animation: lnAuroraDrift 16s ease-in-out infinite;
+}
+@keyframes lnAuroraDrift {
+  50% {
+    transform: translate(-48%, -52%) scale(1.06);
+  }
+}
+.refl {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  left: 50%;
+  top: 79%;
+  width: calc(300px * var(--s, 1));
+  height: 36px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  filter: blur(14px);
+  background: radial-gradient(closest-side, rgba(143, 164, 255, calc(0.6 * var(--ln-light, 1))), transparent);
+}
+.bagPos {
+  position: absolute;
+  left: 50%;
+  top: 36px;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+/* The tools follow the pointer a beat behind the bag. */
+.ring {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--ln-yaw, 0) * 0.7px), calc(var(--ln-pitch, 0) * -0.7px), 0);
+  transition: transform 150ms var(--ease-quart);
+}
+.tool {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 64px;
+  will-change: transform;
+}
+.toolTile {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset -1px 0 0 rgba(255, 177, 92, 0.12),
+    0 20px 40px -16px rgba(0, 0, 0, 0.6);
+  transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+.toolTile svg {
+  width: 28px;
+  height: 28px;
+  color: var(--ice);
+  opacity: 0.75;
+}
+.tool:hover .toolTile,
+.tool:focus-visible .toolTile {
+  transform: scale(1.18);
+}
+.tool:hover .lbl,
+.tool:focus-visible .lbl {
+  color: var(--ice);
+}
+.live .toolTile {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 0 1px rgba(255, 177, 92, 0.35),
+    0 0 50px rgba(79, 107, 255, 0.6),
+    0 20px 40px -16px rgba(0, 0, 0, 0.6);
+}
+.live .toolTile svg {
+  opacity: 1;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+}
+.live .toolTile::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 14px var(--ember);
+}
+.toolTile {
+  position: relative;
+}
+/* Rendered icons (L-03) replace the glass tiles. */
+.toolImg {
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+  box-shadow: none;
+  width: 76px;
+  height: 76px;
+  margin: -6px;
+}
+.toolImg img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.5));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.soon .toolImg img {
+  filter: saturate(0.5) brightness(0.92) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.5));
+  opacity: 0.9;
+}
+.live .toolImg {
+  box-shadow: none;
+}
+.live .toolImg img {
+  filter: drop-shadow(0 0 22px rgba(79, 107, 255, 0.75)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.5));
+}
+.live .toolImg::after {
+  top: 2px;
+  right: 2px;
+}
+.lbl {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-ln-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mist);
+  transition: color 200ms var(--ease-quart);
+}
+.soon .lbl {
+  opacity: 0.6;
+}
+/* The docked twins inside the bag. */
+.docked {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 24px rgba(143, 164, 255, 0.55);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 300ms var(--ease-out), transform 500ms var(--ease-out);
+}
+.docked svg {
+  width: 18px;
+  height: 18px;
+  color: #fff;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
+}
+.docked img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
+}
+.docked:has(img) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+}
+.docked.on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Floating cards: parallax and scale on the wrapper, entrance on the card. */
+.card {
+  position: absolute;
+  transform: translate3d(calc((var(--ln-px, 0.5) - 0.5) * -22px * var(--d, 1)), calc((var(--ln-py, 0.5) - 0.5) * -14px * var(--d, 1)), 0) scale(var(--s, 1));
+  transform-origin: top left;
+  z-index: 5;
+  pointer-events: auto;
+}
+.cardRight {
+  transform-origin: top right;
+}
+/* Three cards down to 1025px, two below: the stage is too narrow for more. */
+@media (max-width: 1024px) {
+  .cardThird {
+    display: none;
+  }
+}
+.cardIn {
+  padding: 16px;
+}
+.star {
+  position: absolute;
+  color: #fff;
+  filter: drop-shadow(0 0 14px rgba(143, 164, 255, 0.9));
+  animation: lnStar 5s ease-in-out infinite;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@keyframes lnStar {
+  50% {
+    transform: scale(0.8) rotate(12deg);
+    opacity: 0.7;
+  }
+}
+
+/* Spark bars */
+.spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 46px;
+  margin-top: 14px;
+}
+.spark b {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(to top, rgba(79, 107, 255, 0.35), rgba(143, 164, 255, 0.95));
+  transform-origin: bottom;
+  animation: lnBar 900ms var(--ease-out) both;
+}
+.spark b:last-child {
+  background: linear-gradient(to top, rgba(255, 177, 92, 0.4), #ffd39b);
+}
+@keyframes lnBar {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+.big {
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin-top: 10px;
+  line-height: 1;
+}
+.bigSub {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--mist);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.ic {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  flex: none;
+}
+.ic svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ice);
+  opacity: 0.8;
+}
+.stock {
+  margin-left: auto;
+  font-family: var(--font-ln-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 10px;
+  line-height: 1;
+  color: #8a5a1e;
+  background: #ffe6c2;
+  padding: 5px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Mobile stack */
+.mobile {
+  display: none;
+}
+@media (max-width: 899px) {
+  .hero {
+    padding-top: 112px;
+  }
+  .ctas {
+    flex-direction: column;
+    padding-inline: 20px;
+  }
+  .ctas > * {
+    width: 100%;
+  }
+  .band {
+    display: none;
+  }
+  .mobile {
+    display: block;
+    position: relative;
+    z-index: 3;
+    margin-top: 36px;
+  }
+  .mScene {
+    position: relative;
+    margin-inline: auto;
+    width: min(100%, 380px);
+    height: 540px;
+  }
+  .mBag {
+    position: absolute;
+    left: 50%;
+    top: 70px;
+    transform: translateX(-50%);
+  }
+  .mCardA {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 208px;
+    z-index: 5;
+  }
+  .mCardA :global(.ln-bar) {
+    height: auto;
+    min-height: 42px;
+    padding-block: 8px;
+    line-height: 1.25;
+  }
+  .mCardB {
+    position: absolute;
+    right: 0;
+    top: 330px;
+    width: 180px;
+    z-index: 5;
+  }
+  .mCardB .spark {
+    height: 38px;
+  }
+  .mCardA .quiet {
+    display: none;
+  }
+  /* The docking, as a four-chip row that lights in sequence. */
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 28px;
+    padding-inline: 4px;
+  }
+  .chip {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 12px 4px 10px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    color: var(--mist);
+    opacity: 0.45;
+    transform: translateY(8px);
+    transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out), box-shadow 600ms var(--ease-out);
+    transition-delay: var(--ln-delay, 0ms);
+  }
+  .chip svg {
+    width: 22px;
+    height: 22px;
+    color: var(--ice);
+  }
+  .chip span {
+    font-family: var(--font-ln-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .chipsOn .chip {
+    opacity: 1;
+    transform: none;
+  }
+  .chipsOn .chip.live {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 0 0 1px rgba(255, 177, 92, 0.35),
+      0 0 40px rgba(79, 107, 255, 0.55);
+    color: var(--ice);
+  }
+}
+@media (max-width: 480px) {
+  .mScene {
+    height: 556px;
+  }
+  .mBag {
+    left: 57%;
+    top: 88px;
+  }
+  .mCardA {
+    width: 200px;
+  }
+  .mCardB {
+    width: 172px;
+    top: 346px;
+  }
+}
+}
+
+/* The scene's keyboard twins (four buttons at the foot of the 3D wrapper) are
+   for screen readers and the keyboard: the cubes are the visible lineup, and
+   the section below repeats it. Visually hidden until one takes focus.
+   Unlayered on purpose: the scene's own styles are unlayered too. */
+.band [role="group"][aria-label="Explore the tools"]:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  opacity: 0;
+}

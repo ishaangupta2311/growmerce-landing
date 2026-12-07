@@ -1,0 +1,265 @@
+/* The glass shopping bag, as CSS: the stand-in for scene A's refraction and
+   the poster for everything under 900px. Reads --ln-yaw, --ln-pitch and
+   --ln-light from the nearest ancestor that sets them. */
+@layer components {
+.frame {
+  position: relative;
+  width: calc(262px * var(--bs, 1));
+  height: calc(324px * var(--bs, 1));
+}
+.scale {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 262px;
+  height: 324px;
+  transform: scale(var(--bs, 1));
+  transform-origin: top left;
+}
+.yaw {
+  width: 262px;
+  height: 324px;
+  transform: perspective(1200px) rotateY(calc(var(--ln-yaw, 0) * 1deg)) rotateX(calc(var(--ln-pitch, 0) * 1deg));
+  transform-style: preserve-3d;
+}
+.float {
+  animation: lnBagFloat 6s ease-in-out infinite;
+}
+.idle {
+  animation: lnBagYaw 11s ease-in-out infinite;
+}
+@keyframes lnBagFloat {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes lnBagYaw {
+  50% {
+    transform: perspective(1200px) rotateY(7deg);
+  }
+}
+
+.handle {
+  width: 140px;
+  height: 78px;
+  margin: 0 auto -6px;
+  border: 8px solid rgba(255, 255, 255, 0.26);
+  border-bottom: none;
+  border-radius: 80px 80px 0 0;
+  backdrop-filter: blur(6px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 -2px 18px rgba(143, 164, 255, 0.25);
+  position: relative;
+  z-index: 1;
+  transform-origin: 50% 100%;
+  animation: lnHandle 7s ease-in-out infinite;
+}
+@keyframes lnHandle {
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+.body {
+  position: relative;
+  height: 252px;
+  border-radius: 24px 24px 34px 34px;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0.18) 100%);
+  backdrop-filter: blur(9px) saturate(160%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -30px 50px rgba(79, 107, 255, 0.22),
+    inset 20px 0 40px -30px rgba(255, 255, 255, 0.25),
+    inset -16px 0 40px -30px rgba(255, 177, 92, 0.35),
+    0 50px 90px -20px rgba(0, 0, 0, 0.6),
+    0 0 140px rgba(79, 107, 255, calc(0.25 * var(--ln-light, 1)));
+}
+.body::before {
+  content: "";
+  position: absolute;
+  left: -20%;
+  top: -10%;
+  width: 40%;
+  height: 130%;
+  transform: rotate(14deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+}
+.body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to top, rgba(255, 177, 92, 0.1), transparent 40%);
+  pointer-events: none;
+}
+.seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.innerAurora {
+  position: absolute;
+  left: -30%;
+  top: -10%;
+  width: 160%;
+  height: 130%;
+  filter: blur(34px);
+  opacity: 0.95;
+  background:
+    radial-gradient(closest-side at 28% 72%, rgba(255, 177, 92, 0.9), transparent 62%),
+    radial-gradient(closest-side at 70% 30%, rgba(120, 146, 255, 1), transparent 64%),
+    radial-gradient(closest-side at 62% 86%, rgba(150, 130, 255, 0.6), transparent 60%);
+  animation: lnAurora 14s ease-in-out infinite;
+}
+@keyframes lnAurora {
+  50% {
+    transform: translate(4%, -3%) rotate(6deg);
+  }
+}
+/* The inner light that rises as the tools dock. */
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180px;
+  height: 180px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), rgba(143, 164, 255, 0.35) 45%, transparent 72%);
+  filter: blur(10px);
+  opacity: calc((var(--ln-light, 1) - 1) * 1.4);
+}
+.sheen {
+  position: absolute;
+  left: 8%;
+  top: 6%;
+  width: 22%;
+  height: 70%;
+  border-radius: 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  filter: blur(6px);
+}
+.caustic {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -40px;
+  height: 90px;
+  border-radius: 50%;
+  filter: blur(18px);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), rgba(255, 177, 92, 0.25) 55%, transparent);
+}
+.gmark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 118px;
+  height: 118px;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  z-index: 2;
+  filter: drop-shadow(0 0 calc(28px * var(--ln-light, 1)) rgba(143, 164, 255, 0.95)) drop-shadow(0 0 calc(60px * var(--ln-light, 1)) rgba(79, 107, 255, 0.6));
+}
+.pulse .gmark {
+  animation: lnGPulse 700ms var(--ease-out);
+}
+@keyframes lnGPulse {
+  30% {
+    filter: drop-shadow(0 0 40px rgba(255, 255, 255, 1)) drop-shadow(0 0 90px rgba(143, 164, 255, 0.9));
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+.inside {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+}
+
+/* ---- The rendered bag (L-02) ------------------------------------------ */
+@layer components {
+.poster {
+  position: relative;
+}
+.yawP {
+  position: absolute;
+  inset: 0;
+  transform: perspective(1400px) rotateY(calc(var(--ln-yaw, 0) * 0.7deg)) rotateX(calc(var(--ln-pitch, 0) * 0.7deg));
+  transform-style: preserve-3d;
+}
+.yawP > div {
+  position: absolute;
+  inset: 0;
+}
+.pImg,
+.pSheen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.pImg {
+  filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.55));
+}
+.pSheen {
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.pGlow {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 62%;
+  height: 52%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.7), rgba(143, 164, 255, 0.5) 40%, rgba(79, 107, 255, 0.18) 70%, transparent);
+  filter: blur(14px);
+  opacity: calc(0.6 + (var(--ln-light, 1) - 1) * 0.9);
+}
+.pMark {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 25%;
+  height: 25%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  filter: drop-shadow(0 0 calc(18px * var(--ln-light, 1)) rgba(143, 164, 255, 0.95)) drop-shadow(0 0 calc(44px * var(--ln-light, 1)) rgba(79, 107, 255, 0.6)) blur(0.2px);
+}
+.pulse .pMark {
+  animation: lnGPulseP 700ms var(--ease-out);
+}
+@keyframes lnGPulseP {
+  30% {
+    filter: drop-shadow(0 0 30px rgba(255, 255, 255, 1)) drop-shadow(0 0 70px rgba(143, 164, 255, 0.9));
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+.pInside {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pFloor {
+  position: absolute;
+  left: 50%;
+  bottom: -2%;
+  width: 80%;
+  height: 12%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  filter: blur(16px);
+  background: radial-gradient(closest-side, rgba(143, 164, 255, calc(0.55 * var(--ln-light, 1))), rgba(255, 177, 92, 0.18) 60%, transparent);
+}
+}

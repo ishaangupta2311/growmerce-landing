@@ -178,7 +178,12 @@ export default function DemoStoreButton({
           to portal into. */}
       {open
         ? createPortal(
+            /* data-lenis-prevent: on a page with Lenis smooth scrolling (the
+               redesign prototypes), Lenis would otherwise turn wheel input
+               over the dialog into page scroll, past the overflow lock.
+               Inert where there is no Lenis. */
             <div
+              data-lenis-prevent
               className="gate-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-charcoal/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-6"
               onMouseDown={(e) => {
                 if (e.target === e.currentTarget) close();
@@ -189,7 +194,7 @@ export default function DemoStoreButton({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="gate-panel relative max-h-[calc(100dvh-1rem)] w-full max-w-[456px] overflow-y-auto rounded-t-[26px] bg-white px-6 pt-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] shadow-[0_40px_90px_-30px_rgba(23,23,23,0.55)] sm:rounded-[26px] sm:px-8 sm:pb-8"
+                className="gate-panel relative max-h-[calc(100dvh-1rem)] w-full max-w-[456px] overflow-y-auto rounded-t-[26px] bg-white px-6 pt-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] shadow-[0_40px_90px_-30px_color-mix(in_srgb,var(--color-charcoal)_55%,transparent)] sm:rounded-[26px] sm:px-8 sm:pb-8"
               >
                 <div className="flex items-center justify-between gap-4">
                   <p className="font-poppins text-[11px] font-bold tracking-[0.18em] text-brand uppercase">

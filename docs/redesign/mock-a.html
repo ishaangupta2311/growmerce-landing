@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction A — Shopfront (hero mock)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#F7F4EE; --paper-deep:#EFEAE0; --surface:#fff;
+    --ink:#141311; --ink2:#4B4843; --ink3:#8A857C;
+    --line:#E3DED3; --line-strong:#CFC8B9;
+    --green:#0B5B3C; --green-hover:#094C32; --green-tint:#E4EFE6;
+    --sage:#B9C7A3; --sage-tint:#E8EDDC;
+    --red:#B8402A; --red-tint:#F8E4DE;
+    --serif:"Instrument Serif", Georgia, serif;
+    --sans:"Geist", system-ui, sans-serif;
+    --mono:"Geist Mono", ui-monospace, monospace;
+    --ease-quart:cubic-bezier(.25,1,.5,1); --ease-expo:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  body{min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+  .mono{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+
+  /* header */
+  header{height:72px;display:flex;align-items:center;position:sticky;top:0;background:rgba(247,244,238,.85);backdrop-filter:blur(8px);border-bottom:1px solid transparent;z-index:5}
+  header .wrap{display:flex;align-items:center;gap:36px;width:100%}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+  .brand svg{width:26px;height:26px}
+  nav{display:flex;gap:28px;font-size:14.5px;color:var(--ink2)}
+  nav span{display:inline-flex;align-items:center;gap:6px}
+  .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:12px;font-weight:500;font-size:15px;border:1px solid transparent;transition:transform .16s var(--ease-quart),background .16s,border-color .16s;cursor:pointer;font-family:var(--sans)}
+  .btn.primary{background:var(--green);color:#fff}
+  .btn.primary:hover{background:var(--green-hover);transform:translateY(-1px)}
+  .btn.secondary{border-color:var(--line-strong);color:var(--ink);background:transparent}
+  .btn.secondary:hover{background:#fff}
+  header .btn{height:40px;padding:0 16px;font-size:14px;border-radius:10px}
+
+  /* hero */
+  .hero{padding:64px 0 0;text-align:center}
+  .kicker{color:var(--green)}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,6.2vw,84px);line-height:.98;letter-spacing:-.01em;margin:20px auto 0;max-width:820px}
+  h1 em{font-style:italic}
+  .sub{font-size:19px;line-height:1.5;color:var(--ink2);max-width:56ch;margin:20px auto 0}
+  .ctas{display:flex;gap:12px;justify-content:center;margin-top:32px}
+  .proof{margin-top:16px;color:var(--ink3);font-family:var(--mono);font-size:12.5px;letter-spacing:.02em}
+  .proof b{color:var(--ink2);font-weight:500}
+
+  /* storefront panel */
+  .store{margin:48px auto 0;max-width:1200px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 60px -30px rgba(20,19,17,.35);text-align:left;overflow:hidden}
+  .store-strip{height:56px;display:flex;align-items:center;padding:0 28px;border-bottom:1px solid var(--line);gap:28px;font-size:13.5px;color:var(--ink2)}
+  .store-strip .wm{font-weight:600;letter-spacing:.16em;font-size:12.5px;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .store-strip .wm i{display:inline-block;width:14px;height:14px;border-radius:50% 50% 50% 0;background:var(--sage);transform:rotate(-45deg)}
+  .store-strip .cart{margin-left:auto;font-weight:500;color:var(--ink)}
+  .bar-wrap{padding:28px 28px 0}
+  .bar{position:relative;height:64px;border:1px solid var(--line);border-radius:999px;display:flex;align-items:center;padding:0 10px 0 22px;gap:14px;transition:box-shadow .18s var(--ease-quart),border-color .18s}
+  .bar:focus-within{box-shadow:0 0 0 4px rgba(11,91,60,.14);border-color:var(--line-strong)}
+  .bar .star{color:var(--sage);font-size:20px;line-height:1}
+  .bar input{flex:1;border:0;outline:0;background:transparent;font:500 19px var(--sans);color:var(--ink)}
+  .bar input::placeholder{color:var(--ink3)}
+  .bar button{height:44px;width:44px;border-radius:50%;border:0;background:var(--sage);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+  .chips{display:flex;gap:8px;padding:14px 28px 0;flex-wrap:wrap}
+  .chip{font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink2);cursor:pointer;background:#fff;transition:background .16s,border-color .16s}
+  .chip:hover{border-color:var(--line-strong);background:var(--paper)}
+  .panel{display:grid;grid-template-columns:300px 1fr;gap:0;padding:22px 28px 24px;min-height:430px}
+  .assist{border-right:1px solid var(--line);padding-right:24px;display:flex;flex-direction:column}
+  .assist .mono{color:var(--ink3)}
+  .bubble{margin-top:14px;background:var(--sage-tint);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.45;color:var(--ink);display:flex;gap:10px}
+  .bubble .star{color:var(--ink2)}
+  .showing{margin-top:14px;font-size:15px;display:flex;gap:10px;align-items:center}
+  .showing .star{color:var(--ink2)}
+  .logged[hidden]{display:none}
+  .logged{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3);border:1px solid var(--line);border-radius:999px;padding:4px 10px;width:max-content}
+  .followup{margin-top:auto;display:flex;gap:8px;padding-top:18px}
+  .followup input{flex:1;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font:400 14.5px var(--sans);outline:0}
+  .followup input:focus{border-color:var(--line-strong)}
+  .followup button{height:46px;padding:0 18px;border-radius:10px;border:0;background:var(--sage);font:500 14.5px var(--sans);color:var(--ink);cursor:pointer}
+  .results{padding-left:24px}
+  .results-head{display:flex;align-items:baseline;gap:12px}
+  .results-head h3{font-size:17px;font-weight:600}
+  .results-head p{font-size:13.5px;color:var(--ink3)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;transition:transform .16s var(--ease-quart),border-color .16s;opacity:0;transform:translateY(8px) scale(.98)}
+  .card.in{opacity:1;transform:none;transition:opacity .32s var(--ease-quart),transform .32s var(--ease-quart),border-color .16s}
+  .card:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+  .card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#F2EEE6}
+  .card .meta{padding:10px 12px 12px}
+  .card .name{font-size:14px;line-height:1.3;min-height:36px}
+  .card .price{font-size:14px;font-weight:600;margin-top:6px}
+  .card .row{display:flex;gap:6px;margin-top:10px}
+  .card .add{flex:1;height:34px;border-radius:8px;border:0;background:var(--sage-tint);font:500 13.5px var(--sans);color:var(--ink);cursor:pointer;transition:background .18s}
+  .card .add.added{background:var(--green-tint);color:var(--green)}
+  .card .bag{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--ink2);background:#fff}
+  .empty{grid-column:1/-1;padding:28px 0 8px}
+  .empty h4{font-size:20px;font-weight:500}
+  .empty p{color:var(--ink2);font-size:15px;margin-top:8px}
+  .store-foot{display:flex;justify-content:space-between;padding:0 28px 22px;font-size:14px;color:var(--ink2)}
+  .store-foot b{font-weight:500;color:var(--ink)}
+  .demo-link{display:block;text-align:center;margin:20px 0 0;font-size:14px;color:var(--ink2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line-strong)}
+
+  /* two numbers */
+  .numbers{margin-top:96px;background:var(--paper-deep);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .numbers .wrap{display:grid;grid-template-columns:1fr 1fr;min-height:200px}
+  .num{padding:40px 48px;display:flex;flex-direction:column;justify-content:center}
+  .num + .num{border-left:1px solid var(--line)}
+  .num .big{font-family:var(--serif);font-size:96px;line-height:1;letter-spacing:-.02em}
+  .num .cap{font-size:15px;color:var(--ink2);margin-top:8px}
+  .num .src{margin-top:10px;color:var(--ink3);font-family:var(--mono);font-size:12px;letter-spacing:.02em}
+  .next{padding:120px 0;text-align:center;color:var(--ink3);font-size:14px}
+  .next span{display:block;font-family:var(--serif);font-size:40px;color:var(--ink);margin-bottom:8px}
+
+  /* enter */
+  .rise{opacity:0;transform:translateY(16px);animation:rise .7s var(--ease-expo) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+  @media (max-width:900px){
+    .wrap{padding:0 16px} nav{display:none}
+    .panel{grid-template-columns:1fr;gap:18px}
+    .assist{border-right:0;padding-right:0;border-bottom:1px solid var(--line);padding-bottom:18px}
+    .results{padding-left:0}.grid{grid-template-columns:repeat(2,1fr)}
+    .numbers .wrap{grid-template-columns:1fr}.num + .num{border-left:0;border-top:1px solid var(--line)}
+    .num .big{font-size:72px}.ctas{flex-direction:column}.btn{justify-content:center}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#141311" d="M50 8a42 42 0 1 0 42 42v-8H52v14h24A26 26 0 1 1 50 24c7 0 13 3 18 7l10-10A42 42 0 0 0 50 8z"/><path fill="#141311" d="M80 10h8v8h8v8h-8v8h-8v-8h-8v-8h8z"/></svg>Growmerce</a>
+    <nav><span>Growsearch ▾</span><span>Pricing</span><span>Compare</span><span>Resources ▾</span></nav>
+    <div class="spacer"></div>
+    <a class="btn secondary" href="#">See demo</a>
+    <a class="btn primary" href="#">Install on Shopify</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <p class="mono kicker rise">Growsearch · AI search for Shopify stores</p>
+    <h1 class="rise" style="animation-delay:.06s">Search that understands<br>what shoppers <em>mean</em>.</h1>
+    <p class="sub rise" style="animation-delay:.12s">Growsearch replaces your Shopify search with one that reads full sentences, offers the nearest thing when you don't stock it, and shows you which searches turned into orders. Live in minutes. No developer.</p>
+    <div class="ctas rise" style="animation-delay:.2s">
+      <a class="btn primary" href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12l1 14H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Install on Shopify</a>
+      <a class="btn secondary" href="#">See it on your store</a>
+    </div>
+    <p class="proof rise" style="animation-delay:.26s">Live on the Shopify App Store · 14-day free trial, no card · From $49/month</p>
+
+    <div class="store rise" style="animation-delay:.3s" id="store">
+      <div class="store-strip">
+        <span class="wm"><i></i>NORTHFIELD GENERAL</span>
+        <span>Shop</span><span>Drinks</span><span>Home</span><span>Gifts</span>
+        <span class="cart">Cart · <span id="cart">0</span></span>
+      </div>
+      <div class="bar-wrap">
+        <form class="bar" id="form">
+          <span class="star">✦</span>
+          <input id="q" type="text" autocomplete="off" placeholder="" aria-label="Search the store" />
+          <button type="submit" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        </form>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="panel">
+        <aside class="assist">
+          <p class="mono">Assistant</p>
+          <div class="bubble"><span class="star">✦</span><span id="bubble">Ask for what you want, the way you'd say it.</span></div>
+          <p class="showing"><span class="star">✦</span><span id="showing">Try one of the questions above.</span></p>
+          <span class="logged" id="logged" hidden>Logged for the merchant →</span>
+          <form class="followup" id="follow"><input id="fq" placeholder="Ask a follow-up…" aria-label="Follow-up" /><button type="submit">Ask</button></form>
+        </aside>
+        <div class="results">
+          <div class="results-head"><h3 id="cat">Popular right now</h3><p id="tag">Picked by shoppers this week.</p></div>
+          <div class="grid" id="grid"></div>
+        </div>
+      </div>
+      <div class="store-foot"><span>See all results →</span><span><b>Cart</b> · <span id="cart2">0</span> items</span></div>
+    </div>
+    <a class="demo-link" href="#">Want the real thing? Get the demo store password</a>
+  </section>
+
+  <section class="numbers">
+    <div class="wrap">
+      <div class="num"><div class="big">1 in 3</div><div class="cap">searches end in nothing</div><div class="src">industry average</div></div>
+      <div class="num"><div class="big">2–3×</div><div class="cap">more often, shoppers who search convert</div><div class="src">typical, searching vs non-searching sessions</div></div>
+    </div>
+  </section>
+  <p class="next"><span>Say it how you'd say it.</span>…the three shopper moments continue below (see directions.md, A4 S3).</p>
+</main>
+
+<script>
+  const T = '../../public/img/demos/tiles/';
+  const P = [
+    {n:'Sage Green Linen Shirt', p:34.99, img:'shirt-sage', c:'shirts', col:'green', t:['shirt','linen','summer','light']},
+    {n:'Dusty Blue Linen Shirt', p:34.99, img:'shirt-blue', c:'shirts', col:'blue', t:['shirt','linen','summer','light']},
+    {n:'Beige Linen Shirt', p:32.99, img:'shirt-beige', c:'shirts', col:'beige', t:['shirt','linen','summer','light']},
+    {n:'Wooden-Handle Umbrella', p:29, img:'umbrella', c:'outdoor', col:'cream', t:['umbrella','rain','rainy','commute','gift']},
+    {n:'Merino Scarf', p:39, img:'scarf', c:'knitwear', col:'oatmeal', t:['scarf','warm','wool','commute','winter','gift']},
+    {n:'Ribbed Wool Beanie', p:24, img:'beanie', c:'knitwear', col:'charcoal', t:['beanie','hat','warm','wool','commute','winter']},
+    {n:'Insulated Travel Mug', p:28, img:'mug', c:'kitchen', col:'black', t:['mug','warm','commute','coffee','gift']},
+    {n:'Cedar Soy Candle', p:22, img:'candle', c:'home', col:'cream', t:['candle','cosy','gift','scent','warm']},
+    {n:'Moon Lamp', p:39, img:'moon-lamp', c:'home', col:'white', t:['lamp','light','gift','bedroom']},
+    {n:'Kratom Seltzer, Ginger Lime', p:3.99, img:'kava-ginger-lime', c:'drinks', col:'green', t:['kratom','seltzer','drink','drinks','relaxing','sparkling']},
+    {n:'Kratom Seltzer, Tropical Punch', p:3.99, img:'kava-tropical-punch', c:'drinks', col:'teal', t:['kratom','seltzer','drink','drinks','relaxing','sparkling']},
+    {n:'Kratom Shot, Noble Roots', p:4.49, img:'kava-noble-roots', c:'drinks', col:'brown', t:['kratom','shot','drink','drinks','relaxing']},
+  ];
+  const CATS = {shirts:['Linen Shirts','Breathable. Lightweight.'], outdoor:['For the weather','Rain or shine.'], knitwear:['Knitwear','Warm without the bulk.'], kitchen:['Kitchen','Morning essentials.'], home:['Home','Small comforts.'], drinks:['Drinks','Relaxing. Plant-based.'], mixed:['Results','Matched to what you asked.']};
+  const QUERIES = ['linen shirt but not white','something warm for a rainy commute','gift for someone who loves coffee','kava drinks'];
+  const STOP = new Set(['a','an','the','for','something','someone','who','loves','love','but','and','of','with','in','on','to','me','i','want','some']);
+
+  const $ = s => document.querySelector(s);
+  const grid=$('#grid'), bubble=$('#bubble'), showing=$('#showing'), cat=$('#cat'), tag=$('#tag'), logged=$('#logged'), q=$('#q');
+  let current=[], cart=0, autoplay=true, cancelType=false;
+
+  function parse(text){
+    const words = text.toLowerCase().replace(/[^\w$. ]/g,' ').split(/\s+/).filter(Boolean);
+    const neg = new Set(); let max=null;
+    for(let i=0;i<words.length;i++){
+      const w=words[i];
+      if(w==='not'||w==='no'||w==='without'){ if(words[i+1]) neg.add(words[i+1]); if(words[i+2]&&!STOP.has(words[i+2])) neg.add(words[i+2]); }
+      if((w==='under'||w==='below'||w==='max')&&words[i+1]){ const m=words[i+1].replace('$',''); if(!isNaN(+m)) max=+m; }
+      const d=w.match(/^\$?(\d+(?:\.\d+)?)$/); if(d&&words[i-1]==='under') max=+d[1];
+    }
+    const toks = words.filter(w=>!STOP.has(w)&&!neg.has(w)&&w!=='not'&&w!=='under'&&isNaN(+w.replace('$','')));
+    return {toks,neg,max,words};
+  }
+  function score(p,{toks,neg,max}){
+    if(max!=null && p.p>max) return 0;
+    for(const n of neg){ if(p.col===n || p.t.includes(n) || p.n.toLowerCase().includes(n)) return 0; }
+    let s=0;
+    for(const t of toks){
+      const sing=t.replace(/s$/,'');
+      if(p.c===t||p.c===sing+'s') s+=3;
+      if(p.t.includes(t)||p.t.includes(sing)) s+=2;
+      if(p.n.toLowerCase().includes(t)) s+=1;
+      if(p.col===t) s+=1;
+    }
+    return s;
+  }
+  function render(list, head){
+    grid.innerHTML='';
+    cat.textContent=head[0]; tag.textContent=head[1];
+    list.forEach((p,i)=>{
+      const el=document.createElement('div'); el.className='card';
+      el.innerHTML=`<img src="${T}${p.img}.webp" alt=""><div class="meta"><div class="name">${p.n}</div><div class="price">$${p.p.toFixed(2)}</div><div class="row"><button class="add">Add</button><span class="bag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12l1 14H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span></div></div>`;
+      el.querySelector('.add').addEventListener('click',e=>{ e.target.textContent='Added ✓'; e.target.classList.add('added'); cart++; $('#cart').textContent=cart; $('#cart2').textContent=cart; });
+      grid.appendChild(el); setTimeout(()=>el.classList.add('in'), 40*i+20);
+    });
+  }
+  function say(text){ bubble.textContent=''; const w=text.split(' '); let i=0; const id=setInterval(()=>{ bubble.textContent+=(i?' ':'')+w[i]; if(++i>=w.length) clearInterval(id); },24); }
+  function count(n){ let c=0; const id=setInterval(()=>{ c++; showing.textContent=`Showing ${c} product${c===1?'':'s'}.`; if(c>=n) clearInterval(id); }, Math.max(20, 300/Math.max(n,1))); }
+
+  function search(text){
+    const pr=parse(text);
+    const ranked=P.map(p=>({p,s:score(p,pr)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.p);
+    logged.hidden=true;
+    if(ranked.length){
+      current=ranked;
+      const cats=new Set(ranked.map(p=>p.c)); const head=cats.size===1?CATS[[...cats][0]]:CATS.mixed;
+      say(`Which option best matches “${text}”?`); render(ranked, head); count(ranked.length);
+    } else {
+      current=[]; grid.innerHTML=`<div class="empty"><h4>We don't stock ${text.replace(/[“”"]/g,'')}.</h4><p>The closest thing we do have: kratom seltzers.</p></div>`;
+      cat.textContent='No exact match'; tag.textContent='Showing the nearest shelf instead.';
+      say(`We don't stock ${text}. The closest thing we do have: kratom seltzers.`); showing.textContent='Finding the nearest shelf…';
+      setTimeout(()=>{ const near=P.filter(p=>p.c==='drinks'); current=near; render(near, CATS.drinks); count(near.length); logged.hidden=false; }, 900);
+    }
+  }
+  function refine(text){
+    const pr=parse(text); if(!current.length) return search(text);
+    const kept=current.filter(p=>score(p,{...pr,toks:pr.toks})>0 || (pr.toks.length===0 && score(p,pr)>=0 && (pr.max==null||p.p<=pr.max) && ![...pr.neg].some(n=>p.col===n||p.t.includes(n))));
+    current=kept; render(kept, CATS.mixed); say(pr.max!=null?`Narrowed to ${kept.length} under $${pr.max}.`:`Narrowed to ${kept.length} products.`); count(kept.length);
+  }
+
+  // chips
+  QUERIES.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=t; b.addEventListener('click',()=>{ autoplay=false; q.value=t; search(t); }); $('#chips').appendChild(b); });
+  $('#form').addEventListener('submit',e=>{ e.preventDefault(); autoplay=false; if(q.value.trim()) search(q.value.trim()); });
+  $('#follow').addEventListener('submit',e=>{ e.preventDefault(); const v=$('#fq').value.trim(); if(v){ refine(v); $('#fq').value=''; } });
+  q.addEventListener('focus',()=>{ autoplay=false; cancelType=true; q.placeholder='Ask for anything…'; });
+
+  // initial popular grid
+  render([P[0],P[3],P[4],P[6],P[7],P[8]], ['Popular right now','Picked by shoppers this week.']);
+
+  // typewriter loop
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  (async()=>{
+    await sleep(900); let i=0;
+    while(autoplay){
+      const t=QUERIES[i%QUERIES.length]; q.value='';
+      for(const ch of t){ if(!autoplay) return; q.value+=ch; await sleep(38); }
+      if(!autoplay) return; search(t); await sleep(3600);
+      while(q.value.length && autoplay){ q.value=q.value.slice(0,-1); await sleep(16); }
+      i++;
+    }
+  })();
+</script>
+</body>
+</html>

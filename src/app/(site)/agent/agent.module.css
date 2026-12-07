@@ -1,0 +1,1908 @@
+/* Growmerce Agent, the film. The page's frame (slates, scenes, rail, type)
+   is in ../_tools/tools.module.css; this file is the picture inside each
+   scene: the shop window, the assistant's widget rebuilt from the real one
+   (charcoal call pill, white chat card, grey reply bubble, black-footed
+   product cards, dark "said" pill with an orange mic), and the owner's two
+   screens. The widget keeps the store's own system font, as it does in a
+   real shop, so it reads as product UI and not as page type. */
+
+.hero,
+.tap,
+.point,
+.choice,
+.cart,
+.read,
+.yours,
+.end {
+  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Widget parts                                                        */
+/* ------------------------------------------------------------------ */
+
+/* The plush on brand orange, in a circle. Moods are stacked and cross-fade. */
+.ava {
+  position: relative;
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--brand);
+}
+.ava img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.42) translateY(1%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.ava img[data-on] {
+  opacity: 1;
+}
+
+.pill {
+  --pill-bg: #18202a;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  width: max-content;
+  max-width: 100%;
+  height: 4.5em;
+  padding: 0 0.7em 0 0.6em;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: #fff;
+  font-family: var(--ui);
+  font-size: 14px;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 22px 40px -16px rgba(24, 32, 42, 0.7);
+  transition: background-color 0.6s var(--ease);
+}
+.pillAva {
+  position: relative;
+  flex: none;
+  width: 3.3em;
+  height: 3.3em;
+}
+.pillAva .ava {
+  width: 100%;
+  height: 100%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
+}
+/* An "open" dot: someone is on the floor and free to help. */
+.pillAva::after {
+  content: "";
+  position: absolute;
+  right: -0.15em;
+  bottom: -0.15em;
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 50%;
+  background: #34c759;
+  border: 0.18em solid var(--pill-bg);
+  transition: opacity 0.3s;
+}
+.pill:not([data-mode="idle"]) .pillAva::after {
+  opacity: 0;
+}
+/* Speaking: a ring breathes out of the avatar. */
+.pillAva::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  opacity: 0;
+}
+.pill[data-mode="speaking"] .pillAva::before {
+  animation: agRing 1.4s ease-out infinite;
+}
+.pillTx {
+  display: grid;
+  gap: 0.12em;
+  min-width: 0;
+  line-height: 1.2;
+}
+.pillTx b {
+  font-size: 1.12em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.pillTx span {
+  font-size: 0.98em;
+  color: rgba(255, 255, 255, 0.82);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: agLine 0.4s var(--ease) both;
+}
+.pillEnd {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin-left: auto;
+  padding-left: 0.5em;
+}
+.pillChat,
+.hang {
+  flex: none;
+  width: 2.9em;
+  height: 2.9em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.pillChat {
+  background: rgba(255, 255, 255, 0.1);
+}
+.pillChat svg,
+.hang svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.hang {
+  background: #e5484d;
+}
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  height: 2.2em;
+}
+.wave i {
+  width: 0.24em;
+  height: calc(var(--h) * 2em);
+  border-radius: 999px;
+  background: var(--brand);
+  animation: agWave 0.52s ease-in-out calc(var(--i) * -0.17s) infinite alternate;
+}
+.pill[data-mode="thinking"] .wave i {
+  animation-duration: 1.5s;
+  opacity: 0.55;
+}
+.pill[data-mode="idle"] .wave,
+.pill[data-mode="idle"] .hang,
+.pill:not([data-mode="idle"]) .pillChat {
+  display: none;
+}
+
+.said {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.68em 1.15em 0.68em 0.68em;
+  border-radius: 1.25em;
+  background: #111418;
+  color: #fff;
+  font-family: var(--ui);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  box-shadow: 0 24px 40px -20px rgba(17, 20, 24, 0.7);
+}
+.mic {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--brand);
+  display: grid;
+  place-items: center;
+}
+.mic svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+.saidTx {
+  min-width: 0;
+}
+/* The wrapper a "said" pill arrives in. */
+.heard {
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  transform-origin: 0 100%;
+  transition:
+    opacity 0.35s,
+    transform 0.6s var(--spring);
+}
+.heard[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.bubble {
+  margin: 0;
+  padding: 0.72em 1em;
+  border-radius: 18px 18px 18px 4px;
+  background: #f3f4f6;
+  color: #1a1a1a;
+  font-family: var(--ui);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.verdict {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.4s,
+    transform 0.6s var(--ease);
+}
+.verdict[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.chat {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  color: #1a1a1a;
+  font-family: var(--ui);
+  box-shadow:
+    var(--lift),
+    0 0 0 1px rgba(42, 11, 18, 0.06);
+}
+.chatTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #eef0f2;
+}
+.chatTop .ava {
+  width: 38px;
+  height: 38px;
+}
+.chatTop b {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.chatTop svg {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  color: #6b7280;
+}
+.chatBody {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.pcard {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  background: #111;
+}
+.pcardImg {
+  position: relative;
+  aspect-ratio: 1 / 0.7;
+  background: #fff;
+}
+.pcardImg img {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+.pcardFoot {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 14px 15px;
+  color: #fff;
+}
+.pcardFoot b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.25;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.35s,
+    transform 0.5s var(--spring);
+}
+.tick[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.tick i {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--brand);
+  color: #fff;
+}
+.tick svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* ------------------------------------------------------------------ */
+/* The shop window                                                     */
+/* ------------------------------------------------------------------ */
+
+.store {
+  --u: 1.6cqw;
+  --fx: 47.9em;
+  --fy: -8.6em;
+  position: relative;
+  container-type: inline-size;
+}
+.storeWin {
+  overflow: hidden;
+  border-radius: clamp(14px, 2.4cqw, 22px);
+  background: #fff;
+  box-shadow:
+    var(--lift),
+    0 0 0 1px rgba(42, 11, 18, 0.08);
+}
+.storeIn {
+  font-family: var(--ui);
+  font-size: var(--u);
+  color: #1a1a1a;
+}
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 2.6em;
+  padding: 0 1.1em;
+  background: #f6eee5;
+  border-bottom: 1px solid rgba(42, 11, 18, 0.07);
+}
+.chrome i {
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 50%;
+  background: rgba(42, 11, 18, 0.16);
+}
+.chrome span {
+  margin-left: 1.2em;
+  padding: 0.28em 1.6em;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.8em;
+  color: rgba(42, 11, 18, 0.6);
+}
+.shopNav {
+  display: flex;
+  align-items: center;
+  gap: 2.4em;
+  height: 4.2em;
+  padding: 0 2em;
+  border-bottom: 1px solid #eef0f2;
+}
+.shopNav b {
+  font-size: 1.3em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.shopLinks {
+  display: flex;
+  gap: 1.7em;
+  font-size: 0.92em;
+  color: #6b7280;
+}
+.cartBtn {
+  position: relative;
+  width: 2.7em;
+  height: 2.7em;
+  margin-left: auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f3f4f6;
+}
+.cartBtn svg {
+  width: 1.5em;
+  height: 1.5em;
+}
+.cartBtn i {
+  position: absolute;
+  top: -0.4em;
+  right: -0.4em;
+  min-width: 1.7em;
+  height: 1.7em;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 0.8em;
+  font-style: normal;
+  font-weight: 700;
+}
+.cartBtn[data-full] i {
+  background: var(--brand);
+  animation: agBump 0.7s var(--spring) both;
+}
+.cartBtn[data-full] {
+  animation: agNudge 0.5s var(--ease);
+}
+.shelf {
+  list-style: none;
+  margin: 0;
+  padding: 1.6em 2em 2em;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4em;
+}
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25em 0.6em;
+  padding: 0.5em 0.5em 0.75em;
+  border-radius: 1.1em;
+}
+.tile[data-target] {
+  z-index: 2;
+}
+.tileImg {
+  grid-column: 1 / -1;
+  aspect-ratio: 1 / 0.62;
+  margin-bottom: 0.35em;
+  border-radius: 0.8em;
+  display: grid;
+  position: relative;
+  overflow: hidden;
+  background: var(--tile);
+}
+.tileImg img {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+}
+.tileName {
+  padding-left: 0.3em;
+  font-size: 0.95em;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tilePrice {
+  padding-right: 0.3em;
+  font-size: 0.92em;
+  color: #6b7280;
+}
+/* The pointing: an orange ring lands on the tile it is talking about. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: -0.3em;
+  border-radius: 1.35em;
+  border: 0.24em solid var(--brand);
+  box-shadow:
+    0 0 0 0.55em rgba(253, 87, 30, 0.16),
+    0 1.4em 2.4em -1.2em rgba(253, 87, 30, 0.6);
+  opacity: 0;
+  transform: scale(1.1);
+  transition:
+    opacity 0.35s,
+    transform 0.6s var(--spring);
+  pointer-events: none;
+}
+.tile[data-ring]::after {
+  opacity: 1;
+  transform: none;
+}
+/* The plush walks onto the page and points at the tile. */
+.pointer {
+  position: absolute;
+  left: 74%;
+  top: 0;
+  z-index: 3;
+  width: 13.6em;
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(3em, 1.2em) scale(0.6);
+  transform-origin: 50% 88%;
+  transition:
+    opacity 0.3s,
+    transform 0.7s var(--spring);
+}
+.pointer[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.pointer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0.9em 0.8em rgba(42, 11, 18, 0.28));
+}
+.pointerB {
+  left: auto;
+  right: 74%;
+  transform: translate(-3em, 1.2em) scale(0.6);
+}
+.pointerB img {
+  transform: scaleX(-1);
+}
+/* The headphones leave their tile for the cart. */
+.flyer {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  z-index: 5;
+  width: 6.4em;
+  height: 6.4em;
+  margin: -3.2em 0 0 -3.2em;
+  border-radius: 1.2em;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: 0 1.2em 2em -1em rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+.flyer img {
+  width: 82%;
+  height: auto;
+}
+.flyer[data-go] {
+  animation: agFly 0.9s cubic-bezier(0.55, 0, 0.25, 1) both;
+}
+.store[data-rows="1"] .tile:nth-child(n + 4) {
+  display: none;
+}
+
+/* Where the pill sits on the shop: hanging off the bottom edge. */
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: -30px;
+  z-index: 6;
+  width: max-content;
+  max-width: 96%;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+}
+.tap .store,
+.point .store {
+  margin-bottom: 30px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Opening shot                                                        */
+/* ------------------------------------------------------------------ */
+
+/* The title card: the counter hero. A hand holds a phone up against a low
+   sun. On a phone-sized screen the shot sits under the words and runs off
+   the bottom of the frame. --p is how far the hero has scrolled away. */
+.hero {
+  --p: 0;
+  --hot: #fd571e;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffaf4 0%, var(--bone) 45%, var(--sand) 100%);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: var(--grain-img);
+  background-size: 220px 220px;
+  opacity: 0.6;
+}
+.heroIn {
+  width: min(100% - 2 * var(--gutter), 1312px);
+  margin-inline: auto;
+  padding-top: calc(var(--nav-h) + 28px);
+}
+.heroCopy {
+  position: relative;
+  z-index: 4;
+}
+.heroCopy > * {
+  animation: agRise 1s var(--ease) both;
+}
+.heroCopy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.heroCopy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.heroCopy > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.heroCopy > :nth-child(5) {
+  animation-delay: 0.32s;
+}
+/* Narrow on Archivo's width axis, like a title card; the one accent word is the italic serif, in orange. */
+.heroH1 {
+  margin: 24px 0 0;
+  max-width: 9.5em;
+  font-size: clamp(46px, 6.2vw, 98px);
+  font-weight: 600;
+  line-height: 0.93;
+  letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 84;
+  text-wrap: balance;
+  color: var(--tx);
+}
+.heroH1 em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+  color: var(--vermilion);
+}
+.heroLede {
+  margin: 22px 0 0;
+  max-width: 30ch;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--tx-2);
+  text-wrap: balance;
+}
+.heroCtas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  margin-top: 34px;
+}
+/* The way home. */
+.heroShot {
+  position: relative;
+  z-index: 1;
+  width: 184%;
+  margin: 0 0 -42% -44%;
+  animation: agHand 1.5s var(--ease) 0.1s both;
+}
+.hand {
+  width: 100%;
+  transform: translate3d(0, calc(var(--p) * 40px), 0);
+}
+.sun {
+  position: absolute;
+  left: 51%;
+  top: 36%;
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #fff1dc 0%, #ffd29c 34%, #ffab63 72%, #ff8f47 100%);
+  box-shadow:
+    0 0 120px 30px rgba(255, 171, 99, 0.45),
+    0 0 0 28px rgba(255, 183, 107, 0.12),
+    0 0 0 72px rgba(255, 183, 107, 0.07);
+  transform: translate3d(-50%, calc(-50% - var(--p) * 110px), 0) scale(calc(1 + var(--p) * 0.12));
+}
+
+/* What it does, on glass: three short rows. The row for the ask being answered lights. */
+.can {
+  position: absolute;
+  left: 51%;
+  top: 67.5%;
+  width: 196px;
+  margin: 0 0 0 -98px;
+  padding: 8px;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  border-radius: 22px;
+  background: rgba(255, 252, 247, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 30px 50px -28px rgba(122, 21, 18, 0.45);
+  backdrop-filter: blur(16px) saturate(150%);
+  transform: translate3d(0, calc(var(--p) * -60px), 0);
+}
+.can li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 8px;
+  border-radius: 15px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--tx);
+  transition: background-color 0.4s;
+}
+.can li i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(42, 11, 18, 0.08);
+  color: rgba(42, 11, 18, 0.55);
+  transition:
+    background-color 0.4s,
+    color 0.4s,
+    transform 0.5s var(--spring);
+}
+.can li i svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.can li[data-on] {
+  background: rgba(255, 255, 255, 0.72);
+}
+.can li[data-on] i {
+  background: var(--hot);
+  color: #fff;
+  transform: scale(1.12);
+}
+
+/* The phone's screen: the assistant, on a call. 270 logical px wide. */
+.call {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--hot);
+  font-family: var(--ui);
+}
+.callFace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.callFace[data-show] {
+  opacity: 1;
+}
+.callPill {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 34px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 7px 7px;
+  border-radius: 999px;
+  background: #1b1814;
+  color: #f5f0e8;
+  box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.6);
+}
+.callMic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--hot);
+  color: #fff;
+}
+.callWho {
+  flex: 1;
+  display: grid;
+  line-height: 1.2;
+}
+.callWho b {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.callWho span {
+  font-size: 10.5px;
+  color: #b9ae9e;
+}
+.callAsk {
+  position: absolute;
+  left: 18px;
+  right: 14px;
+  top: 108px;
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.08;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+.callAsk span:not([class]) {
+  display: inline-block;
+  margin-right: 0.22em;
+  opacity: 0;
+  animation: agWord 0.35s var(--ease) forwards;
+  animation-delay: calc(0.25s + var(--i) * 0.16s);
+}
+.callWave {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 22px;
+}
+.callWave i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: #ff5a36;
+  transform: scaleY(0.2);
+  transition: transform 0.3s;
+}
+.callWave[data-on] i {
+  animation: agCallWave 0.9s ease-in-out infinite alternate;
+}
+.callWave i:nth-child(2) {
+  animation-delay: -0.35s;
+}
+.callWave i:nth-child(3) {
+  animation-delay: -0.7s;
+}
+.callWave i:nth-child(4) {
+  animation-delay: -0.15s;
+}
+.callWave i:nth-child(5) {
+  animation-delay: -0.55s;
+}
+.callWave i:nth-child(6) {
+  animation-delay: -0.25s;
+}
+.callWave i:nth-child(7) {
+  animation-delay: -0.8s;
+}
+
+/* Under the words, the frame is short: the cue goes (the next scene is a thumb away) and the card rides with the hand, so it never slides up over the face. */
+@media (max-width: 999px) {
+  .can {
+    transform: translate3d(0, calc(var(--p) * 40px), 0);
+  }
+}
+@media (min-width: 1000px) {
+  .hero {
+    min-height: max(100svh, 720px);
+    display: flex;
+  }
+  .heroIn {
+    display: flex;
+    align-items: stretch;
+    padding-top: var(--nav-h);
+  }
+  .heroCopy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    /* Never wider than the clear paper left of the thumb. */
+    max-width: min(640px, 42vw);
+    padding-block: 40px 90px;
+  }
+  .heroShot {
+    position: absolute;
+    top: 5%;
+    right: -3vw;
+    width: auto;
+    height: 130%;
+    aspect-ratio: 1122 / 1402;
+    margin: 0;
+  }
+  .can {
+    left: 65.5%;
+    top: 29%;
+    margin-left: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 01 The tap                                                          */
+/* ------------------------------------------------------------------ */
+
+.tap {
+  --lx: 76%;
+  --ly: 52%;
+}
+.finger {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.38);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: translate(40px, 60px) scale(1.5);
+  transition:
+    opacity 0.3s,
+    transform 0.5s var(--ease);
+  pointer-events: none;
+}
+.finger[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.finger::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  opacity: 0;
+}
+.finger[data-on]::after {
+  animation: agRipple 0.7s ease-out 0.4s both;
+}
+/* The first thing they say is the biggest thing in the frame. */
+.tap .heard {
+  position: absolute;
+  left: -7%;
+  top: 3%;
+  z-index: 6;
+  max-width: 104%;
+}
+.saidBig {
+  font-size: clamp(18px, 2.2vw, 32px);
+}
+
+/* ------------------------------------------------------------------ */
+/* 02 The answer                                                       */
+/* ------------------------------------------------------------------ */
+
+.point {
+  --lx: 24%;
+  --ly: 50%;
+  --la: 0.34;
+}
+.caption {
+  max-width: min(100%, 340px);
+  background: #fff;
+  box-shadow:
+    0 20px 36px -18px rgba(42, 11, 18, 0.4),
+    0 0 0 1px rgba(42, 11, 18, 0.06);
+  animation: agPop 0.45s var(--spring) both;
+}
+
+/* ------------------------------------------------------------------ */
+/* 03 The choice                                                       */
+/* ------------------------------------------------------------------ */
+
+.choice {
+  --lx: 70%;
+  --ly: 50%;
+}
+.choiceArt {
+  position: relative;
+  display: grid;
+  width: min(100%, 600px);
+  margin-left: auto;
+}
+.choice .heard {
+  position: relative;
+  z-index: 2;
+  justify-self: end;
+  margin: 0 -14px -14px 0;
+  transform-origin: 100% 100%;
+}
+.thinker {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.thinker img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 0.3s,
+    transform 0.6s var(--spring);
+  filter: drop-shadow(0 18px 16px rgba(122, 21, 18, 0.22));
+}
+.thinker img[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.thinker {
+  position: absolute;
+  left: -190px;
+  bottom: -34px;
+  width: 250px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 04 The cart                                                         */
+/* ------------------------------------------------------------------ */
+
+.cart {
+  --lx: 22%;
+  --ly: 60%;
+  --la: 0.34;
+}
+.cart .store {
+  margin-bottom: 60px;
+}
+.cart .heard {
+  position: absolute;
+  left: 5%;
+  top: -26px;
+  z-index: 6;
+}
+.added {
+  position: absolute;
+  right: -3%;
+  bottom: -60px;
+  z-index: 7;
+  width: min(330px, 78%);
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 24px;
+  background: #fff;
+  color: #1a1a1a;
+  font-family: var(--ui);
+  box-shadow:
+    var(--lift),
+    0 0 0 1px rgba(42, 11, 18, 0.06);
+  opacity: 0;
+  transform: translateY(26px) scale(0.94);
+  transition:
+    opacity 0.35s,
+    transform 0.7s var(--spring);
+}
+.added[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.addedTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.addedTop i {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #2fae66;
+  color: #fff;
+}
+.addedTop svg {
+  width: 15px;
+  height: 15px;
+}
+.addedItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.addedItem > span {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #f3f4f6;
+}
+.addedItem img {
+  width: 84%;
+  height: auto;
+}
+.addedItem div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.addedItem b {
+  font-size: 15px;
+  line-height: 1.2;
+}
+.addedItem div span {
+  font-size: 13px;
+  color: #6b7280;
+}
+.checkout {
+  height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #111;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.thumbs {
+  position: absolute;
+  right: min(296px, 70%);
+  bottom: -84px;
+  z-index: 6;
+  width: 200px;
+  aspect-ratio: 1;
+  opacity: 0;
+  transform: translateY(40px) scale(0.7) rotate(8deg);
+  transition:
+    opacity 0.3s 0.15s,
+    transform 0.7s var(--spring) 0.15s;
+  pointer-events: none;
+}
+.thumbs[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.thumbs img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 16px 14px rgba(122, 21, 18, 0.25));
+}
+
+/* ------------------------------------------------------------------ */
+/* 05 Cut to the owner: every conversation                              */
+/* ------------------------------------------------------------------ */
+
+.read {
+  --lx: 70%;
+}
+.inbox {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  color: #1a1a1a;
+  font-family: var(--ui);
+  box-shadow:
+    0 60px 90px -44px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 120px -20px rgba(255, 122, 51, 0.45);
+}
+.inboxList {
+  padding: 22px 0 8px;
+  border-right: 1px solid #eef0f2;
+}
+.inboxTitle {
+  margin: 0 22px 14px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.inboxFind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 0 22px 12px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #d9dce1;
+  font-size: 14px;
+  color: #8a9099;
+}
+.inboxFind svg {
+  width: 15px;
+  height: 15px;
+}
+.inboxList ol,
+.inboxOpen ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px 10px;
+  padding: 13px 22px 14px;
+  border-top: 1px solid #eef0f2;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.35s,
+    transform 0.5s var(--ease),
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+.row[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.row[data-picked] {
+  background: #fff3ec;
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+.rowQ {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.rowHow {
+  justify-self: start;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #e9edf2;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+}
+.rowHow[data-how="Voice"] {
+  background: #ffe5d9;
+  color: #c2410c;
+}
+.rowWhen {
+  font-size: 12.5px;
+  color: #6b7280;
+}
+.inboxOpen {
+  padding: 22px 20px 20px;
+  background: #f7f7f8;
+}
+.openTop {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e6e8eb;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.inboxOpen[data-on] .openTop {
+  opacity: 1;
+}
+.openTop b {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.openTop span {
+  font-size: 12.5px;
+  color: #6b7280;
+}
+.inboxOpen ol {
+  display: grid;
+}
+.turn {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  max-width: 90%;
+  margin-top: 9px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.4s calc(200ms + var(--k) * 430ms),
+    transform 0.5s var(--ease) calc(200ms + var(--k) * 430ms);
+}
+.inboxOpen[data-on] .turn {
+  opacity: 1;
+  transform: none;
+}
+.inboxOpen:not([data-on]) .turn {
+  transition-delay: 0s;
+}
+.turn[data-who="Shopper"] {
+  justify-self: end;
+  justify-items: end;
+}
+.turnWho {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a9099;
+}
+.turnTx {
+  padding: 8px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: #e9ebee;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.turn[data-who="Shopper"] .turnTx {
+  border-radius: 14px 14px 4px 14px;
+  background: #111;
+  color: #fff;
+}
+.turnNote {
+  padding-left: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #c2410c;
+}
+.turnNote::before {
+  content: "→ ";
+}
+
+/* ------------------------------------------------------------------ */
+/* 06 Make it yours                                                    */
+/* ------------------------------------------------------------------ */
+
+.yours {
+  --lx: 26%;
+  --la: 0.3;
+}
+.yoursArt {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(16px, 2vw, 28px);
+}
+.settings {
+  display: grid;
+  gap: 15px;
+  padding: 24px;
+  border-radius: 24px;
+  background: #fff;
+  color: #1a1a1a;
+  font-family: var(--ui);
+  box-shadow:
+    var(--lift),
+    0 0 0 1px rgba(42, 11, 18, 0.06);
+}
+.setTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  background: #e3f5ea;
+  color: #14673b;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.3s,
+    transform 0.5s var(--spring);
+}
+.saved[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.saved svg {
+  width: 13px;
+  height: 13px;
+}
+.field {
+  display: grid;
+  gap: 7px;
+}
+.label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.input {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1.5px solid #d9dce1;
+  font-size: 15px;
+  line-height: 1.35;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.inputTall {
+  min-height: 62px;
+  align-items: flex-start;
+  padding-top: 10px;
+}
+.field[data-focus] .input {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(253, 87, 30, 0.16);
+}
+.key {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: pre;
+  animation: agKey 1ms linear var(--d, 0ms) forwards;
+}
+.caret {
+  display: none;
+  flex: none;
+  width: 1.5px;
+  height: 19px;
+  margin-left: 1px;
+  background: #1a1a1a;
+  animation: agBlink 1s steps(2) infinite;
+}
+.field[data-focus] .caret {
+  display: block;
+}
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 4px;
+  font-size: 14px;
+  color: #6b7280;
+}
+.swatches i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px rgba(253, 87, 30, 0);
+  transition:
+    box-shadow 0.3s,
+    transform 0.5s var(--spring);
+}
+.swatches i[data-on] {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--brand);
+  transform: scale(1.1);
+}
+.preview {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 20px 14px 26px;
+  border-radius: 28px;
+  background: radial-gradient(120% 90% at 50% 10%, #ffd3a6, var(--ember) 78%, var(--vermilion) 130%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 40px 60px -40px rgba(185, 46, 20, 0.7);
+}
+.previewK {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(42, 11, 18, 0.72);
+}
+/* The page's one live 3D plush stands here: the owner's own assistant, on their store. The photo holds the place. */
+.previewPlush {
+  position: relative;
+  width: min(86%, 260px);
+  margin: -4px 0 -22px;
+}
+.previewPlush img {
+  filter: drop-shadow(0 18px 14px rgba(122, 21, 18, 0.3));
+  animation: agBob 5.5s ease-in-out infinite;
+}
+.preview .pill {
+  position: relative;
+  max-width: none;
+  font-size: clamp(11px, 0.9vw, 12.5px);
+}
+
+/* ------------------------------------------------------------------ */
+/* Last frame                                                          */
+/* ------------------------------------------------------------------ */
+
+.endPlush {
+  display: block;
+  width: min(72vw, 400px);
+  aspect-ratio: 720 / 690;
+  margin-top: clamp(20px, 3vw, 44px);
+  object-fit: cover;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 -10px 40px rgba(255, 255, 255, 0.5));
+  transform: translateY(40%);
+  transition: transform 1.3s var(--spring) 0.2s;
+}
+.end[data-on] .endPlush {
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Small screens                                                       */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 899px) {
+  .store {
+    --u: 2.9cqw;
+    --fx: 22.6em;
+    --fy: -8.6em;
+  }
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2em;
+    padding: 1.4em 1.5em 1.8em;
+  }
+  .shopNav {
+    padding: 0 1.5em;
+  }
+  .tile:nth-child(n + 5),
+  .store[data-rows="1"] .tile:nth-child(n + 3) {
+    display: none;
+  }
+  .tileImg {
+    aspect-ratio: 1 / 0.72;
+  }
+  .pointer,
+  .pointerB {
+    left: 70%;
+    right: auto;
+    width: 11.4em;
+    transform: translate(3em, 1.2em) scale(0.6);
+  }
+  .pointer[data-on] {
+    transform: none;
+  }
+  .pointerB img {
+    transform: none;
+  }
+  .pill {
+    font-size: 12.5px;
+  }
+  .said {
+    font-size: 14.5px;
+  }
+  .bubble {
+    font-size: 14.5px;
+  }
+
+  .tap .heard {
+    left: -2%;
+    top: 4%;
+  }
+  /* On a phone the caption would cover the tile being pointed at, so the pill
+     hangs off the shop's edge and the caption sits under it. Its room is kept. */
+  .point .store {
+    margin-bottom: 0;
+  }
+  .point .dock {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    max-width: 100%;
+    min-height: 136px;
+    margin: -26px auto 0;
+    align-content: start;
+  }
+  .point .dock .pill {
+    order: -1;
+  }
+  .saidBig {
+    font-size: 17px;
+  }
+  .choiceArt {
+    margin-inline: auto;
+    padding-top: 64px;
+  }
+  .choice .heard {
+    margin: 0 -4px -12px 0;
+  }
+  .thinker {
+    left: -14px;
+    top: -6px;
+    bottom: auto;
+    width: 120px;
+  }
+  .chatBody {
+    padding: 12px;
+    gap: 10px;
+  }
+  .pair {
+    gap: 8px;
+  }
+  .pcardFoot {
+    padding: 10px 10px 12px;
+    gap: 7px;
+  }
+  .pcardFoot b {
+    font-size: 13.5px;
+  }
+  .tick {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .tick i {
+    width: 15px;
+    height: 15px;
+  }
+  .cart .store {
+    margin-bottom: 150px;
+  }
+  .cart .heard {
+    left: 0;
+    top: -22px;
+  }
+  .added {
+    right: 0;
+    bottom: -150px;
+    width: min(270px, 76%);
+    padding: 14px;
+    gap: 11px;
+  }
+  .thumbs {
+    left: -18px;
+    right: auto;
+    bottom: -150px;
+    width: 130px;
+  }
+  .inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inboxList {
+    border-right: 0;
+    border-bottom: 1px solid #eef0f2;
+    padding-top: 18px;
+  }
+  .inboxTitle,
+  .inboxFind {
+    margin-inline: 16px;
+  }
+  .row {
+    padding: 11px 16px 12px;
+  }
+  .inboxOpen {
+    padding: 16px 14px 18px;
+  }
+  .yoursArt {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .settings {
+    padding: 18px;
+    gap: 13px;
+  }
+  .preview {
+    order: -1;
+    padding: 16px 12px 22px;
+  }
+  .previewPlush {
+    width: 170px;
+  }
+  .preview .pill {
+    font-size: 12px;
+  }
+}
+
+/* A middle width: the shop is narrower, so the plush beside the chat card tucks in. */
+@media (min-width: 900px) and (max-width: 1180px) {
+  .thinker {
+    left: -120px;
+    width: 180px;
+  }
+  .thumbs {
+    width: 160px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes agRing {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.32);
+  }
+}
+@keyframes agLine {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes agWave {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes agBump {
+  0% {
+    transform: scale(0.3);
+  }
+  55% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes agNudge {
+  40% {
+    transform: translateY(-0.3em) rotate(-8deg);
+  }
+}
+@keyframes agFly {
+  0% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx), var(--fy)) scale(0.22);
+  }
+}
+@keyframes agRipple {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+@keyframes agPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+@keyframes agBob {
+  50% {
+    transform: translateY(-2.2%);
+  }
+}
+@keyframes agRise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes agHand {
+  from {
+    opacity: 0;
+    transform: translateY(8%);
+  }
+}
+@keyframes agWord {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes agNudge {
+  50% {
+    transform: translateY(4px);
+  }
+}
+@keyframes agCallWave {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes agKey {
+  to {
+    max-width: 2em;
+  }
+}
+@keyframes agBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .ava img,
+  .heard,
+  .verdict,
+  .tick,
+  .tile::after,
+  .pointer,
+  .finger,
+  .added,
+  .thumbs,
+  .thinker img,
+  .row,
+  .turn,
+  .openTop,
+  .saved,
+  .swatches i,
+  .endPlush {
+    transition: none;
+  }
+  .pillTx span,
+  .pillAva::before,
+  .wave i,
+  .cartBtn[data-full],
+  .cartBtn[data-full] i,
+  .flyer[data-go],
+  .finger[data-on]::after,
+  .caption,
+  .heroShot,
+  .heroCopy > *,
+  .callWave[data-on] i,
+  .previewPlush img,
+  .caret {
+    animation: none;
+  }
+  .key {
+    animation: none;
+    max-width: none;
+  }
+  .endPlush {
+    transform: none;
+  }
+  .hero {
+    --p: 0 !important;
+  }
+  .callAsk span:not([class]) {
+    animation: none;
+    opacity: 1;
+  }
+  .callWave i {
+    transform: scaleY(0.6);
+  }
+  .callFace,
+  .can li,
+  .can li i {
+    transition: none;
+  }
+}

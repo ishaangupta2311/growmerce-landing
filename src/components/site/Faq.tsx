@@ -26,7 +26,7 @@ export default function Faq({
         >
           <span className="block">Frequently</span>
           <span className="block">asked</span>
-          <span className="block w-fit rounded-[18px] bg-brand px-5 pb-1 text-white">
+          <span className="block w-fit rounded-[18px] bg-brand px-5 pb-1 text-on-brand">
             Questions
           </span>
         </h2>
@@ -53,7 +53,7 @@ export function FaqList({ items, className }: { items: readonly FaqItem[]; class
         return (
           <li
             key={item.q}
-            className="overflow-hidden rounded-[20px] bg-[#f5f5f5] transition-colors duration-200 data-[open=true]:bg-cream"
+            className="overflow-hidden rounded-[20px] bg-panel transition-colors duration-200 data-[open=true]:bg-cream"
             data-open={isOpen}
           >
             <button
