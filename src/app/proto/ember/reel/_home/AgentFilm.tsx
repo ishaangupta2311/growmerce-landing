@@ -61,7 +61,7 @@ export default function AgentFilm() {
             </span>
           </span>
           <AgentProblems step={step} live={live} />
-          <div className={p.foot}>
+          <div className={p.foot} data-sun-with="1">
             <Ticks id={ID} labels={LABELS} step={step} />
           </div>
         </div>

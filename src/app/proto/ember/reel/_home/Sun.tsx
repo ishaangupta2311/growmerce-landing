@@ -24,7 +24,6 @@ export default function Sun({ where }: { where: "hero" | "agent" | "search" }) {
   );
 }
 
-const WIDE = "(min-width: 1024px)";
 /* How long the Agent's end card holds before its scene leaves, as a share of the scroll it takes to leave; and so how far into leg 2 it lets go. */
 const TAIL = 0.8;
 const HELD = TAIL / (1 + TAIL);
@@ -61,7 +60,6 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
     const withLeg = (n: number) => [...document.querySelectorAll<HTMLElement>(`[data-sun-with="${n}"]`)];
     const also = [withLeg(1), withLeg(2)];
     const all = [hero, agent, search, ...also[0], ...also[1]];
-    const wide = window.matchMedia(WIDE);
     const still = window.matchMedia(STILL);
     const driven = CSS.supports("animation-timeline: scroll()");
     /* Each leg's stretch of scroll: where it starts, and how long it is. */
@@ -102,7 +100,7 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
     };
 
     const measure = () => {
-      on = wide.matches && !still.matches;
+      on = !still.matches;
       const y = window.scrollY;
       const ra = a.getBoundingClientRect();
       const top = (el: HTMLElement) => el.getBoundingClientRect().top + y;
@@ -170,7 +168,6 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
     const ro = new ResizeObserver(remeasure);
     for (const el of [a, b, c]) ro.observe(el);
     window.addEventListener("resize", remeasure);
-    wide.addEventListener("change", remeasure);
     still.addEventListener("change", remeasure);
     /* Only a browser without scroll-driven animations needs telling where the scroll is. It listens whatever the motion
        setting, since that can change while the page is open; `write` stands still while reduced motion is on. */
@@ -179,7 +176,6 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", remeasure);
-      wide.removeEventListener("change", remeasure);
       still.removeEventListener("change", remeasure);
       if (listen) window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);

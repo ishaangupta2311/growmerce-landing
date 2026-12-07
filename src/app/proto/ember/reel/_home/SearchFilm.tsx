@@ -169,7 +169,7 @@ export default function SearchFilm() {
             <p className={p.endNote}>{F.payoff.note}</p>
           </div>
 
-          <div className={p.foot}>
+          <div className={p.foot} data-sun-with="2">
             <Ticks id={ID} labels={LABELS} step={k} />
           </div>
         </div>

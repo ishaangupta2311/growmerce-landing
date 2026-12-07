@@ -235,10 +235,16 @@
   }
 }
 
+/* A phone's stage is 390 by 760: the sun rises behind the card and the
+   shelf, smaller, with the same drop between its two places. */
 @media (max-width: 1023px) {
-  .sun[data-sun="agent"],
+  .sun[data-sun="agent"] {
+    --d: calc(960 * var(--u));
+    top: calc(330 * var(--u));
+  }
   .sun[data-sun="search"] {
-    display: none;
+    --d: calc(960 * var(--u));
+    top: calc(400 * var(--u));
   }
 }
 /* Reduced motion: no trip (the page switches every animation off, and
