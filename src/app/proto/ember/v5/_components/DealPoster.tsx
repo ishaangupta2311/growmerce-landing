@@ -1,6 +1,6 @@
-import { href } from "../../_components/data";
+import { href } from "../../../../(site)/_components/data";
 import FitWord from "../../_components/FitWord";
-import { InstallPill, TextLink } from "../../_components/ui";
+import { InstallPill, TextLink } from "../../../../(site)/_components/ui";
 import { Burst, Line, Plate } from "./bits";
 import { DEAL, SETUP } from "./copy";
 import Poster from "./Poster";

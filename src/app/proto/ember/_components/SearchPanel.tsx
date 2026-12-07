@@ -3,9 +3,9 @@
 import { looksLikeFollowUp, refine, SAMPLE_FOLLOW_UPS, type SearchOutcome } from "@/components/proto/search-engine";
 import { useSearchLog } from "@/components/proto/search-log";
 import { useDemoSearch } from "@/components/proto/useDemoSearch";
-import { CheckIcon, PlusIcon, SearchIcon } from "./icons";
-import { Chips, SectionHead, Thumb, money } from "./ui";
-import s from "../ember.module.css";
+import { CheckIcon, PlusIcon, SearchIcon } from "../../../(site)/_components/icons";
+import { Chips, SectionHead, Thumb, money } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 /* Three chips, each a different behaviour: an exclusion, recovery from something unstocked, a typo. */
 const CHIPS = ["linen shirt but not white", "kava drinks", "hedphones for the train"];

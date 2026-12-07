@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { IMG } from "../../_components/assets";
-import { href } from "../../_components/data";
-import { ArrowIcon } from "../../_components/icons";
+import { IMG } from "../../../../(site)/_components/assets";
+import { href } from "../../../../(site)/_components/data";
+import { ArrowIcon } from "../../../../(site)/_components/icons";
 import { Line, Plate } from "./bits";
 import { PLATFORMS, SHELF } from "./copy";
 import Poster from "./Poster";

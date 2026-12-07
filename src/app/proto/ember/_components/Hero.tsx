@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { search } from "@/components/proto/search-engine";
-import { SCULPT_IMG } from "./assets";
+import { SCULPT_IMG } from "../../../(site)/_components/assets";
 import FitWord from "./FitWord";
-import { useMediaQuery, useReducedMotion, useScrollProgress } from "./hooks";
-import { BarsIcon, ChatIcon, SearchIcon, WaveIcon } from "./icons";
-import { RIBBON_WORDS, TOOLS } from "./data";
+import { useMediaQuery, useReducedMotion, useScrollProgress } from "../../../(site)/_components/hooks";
+import { BarsIcon, ChatIcon, SearchIcon, WaveIcon } from "../../../(site)/_components/icons";
+import { RIBBON_WORDS, TOOLS } from "../../../(site)/_components/data";
 import Sculpture, { type SculptTool } from "./Sculpture";
-import { BarLine, Meta, Thumb } from "./ui";
-import s from "../ember.module.css";
+import { BarLine, Meta, Thumb } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 const ICON = { search: SearchIcon, assistant: ChatIcon, analytics: BarsIcon, voice: WaveIcon } as const;
 

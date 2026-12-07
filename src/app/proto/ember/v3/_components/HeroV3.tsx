@@ -2,15 +2,15 @@
 
 import { useRef } from "react";
 import { useDemoSearch } from "@/components/proto/useDemoSearch";
-import { IMG } from "../../_components/assets";
-import { href } from "../../_components/data";
-import { useOnScreen } from "../../_components/hooks";
-import PhotoPhone from "../../_components/PhotoPhone";
-import { InstallPill, TextLink } from "../../_components/ui";
-import { HERO_QUERIES } from "./copy";
-import { notes } from "./reel";
-import Screen from "./Screen";
-import v from "../v3.module.css";
+import { IMG } from "../../../../(site)/_components/assets";
+import { href } from "../../../../(site)/_components/data";
+import { useOnScreen } from "../../../../(site)/_components/hooks";
+import PhotoPhone from "../../../../(site)/_components/PhotoPhone";
+import { InstallPill, TextLink } from "../../../../(site)/_components/ui";
+import { HERO_QUERIES } from "../../../../(site)/_components/screen/copy";
+import { notes } from "../../../../(site)/_components/screen/reel";
+import Screen from "../../../../(site)/_components/screen/Screen";
+import v from "../../../../(site)/_components/screen/v3.module.css";
 
 /**
  * The opening shot: a dark room, one warm light, and a shopper's phone held

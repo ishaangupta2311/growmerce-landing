@@ -1,7 +1,7 @@
-import { SCULPT_IMG } from "./assets";
+import { SCULPT_IMG } from "../../../(site)/_components/assets";
 import Reveal from "./Reveal";
-import { InstallPill, TextLink } from "./ui";
-import s from "../ember.module.css";
+import { InstallPill, TextLink } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 /** The poster gradient flipped, the sculpture small at the right. */
 export default function CtaBand({ title = "Start with Growsearch.", line = "14 days free. No card.", secondary }: { title?: string; line?: string; secondary?: { label: string; href: string } }) {

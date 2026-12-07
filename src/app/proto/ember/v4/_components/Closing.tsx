@@ -1,8 +1,8 @@
-import { SCULPT_IMG } from "../../_components/assets";
-import { href } from "../../_components/data";
-import { PlusIcon } from "../../_components/icons";
+import { SCULPT_IMG } from "../../../../(site)/_components/assets";
+import { href } from "../../../../(site)/_components/data";
+import { PlusIcon } from "../../../../(site)/_components/icons";
 import Reveal from "./Reveal";
-import { InstallPill, TextLink } from "../../_components/ui";
+import { InstallPill, TextLink } from "../../../../(site)/_components/ui";
 import { QUESTIONS } from "./copy";
 import Folio from "./Folio";
 import v from "../v4.module.css";

@@ -1,10 +1,10 @@
 "use client";
 
 import { SEEDED_TERMS, SEEDED_TOTALS, useSearchLog } from "@/components/proto/search-log";
-import { useMounted } from "./hooks";
+import { useMounted } from "../../../(site)/_components/hooks";
 import Reveal from "./Reveal";
-import { SectionHead } from "./ui";
-import s from "../ember.module.css";
+import { SectionHead } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 /**
  * The merchant's side: the demo store's month of searches with vermilion

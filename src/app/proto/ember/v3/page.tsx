@@ -4,7 +4,7 @@ import HeroV3 from "./_components/HeroV3";
 import Ledger from "./_components/Ledger";
 import Scenes from "./_components/Scenes";
 import Studio from "./_components/Studio";
-import v from "./v3.module.css";
+import v from "../../../(site)/_components/screen/v3.module.css";
 
 export const metadata: Metadata = {
   title: "Growmerce: your shoppers know what they want",

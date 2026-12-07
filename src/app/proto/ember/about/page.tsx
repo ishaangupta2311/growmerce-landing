@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import GrowmerceMark from "@/components/proto/GrowmerceMark";
-import { IMG } from "../_components/assets";
+import { IMG } from "../../../(site)/_components/assets";
 import BrightenText from "../_components/BrightenText";
-import ContactForm from "../_components/ContactForm";
+import ContactForm from "../../../(site)/_components/ContactForm";
 import Reveal from "../_components/Reveal";
-import { Meta } from "../_components/ui";
-import s from "../ember.module.css";
+import { Meta } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 export const metadata: Metadata = {
   title: "About: a small studio that ships",

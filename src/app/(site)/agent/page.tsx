@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
+import { serif } from "../_components/fonts";
+import Rail from "../_tools/Rail";
+import Close from "./_components/Close";
+import { ORDER, SCENES } from "./_components/copy";
+import Hero from "./_components/Hero";
+import { Read, Yours } from "./_components/Owner";
+import { Cart, Choice, Point, Tap } from "./_components/Visit";
+import t from "../_tools/tools.module.css";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Growmerce Agent: the shop assistant shoppers talk to",
+  description:
+    "Growmerce Agent puts a shopping assistant on your store. Shoppers tap to talk, or type. It finds the right product, points to it and adds it to the cart.",
+  path: "/agent",
+  image: { url: "/og/agent.jpg", width: 1200, height: 630, alt: "Growmerce Agent: every shop needs someone at the counter. A phone shows the plush assistant hearing “Do you have this in black?”" },
+});
+
+const RAIL = ORDER.map((k) => ({ id: SCENES[k].id, name: SCENES[k].name, dark: SCENES[k].dark }));
+
+/* Growmerce Agent, the flagship, as a short film in daylight. It opens on the
+   one hand-and-phone shot on the site (the counter hero). Then one shopper's
+   visit: they tap the assistant, ask out loud, get pointed to two products,
+   have them compared and add one to the cart. Then the cut to the owner: reading the conversation, and making it theirs. */
+export default function AgentReel() {
+  return (
+    <div className={`${serif.variable} ${t.page}`}>
+      <Hero />
+      <div className={t.film}>
+        <Rail scenes={RAIL} label="The scenes of the visit" />
+        <Tap />
+        <Point />
+        <Choice />
+        <Cart />
+        <Read />
+        <Yours />
+      </div>
+      <Close />
+    </div>
+  );
+}

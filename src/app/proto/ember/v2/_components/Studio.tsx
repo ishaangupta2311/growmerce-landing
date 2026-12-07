@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { IMG } from "../../_components/assets";
-import { href } from "../../_components/data";
-import { ArrowIcon } from "../../_components/icons";
+import { IMG } from "../../../../(site)/_components/assets";
+import { href } from "../../../../(site)/_components/data";
+import { ArrowIcon } from "../../../../(site)/_components/icons";
 import Reveal from "../../_components/Reveal";
-import { SectionHead } from "../../_components/ui";
-import s from "../../ember.module.css";
+import { SectionHead } from "../../../../(site)/_components/ui";
+import s from "../../../../(site)/_components/ember.module.css";
 import { RULES, SHELF } from "./copy";
 import Em from "./Em";
 import v from "../v2.module.css";

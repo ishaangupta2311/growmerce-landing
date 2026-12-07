@@ -2,7 +2,7 @@
 
 import { SEEDED_TERMS } from "@/components/proto/search-log";
 import Reveal from "../../_components/Reveal";
-import s from "../../ember.module.css";
+import s from "../../../../(site)/_components/ember.module.css";
 import Em from "./Em";
 import v from "../v2.module.css";
 

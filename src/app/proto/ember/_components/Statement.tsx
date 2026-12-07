@@ -2,14 +2,14 @@
 
 import { useMemo } from "react";
 import { search } from "@/components/proto/search-engine";
-import { IMG } from "./assets";
+import { IMG } from "../../../(site)/_components/assets";
 import BrightenText from "./BrightenText";
-import { href } from "./data";
+import { href } from "../../../(site)/_components/data";
 import { Phone, PhoneScreen } from "./Phone";
-import PhotoPhone from "./PhotoPhone";
+import PhotoPhone from "../../../(site)/_components/PhotoPhone";
 import Reveal from "./Reveal";
-import { TextLink } from "./ui";
-import s from "../ember.module.css";
+import { TextLink } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 /** Nebula's dark section: the statement left, the phone right. */
 export default function Statement() {

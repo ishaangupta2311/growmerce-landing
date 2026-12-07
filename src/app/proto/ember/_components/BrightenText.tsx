@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef } from "react";
-import s from "../ember.module.css";
+import s from "../../../(site)/_components/ember.module.css";
 
 /**
  * Nebula's dark statement: smoke text whose words brighten to sand, in

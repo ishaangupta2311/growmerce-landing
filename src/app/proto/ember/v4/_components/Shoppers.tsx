@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { productThumb } from "@/components/proto/catalog";
 import { search } from "@/components/proto/search-engine";
-import { useOnScreen, useReducedMotion } from "../../_components/hooks";
-import { SearchIcon } from "../../_components/icons";
+import { useOnScreen, useReducedMotion } from "../../../../(site)/_components/hooks";
+import { SearchIcon } from "../../../../(site)/_components/icons";
 import Reveal from "./Reveal";
 import { SEARCHES } from "./copy";
 import Folio from "./Folio";

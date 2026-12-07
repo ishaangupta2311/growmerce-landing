@@ -1,7 +1,7 @@
 /* Every claim on the v2 home, with the live-site file it was taken from.
    Nothing here is new: it is the live copy, shortened into plain words. */
 
-import type { Faq } from "../../_components/data";
+import type { Faq } from "../../../../(site)/_components/data";
 
 /** Three things Growsearch does, each proved by a real query on the phone.
     src/components/site/Growsearch.tsx (checklist) and src/lib/faqs.ts (HOME_FAQ 1-2). */

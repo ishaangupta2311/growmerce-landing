@@ -1,10 +1,10 @@
 import { search } from "@/components/proto/search-engine";
-import { href } from "../../_components/data";
-import { TextLink } from "../../_components/ui";
-import { HERO_QUERIES, SCENES } from "./copy";
-import InView from "./InView";
-import { logLine } from "./reel";
-import v from "../v3.module.css";
+import { href } from "../../../../(site)/_components/data";
+import { TextLink } from "../../../../(site)/_components/ui";
+import { HERO_QUERIES, SCENES } from "../../../../(site)/_components/screen/copy";
+import InView from "../../../../(site)/_components/screen/InView";
+import { logLine } from "../../../../(site)/_components/screen/reel";
+import v from "../../../../(site)/_components/screen/v3.module.css";
 
 /**
  * The cut to the other side of the counter. The same searches the reader

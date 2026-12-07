@@ -5,18 +5,15 @@
 
 export type SitePage = { path: string; label: string };
 
-/* The public marketing pages on growmerce.ai. Growsearch's own pages live on
-   search.growmerce.ai, and the /v concepts are archived — neither belongs here. */
+/* The public marketing pages on growmerce.ai. Growsearch's page lives on
+   search.growmerce.ai, which has its own sitemap, and the /v concepts are
+   archived: neither belongs here. */
 export const MARKETING_PAGES: readonly SitePage[] = [
   { path: "/", label: "Home" },
+  { path: "/agent", label: "Growmerce Agent" },
   { path: "/about", label: "About" },
-  { path: "/products/ai-search", label: "Growsearch" },
   { path: "/pricing", label: "Pricing" },
-  { path: "/solutions", label: "Solutions" },
-  { path: "/compare", label: "Compare" },
-  { path: "/fit", label: "Is it a fit?" },
   { path: "/try", label: "Try it free" },
-  { path: "/contact", label: "Contact" },
   { path: "/help", label: "Help centre" },
   { path: "/blog", label: "Blog" },
   { path: "/privacy", label: "Privacy policy" },
@@ -24,9 +21,12 @@ export const MARKETING_PAGES: readonly SitePage[] = [
 ];
 
 /* Real addresses that are kept out of the sitemap but are still worth
-   suggesting to somebody who nearly typed one. */
+   suggesting to somebody who nearly typed one. /growsearch and /contact
+   forward (to search.growmerce.ai, and to the form on /about). */
 export const FINDABLE_PAGES: readonly SitePage[] = [
   ...MARKETING_PAGES,
+  { path: "/growsearch", label: "Growsearch" },
+  { path: "/contact", label: "Contact" },
   { path: "/affiliates", label: "Affiliate program" },
   { path: "/affiliates/login", label: "Affiliate sign-in" },
   { path: "/affiliates/signup", label: "Apply to the affiliate program" },

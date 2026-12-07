@@ -19,10 +19,17 @@ import type { Metadata } from "next";
 /** The tab title is the page's own, plus this. The root layout uses it too. */
 export const TITLE_TEMPLATE = "%s · Growmerce";
 
-/** The share-card fields that do not change from page to page. */
+/** A share card's picture: 1200 by 630, in public/og. */
+export type ShareImage = { url: string; width: number; height: number; alt: string };
+
+/** The share-card fields that do not change from page to page. The picture is
+    the home page's title card, for every page without its own (pageMetadata's
+    `image`). It travels in here rather than only in the root layout because a
+    page that sets openGraph replaces the inherited one whole. */
 export const SHARED_OPEN_GRAPH = {
   siteName: "Growmerce",
   type: "website",
+  images: { url: "/og/growmerce.jpg", width: 1200, height: 630, alt: "Growmerce: AI staff for every online store. The plush shop assistant in front of a reel of online stores." },
 } as const;
 
 /**
@@ -35,10 +42,13 @@ export function pageMetadata({
   title,
   description,
   path,
+  image,
 }: {
   title: string;
   description: string;
   path: string;
+  /** The page's own picture, if it has one; otherwise the shared one. */
+  image?: ShareImage;
 }): Metadata {
   return {
     title,
@@ -52,6 +62,7 @@ export function pageMetadata({
       title: TITLE_TEMPLATE.replace("%s", title),
       description,
       url: path,
+      ...(image ? { images: image } : {}),
     },
   };
 }

@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { search } from "@/components/proto/search-engine";
-import { SCULPT_IMG } from "../../_components/assets";
-import { href } from "../../_components/data";
-import { useMediaQuery, useReducedMotion } from "../../_components/hooks";
-import { SearchIcon } from "../../_components/icons";
+import { SCULPT_IMG } from "../../../../(site)/_components/assets";
+import { href } from "../../../../(site)/_components/data";
+import { useMediaQuery, useReducedMotion } from "../../../../(site)/_components/hooks";
+import { SearchIcon } from "../../../../(site)/_components/icons";
 import Sculpture from "../../_components/Sculpture";
-import { InstallPill, TextLink, Thumb, money } from "../../_components/ui";
+import { InstallPill, TextLink, Thumb, money } from "../../../../(site)/_components/ui";
 import { Burst, Line } from "./bits";
 import { HERO_QUERY, TAPE } from "./copy";
 import Poster from "./Poster";

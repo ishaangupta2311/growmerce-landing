@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { FeatureRowData } from "@/app/growsearch/features/rows-data";
+import type { FeatureRowData } from "@/app/proto/classic/growsearch/features/rows-data";
 import Reveal from "./Reveal";
 import { Check } from "./icons";
 

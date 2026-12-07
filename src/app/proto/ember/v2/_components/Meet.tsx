@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { search } from "@/components/proto/search-engine";
-import { IMG } from "../../_components/assets";
-import { href } from "../../_components/data";
-import { useOnScreen, useReducedMotion } from "../../_components/hooks";
+import { IMG } from "../../../../(site)/_components/assets";
+import { href } from "../../../../(site)/_components/data";
+import { useOnScreen, useReducedMotion } from "../../../../(site)/_components/hooks";
 import { PhoneScreen } from "../../_components/Phone";
-import PhotoPhone from "../../_components/PhotoPhone";
-import { TextLink } from "../../_components/ui";
-import s from "../../ember.module.css";
+import PhotoPhone from "../../../../(site)/_components/PhotoPhone";
+import { TextLink } from "../../../../(site)/_components/ui";
+import s from "../../../../(site)/_components/ember.module.css";
 import { SKILLS } from "./copy";
 import Em from "./Em";
 import v from "../v2.module.css";

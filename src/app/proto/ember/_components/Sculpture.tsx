@@ -2,8 +2,8 @@
 
 import dynamic from "next/dynamic";
 import type { Tool } from "@/components/proto/r2/ember/EmberScene";
-import { SCULPT_IMG } from "./assets";
-import s from "../ember.module.css";
+import { SCULPT_IMG } from "../../../(site)/_components/assets";
+import s from "../../../(site)/_components/ember.module.css";
 
 /**
  * The one place the hero's 3D is mounted: Astra's scene A, the ceramic G

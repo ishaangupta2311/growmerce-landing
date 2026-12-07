@@ -4,8 +4,8 @@ import { useMemo } from "react";
 import { refine, search } from "@/components/proto/search-engine";
 import BrightenText from "./BrightenText";
 import Reveal from "./Reveal";
-import { BarLine, Chips, Thumb, money } from "./ui";
-import s from "../ember.module.css";
+import { BarLine, Chips, Thumb, money } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 /** Three statements in smoke→sand, each with a small engine-true card. */
 export default function GsMoments() {

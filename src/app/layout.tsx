@@ -30,20 +30,22 @@ const caveat = Caveat({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: {
-    default: "Growmerce: Shopping, made smarter for every customer",
+    default: "Growmerce: AI staff for every online store",
     template: TITLE_TEMPLATE,
   },
   description:
-    "Growmerce turns browsing into buying with AI-powered personalization built for modern commerce.",
+    "Growmerce is an AI studio that builds tools for online stores, so shoppers find the right thing and buy it. No hiring, no code.",
   /* Pages that give their own title and description (see page-metadata.ts)
      replace this whole object; the rest inherit it as it is. */
   openGraph: {
     ...SHARED_OPEN_GRAPH,
-    title: "Growmerce: Shopping, made smarter for every customer",
+    title: "Growmerce: AI staff for every online store",
     description:
-      "Growmerce turns browsing into buying with AI-powered personalization built for modern commerce.",
+      "Growmerce is an AI studio that builds tools for online stores, so shoppers find the right thing and buy it. No hiring, no code.",
     url: SITE_ORIGIN,
   },
+  /* X falls back to the Open Graph tags for everything but the card's size. */
+  twitter: { card: "summary_large_image" },
   /* Proves ownership of the domain to Google Search Console. Next renders it
      as <meta name="google-site-verification">; the tag must stay on every
      page for as long as the property is verified. */

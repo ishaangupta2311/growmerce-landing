@@ -1,16 +1,16 @@
 import type { CSSProperties, ReactNode } from "react";
 import { productImage, productThumb, type Product } from "@/components/proto/catalog";
 import { search, type SearchOutcome } from "@/components/proto/search-engine";
-import { IMG } from "../../_components/assets";
-import { SearchIcon } from "../../_components/icons";
-import PhotoPhone from "../../_components/PhotoPhone";
-import { money } from "../../_components/ui";
-import { SCENES, type SceneKey } from "./copy";
-import InView from "./InView";
+import { IMG } from "../../../../(site)/_components/assets";
+import { SearchIcon } from "../../../../(site)/_components/icons";
+import PhotoPhone from "../../../../(site)/_components/PhotoPhone";
+import { money } from "../../../../(site)/_components/ui";
+import { SCENES, type SceneKey } from "../../../../(site)/_components/screen/copy";
+import InView from "../../../../(site)/_components/screen/InView";
 import Rail from "./Rail";
-import { leftOut, notes, reasons, segments } from "./reel";
-import Screen from "./Screen";
-import v from "../v3.module.css";
+import { leftOut, notes, reasons, segments } from "../../../../(site)/_components/screen/reel";
+import Screen from "../../../../(site)/_components/screen/Screen";
+import v from "../../../../(site)/_components/screen/v3.module.css";
 
 /* One letter every 30ms, after a short beat. */
 const STEP = 30;

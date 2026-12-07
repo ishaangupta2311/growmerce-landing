@@ -1,7 +1,7 @@
-import { href } from "../../_components/data";
+import { href } from "../../../../(site)/_components/data";
 import PricingCards from "../../_components/PricingCards";
-import { SectionHead, TextLink } from "../../_components/ui";
-import s from "../../ember.module.css";
+import { SectionHead, TextLink } from "../../../../(site)/_components/ui";
+import s from "../../../../(site)/_components/ember.module.css";
 import Em from "./Em";
 import v from "../v2.module.css";
 

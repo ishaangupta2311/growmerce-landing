@@ -2,13 +2,13 @@
 
 import { useMemo, useRef } from "react";
 import { search } from "@/components/proto/search-engine";
-import { SCULPT_IMG } from "../../_components/assets";
-import { href } from "../../_components/data";
+import { SCULPT_IMG } from "../../../../(site)/_components/assets";
+import { href } from "../../../../(site)/_components/data";
 import FitWord from "../../_components/FitWord";
-import { useMediaQuery, useReducedMotion, useScrollProgress } from "../../_components/hooks";
+import { useMediaQuery, useReducedMotion, useScrollProgress } from "../../../../(site)/_components/hooks";
 import Sculpture from "../../_components/Sculpture";
-import { BarLine, Chips, InstallPill, Meta, TextLink, Thumb, money } from "../../_components/ui";
-import s from "../../ember.module.css";
+import { BarLine, Chips, InstallPill, Meta, TextLink, Thumb, money } from "../../../../(site)/_components/ui";
+import s from "../../../../(site)/_components/ember.module.css";
 import Em from "./Em";
 import v from "../v2.module.css";
 

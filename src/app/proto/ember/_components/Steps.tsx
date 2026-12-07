@@ -1,6 +1,6 @@
 import Reveal from "./Reveal";
-import { SectionHead } from "./ui";
-import s from "../ember.module.css";
+import { SectionHead } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 /* Wordmarks, so each platform reads at 22px: the live one in colour, the next two waiting in grey. */
 const PLATFORMS = [

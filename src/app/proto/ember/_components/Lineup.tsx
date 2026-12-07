@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { IMG } from "./assets";
-import { BarsIcon, ChatIcon, SearchIcon, WaveIcon } from "./icons";
-import { LATER, TOOLS } from "./data";
-import { SectionHead } from "./ui";
+import { IMG } from "../../../(site)/_components/assets";
+import { BarsIcon, ChatIcon, SearchIcon, WaveIcon } from "../../../(site)/_components/icons";
+import { LATER, TOOLS } from "../../../(site)/_components/data";
+import { SectionHead } from "../../../(site)/_components/ui";
 import { isScrollLocked, scrollPageTo, scrollTarget } from "@/components/proto/scroll";
-import s from "../ember.module.css";
+import s from "../../../(site)/_components/ember.module.css";
 
 /** The nav's scrolled height (.nav[data-scrolled] .navIn), which it always has
  * by the time the page reaches this section. Measuring the header caught its

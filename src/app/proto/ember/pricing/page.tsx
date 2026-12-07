@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import CtaBand from "../_components/CtaBand";
-import { INCLUDED, PRICING_FAQ, href } from "../_components/data";
+import { INCLUDED, PRICING_FAQ, href } from "../../../(site)/_components/data";
 import Faq from "../_components/Faq";
 import PricingCards from "../_components/PricingCards";
 import Reveal from "../_components/Reveal";
-import { Meta } from "../_components/ui";
-import s from "../ember.module.css";
+import { Meta } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 export const metadata: Metadata = {
   title: "Pricing: one price per store",

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SCENES } from "./copy";
-import v from "../v3.module.css";
+import { SCENES } from "../../../../(site)/_components/screen/copy";
+import v from "../../../../(site)/_components/screen/v3.module.css";
 
 /**
  * The reel counter at the right edge: which of the four searches is playing.

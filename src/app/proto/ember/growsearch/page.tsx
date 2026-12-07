@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Analytics from "../_components/Analytics";
 import CtaBand from "../_components/CtaBand";
-import { GROWSEARCH_FAQ, href } from "../_components/data";
+import { GROWSEARCH_FAQ, href } from "../../../(site)/_components/data";
 import Faq from "../_components/Faq";
 import GsHero from "../_components/GsHero";
 import GsMoments from "../_components/GsMoments";
 import PricingCards from "../_components/PricingCards";
 import SearchPanel from "../_components/SearchPanel";
 import Steps from "../_components/Steps";
-import { SectionHead, TextLink } from "../_components/ui";
-import s from "../ember.module.css";
+import { SectionHead, TextLink } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 export const metadata: Metadata = {
   title: "Growsearch: search that understands shoppers",

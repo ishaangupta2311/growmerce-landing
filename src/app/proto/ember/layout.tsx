@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import SearchLogHydrator from "@/components/proto/SearchLogHydrator";
-import SmoothScroll from "./_components/SmoothScroll";
-import Nav from "./_components/Nav";
-import Footer from "./_components/Footer";
-import { DemoModalProvider } from "./_components/DemoModal";
-import s from "./ember.module.css";
+import SmoothScroll from "../../(site)/_components/SmoothScroll";
+import Nav from "../../(site)/_components/Nav";
+import Footer from "../../(site)/_components/Footer";
+import { DemoModalProvider } from "../../(site)/_components/DemoModal";
+import s from "../../(site)/_components/ember.module.css";
 
 /* Archivo does everything: the variable file with its width axis, so the
    giant wordmark can sit at width 125 while the display stays at 100. */

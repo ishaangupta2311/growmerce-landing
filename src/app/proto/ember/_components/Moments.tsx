@@ -4,8 +4,8 @@ import { useMemo } from "react";
 import { search } from "@/components/proto/search-engine";
 import { SEEDED_TERMS } from "@/components/proto/search-log";
 import Reveal from "./Reveal";
-import { BarLine, Chips, SectionHead, Thumb, money } from "./ui";
-import s from "../ember.module.css";
+import { BarLine, Chips, SectionHead, Thumb, money } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 /** Three warm-glass cards, UI only: understands / fixes the typo / the receipts. */
 export default function Moments() {

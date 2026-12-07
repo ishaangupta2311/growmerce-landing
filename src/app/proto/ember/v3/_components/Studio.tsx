@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { href } from "../../_components/data";
-import { ArrowIcon } from "../../_components/icons";
-import { PLATFORMS, SHELF } from "./copy";
-import InView from "./InView";
+import { href } from "../../../../(site)/_components/data";
+import { ArrowIcon } from "../../../../(site)/_components/icons";
+import { PLATFORMS, SHELF } from "../../../../(site)/_components/screen/copy";
+import InView from "../../../../(site)/_components/screen/InView";
 import StudioG from "./StudioG";
-import v from "../v3.module.css";
+import v from "../../../../(site)/_components/screen/v3.module.css";
 
 /**
  * Who made the thing you just watched. The G turns in its own light; beside

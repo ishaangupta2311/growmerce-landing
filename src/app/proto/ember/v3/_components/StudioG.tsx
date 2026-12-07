@@ -2,11 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { SCULPT_IMG } from "../../_components/assets";
-import { href } from "../../_components/data";
-import { useMediaQuery, useReducedMotion } from "../../_components/hooks";
+import { SCULPT_IMG } from "../../../../(site)/_components/assets";
+import { href } from "../../../../(site)/_components/data";
+import { useMediaQuery, useReducedMotion } from "../../../../(site)/_components/hooks";
 import Sculpture from "../../_components/Sculpture";
-import v from "../v3.module.css";
+import v from "../../../../(site)/_components/screen/v3.module.css";
 
 /**
  * The page's one WebGL canvas: the ceramic G and its ribbon, mounted only

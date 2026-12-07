@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { PLAN_BUY_URL } from "@/components/proto/actions";
-import { PLANS } from "./data";
-import s from "../ember.module.css";
+import { PLANS } from "../../../(site)/_components/data";
+import s from "../../../(site)/_components/ember.module.css";
 
 /** Three sand cards on the poster, Compass raised. The toggle is a sand pill. */
 export default function PricingCards({ toggle = true, compact = false, className = "" }: { toggle?: boolean; compact?: boolean; className?: string }) {

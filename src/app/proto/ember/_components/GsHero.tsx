@@ -4,14 +4,14 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { SAMPLE_QUERIES } from "@/components/proto/search-engine";
 import { useDemoSearch } from "@/components/proto/useDemoSearch";
-import { IMG } from "./assets";
+import { IMG } from "../../../(site)/_components/assets";
 import FitWord from "./FitWord";
-import { href } from "./data";
-import { useMediaQuery, useOnScreen, useReducedMotion, useScrollProgress } from "./hooks";
+import { href } from "../../../(site)/_components/data";
+import { useMediaQuery, useOnScreen, useReducedMotion, useScrollProgress } from "../../../(site)/_components/hooks";
 import { Phone, PhoneScreen } from "./Phone";
-import PhotoPhone from "./PhotoPhone";
-import { InstallPill, Meta, TextLink } from "./ui";
-import s from "../ember.module.css";
+import PhotoPhone from "../../../(site)/_components/PhotoPhone";
+import { InstallPill, Meta, TextLink } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 /* Scene B replaces the CSS word on desktop. Mobile and reduced motion use Archivo. */
 const EmberWordmark = dynamic(() => import("@/components/proto/r2/ember/EmberWordmark"), { ssr: false, loading: () => null });

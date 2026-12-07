@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { productThumb } from "@/components/proto/catalog";
 import type { SearchOutcome } from "@/components/proto/search-engine";
-import { SearchIcon } from "./icons";
-import { Chips, money } from "./ui";
-import s from "../ember.module.css";
+import { SearchIcon } from "../../../(site)/_components/icons";
+import { Chips, money } from "../../../(site)/_components/ui";
+import s from "../../../(site)/_components/ember.module.css";
 
 /** A CSS iPhone with a cream screen (stand-in for E-08), 300×612 at rest. */
 export function Phone({ children, className = "" }: { children: ReactNode; className?: string }) {

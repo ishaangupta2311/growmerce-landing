@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { IMG } from "../../_components/assets";
-import { href } from "../../_components/data";
-import { ArrowIcon } from "../../_components/icons";
+import { IMG } from "../../../../(site)/_components/assets";
+import { href } from "../../../../(site)/_components/data";
+import { ArrowIcon } from "../../../../(site)/_components/icons";
 import Reveal from "./Reveal";
 import { RULES, SHELF } from "./copy";
 import Folio from "./Folio";

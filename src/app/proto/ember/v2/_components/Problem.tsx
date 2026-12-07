@@ -2,10 +2,10 @@
 
 import { useMemo } from "react";
 import { search } from "@/components/proto/search-engine";
-import { SearchIcon } from "../../_components/icons";
+import { SearchIcon } from "../../../../(site)/_components/icons";
 import Reveal from "../../_components/Reveal";
-import { BarLine, Thumb } from "../../_components/ui";
-import s from "../../ember.module.css";
+import { BarLine, Thumb } from "../../../../(site)/_components/ui";
+import s from "../../../../(site)/_components/ember.module.css";
 import Em from "./Em";
 import v from "../v2.module.css";
 

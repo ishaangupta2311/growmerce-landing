@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import s from "../ember.module.css";
+import s from "../../../(site)/_components/ember.module.css";
 
 /**
  * Lifts its child in once, the first time enough of it is on screen. The

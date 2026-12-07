@@ -1,7 +1,7 @@
-import { href } from "../../_components/data";
-import { CheckIcon } from "../../_components/icons";
+import { href } from "../../../../(site)/_components/data";
+import { CheckIcon } from "../../../../(site)/_components/icons";
 import Reveal from "./Reveal";
-import { InstallPill, TextLink } from "../../_components/ui";
+import { InstallPill, TextLink } from "../../../../(site)/_components/ui";
 import { RATES, TERMS } from "./copy";
 import Folio from "./Folio";
 import v from "../v4.module.css";

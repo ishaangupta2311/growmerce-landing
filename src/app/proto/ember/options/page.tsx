@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import s from "../ember.module.css";
+import s from "../../../(site)/_components/ember.module.css";
 import o from "./options.module.css";
 
 export const metadata: Metadata = { title: "Home page options" };
 
 /* A plain index of the home page mockups, so the owner can open each and pick. */
 const OPTIONS = [
-  { href: "/proto/ember/reel", tag: "New", name: "Reel Light (round 4)", pitch: "Search Reel's flow in Clear story's colours. A company home, a page per tool, the 3D mascot." },
+  { href: "/", tag: "New", name: "Reel Light (round 4)", pitch: "Search Reel's flow in Clear story's colours. A company home, a page per tool, the 3D mascot." },
   { href: "/proto/ember", tag: "Current", name: "Ember home", pitch: "The home as it is today: the 3D G, the tools row and the install steps." },
   { href: "/proto/ember/v2", tag: "A", name: "Clear story", pitch: "The problem, then Growsearch, then what you see, set-up and price. Balanced and calm." },
   { href: "/proto/ember/v3", tag: "B", name: "Search Reel", pitch: "Told from the shopper's side: a dark, cinematic film of real searches, scene by scene." },

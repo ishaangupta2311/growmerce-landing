@@ -1,9 +1,9 @@
-import { href } from "../../_components/data";
-import { PlusIcon } from "../../_components/icons";
-import { InstallPill, TextLink } from "../../_components/ui";
-import { PRICE, QUESTIONS, SETUP } from "./copy";
-import InView from "./InView";
-import v from "../v3.module.css";
+import { href } from "../../../../(site)/_components/data";
+import { PlusIcon } from "../../../../(site)/_components/icons";
+import { InstallPill, TextLink } from "../../../../(site)/_components/ui";
+import { PRICE, QUESTIONS, SETUP } from "../../../../(site)/_components/screen/copy";
+import InView from "../../../../(site)/_components/screen/InView";
+import v from "../../../../(site)/_components/screen/v3.module.css";
 
 /**
  * The practical end of the film: how you get it, what it costs, the four

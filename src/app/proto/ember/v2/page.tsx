@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import CtaBand from "../_components/CtaBand";
-import { href } from "../_components/data";
+import { href } from "../../../(site)/_components/data";
 import Faq from "../_components/Faq";
 import Steps from "../_components/Steps";
 import { HOME_V2_FAQ, SETUP_STEPS } from "./_components/copy";
-import { serif } from "./_components/fonts";
+import { serif } from "../../../(site)/_components/fonts";
 import HeroV2 from "./_components/HeroV2";
 import Meet from "./_components/Meet";
 import OwnerView from "./_components/OwnerView";
