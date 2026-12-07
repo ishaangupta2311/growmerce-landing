@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import SearchLogHydrator from "@/components/proto/SearchLogHydrator";
 import SmoothScroll from "./SmoothScroll";
+import EdgeTint from "./EdgeTint";
 import Nav from "./Nav";
 import Footer from "./Footer";
 import { DemoModalProvider } from "./DemoModal";
@@ -32,9 +33,9 @@ const SCROLL_RESET = "html{scroll-behavior:auto!important;touch-action:manipulat
 
 /**
  * The frame every page of the site sits in: its type, smooth scrolling, the
- * nav and the footer. Used by the layouts of (site) and (growsearch) and by
- * the 404 (src/app/not-found.tsx), which renders outside any layout but the
- * root.
+ * colour of Safari's bands on an iPhone, the nav and the footer. Used by the
+ * layouts of (site) and (growsearch) and by the 404 (src/app/not-found.tsx),
+ * which renders outside any layout but the root.
  *
  * `here` is for a page reached through a rewrite: the Growsearch page is also
  * search.growmerce.ai's "/", where the browser's path is not the page's, and a
@@ -47,6 +48,7 @@ export default function SiteShell({ here, children }: { here?: string; children:
       <style>{SCROLL_RESET}</style>
       <SearchLogHydrator />
       <SmoothScroll />
+      <EdgeTint />
       <DemoModalProvider>
         <Nav here={here} />
         <main>{children}</main>

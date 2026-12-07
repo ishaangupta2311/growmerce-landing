@@ -70,7 +70,7 @@ export default function SearchFilm() {
       <div className={p.pin}>
         <div className={p.stage} data-end={on(end)} data-live={on(live)}>
           {/* The ground at dusk, going out (see .ground). */}
-          <span className={p.ground} data-out="" data-sun-with="2" aria-hidden>
+          <span className={p.ground} data-out="" data-sun-with="2" data-edge-ground="" aria-hidden>
             <i />
             <i />
             <i />

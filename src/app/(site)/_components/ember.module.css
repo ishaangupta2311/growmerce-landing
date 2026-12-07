@@ -470,6 +470,18 @@
   margin-inline: auto;
   transition: height 0.5s var(--ease);
 }
+/* The thin box Safari on an iPhone takes its bottom band's colour from
+   (EdgeTint). It has to be a few pixels tall to count; it sits under the
+   band, so it is never seen. Under the modals, which take the band over. */
+.edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 59;
+  height: 6px;
+  pointer-events: none;
+}
 .navBg {
   position: absolute;
   inset: 0;

@@ -7,6 +7,7 @@ import Hero from "./_home/Hero";
 import Rail from "./_home/Rail";
 import Reels from "./_home/Reels";
 import SearchFilm from "./_home/SearchFilm";
+import SnapZone from "./_home/SnapZone";
 import Studio from "./_home/Studio";
 import { SunTravel } from "./_home/Sun";
 import a from "./_home/home.module.css";
@@ -39,6 +40,7 @@ export default function ReelHome() {
       <Hero />
       <AgentFilm />
       <SearchFilm />
+      <SnapZone />
       <Reels />
       <Studio />
       <Close />

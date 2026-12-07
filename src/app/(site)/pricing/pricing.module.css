@@ -18,6 +18,9 @@
 /* ------------------------------------------------------------------ */
 
 .plans {
+  /* Safari's bands on an iPhone (EdgeTint). */
+  --edge-top: var(--bone);
+  --edge-bot: #f7ebdf;
   position: relative;
   isolation: isolate;
   min-height: max(100svh, 700px);

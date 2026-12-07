@@ -27,20 +27,30 @@
 .search {
   --u: min(1.3px, 100vw / 1440, 100svh / 900);
   --gap: 85svh;
-  /* How far the screen runs on under the browser's own bar: Safari on an
-     iPhone shows the page through its bottom bar, and Chrome on Android
-     hides its address bar as you scroll. Zero on a laptop. The pin covers
-     it too, so what shows there is the scene, never the page behind it. */
+  /* How far the screen runs on under the browser's own bar, as Chrome on
+     Android hides its address bar when you scroll. Zero on a laptop. The pin
+     covers it too, so what shows there is the scene, never the page behind
+     it. (Safari on an iPhone paints a band of colour there: EdgeTint.) */
   --below: calc(100lvh - 100svh);
   position: relative;
   height: calc(100svh + var(--below) + (var(--steps) - 1) * var(--gap) + var(--tail, 0px));
   line-height: 1.2;
 }
+/* The colours of Safari's bands at the top and the foot of an iPhone's
+   screen (EdgeTint): the scene's paper or dark above, the glow at its foot
+   below. */
 .agent {
+  --edge-top: #fbf3ea;
+  --edge-bot: #fbf3ea;
   background: linear-gradient(180deg, #fcf6ef, #fbeee1);
   color: var(--plum);
 }
+.agent .pin {
+  --edge-bot: #fd6025;
+}
 .search {
+  --edge-top: #1e1114;
+  --edge-bot: #74231a;
   --fedora: #d5362b;
   background: linear-gradient(180deg, #1a1114, #231013);
   color: #fff;
@@ -55,6 +65,9 @@
   width: 1px;
   height: var(--gap);
   scroll-margin-top: calc(50svh - var(--gap) / 2);
+  /* Each step is a stop of the scroll, and none is passed over (SnapZone). */
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 /* The end card holds on through the scene's tail, if it has one (--tail:
    the first part of the sun's way down to Growsearch, set by SunTravel). */
@@ -65,6 +78,8 @@
 .mark[data-step="0"] {
   top: 0;
   height: calc(var(--gap) / 2 + 50svh);
+  /* Its stop is the top of the scene (the scene's own id is its link). */
+  scroll-margin-top: 0;
 }
 /* As tall as the whole screen, bar and all; the stage is centred in the part
    above the bar (the padding is the part under it). */
@@ -1612,7 +1627,8 @@
   .agent [data-end] .id {
     opacity: 1;
     left: var(--edge);
-    top: calc(72 * var(--u));
+    /* Clear of the nav, with room to breathe under it. */
+    top: calc(96 * var(--u));
     gap: calc(12 * var(--u));
     height: auto;
     padding: 0;
@@ -1678,7 +1694,7 @@
   .head {
     left: calc(var(--edge) + 80 * var(--u));
     right: calc(16 * var(--u));
-    top: calc(108 * var(--u));
+    top: calc(132 * var(--u));
     font-size: calc(16 * var(--u));
     font-weight: 500;
     line-height: 1.15;
@@ -1700,11 +1716,13 @@
   /* 01 on a phone: the name and the line under it on one left edge; each
      problem's title sits on its card (the room a two-line title needs is
      above it, not between them). */
-  .agent .now {
-    top: calc(196 * var(--u));
-    height: calc(80 * var(--u));
+  .agent .now,
+  .search .now {
+    top: calc(190 * var(--u));
+    height: calc(84 * var(--u));
   }
-  .agent .now li {
+  .agent .now li,
+  .search .now li {
     top: auto;
     bottom: 0;
   }
@@ -1713,8 +1731,8 @@
     align-items: flex-start;
     gap: calc(9 * var(--u));
     height: auto;
-    font-size: calc(30 * var(--u));
-    line-height: calc(32 * var(--u));
+    font-size: calc(38 * var(--u));
+    line-height: calc(40 * var(--u));
     white-space: normal;
   }
   .now h3 b {
@@ -1772,32 +1790,28 @@
   .flow {
     perspective: none;
   }
+  /* The cards stand in a row, a screen apart, and the row slides one place
+     per step: the next card comes in from the right as the last one goes
+     out to the left, side by side, never on top of each other. */
   .card[data-p="1"],
   .card[data-p="2"],
   .card[data-p="3"] {
-    opacity: 0;
-    transform: translateX(50%);
+    opacity: 1;
+    transform: translateX(calc(100% + 32 * var(--u)));
   }
   .card[data-p="-1"],
   .card[data-p="-2"],
   .card[data-p="-3"] {
-    opacity: 0;
-    transform: translateX(-50%);
+    opacity: 1;
+    transform: translateX(calc(-100% - 32 * var(--u)));
   }
   .card[data-p="out"] {
     transform: scale(0.92);
   }
-  /* The card leaving is gone quickly; the next one comes in as it goes, so
-     the two never sit on top of each other half-faded. */
   .card {
     transition:
-      transform 0.5s var(--ease),
-      opacity 0.3s 0.1s;
-  }
-  .card:not([data-p="0"]) {
-    transition:
-      transform 0.5s var(--ease),
-      opacity 0.15s;
+      transform 0.7s cubic-bezier(0.6, 0, 0.2, 1),
+      opacity 0.4s;
   }
   .cap {
     height: calc(54 * var(--u));
@@ -1857,17 +1871,14 @@
     top: calc(566 * var(--u));
   }
 
-  /* 02: the same scene, stacked; the shelf is five across. */
+  /* 02: the same scene, stacked; the shelf is five across. The problem's
+     title stands just above the search bar, as 01's stands on its card. */
   .search .now {
-    top: calc(222 * var(--u));
-  }
-  .search .now h3 {
-    font-size: calc(24 * var(--u));
-    line-height: calc(27 * var(--u));
+    top: calc(210 * var(--u));
   }
   .bars {
     left: calc(16 * var(--u));
-    top: calc(324 * var(--u));
+    top: calc(308 * var(--u));
     width: calc(358 * var(--u));
     height: calc(48 * var(--u));
   }
@@ -1909,7 +1920,7 @@
     --cc: var(--mc);
     --rr: var(--mr);
     left: calc(16 * var(--u));
-    top: calc(388 * var(--u));
+    top: calc(372 * var(--u));
     width: calc(498 * var(--p));
     height: calc(396 * var(--p));
   }
