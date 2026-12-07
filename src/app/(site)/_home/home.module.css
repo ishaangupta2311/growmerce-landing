@@ -366,7 +366,13 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: max(100svh, 700px);
+  /* It runs on under the browser's bar too (see --below in
+     problems.module.css), so the sun is not cut off above the bar. The
+     padding keeps the words and the film where they were. */
+  --below: calc(100lvh - 100svh);
+  box-sizing: border-box;
+  min-height: calc(max(100svh, 700px) + var(--below));
+  padding-bottom: var(--below);
   background: linear-gradient(180deg, #fffaf4 0%, var(--bone) 42%, var(--sand) 100%);
 }
 .hero::after {

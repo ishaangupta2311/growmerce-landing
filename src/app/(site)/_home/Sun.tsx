@@ -122,7 +122,8 @@ export function SunTravel({ scenes }: { scenes: readonly [string, string, string
       };
 
       /* Leg 1. The top of the sun on the screen goes from `start` on the title card to the Agent's `rest`, growing as it goes. Each drawing gets that path in its own scene's terms. */
-      const h = ra.height;
+      /* The title card's height down to the bar's line (it runs on under the bar, by its padding); the sun sits on that line. */
+      const h = ra.height - parseFloat(getComputedStyle(a).paddingBottom);
       /* Laid-out widths, to the fraction: a rounded one would leave the two drawings a hair apart. */
       const d0 = parseFloat(getComputedStyle(hero).width);
       const d1 = parseFloat(getComputedStyle(agent).width);

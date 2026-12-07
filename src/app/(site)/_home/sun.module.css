@@ -57,7 +57,8 @@
 .sun[data-sun="hero"] {
   --d: var(--sun);
   z-index: 0;
-  bottom: 0;
+  /* On the line where the bar begins, not under it. */
+  bottom: var(--below, 0px);
   transform: translate3d(0, calc(34% - var(--q, 0) * 70px), 0);
 }
 .sun[data-sun="hero"] .noon,
@@ -128,7 +129,7 @@
   .sun[data-sun="hero"]:not([data-travel]) {
     animation: sunDrift linear both;
     animation-timeline: scroll(root);
-    animation-range: 0px max(100svh, 700px);
+    animation-range: 0px calc(max(100svh, 700px) + 100lvh - 100svh);
   }
   .sun[data-travel],
   .sun[data-travel] .noon,

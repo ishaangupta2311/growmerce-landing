@@ -27,8 +27,13 @@
 .search {
   --u: min(1.3px, 100vw / 1440, 100svh / 900);
   --gap: 85svh;
+  /* How far the screen runs on under the browser's own bar: Safari on an
+     iPhone shows the page through its bottom bar, and Chrome on Android
+     hides its address bar as you scroll. Zero on a laptop. The pin covers
+     it too, so what shows there is the scene, never the page behind it. */
+  --below: calc(100lvh - 100svh);
   position: relative;
-  height: calc(100svh + (var(--steps) - 1) * var(--gap) + var(--tail, 0px));
+  height: calc(100svh + var(--below) + (var(--steps) - 1) * var(--gap) + var(--tail, 0px));
   line-height: 1.2;
 }
 .agent {
@@ -61,12 +66,16 @@
   top: 0;
   height: calc(var(--gap) / 2 + 50svh);
 }
+/* As tall as the whole screen, bar and all; the stage is centred in the part
+   above the bar (the padding is the part under it). */
 .pin {
   position: sticky;
   top: 0;
   display: grid;
   place-items: center;
-  height: 100svh;
+  box-sizing: border-box;
+  height: calc(100svh + var(--below));
+  padding-bottom: var(--below);
   overflow: clip;
 }
 .search .pin {
