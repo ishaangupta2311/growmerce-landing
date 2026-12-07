@@ -350,7 +350,12 @@
 }
 
 /* The end card has the plush on it, waving; the tile's plush steps out so
-   there is only ever one on screen. */
+   there is only ever one on screen, and its name with it, which alone
+   would read as part of the end line (the link says the name). */
+.agent .id {
+  transition: opacity 0.5s;
+}
+.agent [data-end] .id,
 .agent [data-end] .idArt {
   opacity: 0;
 }
@@ -1569,6 +1574,7 @@
   }
   .id,
   .agent [data-end] .id {
+    opacity: 1;
     left: var(--edge);
     top: calc(80 * var(--u));
     gap: calc(12 * var(--u));
