@@ -54,12 +54,24 @@
   padding: 22px 18px 18px;
   border-radius: 20px;
   color: var(--nav-fg);
-  transition: background-color 0.3s;
+  position: relative;
+  isolation: isolate;
 }
-.app:hover,
-.app:focus-visible,
-.app[aria-current] {
+/* The hover wash is a layer that fades in, so only opacity animates. */
+.app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: color-mix(in srgb, var(--ember) 14%, transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.app:hover::before,
+.app:focus-visible::before,
+.app[aria-current]::before {
+  opacity: 1;
 }
 .name {
   margin-top: 20px;
@@ -173,7 +185,8 @@
   .panel {
     animation: none;
   }
-  .tile {
+  .tile,
+  .app::before {
     transition: none;
   }
 }
