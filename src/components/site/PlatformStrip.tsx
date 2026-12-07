@@ -54,9 +54,9 @@ function ComingSoon({ className }: { className?: string }) {
 /* One platform and its status. The marks are different heights; a common band
    keeps them on one baseline instead of stepping, and keeps the labels level
    too. */
-function PlatformItem({ platform, muted }: { platform: Platform; muted?: boolean }) {
+function PlatformItem({ platform }: { platform: Platform }) {
   return (
-    <div aria-hidden={muted || undefined} className="flex shrink-0 flex-col items-center gap-2.5">
+    <div className="flex shrink-0 flex-col items-center gap-2.5">
       <span className="flex h-9 items-center sm:h-11">
         <PlatformMark platform={platform} className={`w-auto ${platform.cls}`} />
       </span>
@@ -65,46 +65,23 @@ function PlatformItem({ platform, muted }: { platform: Platform; muted?: boolean
   );
 }
 
-/* The logo row. From sm up it sizes to its contents and keeps one even gap
-   rather than stretching across the container — spreading the marks over a
-   1370px row leaves them looking unrelated.
-
-   On a phone that row has to wrap, and a wrapped row of three lands as
-   two-plus-one, which reads as a mistake rather than a rhythm. So it runs as
-   a marquee there instead: the track holds two identical copies of the row,
-   and shifting it by half its width lands the second copy exactly where the
-   first began, so the loop has no seam. The copy is aria-hidden, so the
-   platforms are announced once. Every surface that shows the platforms in a
+/* The logo row. It sizes to its contents and keeps one even gap rather than
+   stretching across the container — spreading the marks over a 1370px row
+   leaves them looking unrelated. The two marks fit a phone's width, so it is
+   the same row at every size. Every surface that shows the platforms in a
    line uses this, so the rhythm is fixed in one place. */
 function PlatformLogos({ className }: { className?: string }) {
   return (
-    <>
-      <div
-        className={`marquee-mask relative w-full overflow-hidden sm:hidden ${className ?? ""}`}
-      >
-        <div className="marquee-track flex w-max">
-          {[false, true].map((copy) => (
-            <div key={String(copy)} className="flex shrink-0 items-start gap-x-12 pr-12">
-              {PLATFORMS.map((p) => (
-                <PlatformItem key={p.name} platform={p} muted={copy} />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div
-        className={`hidden flex-wrap items-start justify-center gap-x-12 gap-y-6 sm:flex sm:gap-x-16 ${className ?? ""}`}
-      >
-        {PLATFORMS.map((p) => (
-          <PlatformItem key={p.name} platform={p} />
-        ))}
-      </div>
-    </>
+    <div
+      className={`flex flex-wrap items-start justify-center gap-x-10 gap-y-6 sm:gap-x-16 ${className ?? ""}`}
+    >
+      {PLATFORMS.map((p) => (
+        <PlatformItem key={p.name} platform={p} />
+      ))}
+    </div>
   );
 }
 
-/* Integration targets, never presented as customers. */
 export default function PlatformStrip({
   label = "Available on",
   className,
