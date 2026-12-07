@@ -207,6 +207,8 @@
   padding: 0;
   list-style: none;
 }
+/* One out, then the next in: the old one is gone before the new one comes,
+   so a fast scroll through several never stacks two half-faded at once. */
 .now li,
 .bars > div,
 .ov {
@@ -214,14 +216,17 @@
   transform: translateY(calc(14 * var(--u)));
   pointer-events: none;
   transition:
-    opacity 0.4s,
-    transform 0.4s var(--ease);
+    opacity 0.15s,
+    transform 0.15s;
 }
 .now li[data-on],
 .bars > div[data-on],
 .ov[data-on] {
   opacity: 1;
   transform: none;
+  transition:
+    opacity 0.3s 0.12s,
+    transform 0.4s var(--ease) 0.12s;
 }
 .now li {
   position: absolute;
@@ -1781,6 +1786,18 @@
   }
   .card[data-p="out"] {
     transform: scale(0.92);
+  }
+  /* The card leaving is gone quickly; the next one comes in as it goes, so
+     the two never sit on top of each other half-faded. */
+  .card {
+    transition:
+      transform 0.5s var(--ease),
+      opacity 0.3s 0.1s;
+  }
+  .card:not([data-p="0"]) {
+    transition:
+      transform 0.5s var(--ease),
+      opacity 0.15s;
   }
   .cap {
     height: calc(54 * var(--u));

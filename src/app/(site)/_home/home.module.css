@@ -234,6 +234,20 @@
   z-index: 30;
   pointer-events: none;
 }
+/* Where the rail sits at the foot of the screen, the track is no wider than
+   a line down the middle. Safari on an iPhone looks for a full-width fixed
+   or sticky box at the edge of its bottom bar and, finding this one (empty),
+   painted the strip under the bar a flat white instead of drawing the page
+   there. A box that narrow does not count. */
+@media (max-width: 1099px) {
+  .railTrack {
+    width: 0;
+    margin-inline: auto;
+  }
+  .railTrack .rail {
+    width: max-content;
+  }
+}
 .rail {
   position: absolute;
   left: 50%;

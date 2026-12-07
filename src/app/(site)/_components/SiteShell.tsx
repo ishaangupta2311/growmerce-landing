@@ -23,11 +23,12 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-/* globals.css sets `html { scroll-behavior: smooth }`. Lenis does this site's
-   smooth scrolling, and on touch devices (no Lenis) the native one turned
-   Next's scroll-to-top on navigation into an animation that landed part-way
-   down; so it is off while the shell is mounted. */
-const SCROLL_RESET = "html{scroll-behavior:auto!important}";
+/* globals.css sets `html { scroll-behavior: smooth }`. It turned Next's
+   scroll-to-top on navigation into an animation that landed part-way down,
+   so it is off while the shell is mounted; links within a page glide on
+   their own (SmoothScroll). And no double-tap zoom: on an iPhone two quick
+   taps to stop a fling zoomed the page right in (pinching still zooms). */
+const SCROLL_RESET = "html{scroll-behavior:auto!important;touch-action:manipulation}";
 
 /**
  * The frame every page of the site sits in: its type, smooth scrolling, the

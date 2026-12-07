@@ -1,15 +1,33 @@
 "use client";
 
 import { useEffect } from "react";
-import { startSmoothScroll } from "@/components/proto/scroll";
 
 /**
- * Lenis on pointer devices only, never with reduced motion; touch keeps
- * native scrolling. Same-page anchors go through Lenis, which honours each
- * target's scroll-margin-top (.anchor), so they land exactly where a native
- * hash jump from another page lands: 72px below the top, clear of the nav.
+ * The page scrolls natively: the wheel, the trackpad and a finger move it
+ * exactly as the system does, momentum and all. (Lenis used to ease the wheel
+ * on laptops; it lagged behind the trackpad and fought macOS's own momentum.)
+ *
+ * Only a link to a place on the same page glides there, with reduced motion
+ * it jumps. scrollIntoView honours each target's scroll-margin-top (.anchor),
+ * so it lands where a hash jump from another page lands, clear of the nav.
  */
 export default function SmoothScroll() {
-  useEffect(() => startSmoothScroll({ lerp: 0.08, anchors: true }), []);
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href*='#']");
+      if (!(a instanceof HTMLAnchorElement)) return;
+      if (a.origin !== location.origin || a.pathname !== location.pathname || a.search !== location.search) return;
+      const id = decodeURIComponent(a.hash.slice(1));
+      const target = id ? document.getElementById(id) : null;
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" });
+      if (location.hash !== a.hash) history.pushState(history.state, "", a.hash);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
   return null;
 }
