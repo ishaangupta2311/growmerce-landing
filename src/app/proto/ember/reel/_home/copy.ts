@@ -62,8 +62,6 @@ export const AGENT_FILM = {
   cta: "See how Growmerce Agent fixes it",
   /** Where the carousel lands after the fifth problem. */
   payoff: { line: "Someone to ask." },
-  /** The two ways to watch, on the toggle. */
-  modes: { video: "Video", scenes: "Animation" },
   dir: "/r2/reel/films/agent",
   /** `accent` is the word of the title set in the italic serif. */
   problems: [

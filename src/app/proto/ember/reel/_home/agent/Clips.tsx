@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AGENT_FILM as F } from "../copy";
 import Carousel from "./Carousel";
+import ShopWindow from "./Scenes";
 import p from "../problems.module.css";
 
 type Cue = { at: number; end: number; text: string };
@@ -34,41 +35,43 @@ const CUES: Cue[][] = F.problems.map((pr) => {
 });
 
 /**
- * "Video": each card is the cover of one clip of the studio's problem film
- * (a picture and nothing else: thumbs/p1.webp … p5.webp). Nothing plays by itself.
- * The card that faces the visitor has a play button: pressed, its clip
- * plays the highlight (`cut` in copy.ts) once, with sound, captioned under
- * it, and then the cover comes back. Scrolling to another problem, or the
- * scene leaving the screen, also puts the cover back. Only a clip that is
- * playing exists at all; every other card is an image.
+ * The five problems, each a card in the carousel: the problem restaged in a
+ * made-up store (ShopWindow), standing as the cover of its clip from the
+ * studio's problem film. Nothing plays by itself. The card that faces the
+ * visitor has a "Click to play video" button: pressed, the clip plays its
+ * highlight (`cut` in copy.ts) once over the store window, which has the
+ * clip's shape, with sound, captioned; then the store comes back. Scrolling
+ * to another problem, or the scene leaving the screen, also puts it back.
+ * Only a clip that is playing exists at all.
  *
  * Sound is on to begin with, because playing is the visitor's own press;
  * turned off, it stays off from one problem to the next.
  */
-export default function AgentClips({ step, live }: { step: number; live: boolean }) {
+export default function AgentProblems({ step, live }: { step: number; live: boolean }) {
   const [sound, setSound] = useState(true);
   /* Which problem's clip was started, if any; it is up only while that problem is the one on, and on screen. */
   const [started, setStarted] = useState<number | null>(null);
   if (started !== null && (started !== step || !live)) setStarted(null);
-  return <Carousel step={step}>{(i, active) => <Clip i={i} active={active} up={active && started === i} sound={sound} onStart={() => setStarted(i)} onDone={() => setStarted(null)} onSound={setSound} />}</Carousel>;
-}
-
-function Clip({ i, active, up, sound, onStart, onDone, onSound }: { i: number; active: boolean; up: boolean; sound: boolean; onStart: () => void; onDone: () => void; onSound: (on: boolean) => void }) {
-  const pr = F.problems[i];
   return (
-    <div className={p.clip}>
-      <div className={p.clipVid}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${F.dir}/thumbs/p${i + 1}.webp`} alt={`Problem ${i + 1}: ${pr.title}`} width={1425} height={1024} loading="lazy" decoding="async" />
-        {up ? (
-          <Player i={i} sound={sound} onDone={onDone} onSound={onSound} />
-        ) : active ? (
-          <button type="button" className={p.clipPlay} aria-label={`Play the clip: ${pr.title}`} onClick={onStart}>
-            <PlayIcon />
-          </button>
-        ) : null}
-      </div>
-    </div>
+    <Carousel step={step}>
+      {(i, active) => (
+        <ShopWindow
+          i={i}
+          over={
+            active && started === i ? (
+              <div className={p.clipVid}>
+                <Player i={i} sound={sound} onDone={() => setStarted(null)} onSound={setSound} />
+              </div>
+            ) : active ? (
+              <button type="button" className={p.clipPlay} aria-label={`Click to play video: ${F.problems[i].title}`} onClick={() => setStarted(i)}>
+                <PlayIcon />
+                Click to play video
+              </button>
+            ) : null
+          }
+        />
+      )}
+    </Carousel>
   );
 }
 

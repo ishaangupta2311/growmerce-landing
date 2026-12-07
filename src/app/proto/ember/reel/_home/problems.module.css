@@ -11,8 +11,8 @@
    to the tool's own page.
 
    01, Growmerce Agent: the five problems are cards in a carousel that turns
-   one place per step, either clips of the studio's problem film (.clip) or
-   restaged scenes in a made-up store (.shop).
+   one place per step, each restaged in a made-up store (.shop), and each
+   the cover of its clip from the studio's problem film (.clipVid).
    02, Growsearch: one dark shelf, one search bar and a lens, and six
    things search gets wrong.
 
@@ -284,8 +284,6 @@
 /* What sits on the sun is white. */
 .foot {
   --tick: #fff;
-  --tg-bg: rgba(255, 255, 255, 0.22);
-  --tg-fg: #fff;
   --foot-fg: #fff;
 }
 .search .cta {
@@ -603,7 +601,6 @@
   background: var(--tick, var(--accent));
 }
 .ticks a:focus-visible,
-.toggle button:focus-visible,
 .clipCtl button:focus-visible,
 .cta:focus-visible {
   outline: 2px solid var(--hot);
@@ -715,38 +712,9 @@
 /* 01 · Growmerce Agent                                                */
 /* ------------------------------------------------------------------ */
 
-/* Video or Animation: a small two-way switch, out of the way. */
-.toggle {
-  display: inline-flex;
-  gap: calc(2 * var(--u));
-  padding: calc(3 * var(--u));
-  border-radius: 999px;
-  background: var(--tg-bg, rgba(42, 11, 18, 0.08));
-}
-.toggle button {
-  height: calc(26 * var(--u));
-  padding: 0 calc(11 * var(--u));
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--tg-fg, var(--ink-70));
-  font: inherit;
-  font-size: calc(12.5 * var(--u));
-  font-weight: 620;
-  cursor: pointer;
-}
-.toggle button[aria-pressed="true"] {
-  background: #fffdfa;
-  color: var(--plum);
-  box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) calc(-2 * var(--u)) rgba(42, 11, 18, 0.4);
-}
-
 /* The carousel. A card's place is its distance from the centre (data-p): 0
    faces you, 1 and 2 fall away to the sides, 3 is out of sight, and "out"
    is everything stepping back for the end card. */
-.car:has(.clip) {
-  --ct: calc(326 * var(--u));
-}
 .car {
   --cl: calc(400 * var(--u));
   --ct: calc(306 * var(--u));
@@ -813,7 +781,7 @@
 .card[data-p="out"] {
   transform: translateX(calc((var(--i) - 2) * calc(160 * var(--u)))) translateZ(calc(-900 * var(--u)));
 }
-/* Under either kind of card: one line about what you are looking at. */
+/* Under each card: one line about what you are looking at. */
 .cap {
   display: flex;
   align-items: center;
@@ -903,23 +871,14 @@
   top: calc(742 * var(--u));
 }
 
-/* --- Video: a window on the problem film --- */
-.clip {
-  overflow: hidden;
-  border-radius: calc(22 * var(--u));
-  background: var(--char);
-  color: #fff;
-  box-shadow:
-    0 calc(44 * var(--u)) calc(70 * var(--u)) calc(-34 * var(--u)) rgba(110, 35, 5, 0.7),
-    0 0 0 calc(6 * var(--u)) rgba(255, 255, 255, 0.75);
-}
+/* --- The clip: over the store window, which has its shape --- */
 .clipVid {
-  position: relative;
-  aspect-ratio: 1152 / 828;
-  background: #fdebd8;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #111;
+  color: #fff;
 }
-/* The cover, and over it, while it plays, the clip. */
-.clipVid img,
 .clipVid video {
   position: absolute;
   inset: 0;
@@ -928,41 +887,41 @@
   height: 100%;
   object-fit: cover;
 }
-.clipVid video {
-  background: #111;
-}
 
-/* Bottom left, where every cover is calm: in the middle it would sit on
-   the very thing the cover shows. */
+/* "Click to play video": in the store window's address bar, top right,
+   so it never sits on the scene. */
 .clipPlay {
   position: absolute;
-  left: calc(30 * var(--u));
-  bottom: calc(30 * var(--u));
-  display: grid;
-  place-items: center;
-  width: calc(80 * var(--u));
-  height: calc(80 * var(--u));
-  padding: 0 0 0 calc(5 * var(--u));
+  right: calc(7 * var(--u));
+  top: calc(5 * var(--u));
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  height: calc(26 * var(--u));
+  padding: 0 calc(13 * var(--u)) 0 calc(10 * var(--u));
   border: 0;
-  border-radius: 50%;
-  background: var(--char);
+  border-radius: 999px;
+  background: var(--hot);
   color: #fff;
+  font: inherit;
+  font-size: calc(13.5 * var(--u));
+  font-weight: 640;
+  white-space: nowrap;
   cursor: pointer;
-  box-shadow:
-    0 0 0 calc(7 * var(--u)) rgba(255, 255, 255, 0.6),
-    0 calc(24 * var(--u)) calc(40 * var(--u)) calc(-14 * var(--u)) rgba(24, 32, 42, 0.8);
+  box-shadow: 0 calc(6 * var(--u)) calc(14 * var(--u)) calc(-6 * var(--u)) rgba(200, 60, 10, 0.7);
   transition: transform 0.4s var(--ease);
 }
 .clipPlay:hover {
-  transform: scale(1.06);
+  transform: scale(1.04);
 }
 .clipPlay:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
+  outline: 2px solid var(--plum);
+  outline-offset: 3px;
 }
 .clipPlay svg {
-  width: calc(30 * var(--u));
-  height: calc(30 * var(--u));
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
 }
 .clipCap {
   position: absolute;
@@ -1015,7 +974,7 @@
   height: calc(13 * var(--u));
 }
 
-/* --- Animation: the same problem, restaged in a made-up store --- */
+/* --- The card: the problem, restaged in a made-up store --- */
 .shop {
   overflow: hidden;
   border-radius: calc(22 * var(--u));
@@ -1024,6 +983,9 @@
   box-shadow:
     0 calc(44 * var(--u)) calc(70 * var(--u)) calc(-34 * var(--u)) rgba(110, 35, 5, 0.65),
     0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+.shopWin {
+  position: relative;
 }
 .chrome {
   display: flex;
@@ -1471,18 +1433,22 @@
   max-width: none;
 }
 /* What the lens found, beside it once it has arrived. */
+/* The name hugs its box: the box's right edge is fixed beside the lens and
+   it grows leftwards with the name (on a phone it is centred over it). */
 .found {
   position: absolute;
-  left: calc(-390 * var(--p));
+  left: calc(-154 * var(--p));
   top: calc(-24 * var(--p));
+  translate: -100% 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  width: calc(236 * var(--p));
-  padding: calc(11 * var(--p)) calc(14 * var(--p)) calc(12 * var(--p));
+  align-items: center;
+  width: max-content;
+  padding: calc(11 * var(--p)) calc(18 * var(--p)) calc(12 * var(--p));
   border-radius: calc(14 * var(--p));
   background: #2b1215;
-  text-align: right;
+  text-align: center;
+  white-space: nowrap;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.14),
     0 calc(16 * var(--p)) calc(30 * var(--p)) calc(-12 * var(--p)) rgba(0, 0, 0, 0.7);
@@ -1659,8 +1625,6 @@
 
   .foot {
     --tick: initial;
-    --tg-bg: initial;
-    --tg-fg: initial;
     --foot-fg: initial;
   }
   .head {
@@ -1695,10 +1659,12 @@
   }
 
   .clipPlay {
-    left: calc(20 * var(--u));
-    bottom: calc(20 * var(--u));
-    width: calc(64 * var(--u));
-    height: calc(64 * var(--u));
+    right: calc(5 * var(--u));
+    top: calc(4 * var(--u));
+    gap: calc(6 * var(--u));
+    height: calc(22 * var(--u));
+    padding: 0 calc(10 * var(--u)) 0 calc(8 * var(--u));
+    font-size: calc(12 * var(--u));
   }
   .clipCap {
     left: calc(8 * var(--u));
@@ -1715,10 +1681,6 @@
   .ticks a {
     width: calc(20 * var(--u));
     height: calc(32 * var(--u));
-  }
-  .toggle button {
-    height: calc(30 * var(--u));
-    font-size: calc(13 * var(--u));
   }
   .cta {
     height: calc(48 * var(--u));
@@ -1778,8 +1740,18 @@
     height: calc(32 * var(--u));
   }
   .chrome {
+    gap: calc(5 * var(--u));
     height: calc(30 * var(--u));
+    padding: 0 calc(10 * var(--u));
     font-size: calc(12 * var(--u));
+  }
+  .chrome i {
+    width: calc(7 * var(--u));
+    height: calc(7 * var(--u));
+  }
+  .chrome span {
+    margin-left: calc(4 * var(--u));
+    padding: calc(2 * var(--u)) calc(8 * var(--u));
   }
   .shopArt {
     height: calc(227 * var(--u));
@@ -1882,10 +1854,9 @@
   }
   /* No room beside the lens on a phone: what it found sits above it. */
   .found {
-    left: calc(-118 * var(--p));
+    left: 0;
     top: calc(-212 * var(--p));
-    align-items: center;
-    text-align: center;
+    translate: -50% 0;
     transform: translateY(calc(10 * var(--p)));
   }
   .rs {
@@ -1956,5 +1927,8 @@
   }
   .agent .flow .card:not([data-p="0"]) {
     opacity: 0;
+  }
+  .clipPlay {
+    transition: none;
   }
 }

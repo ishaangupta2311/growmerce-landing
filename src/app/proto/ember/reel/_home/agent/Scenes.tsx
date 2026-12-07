@@ -1,34 +1,31 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { AGENT_SCENES as S, CUTOUT } from "../copy";
-import Carousel from "./Carousel";
 import p from "../problems.module.css";
 
 /**
- * "Animation": each card is a window on a made-up store, with the problem
- * restaged in it from the demo catalogue's own products, and one line under
- * it. No footage and no outside brands; every word and product is in
- * copy.ts (AGENT_SCENES).
+ * A problem's card: a window on a made-up store, with the problem restaged
+ * in it from the demo catalogue's own products, and one line under it. No
+ * footage and no outside brands; every word and product is in copy.ts
+ * (AGENT_SCENES). `over` lies on the window (the address bar and the
+ * picture, which have the clip's shape): the play button, or the clip.
  */
-export default function AgentScenes({ step }: { step: number; live: boolean }) {
+export default function ShopWindow({ i, over }: { i: number; over?: ReactNode }) {
   return (
-    <Carousel step={step}>
-      {(i) => (
-        <div className={p.shop}>
-          <div className={p.chrome} aria-hidden>
-            <i />
-            <i />
-            <i />
-            <span>{S.store}</span>
-          </div>
-          <div className={p.shopArt} aria-hidden>
-            <div className={p.art}>{ART[i]()}</div>
-          </div>
-          <p className={p.cap}>{S.lines[i]}</p>
+    <div className={p.shop}>
+      <div className={p.shopWin}>
+        <div className={p.chrome} aria-hidden>
+          <i />
+          <i />
+          <i />
+          <span>{S.store}</span>
         </div>
-      )}
-    </Carousel>
+        <div className={p.shopArt} aria-hidden>
+          <div className={p.art}>{ART[i]()}</div>
+        </div>
+        {over}
+      </div>
+      <p className={p.cap}>{S.lines[i]}</p>
+    </div>
   );
 }
 

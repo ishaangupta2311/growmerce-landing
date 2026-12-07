@@ -1,19 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { useOnScreen } from "../../_components/hooks";
-import AgentClips from "./agent/Clips";
-import AgentScenes from "./agent/Scenes";
+import AgentProblems from "./agent/Clips";
 import { AGENT_FILM as F } from "./copy";
 import { Identity, Marks, Problem, Ticks, useStep } from "./steps";
 import Sun from "./Sun";
 import p from "./problems.module.css";
-
-/* The two ways to watch the five problems. Each is one self-contained
-   component around the shared carousel; to settle on one, delete the other
-   component, this map and the toggle below. */
-const MODES = { video: AgentClips, scenes: AgentScenes } as const;
-type Mode = keyof typeof MODES;
 
 const ID = "sc-agent";
 const N = F.problems.length;
@@ -33,8 +25,6 @@ const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), F
 export default function AgentFilm() {
   const { ref, step } = useStep<HTMLElement>();
   const live = useOnScreen(ref, "-25% 0px -25% 0px");
-  const [mode, setMode] = useState<Mode>("video");
-  const Cards = MODES[mode];
   const [before, accent, after] = F.headline;
   return (
     <section ref={ref} id={ID} className={p.agent} style={{ "--steps": N + 1 } as React.CSSProperties} data-em-tone="bone">
@@ -64,22 +54,15 @@ export default function AgentFilm() {
             </ol>
           </div>
           {/* The end card's small sun. It goes out as the scene starts to leave, so the big one is the only one on its way down.
-              Here, not in the cards: switching mode remounts those, and SunTravel finds this once. */}
+              Here, not in the cards, so SunTravel finds it once. */}
           <span className={p.sunOut} data-sun-with="2" aria-hidden>
             <span className={p.sun}>
               <i />
             </span>
           </span>
-          <Cards step={step} live={live} />
+          <AgentProblems step={step} live={live} />
           <div className={p.foot}>
             <Ticks id={ID} labels={LABELS} step={step} />
-            <div className={p.toggle} role="group" aria-label="Show the problems as">
-              {(Object.keys(MODES) as Mode[]).map((m) => (
-                <button key={m} type="button" aria-pressed={m === mode} onClick={() => setMode(m)}>
-                  {F.modes[m]}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       </div>
