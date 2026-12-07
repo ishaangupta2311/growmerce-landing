@@ -1,8 +1,9 @@
-/* The reel header's Products panel: every app side by side, each a 3D mark
-   on its glass tile, its name, its status and one line. It reads the nav's
-   own colours (--nav-fg and friends, set per surface by data-tone), so it is
-   a light sheet over a light scene and a dark one over a dark scene. Motion
-   is transform and opacity only. */
+/* The reel header's Products panel, four ways (data-take on the wrap; see
+   ProductsMenu.tsx): a the switcher, b worlds, c the shelf, d names. The
+   glass takes read the nav's own colours (--nav-fg and friends, set per
+   surface by data-tone), so they are light over a light scene and dark over
+   a dark one; the worlds and the shelf bring their own ground. Motion is
+   transform and opacity only. */
 
 .wrap {
   position: relative;
@@ -41,77 +42,35 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 236px);
-  gap: 6px;
 }
 .app {
-  display: grid;
-  justify-items: start;
-  align-content: start;
-  height: 100%;
-  padding: 22px 18px 18px;
-  border-radius: 20px;
-  color: var(--nav-fg);
-  transition: background-color 0.3s;
-}
-.app:hover,
-.app:focus-visible,
-.app[aria-current] {
-  background: color-mix(in srgb, var(--ember) 14%, transparent);
+  color: inherit;
 }
 .name {
-  margin-top: 20px;
-  font-size: 21px;
   font-weight: 600;
   font-variation-settings: "wdth" 84;
   line-height: 1;
   letter-spacing: -0.03em;
   white-space: nowrap;
 }
-.line {
-  margin-top: 12px;
-  font-size: 13.5px;
-  line-height: 1.35;
-  color: var(--nav-fg-2);
-  text-wrap: balance;
+.go {
+  width: 16px;
+  height: 16px;
 }
 
-/* The status: an ember lamp for "Launching soon", a green one for "Live on Shopify". */
-.state {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 9px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--nav-fg-2);
-}
-.state i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ember);
-}
-.state[data-live] i {
-  background: #2bb673;
-}
+/* ------------------------------------------------------------------ */
+/* The parts: a tile, a world, a thing                                  */
+/* ------------------------------------------------------------------ */
 
-/* The tile: the home's tool tile at a fifth of the size. Tilted, with two
-   hard steps behind it; it straightens when its app is pointed at. */
+/* The tile: the home's tool tile, small. Tilted, with two hard steps
+   behind it; it straightens when its app is pointed at. */
 .tile {
-  --t: 56px;
+  --t: 40px;
   position: relative;
   flex: none;
   display: block;
-  padding: 6px;
-  border-radius: 20px;
+  padding: calc(var(--t) * 0.1);
+  border-radius: calc(var(--t) * 0.36);
   transform: rotate(-7deg);
   transition: transform 0.5s var(--ease);
 }
@@ -133,55 +92,485 @@
   background: linear-gradient(140deg, #ff9450, #fd571e 58%, #f2490f);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.5),
-    -3px 3px 0 0 #e9500f,
-    -6px 6px 0 0 #c5400a,
-    -16px 22px 26px -12px rgba(190, 70, 10, 0.6);
+    -2px 2px 0 0 #e9500f,
+    -4px 4px 0 0 #c5400a,
+    -12px 16px 20px -10px rgba(190, 70, 10, 0.6);
 }
 .tile[data-tile="dusk"] {
   background: linear-gradient(140deg, #a8372f, #6e1c19);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.35),
-    -3px 3px 0 0 #7d2a24,
-    -6px 6px 0 0 #561512,
-    -16px 22px 26px -12px rgba(60, 10, 8, 0.7);
+    -2px 2px 0 0 #7d2a24,
+    -4px 4px 0 0 #561512,
+    -12px 16px 20px -10px rgba(60, 10, 8, 0.7);
 }
 .app:hover .tile,
 .app:focus-visible .tile {
   transform: rotate(-2deg) translateY(-2px);
 }
 
-/* The phone sheet's Products group. */
+/* A world: the app's own scene. Daylight on the sun for "hot", the ember
+   sun at dusk for "dusk"; the object stands in front of it. */
+.world {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fdf3e8 0%, #fbdcbd 62%, #f7b98a 100%);
+}
+.world[data-world="dusk"] {
+  background: linear-gradient(180deg, #1a1114 0%, #2c1113 58%, #4a1512 100%);
+}
+.world i {
+  position: absolute;
+  left: 50%;
+  bottom: -34%;
+  z-index: -1;
+  width: 104%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side at 50% 40%, #ff8a3c 0, #fd571e 64%, #f04a14 100%);
+  box-shadow:
+    0 0 0 10px rgba(253, 87, 30, 0.16),
+    0 0 0 24px rgba(253, 87, 30, 0.08);
+  transform: translateX(-50%);
+}
+.world[data-world="dusk"] i {
+  background: radial-gradient(closest-side, #a8372a 0, #81291a 40%, #561712 78%, #40110f 100%);
+  box-shadow:
+    0 0 0 10px rgba(213, 54, 43, 0.14),
+    0 0 0 24px rgba(213, 54, 43, 0.07);
+}
+.world img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 104%;
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, 12%);
+  transition: transform 0.7s var(--ease);
+}
+.world [data-cut="mark"] {
+  width: 84%;
+  transform: translate(-50%, 4%) rotate(-8deg);
+}
+
+/* A thing: the object by itself, with the shadow it throws on the shelf. */
+.thing {
+  position: relative;
+  display: block;
+  width: var(--thing, 150px);
+  aspect-ratio: 1;
+}
+.thing::before {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 12%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(110, 20, 0, 0.5), rgba(110, 20, 0, 0));
+}
+.thing img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.thing [data-cut="mark"] {
+  transform: scale(0.82) translateY(6%) rotate(-8deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* a  The switcher: a compact list                                      */
+/* ------------------------------------------------------------------ */
+
+.wrap[data-take="a"] .panel {
+  width: 372px;
+  padding: 8px;
+  border-radius: 24px;
+}
+.wrap[data-take="a"] .apps {
+  display: grid;
+  gap: 2px;
+}
+.wrap[data-take="a"] .app {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 18px;
+  padding: 14px 16px 14px 16px;
+  border-radius: 17px;
+  transition: background-color 0.3s;
+}
+.wrap[data-take="a"] .app:hover,
+.wrap[data-take="a"] .app:focus-visible,
+.wrap[data-take="a"] .app[aria-current] {
+  background: color-mix(in srgb, var(--ember) 14%, transparent);
+}
+.text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.wrap[data-take="a"] .name {
+  font-size: 18px;
+}
+.line {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--nav-fg-2);
+}
+.wrap[data-take="a"] .go {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.3s,
+    transform 0.5s var(--ease);
+}
+.wrap[data-take="a"] .app:hover .go,
+.wrap[data-take="a"] .app:focus-visible .go {
+  opacity: 1;
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* b  Worlds: a tall card per app, each its own scene                   */
+/* ------------------------------------------------------------------ */
+
+.wrap[data-take="b"] .apps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 228px);
+  gap: 8px;
+}
+.wrap[data-take="b"] .app {
+  position: relative;
+  display: block;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.wrap[data-take="b"] .world {
+  height: 292px;
+}
+.wrap[data-take="b"] .name {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  font-size: 23px;
+  color: var(--plum);
+}
+.wrap[data-take="b"] .app:has([data-world="dusk"]) .name {
+  color: var(--sand);
+}
+.wrap[data-take="b"] .app:hover .world img,
+.wrap[data-take="b"] .app:focus-visible .world img {
+  transform: translate(-50%, 6%);
+}
+.wrap[data-take="b"] .app:hover .world [data-cut="mark"],
+.wrap[data-take="b"] .app:focus-visible .world [data-cut="mark"] {
+  transform: translate(-50%, -2%) rotate(-3deg);
+}
+.wrap[data-take="b"] .app[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--ember);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* c  The shelf: full width, the apps as objects standing on a shelf    */
+/* ------------------------------------------------------------------ */
+
+.wrap[data-take="c"] {
+  position: static;
+}
+.wrap[data-take="c"] .panel {
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px);
+  overflow: hidden;
+  background: radial-gradient(46% 120% at 50% 128%, #fd571e 0, #ff8a3c 46%, rgba(255, 150, 80, 0) 72%), linear-gradient(180deg, #fdf3e8 0%, #fbdcbd 58%, #f7b98a 100%);
+  box-shadow: 0 50px 80px -40px rgba(60, 14, 6, 0.7);
+  backdrop-filter: none;
+  color: var(--plum);
+  transform: none;
+  animation-name: pmDrop;
+}
+.wrap[data-take="c"] .panel::before {
+  content: none;
+}
+.wrap[data-take="c"] .in {
+  width: min(100% - 2 * var(--gutter), 1312px);
+  margin-inline: auto;
+  padding: 26px 0 0;
+}
+.wrap[data-take="c"] .apps {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(8px, 3vw, 48px);
+}
+/* The shelf's board, under the objects and over their names. */
+.wrap[data-take="c"] .apps::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 66px;
+  width: min(100%, 880px);
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #fffaf3, #f6e3cf);
+  box-shadow:
+    0 5px 0 0 #e7b78f,
+    0 26px 30px -14px rgba(150, 50, 0, 0.6);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.wrap[data-take="c"] .app {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  width: clamp(150px, 17vw, 220px);
+  padding-bottom: 24px;
+}
+.wrap[data-take="c"] .thing {
+  --thing: 170px;
+  margin-bottom: -2px;
+}
+.wrap[data-take="c"] .name {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin-top: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 18px;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.wrap[data-take="c"] .app:hover .name,
+.wrap[data-take="c"] .app:focus-visible .name,
+.wrap[data-take="c"] .app[aria-current] .name {
+  background: var(--plum);
+  color: var(--bone);
+}
+.wrap[data-take="c"] .app:hover .thing img,
+.wrap[data-take="c"] .app:focus-visible .thing img {
+  transform: translateY(-7%);
+}
+.wrap[data-take="c"] .app:hover .thing [data-cut="mark"],
+.wrap[data-take="c"] .app:focus-visible .thing [data-cut="mark"] {
+  transform: scale(0.82) translateY(-2%) rotate(-2deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* d  Names: big type; the app pointed at steps into the stage          */
+/* ------------------------------------------------------------------ */
+
+.wrap[data-take="d"] .in {
+  display: grid;
+  grid-template-columns: auto 232px;
+  align-items: stretch;
+  gap: 10px;
+}
+.wrap[data-take="d"] .apps {
+  display: grid;
+  align-content: center;
+  min-width: 300px;
+  padding: 6px 6px 6px 4px;
+}
+.wrap[data-take="d"] .app {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  color: var(--nav-fg-2);
+  transition: color 0.3s;
+}
+.wrap[data-take="d"] .name {
+  font-size: 34px;
+}
+.wrap[data-take="d"] .app[data-staged],
+.wrap[data-take="d"] .app:focus-visible {
+  color: var(--nav-fg);
+}
+.wrap[data-take="d"] .go {
+  width: 20px;
+  height: 20px;
+  color: var(--ember);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.3s,
+    transform 0.5s var(--ease);
+}
+.wrap[data-take="d"] .app[data-staged] .go {
+  opacity: 1;
+  transform: none;
+}
+.stage {
+  position: relative;
+  min-height: 232px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.staged {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.staged[data-on] {
+  opacity: 1;
+}
+.staged .world {
+  height: 100%;
+}
+.staged .world img {
+  transform: translate(-50%, 26%);
+}
+.staged .world [data-cut="mark"] {
+  transform: translate(-50%, 20%) rotate(-12deg);
+}
+.staged[data-on] .world img {
+  transform: translate(-50%, 12%);
+}
+.staged[data-on] .world [data-cut="mark"] {
+  transform: translate(-50%, 4%) rotate(-8deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* The phone sheet's Products group, in the same take                   */
+/* ------------------------------------------------------------------ */
+
 .sheetApps {
   list-style: none;
   margin: 0;
-  padding: 8px 0 10px;
-  display: grid;
+  padding: 12px 0 14px;
   border-bottom: 1px solid rgba(246, 231, 216, 0.16);
   --nav-fg-2: rgba(246, 231, 216, 0.8);
 }
-.sheetApp {
+.sheetApps[data-take="a"] {
+  display: grid;
+}
+.sheetApps[data-take="a"] .app {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: 20px;
-  padding: 12px 0 12px 8px;
+  padding: 11px 0 11px 8px;
 }
-.sheetApp .tile {
-  --t: 44px;
-  grid-row: 1 / span 2;
-  padding: 5px;
-  border-radius: 16px;
+.sheetApps[data-take="a"] .tile {
+  --t: 42px;
 }
-.sheetName {
-  align-self: end;
+.sheetApps[data-take="a"] .name {
   font-size: 22px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
 }
-.sheetApp .state {
-  align-self: start;
-  margin-top: 8px;
+.sheetApps[data-take="a"] .line {
+  font-size: 13.5px;
+}
+
+.sheetApps[data-take="b"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sheetApps[data-take="b"] .app {
+  position: relative;
+  display: block;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.sheetApps[data-take="b"] .world {
+  aspect-ratio: 1 / 1.12;
+}
+.sheetApps[data-take="b"] .name {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  font-size: clamp(15px, 4.6vw, 19px);
+  color: var(--plum);
+}
+.sheetApps[data-take="b"] .app:has([data-world="dusk"]) .name {
+  color: var(--sand);
+}
+
+.sheetApps[data-take="c"] {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  margin: 12px 0 14px;
+  padding: 10px 6px 0;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: radial-gradient(70% 110% at 50% 124%, #fd571e 0, #ff8a3c 46%, rgba(255, 150, 80, 0) 72%), linear-gradient(180deg, #fdf3e8 0%, #fbdcbd 58%, #f7b98a 100%);
+  color: var(--plum);
+}
+.sheetApps[data-take="c"]::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 46px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fffaf3, #f6e3cf);
+  box-shadow:
+    0 4px 0 0 #e7b78f,
+    0 18px 20px -10px rgba(150, 50, 0, 0.6);
+  pointer-events: none;
+}
+.sheetApps[data-take="c"] .app {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  padding-bottom: 14px;
+}
+.sheetApps[data-take="c"] .thing {
+  --thing: min(30vw, 124px);
+}
+.sheetApps[data-take="c"] .name {
+  margin-top: 24px;
+  font-size: clamp(13px, 4vw, 17px);
+}
+
+.sheetApps[data-take="d"] {
+  display: grid;
+}
+.sheetApps[data-take="d"] .app {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 6px 10px 0;
+}
+.sheetApps[data-take="d"] .name {
+  font-size: clamp(24px, 7.4vw, 30px);
+  color: var(--sand-78);
+}
+.sheetApps[data-take="d"] .tile {
+  --t: 34px;
 }
 
 @keyframes pmIn {
@@ -190,11 +579,21 @@
     transform: translateX(-50%) translateY(-8px);
   }
 }
+@keyframes pmDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .panel {
     animation: none;
   }
-  .tile {
+  .tile,
+  .world img,
+  .thing img,
+  .go,
+  .staged {
     transition: none;
   }
 }

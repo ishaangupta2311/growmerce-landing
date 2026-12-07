@@ -8,9 +8,8 @@ import { SHOPIFY_APP_LISTING } from "@/components/proto/actions";
 import { useModal } from "@/components/proto/useModal";
 import { ChevronIcon, CloseIcon } from "./icons";
 import { NAV_ITEMS, TOOLS, href } from "./data";
-import ProductsMenu, { ProductTile } from "./ProductsMenu";
-import { REEL_TOOLS, isReel, reelHref } from "./reel";
-import pm from "./products.module.css";
+import ProductsMenu, { SheetApps } from "./ProductsMenu";
+import { isReel, reelHref } from "./reel";
 import s from "../ember.module.css";
 
 type Tone = "poster" | "bone" | "ink";
@@ -280,7 +279,6 @@ function ReelSheet({ home, onClose }: { home: string; onClose: () => void }) {
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
   }, []);
-  const pathname = usePathname();
   return (
     <div ref={ref} id="em-sheet" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
       <ul className={s.sheetList}>
@@ -295,20 +293,7 @@ function ReelSheet({ home, onClose }: { home: string; onClose: () => void }) {
             Products
             <span className={s.mono}>02</span>
           </div>
-          <ul className={pm.sheetApps} aria-labelledby="em-sheet-products">
-            {REEL_TOOLS.map((t) => (
-              <li key={t.key}>
-                <Link href={t.href} className={pm.sheetApp} onClick={onClose} aria-current={pathname === t.href ? "page" : undefined}>
-                  <ProductTile tool={t} />
-                  <span className={pm.sheetName}>{t.name}</span>
-                  <span className={pm.state} data-live={t.status === "Live" ? "" : undefined}>
-                    <i aria-hidden />
-                    {t.state}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SheetApps labelledBy="em-sheet-products" onClose={onClose} />
         </li>
         <li>
           <Link href={reelHref.about} className={s.sheetItem} onClick={onClose}>
