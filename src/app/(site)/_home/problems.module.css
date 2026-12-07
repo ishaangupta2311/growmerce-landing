@@ -1658,10 +1658,6 @@
     margin: calc(-10 * var(--u)) calc(-9 * var(--u)) calc(-8 * var(--u));
   }
 
-  .foot {
-    --tick: initial;
-    --foot-fg: initial;
-  }
   /* On a phone the tile, the name and the scene's line are one lockup,
      a step below the problem's title, which is what the scene is about.
      The line sits under the name, beside the tile (66 to 68 wide). */
@@ -1727,21 +1723,10 @@
     max-width: none;
     font-size: calc(13.5 * var(--u));
   }
-  /* The ticks sit in one place in both scenes: under the lockup, above
-     the problem (the lens roams the lower half of Growsearch's). The
-     end card has no steps to count. */
+  /* No step ticks on a phone: the page's rail at the foot of the screen
+     already shows where you are, and two counters fought each other. */
   .foot {
-    left: calc(16 * var(--u));
-    right: calc(16 * var(--u));
-    top: calc(154 * var(--u));
-    justify-content: flex-start;
-  }
-  [data-end] .foot {
-    visibility: hidden;
-  }
-  .ticks a {
-    width: calc(20 * var(--u));
-    height: calc(32 * var(--u));
+    display: none;
   }
   .cta {
     height: calc(48 * var(--u));
