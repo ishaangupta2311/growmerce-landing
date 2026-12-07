@@ -89,7 +89,11 @@ export default function ProductsMenu() {
         window.clearTimeout(timer.current);
         if (open) return;
         // Hover intent: a pointer passing over the header does not open it.
+        // Nor does one that rested here and then left the page (the timer
+        // would otherwise open it on the next page).
+        const from = pathname;
         timer.current = window.setTimeout(() => {
+          if (window.location.pathname !== from) return;
           hoverOpenedAt.current = performance.now();
           setOpen(true);
         }, 110);
@@ -97,7 +101,10 @@ export default function ProductsMenu() {
       onPointerLeave={(e) => {
         if (e.pointerType !== "mouse") return;
         window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => setOpen(false), 180);
+        // Not while the keyboard is in the panel: focus leaving closes it then.
+        timer.current = window.setTimeout(() => {
+          if (!document.getElementById(id)?.contains(document.activeElement)) setOpen(false);
+        }, 180);
       }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);

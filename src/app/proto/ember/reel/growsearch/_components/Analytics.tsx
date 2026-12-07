@@ -202,7 +202,7 @@ export default function Analytics({ rows, budgets, ladder, products }: Props) {
             </thead>
             <tbody>
               {data.map((r, i) => {
-                const status = r.gap ? { label: "No results", tone: "critical" } : r.carts === 0 ? { label: "No clicks", tone: "warning" } : r.carts / r.searches > 0.125 ? { label: "Added to cart", tone: "success" } : null;
+                const status = r.gap ? { label: "No results", tone: "critical" } : r.clicks === 0 ? { label: "No clicks", tone: "warning" } : r.carts / r.searches > 0.125 ? { label: "Added to cart", tone: "success" } : null;
                 return (
                   <tr key={r.q} data-gap={r.gap ? "" : undefined} style={{ "--k": i } as CSSProperties}>
                     <th scope="row">{r.q}</th>
