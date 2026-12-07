@@ -10,7 +10,7 @@ import t from "../_tools/tools.module.css";
 
 export const metadata: Metadata = {
   title: "Growmerce Agent: the shop assistant shoppers talk to",
-  description: "Growmerce Agent puts a shopping assistant on your store. Shoppers tap to talk, or type. It finds the right product, points to it and adds it to the cart. Launching soon.",
+  description: "Growmerce Agent puts a shopping assistant on your store. Shoppers tap to talk, or type. It finds the right product, points to it and adds it to the cart.",
 };
 
 const RAIL = ORDER.map((k) => ({ id: SCENES[k].id, name: SCENES[k].name, dark: SCENES[k].dark }));
