@@ -3,7 +3,7 @@
 import { useOnScreen } from "../_components/hooks";
 import AgentProblems from "./agent/Clips";
 import { AGENT_FILM as F } from "./copy";
-import { Identity, Marks, Problem, Ticks, useStep } from "./steps";
+import { Count, Identity, Marks, Problem, Ticks, useStep } from "./steps";
 import Sun from "./Sun";
 import p from "./problems.module.css";
 
@@ -45,10 +45,11 @@ export default function AgentFilm() {
               {before} <em>{accent}</em>
               {after}
             </p>
+            <Count step={step} count={N} />
             <ol className={p.now}>
               {F.problems.map((pr, i) => (
                 <li key={pr.title} data-on={i === step ? "" : undefined} aria-hidden={i !== step || undefined}>
-                  <Problem i={i} count={N} title={pr.title} accent={pr.accent} />
+                  <Problem i={i} title={pr.title} accent={pr.accent} />
                 </li>
               ))}
             </ol>

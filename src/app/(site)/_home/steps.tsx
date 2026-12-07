@@ -47,16 +47,25 @@ export function Identity({ name, icon, cutout }: { name: string; icon: string; c
 }
 
 /**
- * One problem, as the scene's biggest words: its label ("Problem 03 / 05")
- * and its name, with one word in the italic serif.
+ * The scene's count ("Problem 03 / 05"): one chip that stays where it is
+ * while the problems change under it; only its number changes. It steps back
+ * with the headline on the end card.
  */
-export function Problem({ i, count, title, accent }: { i: number; count: number; title: string; accent: string }) {
+export function Count({ step, count }: { step: number; count: number }) {
+  return (
+    <p className={`${p.count} ${p.fade}`} aria-hidden>
+      <small>
+        Problem <b>{two(Math.min(step, count - 1) + 1)}</b> / {two(count)}
+      </small>
+    </p>
+  );
+}
+
+/** One problem, as the scene's biggest words, with one word in the italic serif. */
+export function Problem({ i, title, accent }: { i: number; title: string; accent: string }) {
   const at = title.lastIndexOf(accent);
   return (
     <>
-      <small aria-hidden>
-        Problem <b>{two(i + 1)}</b> / {two(count)}
-      </small>
       <h3 style={{ "--len": title.length } as CSSProperties}>
         <b>{i + 1}</b>
         <span>

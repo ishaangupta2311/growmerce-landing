@@ -6,7 +6,7 @@ import { IMG } from "../_components/assets";
 import { useOnScreen } from "../_components/hooks";
 import { ArrowIcon, SearchIcon } from "../_components/icons";
 import { CUTOUT, LINKS, SEARCH_FILM as F } from "./copy";
-import { Identity, Marks, Problem, Ticks, useStep } from "./steps";
+import { Count, Identity, Marks, Problem, Ticks, useStep } from "./steps";
 import Sun from "./Sun";
 import p from "./problems.module.css";
 
@@ -82,10 +82,11 @@ export default function SearchFilm() {
             <p className={`${p.head} ${p.fade}`} aria-hidden={end || undefined}>
               {before} <em>{accent}</em> {after}
             </p>
+            <Count step={k} count={N} />
             <ol className={p.now}>
               {F.problems.map((pr, i) => (
                 <li key={pr.title} data-on={on(i === k)} aria-hidden={i !== k || undefined}>
-                  <Problem i={i} count={N} title={pr.title} accent={pr.accent} />
+                  <Problem i={i} title={pr.title} accent={pr.accent} />
                 </li>
               ))}
             </ol>

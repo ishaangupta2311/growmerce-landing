@@ -150,7 +150,7 @@
   --accent: #ff6a5e;
 }
 /* The site's label type: mono capitals, spaced out. */
-.now small {
+.count small {
   font-family: var(--mono);
   font-size: calc(11.5 * var(--u));
   font-weight: 400;
@@ -161,7 +161,7 @@
   white-space: nowrap;
   color: rgba(42, 11, 18, 0.7);
 }
-.search .now small {
+.search .count small {
   color: rgba(255, 255, 255, 0.75);
 }
 
@@ -222,6 +222,19 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding-top: calc(28 * var(--u));
+}
+/* The count sits over the problems, where each one's label used to be, and
+   does not change place or fade as they change. */
+.count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(152 * var(--u));
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin: 0;
 }
 
 .now h3 {
@@ -234,7 +247,7 @@
   white-space: nowrap;
 }
 /* The label: a glass chip, "Problem 03 / 05". */
-.now small {
+.count small {
   display: flex;
   align-items: center;
   gap: calc(9 * var(--u));
@@ -247,17 +260,17 @@
     0 0 0 1px rgba(42, 11, 18, 0.07),
     0 calc(10 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgba(190, 70, 10, 0.5);
 }
-.search .now small {
+.search .count small {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.22),
     0 calc(10 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgba(0, 0, 0, 0.8);
 }
-.now small b {
+.count small b {
   font-weight: 500;
   color: var(--deep);
 }
-.search .now small b {
+.search .count small b {
   color: #ff8f86;
 }
 
@@ -1667,11 +1680,12 @@
     right: calc(16 * var(--u));
     top: calc(194 * var(--u));
   }
-  .now small {
+  .count {
     display: none;
   }
   .now li {
     align-items: stretch;
+    padding-top: 0;
   }
   /* 01 on a phone: the name and the line under it on one left edge; each
      problem's title sits on its card (the room a two-line title needs is
