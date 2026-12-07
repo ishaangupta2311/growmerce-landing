@@ -654,6 +654,35 @@
     display: none;
   }
 }
+/* The narrowest phones (320 wide): the brand, the CTA and the menu button
+   did not fit one row, and the button ran off the right edge. */
+@media (max-width: 374px) {
+  .navIn {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+  .brand {
+    gap: 7px;
+    font-size: 17px;
+  }
+  .brandMark {
+    width: 24px;
+    height: 24px;
+  }
+  .navEnd {
+    gap: 8px;
+  }
+  .navCta {
+    height: 38px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+  .burger {
+    flex: none;
+    width: 38px;
+    height: 38px;
+  }
+}
 
 /* The sheet is the header's sibling: the header's backdrop-filter would make
    it the containing block for anything fixed inside it. */

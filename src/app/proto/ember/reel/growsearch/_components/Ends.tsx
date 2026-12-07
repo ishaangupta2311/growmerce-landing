@@ -1,21 +1,32 @@
 import type { CSSProperties } from "react";
+import { CATEGORY_LABEL, PRODUCTS } from "@/components/proto/catalog";
 import { search } from "@/components/proto/search-engine";
 import { PLANS } from "@/lib/pricing-plans";
 import { InstallPill } from "../../../_components/ui";
-import { logLine } from "../../../v3/_components/reel";
 import { PLUSH, REEL, Sibling, Slate, Status } from "../../_tools/bits";
 import Play from "../../_tools/Play";
+import Analytics from "./Analytics";
 import { COST, END, HERO_QUERIES, LEDGER, SEARCHES } from "./copy";
 import t from "../../_tools/tools.module.css";
 import g from "../growsearch.module.css";
 
 /**
- * The cut to the other side of the counter: the same searches the reader
- * just watched, as the owner sees them. The rows are this page's own
- * searches run through the engine, so there is no sample data to label.
+ * The cut to the other side of the counter: what the owner sees. The window
+ * is the app's four analytics pages; its searches are this page's own, run
+ * through the engine here, so which found nothing, how many results each
+ * got, what came first and the budgets shoppers typed are all real.
  */
 export function Ledger() {
-  const rows = [...HERO_QUERIES, ...SEARCHES.map((sc) => sc.query)].map((q) => ({ q, ...logLine(search(q)) }));
+  const rows = [...HERO_QUERIES, ...SEARCHES.map((sc) => sc.query)].map((q) => {
+    const o = search(q);
+    const first = o.products[0];
+    return { q, found: o.products.length, gap: Boolean(o.recovery), topic: first ? CATEGORY_LABEL[first.category] : "Other", first: first?.name ?? "" };
+  });
+  /* Shopper budgets: each price a search on this page named, and how many of the catalogue's products cost at most that. */
+  const prices = [...new Set(rows.flatMap((r) => [...r.q.matchAll(/\$(\d+)/g)].map((m) => Number(m[1]))))].sort((x, y) => x - y);
+  const top = Math.ceil((Math.max(...prices, 0) * 1.25) / 10) * 10;
+  const ladder = Array.from({ length: top + 1 }, (_, p) => PRODUCTS.filter((x) => x.price <= p).length);
+  const budgets = prices.map((price) => ({ price, fits: ladder[price] }));
   return (
     <Play id={LEDGER.id} tone="ink" className={`${t.scene} ${t.cut} ${g.ledger}`}>
       <div className={`${t.wrap} ${t.sceneIn}`}>
@@ -25,23 +36,7 @@ export function Ledger() {
           <p className={t.line}>{LEDGER.line}</p>
         </div>
         <div className={t.art}>
-          <div className={g.log}>
-            <div className={g.logTop}>
-              <span>
-                Search log
-              </span>
-              <span>The {rows.length} searches on this page</span>
-            </div>
-            <ol className={g.logRows}>
-              {rows.map((r, i) => (
-                <li key={r.q} className={`${g.logRow} ${r.gap ? g.logGap : ""}`} style={{ "--k": i } as CSSProperties}>
-                  <span className={g.logQ}>{r.q}</span>
-                  {r.tag ? <span className={g.logTag}>{r.tag}</span> : null}
-                  <span className={g.logRes}>{r.result}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <Analytics rows={rows} budgets={budgets} ladder={ladder} products={PRODUCTS.length} />
         </div>
       </div>
     </Play>

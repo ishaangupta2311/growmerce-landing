@@ -8,7 +8,9 @@ import { SHOPIFY_APP_LISTING } from "@/components/proto/actions";
 import { useModal } from "@/components/proto/useModal";
 import { ChevronIcon, CloseIcon } from "./icons";
 import { NAV_ITEMS, TOOLS, href } from "./data";
+import ProductsMenu, { ProductTile } from "./ProductsMenu";
 import { REEL_TOOLS, isReel, reelHref } from "./reel";
+import pm from "./products.module.css";
 import s from "../ember.module.css";
 
 type Tone = "poster" | "bone" | "ink";
@@ -81,11 +83,13 @@ export default function Nav() {
 
           {reel ? (
             <nav aria-label="Main" className={s.links}>
-              {[{ label: "Home", href: reelHome }, ...REEL_TOOLS.map((t) => ({ label: t.name, href: t.href })), { label: "About", href: reelHref.about }].map((it) => (
-                <Link key={it.label} href={it.href} className={`${s.link} ${current(it.href) ? s.linkCur : ""}`} aria-current={current(it.href) ? "page" : undefined}>
-                  {it.label}
-                </Link>
-              ))}
+              <Link href={reelHome} className={`${s.link} ${current(reelHome) ? s.linkCur : ""}`} aria-current={current(reelHome) ? "page" : undefined}>
+                Home
+              </Link>
+              <ProductsMenu />
+              <Link href={reelHref.about} className={`${s.link} ${current(reelHref.about) ? s.linkCur : ""}`} aria-current={current(reelHref.about) ? "page" : undefined}>
+                About
+              </Link>
             </nav>
           ) : (
             <nav aria-label="Main" className={s.links}>
@@ -269,25 +273,49 @@ function ToolsMenu() {
   );
 }
 
-/** The mobile menu for the round 4 pages: home, the two tools, about. */
+/** The mobile menu for the round 4 pages: home, the apps under Products, about. */
 function ReelSheet({ home, onClose }: { home: string; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, onClose);
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
   }, []);
-  const items = [{ label: "Home", href: home, tag: "" }, ...REEL_TOOLS.map((t) => ({ label: t.name, href: t.href, tag: t.status })), { label: "About", href: reelHref.about, tag: "" }];
+  const pathname = usePathname();
   return (
     <div ref={ref} id="em-sheet" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
       <ul className={s.sheetList}>
-        {items.map((it, i) => (
-          <li key={it.label}>
-            <Link href={it.href} className={s.sheetItem} onClick={onClose}>
-              {it.label}
-              {it.tag ? <span className={`${s.menuTag} ${it.tag === "Live" ? s.menuLive : ""}`}>{it.tag}</span> : <span className={s.mono}>0{i + 1}</span>}
-            </Link>
-          </li>
-        ))}
+        <li>
+          <Link href={home} className={s.sheetItem} onClick={onClose}>
+            Home
+            <span className={s.mono}>01</span>
+          </Link>
+        </li>
+        <li>
+          <div className={s.sheetItem} id="em-sheet-products">
+            Products
+            <span className={s.mono}>02</span>
+          </div>
+          <ul className={pm.sheetApps} aria-labelledby="em-sheet-products">
+            {REEL_TOOLS.map((t) => (
+              <li key={t.key}>
+                <Link href={t.href} className={pm.sheetApp} onClick={onClose} aria-current={pathname === t.href ? "page" : undefined}>
+                  <ProductTile tool={t} />
+                  <span className={pm.sheetName}>{t.name}</span>
+                  <span className={pm.state} data-live={t.status === "Live" ? "" : undefined}>
+                    <i aria-hidden />
+                    {t.state}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li>
+          <Link href={reelHref.about} className={s.sheetItem} onClick={onClose}>
+            About
+            <span className={s.mono}>03</span>
+          </Link>
+        </li>
       </ul>
       <div className={s.sheetFoot}>
         <Link href={reelHref.contact} className={s.pill} onClick={onClose}>

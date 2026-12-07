@@ -40,9 +40,14 @@ export function reelLink(to: string): string {
   }
 }
 
+/* The apps, in the order they are shown. The nav's Products panel, the phone
+   sheet and the footer all read this list, so a new app is one more row:
+   `art` is its 3D mark (a cutout; "plush" for the Agent's toy, "mark" for a
+   drawn icon), `tile` the colour of the glass tile it sits on, `line` a
+   sentence the site already says about it. */
 export const REEL_TOOLS = [
-  { key: "agent", name: "Growmerce Agent", status: "Soon", href: reelHref.agent },
-  { key: "search", name: "Growsearch", status: "Live", href: reelHref.growsearch },
+  { key: "agent", name: "Growmerce Agent", status: "Soon", state: "Launching soon", line: "The shop assistant shoppers talk to.", art: "/r2/reel/plush/p-front.webp", cut: "plush", tile: "hot", href: reelHref.agent },
+  { key: "search", name: "Growsearch", status: "Live", state: "Live on Shopify", line: "The search bar that gets what shoppers mean.", art: "/r2/ember/E-04gs-384.webp", cut: "mark", tile: "dusk", href: reelHref.growsearch },
 ] as const;
 
 export const isReel = (path: string) => path === REEL || path.startsWith(`${REEL}/`);
