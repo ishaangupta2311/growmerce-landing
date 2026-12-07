@@ -37,6 +37,7 @@ export default function AppSettingsForm({ app, readOnly = false }: { app: AppRow
   const [secretEnv, setSecretEnv] = useState(app?.secretEnv ?? "");
   const [secretTouched, setSecretTouched] = useState(app !== null);
   const [iconUrl, setIconUrl] = useState(app?.iconUrl ?? "");
+  const [partnerAppId, setPartnerAppId] = useState(app?.partnerAppId ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
 
@@ -58,6 +59,7 @@ export default function AppSettingsForm({ app, readOnly = false }: { app: AppRow
               baseUrl,
               secretEnv: shownSecretEnv,
               iconUrl,
+              partnerAppId: platforms.includes("shopify") ? partnerAppId : "",
             });
             if (!result.ok) {
               setErrors(result.fieldErrors ?? {});
@@ -158,6 +160,30 @@ export default function AppSettingsForm({ app, readOnly = false }: { app: AppRow
               className="font-mono text-[13px]"
             />
           </Field>
+
+          {platforms.includes("shopify") && (
+            <Field
+              label="Shopify Partner app ID (optional)"
+              htmlFor="app-partner-id"
+              error={errors.partnerAppId}
+              hint={
+                <>
+                  For each store&rsquo;s plan and the charges Shopify takes. In the Partner Dashboard open Apps, then this app: it&rsquo;s the number
+                  after <code className="font-mono">/apps/</code> in the address. The token is set once for every app, as
+                  SHOPIFY_PARTNER_API_TOKEN.
+                </>
+              }
+            >
+              <Input
+                id="app-partner-id"
+                value={partnerAppId}
+                onChange={(event) => setPartnerAppId(event.target.value.trim())}
+                placeholder="12345678"
+                inputMode="numeric"
+                className="font-mono text-[13px]"
+              />
+            </Field>
+          )}
 
           {!readOnly && (
             <Button type="submit" variant="primary" disabled={pending}>

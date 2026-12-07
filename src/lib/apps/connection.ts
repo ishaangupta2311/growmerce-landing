@@ -53,6 +53,8 @@ const storeSchema = z.object({
     })
     .nullable(),
   dashboard: z.boolean(),
+  /* No `billing`: this admin reads each Shopify store's plan from the
+     Partner API itself (plans.ts); anything an app sends is ignored. */
 });
 
 const storeListSchema = z.object({
@@ -120,7 +122,7 @@ const LIST_REUSE_MS = 2 * 60 * 1000;
 const recentLists = new Map<string, { at: number; list: StoreList }>();
 
 async function requestStores(id: string, name: string, baseUrl: string, secretEnv: string): Promise<Answer<StoreList>> {
-  const app = { id, name, baseUrl, secretEnv, platforms: [], iconUrl: null };
+  const app = { id, name, baseUrl, secretEnv, platforms: [], iconUrl: null, partnerAppId: null };
   const answer = await post(app, "/api/portal/stores", {});
   if (!answer.ok) return answer;
 

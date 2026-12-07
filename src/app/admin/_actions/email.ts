@@ -5,7 +5,17 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/session";
 import { NO_ACCESS, noteActivity, quoted } from "@/lib/blog/action-guard";
 import { allows } from "@/lib/team/permissions";
-import { runEmailSweep, sendCampaign, type Audience } from "@/lib/growsearch/email";
+import {
+  runEmailSweep,
+  sendCampaign,
+  sentEmail,
+  changeOwnerAlertRecipients,
+  changeReportCopies,
+  type Answer,
+  type Audience,
+  type EmailChange,
+  type SentEmail,
+} from "@/lib/growsearch/email";
 
 /**
  * What the admin does to merchant email. The work happens in the Growsearch
@@ -28,6 +38,9 @@ export type CampaignValues = {
 export type CampaignState = { error?: string; notice?: string; values?: CampaignValues } | undefined;
 
 export type SweepState = { error?: string; notice?: string } | undefined;
+
+/** Whether a change to a list of addresses was saved. The page shows the list. */
+export type EmailListState = { error?: string; notice?: string } | undefined;
 
 function text(form: FormData, field: string, max: number): string {
   const value = form.get(field);
@@ -102,4 +115,71 @@ export async function sweepNow(_state: SweepState, _form: FormData): Promise<Swe
     parts.push(`${failed.length} failed and will be retried by the next run.`);
   }
   return { notice: parts.join(" ") };
+}
+
+/** One sent email, to show in the portal. Viewing needs only view on Email. */
+export async function viewSentEmail(shop: string, emailKey: string): Promise<Answer<SentEmail>> {
+  const admin = await requireAdmin();
+  if (!allows(admin.grant, "email")) return { ok: false, error: NO_ACCESS };
+  if (typeof shop !== "string" || typeof emailKey !== "string") {
+    return { ok: false, error: "Name the store and the email." };
+  }
+  return sentEmail(shop.slice(0, 255), emailKey.slice(0, 200));
+}
+
+/**
+ * The change an address form asks for: the addresses typed (several can be
+ * pasted at once, split on commas, semicolons, or spaces), or the one whose
+ * remove button was pressed. The app checks each address.
+ */
+function requestedChange(form: FormData): EmailChange | null {
+  const removed = text(form, "remove", 254);
+  if (removed) return { add: [], remove: [removed] };
+  const add = text(form, "add", 5_000).split(/[\s,;]+/).filter(Boolean).slice(0, 50);
+  return add.length ? { add, remove: [] } : null;
+}
+
+function describe({ add, remove }: EmailChange, show: (email: string) => string = (email) => email): string {
+  return add.length ? `Added ${add.map(show).join(", ")} to` : `Removed ${remove.map(show).join(", ")} from`;
+}
+
+/**
+ * A copy address as the activity log keeps it: its domain only. The address
+ * is a third party's, and the log outlives the app removing it (an
+ * unsubscribe, a bounce, or the store's data being erased).
+ */
+function domainOnly(email: string): string {
+  const at = email.lastIndexOf("@");
+  return at >= 0 ? `an address at ${email.slice(at + 1)}` : "an address";
+}
+
+/** Adds or removes an address that gets a copy of a store's weekly report. */
+export async function saveReportCopies(_state: EmailListState, form: FormData): Promise<EmailListState> {
+  const admin = await requireAdmin();
+  if (!allows(admin.grant, "email", "edit")) return { error: NO_ACCESS };
+
+  const shop = text(form, "shop", 255);
+  const change = requestedChange(form);
+  if (!change) return { error: "Type an address to add." };
+  const answer = await changeReportCopies(shop, change);
+  if (!answer.ok) return { error: answer.error };
+
+  await noteActivity(admin, `${describe(change, domainOnly)} the weekly report copies for ${shop}`);
+  revalidatePath("/admin/email");
+  return { notice: "Saved." };
+}
+
+/** Adds or removes who gets the team alerts for installs, plans, and uninstalls. */
+export async function saveOwnerAlertRecipients(_state: EmailListState, form: FormData): Promise<EmailListState> {
+  const admin = await requireAdmin();
+  if (!allows(admin.grant, "email", "edit")) return { error: NO_ACCESS };
+
+  const change = requestedChange(form);
+  if (!change) return { error: "Type an address to add." };
+  const answer = await changeOwnerAlertRecipients(change);
+  if (!answer.ok) return { error: answer.error };
+
+  await noteActivity(admin, `${describe(change)} the team alert recipients`);
+  revalidatePath("/admin/email");
+  return { notice: "Saved." };
 }

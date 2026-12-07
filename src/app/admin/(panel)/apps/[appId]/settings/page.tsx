@@ -6,6 +6,8 @@ import { StatusChip } from "@/components/admin/apps/bits";
 import AppSettingsForm, { RemoveAppCard, TestAgainButton } from "@/components/admin/apps/AppSettingsForm";
 import { Card, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
+import { loadCharges } from "@/lib/apps/charges";
+import { checkPlans } from "@/lib/apps/plans";
 import { appSecret, checkConnection } from "@/lib/apps/connection";
 import { getApp } from "@/lib/apps/store";
 import { PLATFORM_LABEL, type AppRow, type Platform } from "@/lib/apps/types";
@@ -34,6 +36,12 @@ export default async function AppSettingsPage({ params }: PageProps<"/admin/apps
             <Suspense fallback={<p className="text-sm text-zinc-500">Asking {app.name}… A sleeping app can take up to a minute.</p>}>
               <ConnectionCheck app={app} />
             </Suspense>
+            {app.platforms.includes("shopify") && (
+              <Suspense fallback={<p className="mt-2 text-sm text-zinc-500">Asking Shopify for charge records…</p>}>
+                <ChargesCheck app={app} />
+                <PlansCheck app={app} />
+              </Suspense>
+            )}
             <div className="mt-3">
               <TestAgainButton />
             </div>
@@ -109,6 +117,59 @@ async function ConnectionCheck({ app }: { app: AppRow }) {
           <StatusChip tone="off">None yet</StatusChip>
         )}
       </Row>
+    </div>
+  );
+}
+
+/** Whether the Partner API answers for this app: a fresh read, so a new token or app id shows at once. */
+async function ChargesCheck({ app }: { app: AppRow }) {
+  const charges = await loadCharges(app, { fresh: true });
+  return (
+    <div className="border-t border-zinc-100">
+      <Row label="Charge records">
+        {charges.status === "ok" ? (
+          <StatusChip tone="ok">
+            Yes · {charges.count.toLocaleString()} charge{charges.count === 1 ? "" : "s"}
+          </StatusChip>
+        ) : (
+          <StatusChip tone={charges.status === "failed" && !charges.busy ? "bad" : "off"}>
+            {charges.status === "failed" ? (charges.busy ? "Busy" : "No") : "Off"}
+          </StatusChip>
+        )}
+      </Row>
+      {charges.status !== "ok" && (
+        <p className={charges.status === "failed" && !charges.busy ? "mt-1 text-xs leading-relaxed text-red-700" : "mt-1 text-xs leading-relaxed text-zinc-500"}>
+          {charges.reason}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Whether the Partner API client can read the app's install history and a plan: both need Manage apps, and either can fail alone. */
+async function PlansCheck({ app }: { app: AppRow }) {
+  const check = await checkPlans(app);
+  return (
+    <div className="border-t border-zinc-100">
+      <Row label="Plan lookups">
+        {check.status === "ok" ? (
+          <StatusChip tone={check.checked ? "ok" : "off"}>
+            {check.checked ? "Yes" : "Not tried"} · {check.installed.toLocaleString()} installed
+          </StatusChip>
+        ) : (
+          <StatusChip tone={check.status === "failed" ? "bad" : "off"}>
+            {check.status === "failed" ? "No" : check.status === "busy" ? "Busy" : "Off"}
+          </StatusChip>
+        )}
+      </Row>
+      {check.status === "ok" && !check.checked && (
+        <p className="mt-1 text-xs leading-relaxed text-zinc-500">No store has the app installed, so no plan could be looked up yet.</p>
+      )}
+      {check.status !== "ok" && (
+        <p className={check.status === "failed" ? "mt-1 text-xs leading-relaxed text-red-700" : "mt-1 text-xs leading-relaxed text-zinc-500"}>
+          {check.reason}
+        </p>
+      )}
     </div>
   );
 }

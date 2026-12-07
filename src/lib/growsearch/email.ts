@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { AnnouncementContent } from "@/lib/announcements/contract";
+
 import { createHmac } from "node:crypto";
 
 /**
@@ -50,28 +52,64 @@ export type Contact = {
   shop: string;
   shopName: string | null;
   email: string | null;
+  /** Other addresses, usually the store's agency, that each get their own copy of every weekly report. */
+  reportCopyEmails: string[];
   status: ContactStatus;
   subscribedAt: string;
   unsubscribedAt: string | null;
   uninstalledAt: string | null;
-  sends: { emailKey: string; sentAt: string }[];
+  sends: Send[];
 };
+
+/** One email sent to one store, and what became of it. */
+export type Send = {
+  emailKey: string;
+  sentAt: string;
+  deliveredAt: string | null;
+  openedAt: string | null;
+  clickedAt: string | null;
+  bouncedAt: string | null;
+  complainedAt: string | null;
+  /** For a weekly report copy, the address it went to; null once erased. */
+  recipient?: string | null;
+};
+
+/** What one send said: the subject and HTML that went out. */
+export type SentEmail = Send & { shop: string; subject: string | null; html: string };
+
+/**
+ * Who gets the team alerts (new install, plan approved, uninstalled). `enabled`
+ * is false on a deployment without OWNER_ALERT_EMAIL, which sends none.
+ * `saved` is false until a list is first saved here; until then the alerts go
+ * to OWNER_ALERT_EMAIL, the one address in `recipients`.
+ */
+export type OwnerAlerts = { enabled: boolean; saved: boolean; recipients: string[] };
 
 export type EmailOverview = {
   /** Whether the app has its Resend credentials. False means nothing sends. */
   configured: boolean;
+  ownerAlerts: OwnerAlerts;
   totals: { contacts: number; subscribed: number; unsubscribed: number; uninstalled: number };
   /** How many addresses a campaign to each audience would reach right now. */
   audiences: Record<Audience, number>;
   lifecycle: LifecycleEmail[];
   campaigns: Campaign[];
   contacts: Contact[];
+  /**
+   * What the app found reading delivery results back from Resend before
+   * answering. `configured: false` means it has no key to read with, so the
+   * delivered, opened, and clicked columns only fill from Resend's webhook.
+   */
+  resultsSync?: { configured: boolean; error?: boolean; checked?: number; recorded?: number };
 };
 
 export type CampaignInput = {
   id: string;
   subject: string;
+  /** Empty for a release announcement, whose `announcement` is the email. */
   body: string;
+  /** A release announcement's structured content, sent in the app's designed layout. */
+  announcement?: AnnouncementContent;
   ctaLabel: string;
   ctaUrl: string;
   audience: Audience;
@@ -91,7 +129,8 @@ export type SweepReceipt = {
   failed: { shop: string; message: string }[];
 };
 
-export type Answer<T> = { ok: true; data: T } | { ok: false; error: string };
+/** `refused`: the app answered and turned this request down, so this request did nothing. */
+export type Answer<T> = { ok: true; data: T } | { ok: false; error: string; refused?: boolean };
 
 /**
  * One signed call. Never throws: an admin page that cannot reach the app
@@ -131,10 +170,15 @@ async function call<T>(operation: string, payload: object): Promise<Answer<T>> {
     return {
       ok: false,
       error: "The Growsearch app refused the request. Check PORTAL_EMAIL_SECRET is the same on both sides.",
+      refused: response.status === 401,
     };
   }
   if (!response.ok || !answer?.ok) {
-    return { ok: false, error: answer?.error || `The Growsearch app answered ${response.status}.` };
+    return {
+      ok: false,
+      error: answer?.error || `The Growsearch app answered ${response.status}.`,
+      refused: response.status >= 400 && response.status < 500 && answer?.ok === false,
+    };
   }
   return { ok: true, data: answer };
 }
@@ -147,6 +191,50 @@ export function sendCampaign(input: CampaignInput): Promise<Answer<CampaignRecei
   return call<CampaignReceipt>("send-campaign", input);
 }
 
+/** The email rendered for a sample store. Nothing is sent or stored. */
+export function previewCampaign(input: CampaignInput): Promise<Answer<{ subject: string; html: string }>> {
+  return call<{ subject: string; html: string }>("preview-campaign", input);
+}
+
+export type CampaignSettlement = { exists: false } | { exists: true; recipients: number; completed: boolean };
+
+/**
+ * Whether the app ever accepted this campaign, for a send whose answer was lost.
+ * Sends nothing. "No" is final: the app withdraws the id, so a request still on
+ * its way can't create it afterwards, and the next attempt needs a new id.
+ */
+export function settleCampaign(id: string): Promise<Answer<CampaignSettlement>> {
+  return call<CampaignSettlement>("settle-campaign", { id });
+}
+
 export function runEmailSweep(): Promise<Answer<SweepReceipt>> {
   return call<SweepReceipt>("sweep", {});
+}
+
+export function sentEmail(shop: string, emailKey: string): Promise<Answer<SentEmail>> {
+  return call<SentEmail>("email", { shop, emailKey });
+}
+
+/**
+ * Addresses to add to a list and to take off it. A change rather than the
+ * whole list: a list read when the page loaded would bring back an address
+ * that unsubscribed or bounced since.
+ */
+export type EmailChange = { add: string[]; remove: string[] };
+
+/**
+ * Adds and removes addresses that get their own copy of a store's weekly
+ * report, usually the agency that runs it. The app validates them and answers
+ * with the list as saved.
+ */
+export function changeReportCopies(
+  shop: string,
+  change: EmailChange,
+): Promise<Answer<{ shop: string; reportCopyEmails: string[] }>> {
+  return call<{ shop: string; reportCopyEmails: string[] }>("change-report-copies", { shop, ...change });
+}
+
+/** Adds and removes who gets the team alerts. The app refuses to empty the list. */
+export function changeOwnerAlertRecipients(change: EmailChange): Promise<Answer<{ ownerAlerts: OwnerAlerts }>> {
+  return call<{ ownerAlerts: OwnerAlerts }>("change-owner-alert-recipients", change);
 }
