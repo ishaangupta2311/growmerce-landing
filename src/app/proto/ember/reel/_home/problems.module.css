@@ -1655,6 +1655,23 @@
   .now li {
     align-items: stretch;
   }
+  /* 01 on a phone: the name and the line under it on one left edge; each
+     problem's title sits on its card (the room a two-line title needs is
+     above it, not between them). */
+  .agent .head {
+    text-align: left;
+  }
+  .agent .now {
+    top: calc(196 * var(--u));
+    height: calc(80 * var(--u));
+  }
+  .agent .now li {
+    top: auto;
+    bottom: 0;
+  }
+  .agent .foot {
+    top: calc(634 * var(--u));
+  }
 
   .now h3 {
     align-items: flex-start;
@@ -1717,7 +1734,7 @@
   /* 01: the card that faces you is the only one there. */
   .car {
     --cl: calc(16 * var(--u));
-    --ct: calc(318 * var(--u));
+    --ct: calc(292 * var(--u));
     --cw: calc(358 * var(--u));
   }
   .flow {
@@ -1771,8 +1788,12 @@
   .art {
     --a: calc(0.7 * var(--u));
   }
+  /* A chat fills its window and sits in the middle of it, not at the top. */
+  .art:has(.chat) {
+    --a: calc(0.82 * var(--u));
+  }
   .chat {
-    min-height: calc(200 * var(--a));
+    min-height: 0;
   }
   .sun {
     left: calc(80 * var(--u));
