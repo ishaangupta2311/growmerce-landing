@@ -5,7 +5,7 @@ import { IMG } from "../../../_components/assets";
 import { CheckIcon } from "../../../_components/icons";
 import { useOnScreen, useReducedMotion, useScrollProgress } from "../../../_components/hooks";
 import PhotoPhone from "../../../_components/PhotoPhone";
-import { PLUSH, PillLink, REEL, Slate, Status } from "../../_tools/bits";
+import { PLUSH, PillLink, Slate } from "../../_tools/bits";
 import { ASSISTANT, CAN, HERO, HERO_ASKS, SCENES } from "./copy";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
@@ -26,17 +26,14 @@ export default function Hero() {
       <div className={a.heroIn}>
         <div className={a.heroCopy}>
           <Slate>
-            Growmerce Agent <Status>Launching soon</Status>
+            Growmerce Agent
           </Slate>
           <h1 className={a.heroH1}>
             Every shop needs <em>someone</em> at the counter.
           </h1>
           <p className={a.heroLede}>{HERO.line}</p>
           <div className={a.heroCtas}>
-            <PillLink href={REEL.earlyAccess}>{HERO.cta}</PillLink>
-            <a href={`#${SCENES.tap.id}`} className={a.heroCue}>
-              {HERO.cue} <i aria-hidden>↓</i>
-            </a>
+            <PillLink href={`#${SCENES.tap.id}`}>{HERO.cta}</PillLink>
           </div>
         </div>
         <Shot live={live} />

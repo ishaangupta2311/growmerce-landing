@@ -60,8 +60,8 @@ export default function Hero() {
         </h1>
         <p className={a.lede}>{HERO.line}</p>
         <div className={a.ctas}>
-          <Link href={reelHref.contact} className={a.pill}>
-            Get early access
+          <Link href={reelHref.agent} className={a.pill}>
+            See Growmerce Agent
           </Link>
           <a href="#sc-agent" className={a.cue}>
             Play the reel <i aria-hidden>↓</i>

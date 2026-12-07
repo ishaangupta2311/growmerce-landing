@@ -18,8 +18,8 @@ export default function Close() {
           Put someone at <em>your</em> counter.
         </h2>
         <div className={a.ctas}>
-          <Link href={reelHref.contact} className={a.pill}>
-            Get early access
+          <Link href={reelHref.agent} className={a.pill}>
+            See Growmerce Agent
           </Link>
           <InstallPill label="Get Growsearch" />
         </div>

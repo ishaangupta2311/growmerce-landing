@@ -109,9 +109,9 @@ export default function Nav() {
 
           <div className={s.navEnd}>
             {reel ? (
-              <Link href={reelHref.contact} className={s.navCta}>
-                <span className={s.navCtaShort}>Early access</span>
-                <span className={s.navCtaLong}>Get early access</span>
+              <Link href={reelHref.agent} className={s.navCta}>
+                <span className={s.navCtaShort}>See Agent</span>
+                <span className={s.navCtaLong}>See Growmerce Agent</span>
               </Link>
             ) : (
               <a href={SHOPIFY_APP_LISTING} target="_blank" rel="noopener noreferrer" className={s.navCta}>
@@ -315,8 +315,8 @@ function ReelSheet({ home, onClose }: { home: string; onClose: () => void }) {
         </li>
       </ul>
       <div className={s.sheetFoot}>
-        <Link href={reelHref.contact} className={s.pill} onClick={onClose}>
-          Get early access
+        <Link href={reelHref.agent} className={s.pill} onClick={onClose}>
+          See Growmerce Agent
         </Link>
         <div className={s.meta}>
           <b>Growmerce</b>AI for online stores

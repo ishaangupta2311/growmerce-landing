@@ -1,7 +1,7 @@
 import { IMG } from "../../../_components/assets";
-import { PLUSH, PillLink, REEL, Sibling, Slate, Status } from "../../_tools/bits";
+import { PLUSH, PillLink, REEL, Sibling, Slate } from "../../_tools/bits";
 import Play from "../../_tools/Play";
-import { END, HERO } from "./copy";
+import { END, HERO, SCENES } from "./copy";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
 
@@ -11,11 +11,11 @@ export default function Close() {
     <Play className={`${t.end} ${a.end}`}>
       <div className={`${t.wrap} ${t.endIn}`}>
         <Slate>
-          Growmerce Agent <Status>Launching soon</Status>
+          Growmerce Agent
         </Slate>
         <h2 className={t.h2}>{END.title}</h2>
         <div className={t.ctas}>
-          <PillLink href={REEL.earlyAccess}>{HERO.cta}</PillLink>
+          <PillLink href={`#${SCENES.tap.id}`}>{HERO.cta}</PillLink>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={a.endPlush} src={`${PLUSH}/close/closeup-happy.webp`} alt="" loading="lazy" width={720} height={1280} />
@@ -24,8 +24,6 @@ export default function Close() {
         <Sibling
           to={REEL.growsearch}
           name="Growsearch"
-          status="Live"
-          live
           line="The search bar that gets what shoppers mean."
           art={
             // eslint-disable-next-line @next/next/no-img-element

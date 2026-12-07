@@ -687,26 +687,6 @@
   gap: 12px 26px;
   margin-top: 34px;
 }
-.heroCue {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding-block: 12px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--tx-2);
-  transition: color 0.3s;
-}
-.heroCue:hover {
-  color: var(--tx);
-}
-.heroCue i {
-  font-style: normal;
-  color: var(--vermilion);
-  animation: agNudge 1.8s var(--ease) infinite;
-}
 /* The way home. */
 .heroShot {
   position: relative;
@@ -911,9 +891,6 @@
 
 /* Under the words, the frame is short: the cue goes (the next scene is a thumb away) and the card rides with the hand, so it never slides up over the face. */
 @media (max-width: 999px) {
-  .heroCue {
-    display: none;
-  }
   .can {
     transform: translate3d(0, calc(var(--p) * 40px), 0);
   }
@@ -1901,7 +1878,6 @@
   .caption,
   .heroShot,
   .heroCopy > *,
-  .heroCue i,
   .callWave[data-on] i,
   .previewPlush img,
   .caret {
@@ -1926,8 +1902,7 @@
   }
   .callFace,
   .can li,
-  .can li i,
-  .heroCue {
+  .can li i {
     transition: none;
   }
 }

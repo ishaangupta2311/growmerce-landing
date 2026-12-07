@@ -67,7 +67,6 @@ export default function Footer() {
                   <li key={t.key}>
                     <Link href={t.href} className={s.footLink}>
                       {t.name}
-                      {t.status === "Soon" ? <span className={s.footSoon}>soon</span> : null}
                     </Link>
                   </li>
                 ))}

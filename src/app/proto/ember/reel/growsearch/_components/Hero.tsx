@@ -8,7 +8,7 @@ import { useOnScreen } from "../../../_components/hooks";
 import { ArrowIcon, SearchIcon } from "../../../_components/icons";
 import { InstallPill, TextLink, money } from "../../../_components/ui";
 import { notes, segments } from "../../../v3/_components/reel";
-import { Slate, Status } from "../../_tools/bits";
+import { Slate } from "../../_tools/bits";
 import { COST, HERO, HERO_QUERIES, SEARCHES } from "./copy";
 import t from "../../_tools/tools.module.css";
 import g from "../growsearch.module.css";
@@ -39,7 +39,7 @@ export default function Hero() {
       <div className={t.heroIn}>
         <div className={`${t.heroCopy} ${g.heroCopy}`}>
           <Slate>
-            Growsearch <Status live>Live on Shopify</Status>
+            Growsearch
           </Slate>
           <h1 className={t.h1}>
             Search that gets what shoppers <em>mean.</em>

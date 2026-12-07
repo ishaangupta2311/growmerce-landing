@@ -3,7 +3,7 @@ import { CATEGORY_LABEL, PRODUCTS } from "@/components/proto/catalog";
 import { search } from "@/components/proto/search-engine";
 import { PLANS } from "@/lib/pricing-plans";
 import { InstallPill } from "../../../_components/ui";
-import { PLUSH, REEL, Sibling, Slate, Status } from "../../_tools/bits";
+import { PLUSH, REEL, Sibling, Slate } from "../../_tools/bits";
 import Play from "../../_tools/Play";
 import Analytics from "./Analytics";
 import { COST, END, HERO_QUERIES, LEDGER, SEARCHES } from "./copy";
@@ -84,7 +84,7 @@ export function Close() {
     <Play className={`${t.end} ${g.end}`}>
       <div className={`${t.wrap} ${t.endIn}`}>
         <Slate>
-          Growsearch <Status live>Live on Shopify</Status>
+          Growsearch
         </Slate>
         <h2 className={t.h2}>{END.title}</h2>
         <div className={t.ctas}>
@@ -97,7 +97,6 @@ export function Close() {
         <Sibling
           to={REEL.agent}
           name="Growmerce Agent"
-          status="Launching soon"
           line="The shop assistant shoppers talk to."
           art={
             // eslint-disable-next-line @next/next/no-img-element

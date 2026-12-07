@@ -31,8 +31,7 @@ export const SHELF: Product[] = [HEADPHONES, pick("speaker-sand"), EARBUDS, pick
 
 export const HERO = {
   line: "Growmerce Agent is that someone.",
-  cta: "Get early access",
-  cue: "One shopper’s visit",
+  cta: "See Growmerce Agent",
 };
 
 /** What the shopper says to the phone in the title shot (all three are on the Agent's App Store slides). */

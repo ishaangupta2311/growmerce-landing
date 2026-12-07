@@ -6,7 +6,7 @@ import { PLANS, PLAN_GROUPS } from "@/lib/pricing-plans";
 import { ArrowIcon } from "../../_components/icons";
 import { InstallPill } from "../../_components/ui";
 import { serif } from "../../v2/_components/fonts";
-import { Slate, Status } from "../_tools/bits";
+import { Slate } from "../_tools/bits";
 import Play from "../_tools/Play";
 import { COST, PRICE } from "../growsearch/_components/copy";
 import t from "../_tools/tools.module.css";
@@ -38,7 +38,7 @@ export default function PricingReel() {
       <Play className={c.plans}>
         <div className={`${t.wrap} ${c.plansIn}`}>
           <Slate>
-            Growsearch <Status live>Live on Shopify</Status>
+            Growsearch
           </Slate>
           <h1 className={`${t.h2} ${c.h} ${c.plansH}`}>
             One flat monthly number <em>per store</em>

@@ -8,7 +8,6 @@ export const REEL = {
   home: "/proto/ember/reel",
   agent: "/proto/ember/reel/agent",
   growsearch: "/proto/ember/reel/growsearch",
-  earlyAccess: "/proto/ember/reel/about#contact",
 } as const;
 
 export const PLUSH = "/r2/reel/plush";
@@ -23,22 +22,21 @@ export function Slate({ n, children, className = "" }: { n?: ReactNode; children
   );
 }
 
-/** A status tag: "Live" has a green lamp, "Launching soon" an ember one. */
-export function Status({ live = false, children }: { live?: boolean; children: ReactNode }) {
-  return (
-    <span className={t.status} data-live={live ? "" : undefined}>
-      <i aria-hidden />
-      {children}
-    </span>
-  );
-}
-
-/** The dark pill that leads somewhere on this site (the Agent's "Get early access"). */
+/** The dark pill that leads somewhere on this site, or further down the page (an href starting "#"). */
 export function PillLink({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
-  return (
-    <Link href={href} className={`${t.cta} ${className}`}>
+  const inner = (
+    <>
       {children}
       <ArrowIcon />
+    </>
+  );
+  return href.startsWith("#") ? (
+    <a href={href} className={`${t.cta} ${className}`}>
+      {inner}
+    </a>
+  ) : (
+    <Link href={href} className={`${t.cta} ${className}`}>
+      {inner}
     </Link>
   );
 }
@@ -65,17 +63,14 @@ export function Words({ text, step = 95, lead = 0, className = "" }: { text: str
  * The last strip on each tool page: the sibling tool on a card, and the way
  * back to the company.
  */
-export function Sibling({ to, name, status, live = false, line, art }: { to: string; name: string; status: string; live?: boolean; line: string; art: ReactNode }) {
+export function Sibling({ to, name, line, art }: { to: string; name: string; line: string; art: ReactNode }) {
   return (
     <div className={t.sib}>
       <Link href={to} className={t.sibCard}>
         <span className={t.sibArt}>{art}</span>
         <span className={t.sibText}>
           <span className={t.sibK}>Also from Growmerce</span>
-          <span className={t.sibName}>
-            {name}
-            <Status live={live}>{status}</Status>
-          </span>
+          <span className={t.sibName}>{name}</span>
           <span className={t.sibLine}>{line}</span>
         </span>
         <span className={t.sibGo} aria-hidden>
