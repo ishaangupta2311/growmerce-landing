@@ -115,6 +115,8 @@ const nextConfig: NextConfig = {
       /* The new site was built at /proto/ember/reel; links shared while it was
          a prototype land on its page at the real address. */
       { source: "/proto/ember/reel", destination: "/", permanent: false },
+      /* Except the mascot showcase, which stayed a prototype. */
+      { source: "/proto/ember/reel/mascot", destination: "/proto/mascot", permanent: false },
       { source: "/proto/ember/reel/:path*", destination: "/:path*", permanent: false },
       ...Object.entries(ALIASES).flatMap(([destination, sources]) =>
         sources.map((source) => ({ source, destination, permanent: false })),

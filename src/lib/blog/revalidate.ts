@@ -13,8 +13,7 @@ import { revalidatePath } from "next/cache";
  */
 export function revalidateBlog(): void {
   revalidatePath("/blog");
-  revalidatePath("/blog/page/[page]", "page");
-  revalidatePath("/blog/[slug]", "page");
-  // /about shows the latest posts.
-  revalidatePath("/about");
+  /* A pattern names the route as it sits in src/app, route group and all. */
+  revalidatePath("/(site)/blog/page/[page]", "page");
+  revalidatePath("/(site)/blog/[slug]", "page");
 }
