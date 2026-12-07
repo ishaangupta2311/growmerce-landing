@@ -14,7 +14,7 @@ export type MenuLink = {
   href?: string;
 };
 
-export type PlatformName = "Shopify" | "WooCommerce" | "BigCommerce";
+export type PlatformName = "Shopify" | "WooCommerce";
 export type PlatformRow = { name: PlatformName; label: string; note: string };
 
 /* Each gets its href the day its product page ships. */
@@ -75,13 +75,11 @@ export const GROWSEARCH_EXPLORE: MenuLink[] = [
 export const GROWMERCE_PLATFORMS: PlatformRow[] = [
   { name: "Shopify", label: "Shopify", note: "Seamless Shopify integration" },
   { name: "WooCommerce", label: "Woo Commerce", note: "Power your Woo store" },
-  { name: "BigCommerce", label: "Bigcommerce", note: "Built for modern commerce" },
 ];
 
 export const GROWSEARCH_PLATFORMS: PlatformRow[] = [
   { name: "Shopify", label: "Shopify", note: "Connect your Shopify store" },
   { name: "WooCommerce", label: "WooCommerce", note: "Power your WooCommerce store" },
-  { name: "BigCommerce", label: "BigCommerce", note: "Build for bigger commerce" },
 ];
 
 export const RESOURCE_GROUPS: { title: string; links: MenuLink[] }[] = [

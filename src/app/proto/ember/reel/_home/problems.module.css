@@ -353,11 +353,12 @@
 }
 
 /* The Agent's mark is the plush itself (p-front, 900 square with air round
-   it): sized so the toy fills the tile and its headband clears the top. */
+   it): sized to sit inside the tile with room round it, headset and all, as
+   the hat and lens sit inside Growsearch's. */
 .idIcon[data-cutout="plush"] {
-  width: calc(150 * var(--u));
-  height: calc(150 * var(--u));
-  margin: calc(-32 * var(--u)) calc(-25 * var(--u)) calc(-20 * var(--u)) calc(-26 * var(--u));
+  width: calc(128 * var(--u));
+  height: calc(128 * var(--u));
+  margin: calc(-18 * var(--u)) calc(-16 * var(--u)) calc(-14 * var(--u));
 }
 
 /* 01 stands on the studio's sun (sun.module.css), which arrives from the
@@ -1651,9 +1652,9 @@
     border-radius: 0;
   }
   .idIcon[data-cutout="plush"] {
-    width: calc(84 * var(--u));
-    height: calc(84 * var(--u));
-    margin: calc(-18 * var(--u)) calc(-14 * var(--u)) calc(-11 * var(--u)) calc(-15 * var(--u));
+    width: calc(72 * var(--u));
+    height: calc(72 * var(--u));
+    margin: calc(-10 * var(--u)) calc(-9 * var(--u)) calc(-8 * var(--u));
   }
 
   .foot {

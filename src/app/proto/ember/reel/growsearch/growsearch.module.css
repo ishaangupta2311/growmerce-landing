@@ -1019,35 +1019,84 @@
   justify-items: center;
   text-align: center;
 }
-.figure {
-  display: flex;
-  align-items: flex-end;
+/* The three plans side by side, each number as big as three can be. */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
   justify-content: center;
-  gap: clamp(8px, 1.4vw, 20px);
-  margin: clamp(8px, 2vw, 24px) 0 clamp(4px, 1vw, 12px);
+  gap: clamp(14px, 4.4vw, 72px);
+  margin: clamp(10px, 2.2vw, 30px) 0 clamp(16px, 3vw, 44px);
+  padding: 0;
+  list-style: none;
+}
+/* On a phone the tag would push its plan out of line: it sits above the name. */
+@media (max-width: 599px) {
+  .plans {
+    margin-top: 34px;
+  }
+  .planName {
+    position: relative;
+  }
+  .planName i {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+}
+.plan {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: clamp(4px, 0.6vw, 8px);
   opacity: 0;
   transform: translateY(40px) scale(0.94);
   transition:
-    opacity 0.9s var(--ease),
-    transform 1.2s var(--ease);
+    opacity 0.9s var(--ease) calc(var(--k) * 110ms),
+    transform 1.2s var(--ease) calc(var(--k) * 110ms);
 }
-.cost[data-on] .figure {
+.cost[data-on] .plan {
   opacity: 1;
   transform: none;
 }
-.figFrom,
-.figPer {
-  padding-bottom: clamp(18px, 4.4vw, 62px);
+.planName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--mono);
-  font-size: clamp(12px, 1.2vw, 16px);
+  font-size: clamp(11px, 1.05vw, 14px);
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: var(--tx);
+}
+.planName i {
+  padding: 4px 8px 3px;
+  border-radius: 999px;
+  background: var(--deep);
+  color: var(--sand);
+  font-size: 0.72em;
+  font-style: normal;
+  letter-spacing: 0.12em;
+}
+.planPer {
+  margin-top: -0.2em;
+  font-family: var(--mono);
+  font-size: clamp(10px, 1vw, 13px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.planSearches {
+  max-width: 18ch;
+  font-size: clamp(12px, 1.1vw, 15px);
+  line-height: 1.3;
   color: var(--tx-2);
 }
 .figNum {
   display: flex;
   align-items: flex-start;
-  font-size: clamp(150px, 27vw, 400px);
+  font-size: clamp(60px, 13vw, 200px);
   font-weight: 700;
   font-variation-settings: "wdth" 78;
   line-height: 0.8;
@@ -1404,7 +1453,7 @@
   .shelf,
   .gapArt,
   .logRow,
-  .figure,
+  .plan,
   .cost .costIn > h2,
   .facts li,
   .endIcon {
@@ -1417,7 +1466,7 @@
   .sceneCopy,
   .gapArt,
   .logRow,
-  .figure,
+  .plan,
   .cost .costIn > h2,
   .facts li {
     transform: none;

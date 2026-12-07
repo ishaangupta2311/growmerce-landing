@@ -277,9 +277,8 @@ export const REEL_QUERIES = ["kava drinks", "linen shirt not white"];
 /** The first lines of the conversations in the owner's inbox: the same things shoppers say elsewhere on this page. */
 export const INBOX = ["Something warm for a rainy commute?", "Do you have this in black?", "Which one is better for running?", "Any offers on today?"];
 
-/** Shopify is live; the other two are next (brief: "Shopify now; WooCommerce and BigCommerce later"). */
+/** Shopify is live; WooCommerce is next. */
 export const PLATFORMS = [
   { name: "Shopify", logo: "/img/logos/logo-shopify.svg", w: 261, h: 75, when: "Today" },
   { name: "WooCommerce", logo: "/img/logos/logo-woocommerce.png", w: 777, h: 158, when: "Next" },
-  { name: "BigCommerce", logo: "/img/logos/logo-bigcommerce-wordmark.png", w: 492, h: 112, when: "Next" },
 ] as const;

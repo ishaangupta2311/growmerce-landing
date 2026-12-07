@@ -708,10 +708,6 @@
   animation: agNudge 1.8s var(--ease) infinite;
 }
 /* The way home. */
-.heroHome {
-  margin-top: 18px;
-  padding-block: 8px;
-}
 .heroShot {
   position: relative;
   z-index: 1;
@@ -918,9 +914,6 @@
   .heroCue {
     display: none;
   }
-  .heroHome {
-    margin-top: 10px;
-  }
   .can {
     transform: translate3d(0, calc(var(--p) * 40px), 0);
   }
@@ -943,12 +936,6 @@
     /* Never wider than the clear paper left of the thumb. */
     max-width: min(640px, 42vw);
     padding-block: 40px 90px;
-  }
-  .heroHome {
-    position: absolute;
-    left: 0;
-    bottom: 22px;
-    margin: 0;
   }
   .heroShot {
     position: absolute;

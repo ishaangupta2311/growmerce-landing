@@ -5,7 +5,7 @@ import { IMG } from "../../../_components/assets";
 import { CheckIcon } from "../../../_components/icons";
 import { useOnScreen, useReducedMotion, useScrollProgress } from "../../../_components/hooks";
 import PhotoPhone from "../../../_components/PhotoPhone";
-import { MadeBy, PLUSH, PillLink, REEL, Slate, Status } from "../../_tools/bits";
+import { PLUSH, PillLink, REEL, Slate, Status } from "../../_tools/bits";
 import { ASSISTANT, CAN, HERO, HERO_ASKS, SCENES } from "./copy";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
@@ -38,7 +38,6 @@ export default function Hero() {
               {HERO.cue} <i aria-hidden>↓</i>
             </a>
           </div>
-          <MadeBy className={a.heroHome} />
         </div>
         <Shot live={live} />
       </div>

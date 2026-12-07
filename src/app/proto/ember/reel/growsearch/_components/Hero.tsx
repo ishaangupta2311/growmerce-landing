@@ -8,7 +8,7 @@ import { useOnScreen } from "../../../_components/hooks";
 import { ArrowIcon, SearchIcon } from "../../../_components/icons";
 import { InstallPill, TextLink, money } from "../../../_components/ui";
 import { notes, segments } from "../../../v3/_components/reel";
-import { MadeBy, Slate, Status } from "../../_tools/bits";
+import { Slate, Status } from "../../_tools/bits";
 import { COST, HERO, HERO_QUERIES, SEARCHES } from "./copy";
 import t from "../../_tools/tools.module.css";
 import g from "../growsearch.module.css";
@@ -57,7 +57,6 @@ export default function Hero() {
           <span>{HERO.cue}</span>
           <i aria-hidden>↓</i>
         </a>
-        <MadeBy />
       </div>
     </section>
   );

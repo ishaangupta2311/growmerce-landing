@@ -165,34 +165,6 @@
 .cta:hover svg {
   transform: translateX(3px);
 }
-.madeBy {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--tx-2);
-  transition: color 0.3s;
-}
-.madeBy:hover {
-  color: var(--deep);
-}
-.madeMark {
-  width: 16px;
-  height: 16px;
-  color: var(--vermilion);
-}
-.madeBy svg:last-child {
-  width: 13px;
-  height: 13px;
-  transition: transform 0.5s var(--ease);
-}
-.madeBy:hover svg:last-child {
-  transform: translateX(3px);
-}
-
 /* A transcript: each word fades in on its own delay. */
 .word {
   opacity: 0;
@@ -660,9 +632,6 @@
   .sibGo {
     margin-left: auto;
   }
-  .sib .madeBy {
-    justify-content: center;
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -702,8 +671,7 @@
   }
   .cta,
   .cta svg,
-  .sibCard,
-  .madeBy svg:last-child {
+  .sibCard {
     transition: none;
   }
 }

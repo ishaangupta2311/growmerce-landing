@@ -64,11 +64,6 @@ const GROWMERCE_PLATFORM_TILES: Record<PlatformName, { platform: Platform; tile:
     tile: "bg-[#f4ecf5]",
     mark: "h-auto w-7",
   },
-  BigCommerce: {
-    platform: platformArt("BigCommerce", { src: "/img/logos/logo-bigcommerce.svg", w: 81, h: 81 }),
-    tile: "bg-[#eff0f4]",
-    mark: "size-6",
-  },
 };
 
 function GrowmercePlatformRow({ row }: { row: PlatformRow }) {
@@ -145,10 +140,6 @@ const GLYPH_SCALE = 0.7;
 const GROWSEARCH_WORDMARKS: Record<PlatformName, { platform: Platform; mark: string }> = {
   Shopify: { platform: PLATFORMS.find((p) => p.name === "Shopify")!, mark: "h-6 w-auto" },
   WooCommerce: { platform: PLATFORMS.find((p) => p.name === "WooCommerce")!, mark: "h-[21px] w-auto" },
-  BigCommerce: {
-    platform: platformArt("BigCommerce", { src: "/img/logos/logo-bigcommerce-wordmark.png", w: 492, h: 112 }),
-    mark: "h-7 w-auto",
-  },
 };
 
 function GlyphTile({ id }: { id: string }) {

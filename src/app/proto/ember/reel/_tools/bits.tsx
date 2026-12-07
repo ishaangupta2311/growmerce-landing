@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import GrowmerceMark from "@/components/proto/GrowmerceMark";
 import { ArrowIcon } from "../../_components/icons";
 import t from "./tools.module.css";
 
@@ -31,17 +30,6 @@ export function Status({ live = false, children }: { live?: boolean; children: R
       <i aria-hidden />
       {children}
     </span>
-  );
-}
-
-/** The small way home: "Made by Growmerce". */
-export function MadeBy({ className = "" }: { className?: string }) {
-  return (
-    <Link href={REEL.home} className={`${t.madeBy} ${className}`}>
-      <GrowmerceMark className={t.madeMark} />
-      Made by Growmerce
-      <ArrowIcon />
-    </Link>
   );
 }
 
@@ -94,7 +82,6 @@ export function Sibling({ to, name, status, live = false, line, art }: { to: str
           <ArrowIcon />
         </span>
       </Link>
-      <MadeBy />
     </div>
   );
 }

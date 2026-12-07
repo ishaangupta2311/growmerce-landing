@@ -5,7 +5,6 @@ import Image from "next/image";
    `live` drives the treatment everywhere the platform marks appear. */
 const PLATFORMS = [
   { name: "Shopify", src: "/img/logos/logo-shopify.svg", w: 261, h: 75, cls: "h-8 sm:h-10", live: true },
-  { name: "BigCommerce", src: "/img/logos/logo-bigcommerce.svg", w: 81, h: 81, cls: "h-9 sm:h-11", live: false },
   // Figma's woo artboard is a 259px square with the wordmark in a thin band;
   // this is that band trimmed to its ink bounds so it matches the others.
   { name: "WooCommerce", src: "/img/logos/logo-woocommerce.png", w: 777, h: 158, cls: "h-6 sm:h-8", live: false },
