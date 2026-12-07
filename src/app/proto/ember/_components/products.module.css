@@ -1,9 +1,8 @@
-/* The reel header's Products panel: one glass sheet with every app side by
-   side, each a small scene (its object on its sun), its name and one line.
-   The sheet reads the nav's own colours (--nav-fg and friends, set per
-   surface by data-tone), so it is light over a light scene and dark over a
-   dark one; the scenes bring their own ground. Motion is transform and
-   opacity only: nothing transitions a colour, a background or a shadow. */
+/* The reel header's Products panel: every app side by side, each a 3D mark
+   on its glass tile, its name, its status and one line. It reads the nav's
+   own colours (--nav-fg and friends, set per surface by data-tone), so it is
+   a light sheet over a light scene and a dark one over a dark scene. Motion
+   is transform and opacity only. */
 
 .wrap {
   position: relative;
@@ -14,8 +13,8 @@
   left: 50%;
   width: max-content;
   max-width: min(1040px, 100vw - 2 * var(--gutter));
-  padding: 8px;
-  border-radius: 24px;
+  padding: 10px;
+  border-radius: 28px;
   background: var(--nav-panel);
   border: 1px solid var(--nav-line);
   box-shadow:
@@ -44,40 +43,27 @@
   padding: 0;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 188px);
-  gap: 4px;
+  grid-auto-columns: minmax(0, 236px);
+  gap: 6px;
 }
-
-/* One app. Its tint is a layer that fades in, so pointing at it changes
-   opacity, never a background. */
 .app {
-  position: relative;
-  isolation: isolate;
   display: grid;
+  justify-items: start;
   align-content: start;
   height: 100%;
-  padding: 6px 6px 14px;
-  border-radius: 18px;
-  color: inherit;
+  padding: 22px 18px 18px;
+  border-radius: 20px;
+  color: var(--nav-fg);
+  transition: background-color 0.3s;
 }
-.app::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--ember) 15%, transparent);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.app:hover::before,
-.app:focus-visible::before,
-.app[aria-current]::before {
-  opacity: 1;
+.app:hover,
+.app:focus-visible,
+.app[aria-current] {
+  background: color-mix(in srgb, var(--ember) 14%, transparent);
 }
 .name {
-  margin: 14px 8px 0;
-  font-size: 19px;
+  margin-top: 20px;
+  font-size: 21px;
   font-weight: 600;
   font-variation-settings: "wdth" 84;
   line-height: 1;
@@ -85,98 +71,96 @@
   white-space: nowrap;
 }
 .line {
-  margin: 8px 8px 0;
-  font-size: 13px;
+  margin-top: 10px;
+  font-size: 13.5px;
   line-height: 1.35;
   color: var(--nav-fg-2);
   text-wrap: balance;
 }
 
-/* The scene: daylight on the sun for "day", the ember sun at dusk for
-   "dusk"; the object stands in front of it and steps up when pointed at. */
-.world {
+/* The tile: the home's tool tile at a fifth of the size. Tilted, with two
+   hard steps behind it; it straightens when its app is pointed at. */
+.tile {
+  --t: 56px;
   position: relative;
-  isolation: isolate;
+  flex: none;
   display: block;
-  aspect-ratio: 4 / 3;
-  border-radius: 13px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #fdf3e8 0%, #fbdcbd 62%, #f7b98a 100%);
+  padding: 6px;
+  border-radius: 20px;
+  transform: rotate(-7deg);
+  transition: transform 0.5s var(--ease);
 }
-.world[data-world="dusk"] {
-  background: linear-gradient(180deg, #1a1114 0%, #2c1113 58%, #4a1512 100%);
-}
-.world i {
-  position: absolute;
-  left: 50%;
-  bottom: -52%;
-  z-index: -1;
-  width: 84%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side at 50% 40%, #ff8a3c 0, #fd571e 64%, #f04a14 100%);
-  box-shadow:
-    0 0 0 7px rgba(253, 87, 30, 0.16),
-    0 0 0 17px rgba(253, 87, 30, 0.08);
-  transform: translateX(-50%);
-}
-.world[data-world="dusk"] i {
-  background: radial-gradient(closest-side, #a8372a 0, #81291a 40%, #561712 78%, #40110f 100%);
-  box-shadow:
-    0 0 0 7px rgba(213, 54, 43, 0.14),
-    0 0 0 17px rgba(213, 54, 43, 0.07);
-}
-.world img {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 78%;
-  height: auto;
+.tile img {
+  display: block;
   max-width: none;
-  transform: translate(-50%, 15%);
-  transition: transform 0.7s var(--ease);
 }
-.world [data-cut="mark"] {
-  width: 64%;
-  transform: translate(-50%, 6%) rotate(-8deg);
+.tile [data-cut="plush"] {
+  width: calc(var(--t) * 1.333);
+  height: calc(var(--t) * 1.333);
+  margin: calc(var(--t) * -0.188) calc(var(--t) * -0.167) calc(var(--t) * -0.146);
 }
-.app:hover .world img,
-.app:focus-visible .world img {
-  transform: translate(-50%, 9%);
+.tile [data-cut="mark"] {
+  width: calc(var(--t) * 1.208);
+  height: calc(var(--t) * 1.208);
+  margin: calc(var(--t) * -0.125) calc(var(--t) * -0.104) calc(var(--t) * -0.083);
 }
-.app:hover .world [data-cut="mark"],
-.app:focus-visible .world [data-cut="mark"] {
-  transform: translate(-50%, 0) rotate(-3deg);
+.tile[data-tile="hot"] {
+  background: linear-gradient(140deg, #ff9450, #fd571e 58%, #f2490f);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    -3px 3px 0 0 #e9500f,
+    -6px 6px 0 0 #c5400a,
+    -16px 22px 26px -12px rgba(190, 70, 10, 0.6);
+}
+.tile[data-tile="dusk"] {
+  background: linear-gradient(140deg, #a8372f, #6e1c19);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    -3px 3px 0 0 #7d2a24,
+    -6px 6px 0 0 #561512,
+    -16px 22px 26px -12px rgba(60, 10, 8, 0.7);
+}
+.app:hover .tile,
+.app:focus-visible .tile {
+  transform: rotate(-2deg) translateY(-2px);
 }
 
-/* The phone sheet's Products group: the same cards, two to a row. */
+/* The phone sheet's Products group. */
 .sheetApps {
   list-style: none;
   margin: 0;
-  padding: 12px 0 14px;
+  padding: 8px 0 10px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 10px;
   border-bottom: 1px solid rgba(246, 231, 216, 0.16);
   --nav-fg-2: rgba(246, 231, 216, 0.8);
 }
-.sheetApps .app {
-  padding: 0;
-  border-radius: 0;
+.sheetApp {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 20px;
+  padding: 12px 0 12px 8px;
 }
-.sheetApps .app::before {
-  content: none;
+.sheetApp .tile {
+  --t: 44px;
+  grid-row: 1 / span 2;
+  padding: 5px;
+  border-radius: 16px;
 }
-.sheetApps .world {
-  aspect-ratio: 3 / 2;
+.sheetName {
+  align-self: end;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
-.sheetApps .name {
-  margin: 12px 2px 0;
-  font-size: clamp(15px, 4.6vw, 18px);
-}
-.sheetApps .line {
-  margin: 7px 2px 0;
-  font-size: 12.5px;
+.sheetLine {
+  align-self: start;
+  margin-top: 7px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--nav-fg-2);
+  text-wrap: balance;
 }
 
 @keyframes pmIn {
@@ -189,8 +173,7 @@
   .panel {
     animation: none;
   }
-  .app::before,
-  .world img {
+  .tile {
     transition: none;
   }
 }

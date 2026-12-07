@@ -10,44 +10,22 @@ import pm from "./products.module.css";
 
 type Tool = (typeof REEL_TOOLS)[number];
 
-/** One app: its own scene (its sun, daylight or ember, with the object standing on it), then its name and one line. */
-function App({ tool }: { tool: Tool }) {
+/** An app's 3D mark on its glass tile: the same art as the home's tool scenes. */
+export function ProductTile({ tool }: { tool: Tool }) {
   return (
-    <>
-      <span className={pm.world} data-world={tool.world} aria-hidden>
-        <i />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={tool.art} alt="" width={900} height={900} data-cut={tool.cut} loading="lazy" />
-      </span>
-      <span className={pm.name}>{tool.name}</span>
-      <span className={pm.line}>{tool.line}</span>
-    </>
-  );
-}
-
-/** The phone sheet's Products group: the same cards, two to a row. */
-export function SheetApps({ labelledBy, onClose }: { labelledBy: string; onClose: () => void }) {
-  const pathname = usePathname();
-  return (
-    <ul className={pm.sheetApps} aria-labelledby={labelledBy}>
-      {REEL_TOOLS.map((t) => (
-        <li key={t.key}>
-          <Link href={t.href} className={pm.app} onClick={onClose} aria-current={pathname === t.href ? "page" : undefined}>
-            <App tool={t} />
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <span className={pm.tile} data-tile={tool.tile} aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={tool.art} alt="" width={384} height={384} data-cut={tool.cut} />
+    </span>
   );
 }
 
 /**
- * "Products" in the reel's header: a button that opens a glass panel with
- * every app side by side, each a small scene with its name and one line. It
- * opens on click, and on hover once the pointer has rested on it; it closes
- * on Escape (focus goes back to the button), a press outside, the pointer or
- * focus leaving, or a change of page. The panel is a plain list of links, so
- * Tab walks it; the arrow keys move between the apps.
+ * "Products" in the reel's header: a button that opens a panel with every
+ * app side by side. It opens on click, and on hover once the pointer has
+ * rested on it; it closes on Escape (focus goes back to the button), a
+ * press outside, focus leaving, or a change of page. The panel is a plain
+ * list of links, so Tab walks it; the arrow keys move between the apps.
  */
 export default function ProductsMenu() {
   const pathname = usePathname();
@@ -96,8 +74,8 @@ export default function ProductsMenu() {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (step === undefined && e.key !== "Home" && e.key !== "End") return;
     const items = [...e.currentTarget.querySelectorAll<HTMLElement>("a")];
-    const from = items.indexOf(document.activeElement as HTMLElement);
-    const to = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (from + (step ?? 0) + items.length) % items.length;
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const to = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (at + (step ?? 0) + items.length) % items.length;
     e.preventDefault();
     items[to]?.focus();
   };
@@ -164,7 +142,9 @@ export default function ProductsMenu() {
           {REEL_TOOLS.map((t) => (
             <li key={t.key}>
               <Link href={t.href} className={pm.app} aria-current={pathname === t.href ? "page" : undefined} onClick={() => setOpen(false)}>
-                <App tool={t} />
+                <ProductTile tool={t} />
+                <span className={pm.name}>{t.name}</span>
+                <span className={pm.line}>{t.line}</span>
               </Link>
             </li>
           ))}
