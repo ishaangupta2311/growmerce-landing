@@ -1,7 +1,8 @@
 import { IMG } from "../../_components/assets";
-import { PLUSH, PillLink, REEL, Sibling, Slate } from "../../_tools/bits";
+import { PLUSH, REEL, Sibling, Slate } from "../../_tools/bits";
 import Play from "../../_tools/Play";
-import { END, HERO, SCENES } from "./copy";
+import EarlyAccess from "./EarlyAccess";
+import { END } from "./copy";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
 
@@ -15,7 +16,7 @@ export default function Close() {
         </Slate>
         <h2 className={t.h2}>{END.title}</h2>
         <div className={t.ctas}>
-          <PillLink href={`#${SCENES.tap.id}`}>{HERO.cta}</PillLink>
+          <EarlyAccess>{END.cta}</EarlyAccess>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={a.endPlush} src={`${PLUSH}/close/closeup-happy.webp`} alt="" loading="lazy" width={720} height={1280} />

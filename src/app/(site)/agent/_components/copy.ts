@@ -102,4 +102,4 @@ export const LOOKS = [
 ];
 export const INSTRUCTIONS = "Keep answers short and friendly.";
 
-export const END = { title: "Want it on your store?" };
+export const END = { title: "Want it on your store?", cta: "Get early access" };

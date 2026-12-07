@@ -1548,6 +1548,69 @@
   transform: none;
 }
 
+/* "Get early access": the page's dark pill as a button, and the site's modal
+   (ember.module.css .modalBack/.modal) holding the waitlist form. */
+.eaBtn {
+  border: 0;
+}
+/* A short phone, or one with the keyboard up: the panel scrolls rather than
+   losing its top or bottom off screen. */
+.eaBack {
+  place-items: start center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Auto margins centre the panel and, unlike place-items: center, never push
+   its top out of reach when it is taller than the screen. */
+.eaBack > * {
+  margin-block: auto;
+}
+.eaForm {
+  display: grid;
+  gap: 14px;
+  margin-top: 4px;
+}
+/* 16px so iOS Safari does not zoom the page when a field takes focus. */
+.eaInput {
+  font-size: 16px;
+}
+.eaOpt {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--sand-60);
+}
+.eaSubmit {
+  width: 100%;
+  margin-top: 6px;
+}
+.eaSubmit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.eaFine {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--sand-60);
+}
+.eaFine a {
+  color: var(--sand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.eaSaved {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.eaSaved p {
+  margin: 0;
+}
+.eaSaved p + p {
+  overflow-wrap: anywhere;
+  color: var(--amber);
+}
+
 /* ------------------------------------------------------------------ */
 /* Small screens                                                       */
 /* ------------------------------------------------------------------ */
