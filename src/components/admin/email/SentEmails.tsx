@@ -15,7 +15,9 @@ export type SendItem = Send & {
   email: string;
   /** The address it went to: a report copy's own, otherwise the store's address as Growsearch holds it now. */
   to: string | null;
-  /** For a weekly report: the other addresses that got the same week's report, each as its own email. */
+  /** The addresses in CC on this email. */
+  cc: string[];
+  /** For a weekly report sent before CC: the other addresses that got that week's report, each as its own email. */
   alsoTo: string[];
 };
 
@@ -185,6 +187,20 @@ export default function SentEmails({
                 <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs">
                   <dt className="text-zinc-500">To</dt>
                   <dd className="break-all text-zinc-900">{send.to ?? "Address not kept"}</dd>
+                  {send.cc.length > 0 && (
+                    <>
+                      <dt className="text-zinc-500">CC</dt>
+                      <dd className="text-zinc-900">
+                        <ul>
+                          {send.cc.map((address) => (
+                            <li key={address} className="break-all">
+                              {address}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </>
+                  )}
                   {send.alsoTo.length > 0 && (
                     <>
                       <dt className="text-zinc-500">Also sent to</dt>

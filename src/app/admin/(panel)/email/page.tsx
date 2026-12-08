@@ -69,12 +69,12 @@ const LIFECYCLE: Record<string, { name: string; when: string; icon: LucideIcon }
   },
   weekly_report: {
     name: "Weekly report",
-    when: "Every Monday, last week's search numbers, to each store that had searches. All weeks added up.",
+    when: "Every Monday, last week's search numbers, to each store that had searches, with the Stores tab's addresses in CC. All weeks added up.",
     icon: ChartColumn,
   },
   weekly_report_copy: {
-    name: "Weekly report copy",
-    when: "The same report, to the extra addresses set on the Stores tab. All weeks added up.",
+    name: "Weekly report copy (before CC)",
+    when: "Separate copies to the Stores tab's addresses, sent before the report put them in CC. All weeks added up.",
     icon: Forward,
   },
 };
@@ -123,9 +123,10 @@ function storeName(contact: Pick<Contact, "shopName" | "shop">): string {
 
 /**
  * Every send, newest first, labelled with its store and email, to open from a
- * row. A week's report goes to the merchant and, separately, to each copy
- * address; each of those sends also lists where the others went, so opening
- * any one shows everyone who got that week's report.
+ * row. A week's report now goes to the merchant with the copy addresses in
+ * CC. Before that, each copy address got its own separate email; for those
+ * weeks each send also lists where the others went, so opening any one shows
+ * everyone who got that week's report.
  */
 function sendItems(contacts: Contact[], campaigns: Map<string, string>): SendItem[] {
   return contacts
@@ -136,6 +137,7 @@ function sendItems(contacts: Contact[], campaigns: Map<string, string>): SendIte
         store: storeName(contact),
         to: send.recipient ?? (REPORT_COPY.test(send.emailKey) ? null : contact.email),
         email: emailName(send, campaigns),
+        cc: send.cc ?? [],
         alsoTo: [] as string[],
       }));
       const weeks = Map.groupBy(
@@ -465,7 +467,7 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
     <Section
       icon={Store}
       title={`${overview.contacts.length} store${overview.contacts.length === 1 ? "" : "s"}`}
-      description="Every store Growsearch can email. Add an agency’s address to send them each weekly report too."
+      description="Every store Growsearch can email. Add an agency’s address to CC them on each weekly report."
       flush
     >
       {overview.contacts.length === 0 ? (
@@ -482,7 +484,7 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
               <tr className="border-b border-zinc-200">
                 <th className="px-4 py-2.5 font-semibold sm:px-5">Store</th>
                 <th className="px-3 py-2.5 font-semibold">Merchant email</th>
-                <th className="px-3 py-2.5 font-semibold">Also send weekly report to</th>
+                <th className="px-3 py-2.5 font-semibold">CC on weekly report</th>
                 <th className="px-4 py-2.5 text-right font-semibold sm:px-5">Emails sent</th>
               </tr>
             </thead>

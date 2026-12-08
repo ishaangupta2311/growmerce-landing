@@ -70,8 +70,10 @@ export type Send = {
   clickedAt: string | null;
   bouncedAt: string | null;
   complainedAt: string | null;
-  /** For a weekly report copy, the address it went to; null once erased. */
+  /** The address in To; null once erased. Older apps sent it only for a weekly report copy. */
   recipient?: string | null;
+  /** The addresses in CC: a weekly report's copy addresses. Empty, or missing from older apps, when none. */
+  cc?: string[];
 };
 
 /** What one send said: the subject and HTML that went out. */
@@ -119,8 +121,7 @@ export type CampaignInput = {
 };
 
 export type CampaignReceipt =
-  | { test: true; sentTo: string }
-  | { test?: false; id: string; created: boolean; recipients: number };
+  { test: true; sentTo: string } | { test?: false; id: string; created: boolean; recipients: number };
 
 export type SweepReceipt = {
   configured: boolean;
