@@ -9,7 +9,7 @@ import { useModal } from "@/components/proto/useModal";
 import { ChevronIcon, CloseIcon } from "./icons";
 import { NAV_ITEMS, TOOLS, href } from "./data";
 import ProductsMenu, { ProductTile } from "./ProductsMenu";
-import { REEL_TOOLS, isCurrent, isReel, reelHref } from "./reel";
+import { REEL_NAV, REEL_TOOLS, isCurrent, isReel, isWithin, reelHref } from "./reel";
 import pm from "./products.module.css";
 import s from "./ember.module.css";
 
@@ -90,9 +90,14 @@ export default function Nav({ here }: { here?: string }) {
                 Home
               </Link>
               <ProductsMenu here={pathname} />
-              <Link href={reelHref.about} className={`${s.link} ${current(reelHref.about) ? s.linkCur : ""}`} aria-current={current(reelHref.about) ? "page" : undefined}>
-                About
-              </Link>
+              {REEL_NAV.map((it) => {
+                const on = it.within ? isWithin(pathname, it.href) : current(it.href);
+                return (
+                  <Link key={it.name} href={it.href} className={`${s.link} ${on ? s.linkCur : ""}`} aria-current={on ? "page" : undefined}>
+                    {it.name}
+                  </Link>
+                );
+              })}
             </nav>
           ) : (
             <nav aria-label="Main" className={s.links}>
@@ -276,7 +281,7 @@ function ToolsMenu() {
   );
 }
 
-/** The mobile menu for the round 4 pages: home, the apps under Products, about. */
+/** The mobile menu for the round 4 pages: home, the apps under Products, then the site's other pages. */
 function ReelSheet({ home, here, onClose }: { home: string; here: string; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, onClose);
@@ -309,12 +314,14 @@ function ReelSheet({ home, here, onClose }: { home: string; here: string; onClos
             ))}
           </ul>
         </li>
-        <li>
-          <Link href={reelHref.about} className={s.sheetItem} onClick={onClose}>
-            About
-            <span className={s.mono}>03</span>
-          </Link>
-        </li>
+        {REEL_NAV.map((it, i) => (
+          <li key={it.name}>
+            <Link href={it.href} className={s.sheetItem} onClick={onClose}>
+              {it.name}
+              <span className={s.mono}>0{i + 3}</span>
+            </Link>
+          </li>
+        ))}
       </ul>
       <div className={s.sheetFoot}>
         <Link href={reelHref.agent} className={s.pill} onClick={onClose}>

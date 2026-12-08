@@ -41,6 +41,21 @@ function pathOf(to: string): string {
 /** Whether a link opens the page that is showing (`here`, its path). */
 export const isCurrent = (here: string, to: string) => pathOf(to) === here;
 
+/** Whether the page that is showing is the link's page or one under it (a post under /blog). */
+export const isWithin = (here: string, to: string) => {
+  const path = pathOf(to);
+  return here === path || here.startsWith(`${path}/`);
+};
+
+/* The site's pages in the nav after Products, in order. A section's pages
+   all mark its link (`within`): a post marks Blog, signing in marks
+   Affiliates. */
+export const REEL_NAV = [
+  { name: "Blog", href: reelHref.blog, within: true },
+  { name: "Affiliates", href: reelHref.affiliates, within: true },
+  { name: "About", href: reelHref.about, within: false },
+] as const;
+
 /** Where a live-site address goes inside the reel; anything it has no copy of is left alone. */
 export function reelLink(to: string): string {
   switch (to) {
