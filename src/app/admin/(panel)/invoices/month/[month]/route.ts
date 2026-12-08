@@ -6,11 +6,12 @@ import { renderPdfs } from "@/lib/invoices/pdf";
 import { invoicesCsv, invoicesHtml } from "@/lib/invoices/render";
 import { invoicesForMonth } from "@/lib/invoices/store";
 import { INVOICES } from "@/lib/team/permissions";
+import { disposition } from "../../disposition";
 
 /** Chrome starts cold, and a month can hold many pages. */
 export const maxDuration = 120;
 
-/** A month's invoices: one PDF with a page each, or `?format=csv` for the spreadsheet. */
+/** A month's invoices: one PDF with a page each (shown in the browser; `?download=1` saves it), or `?format=csv` for the spreadsheet. */
 export async function GET(request: Request, { params }: RouteContext<"/admin/invoices/month/[month]">) {
   await requireAccess(INVOICES);
   const { month } = await params;
@@ -26,6 +27,6 @@ export async function GET(request: Request, { params }: RouteContext<"/admin/inv
   }
   const [pdf] = await renderPdfs([invoicesHtml(invoices)]);
   return new Response(Buffer.from(pdf), {
-    headers: { ...headers, "content-type": "application/pdf", "content-disposition": `attachment; filename="Invoices ${month}.pdf"` },
+    headers: { ...headers, "content-type": "application/pdf", "content-disposition": `${disposition(request)}; filename="Invoices ${month}.pdf"` },
   });
 }

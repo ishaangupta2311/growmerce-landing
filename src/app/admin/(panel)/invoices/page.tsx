@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Download, FileSpreadsheet, ReceiptText } from "lucide-react";
+import { Eye, FileSpreadsheet, FileText, ReceiptText } from "lucide-react";
 
 import { StatusChip } from "@/components/admin/apps/bits";
 import { InvoiceSettingsForm, SendMonthButton } from "@/components/admin/invoices/InvoiceSettingsForm";
@@ -154,8 +154,8 @@ async function InvoiceMonths({ canEdit }: { canEdit: boolean }) {
               actions={
                 <div className="flex flex-wrap items-center justify-end gap-2">
                   <MailingChip mailing={sentByMonth.get(month)} count={list.length} />
-                  <a href={`/admin/invoices/month/${month}`} download className={buttonClass("secondary", "sm")}>
-                    <Download className="size-4" />
+                  <a href={`/admin/invoices/month/${month}`} target="_blank" rel="noopener" className={buttonClass("secondary", "sm")}>
+                    <FileText className="size-4" />
                     PDF
                   </a>
                   <a href={`/admin/invoices/month/${month}?format=csv`} download className={buttonClass("secondary", "sm")}>
@@ -175,7 +175,7 @@ async function InvoiceMonths({ canEdit }: { canEdit: boolean }) {
                       <th className="px-3 py-2 font-semibold">Store</th>
                       <th className="px-3 py-2 text-right font-semibold">Charged</th>
                       <th className="px-4 py-2 sm:px-5">
-                        <span className="sr-only">Download</span>
+                        <span className="sr-only">Open</span>
                       </th>
                     </tr>
                   </thead>
@@ -183,7 +183,14 @@ async function InvoiceMonths({ canEdit }: { canEdit: boolean }) {
                     {list.map((invoice) => (
                       <tr key={invoice.id} className="border-b border-zinc-100 last:border-0">
                         <td className="px-4 py-2.5 whitespace-nowrap sm:px-5">
-                          <div className="font-semibold text-zinc-900 tabular-nums">{invoice.number}</div>
+                          <a
+                            href={`/admin/invoices/pdf/${invoice.id}`}
+                            target="_blank"
+                            rel="noopener"
+                            className="font-semibold text-zinc-900 tabular-nums hover:underline"
+                          >
+                            {invoice.number}
+                          </a>
                           <div className="text-xs text-zinc-500">{invoiceDate(invoice.chargedAt)}</div>
                         </td>
                         <td className="max-w-48 px-3 py-2.5">
@@ -201,12 +208,13 @@ async function InvoiceMonths({ canEdit }: { canEdit: boolean }) {
                         <td className="px-4 py-2.5 text-right sm:px-5">
                           <a
                             href={`/admin/invoices/pdf/${invoice.id}`}
-                            download
+                            target="_blank"
+                            rel="noopener"
                             className={buttonClass("ghost", "icon")}
-                            aria-label={`Download invoice ${invoice.number}`}
-                            title="Download PDF"
+                            aria-label={`Open invoice ${invoice.number}`}
+                            title="Open PDF"
                           >
-                            <Download className="size-4" />
+                            <Eye className="size-4" />
                           </a>
                         </td>
                       </tr>

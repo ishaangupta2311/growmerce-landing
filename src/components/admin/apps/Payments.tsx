@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { FileText } from "lucide-react";
 
 import { StatusChip } from "@/components/admin/apps/bits";
 import { LocalTime } from "@/components/admin/overlay";
@@ -201,7 +201,7 @@ export async function PaymentsPanel({ app, store, canInvoices }: { app: AppRow; 
                     <th className="px-3 py-2 text-right font-semibold">Charged</th>
                     <th className="px-3 py-2 text-right font-semibold">Reached you</th>
                     <th className="px-4 py-2 sm:px-5">
-                      <span className="sr-only">Download</span>
+                      <span className="sr-only">Invoice</span>
                     </th>
                   </tr>
                 </thead>
@@ -228,8 +228,8 @@ export async function PaymentsPanel({ app, store, canInvoices }: { app: AppRow; 
                         </td>
                         <td className="px-4 py-3 text-right sm:px-5">
                           {invoice && canInvoices && (
-                            <a href={`/admin/invoices/pdf/${invoice.id}`} download className={buttonClass("secondary", "sm")}>
-                              <Download className="size-4" />
+                            <a href={`/admin/invoices/pdf/${invoice.id}`} target="_blank" rel="noopener" className={buttonClass("secondary", "sm")}>
+                              <FileText className="size-4" />
                               PDF
                             </a>
                           )}
