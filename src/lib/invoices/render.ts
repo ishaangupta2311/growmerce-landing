@@ -56,6 +56,7 @@ function page(invoice: Invoice): string {
     <div>
       <div class="label">Billed to</div>
       <div class="strong">${escape(invoice.storeName)}</div>
+      ${(invoice.buyerAddress ?? []).map((line) => `<div>${escape(line)}</div>`).join("")}
       <div>${escape(invoice.shopDomain)}</div>
     </div>
     <div>
@@ -135,12 +136,13 @@ function cell(value: string | number | null): string {
 
 /** A month's invoices as CSV, one row each, for the accountant. */
 export function invoicesCsv(invoices: Invoice[]): string {
-  const header = ["Invoice no.", "Date", "Store", "Shopify address", "App", "Description", "Currency", "Amount (before tax)", "Shopify's cut", "You received", "Shopify charge ref."];
+  const header = ["Invoice no.", "Date", "Store", "Shopify store", "Store address", "App", "Description", "Currency", "Amount (before tax)", "Shopify's cut", "You received", "Shopify charge ref."];
   const rows = invoices.map((invoice) => [
     invoice.number,
     invoiceDate(invoice.chargedAt),
     invoice.storeName,
     invoice.shopDomain,
+    (invoice.buyerAddress ?? []).join(", "),
     invoice.appName,
     invoice.description,
     invoice.currency,

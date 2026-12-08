@@ -7,6 +7,7 @@ import { renderPdfs } from "./pdf";
 import { invoiceFileName, invoicesCsv, invoicesHtml, money } from "./render";
 import { claimMailing, finishMailing, getInvoiceSettings, invoicesForMonth, issueInvoices, mailingDue } from "./store";
 import { syncInvoices } from "./sync";
+import { fillBuyerAddresses } from "./addresses";
 import type { Invoice, InvoiceSettings } from "./types";
 
 /**
@@ -106,6 +107,7 @@ export async function sendMonth(month: string, { force, automatic }: { force: bo
         return read.status === "ok" ? read.sales.map((sale) => ({ app: { id: app.id, name: app.name, partnerAppId: app.partnerAppId! }, sale })) : [];
       }),
     );
+    await fillBuyerAddresses(sync.apps.map(({ app }) => app));
     invoices = await invoicesForMonth(month);
     pdfs = invoices.length ? await renderPdfs(invoices.map((invoice) => invoicesHtml([invoice]))) : [];
   } catch (err) {

@@ -40,6 +40,8 @@ export type Invoice = {
   sellerName: string;
   sellerDetails: string;
   note: string;
+  /** The store's address lines, from the app it uses. Null until known; empty when the app has none. */
+  buyerAddress: string[] | null;
 };
 
 export type Mailing = {

@@ -2,6 +2,7 @@ import "server-only";
 
 import { listApps } from "@/lib/apps/store";
 import type { AppRow } from "@/lib/apps/types";
+import { fillBuyerAddresses } from "./addresses";
 import { loadSales, type Sale, type Sales, type UnreadableSale } from "./sales";
 import { getInvoiceSettings, issueInvoices, readProgress, saveReadProgress } from "./store";
 import type { InvoiceSettings } from "./types";
@@ -65,6 +66,8 @@ export async function syncInvoices({ fresh = false }: { fresh?: boolean } = {}):
       await saveReadProgress(app.partnerAppId!, until);
     }
   }
+  /* Shopify's charges have no address for the store; its app is asked for one. */
+  if (result !== null) await fillBuyerAddresses(billed);
   const unreadable = read.flatMap(({ sales }) => (sales.status === "ok" ? sales.unreadable : []));
   return { settings, ready, issued, apps: read, unnamed: all.filter(({ sale }) => !sale.shop).map(({ sale }) => sale), unreadable };
 }

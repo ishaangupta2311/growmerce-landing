@@ -165,6 +165,7 @@ type InvoiceRecord = {
   seller_name: string;
   seller_details: string;
   note: string;
+  buyer_address: string[] | null;
 };
 
 function toInvoice(row: InvoiceRecord): Invoice {
@@ -185,11 +186,33 @@ function toInvoice(row: InvoiceRecord): Invoice {
     sellerName: row.seller_name,
     sellerDetails: row.seller_details,
     note: row.note,
+    buyerAddress: row.buyer_address,
   };
 }
 
 const COLUMNS = `id, number, transaction_id, charged_at, app_id, app_name, shop_domain, store_name, kind, description,
-  currency, gross, net, seller_name, seller_details, note`;
+  currency, gross, net, seller_name, seller_details, note, buyer_address`;
+
+/** Each app's stores with an invoice whose address is not known yet. */
+export async function storesWithoutAddress(): Promise<{ appId: string; shopDomain: string }[]> {
+  const sql = requireSql();
+  const rows = await sql<{ app_id: string; shop_domain: string }[]>`
+    select distinct app_id, shop_domain from apps.invoice where buyer_address is null order by app_id, shop_domain
+  `;
+  return rows.map((row) => ({ appId: row.app_id, shopDomain: row.shop_domain }));
+}
+
+/**
+ * Puts a store's address on its invoices that have none yet; one that has an
+ * address keeps it. An empty list means the app has none, so it is not asked again.
+ */
+export async function saveBuyerAddress(appId: string, shopDomain: string, lines: string[]): Promise<void> {
+  const sql = requireSql();
+  await sql`
+    update apps.invoice set buyer_address = ${lines}::text[]
+    where app_id = ${appId} and shop_domain = ${shopDomain} and buyer_address is null
+  `;
+}
 
 /** One month's invoices, in number order. Empty for a malformed month. */
 export async function invoicesForMonth(month: string): Promise<Invoice[]> {

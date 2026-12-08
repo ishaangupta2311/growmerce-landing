@@ -74,7 +74,7 @@ function sign(secret: string, message: string, encoding: "hex" | "base64url"): s
   return createHmac("sha256", secret).update(message).digest(encoding);
 }
 
-async function post(app: AppRow, path: string, payload: object): Promise<Answer<unknown>> {
+async function post(app: AppRow, path: string, payload: object, timeoutMs = TIMEOUT_MS): Promise<Answer<unknown>> {
   const secret = appSecret(app);
   if (!secret) {
     return { ok: false, error: `${app.secretEnv} is not set on this deployment.` };
@@ -95,7 +95,7 @@ async function post(app: AppRow, path: string, payload: object): Promise<Answer<
       },
       body,
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     return { ok: false, error: `${app.name} did not answer. Try again in a minute.` };
@@ -183,4 +183,38 @@ export async function checkConnection(app: AppRow): Promise<{ answer: Answer<Sto
   const started = performance.now();
   const answer = await fetchStoresOnce(app.id, app.name, app.baseUrl, app.secretEnv, true);
   return { answer, ms: Math.round(performance.now() - started) };
+}
+
+const addressesSchema = z.object({
+  ok: z.literal(true),
+  addresses: z.record(z.string(), z.array(z.string().max(200)).max(8).nullable()),
+  failed: z.array(z.string()).max(50),
+});
+
+/** Most shops one billing-address request may name; the app refuses more. */
+/* An address is extra on an invoice, so a slow app costs a page or the
+   monthly email ten seconds at most, never its whole time limit. */
+const ADDRESS_TIMEOUT_MS = 10 * 1000;
+
+export const ADDRESS_BATCH = 50;
+
+/**
+ * Stores' billing addresses, for the invoices (`POST <app>/api/portal/billing-addresses`,
+ * see the Growsearch repo's docs/admin-portal-stores.md). Each shop maps to
+ * its address lines, or to null when the app has none for it. Shops left
+ * out (the app's `failed`, or an app that does not answer) are worth asking
+ * for again later.
+ */
+export async function fetchBillingAddresses(app: AppRow, shops: string[]): Promise<Answer<Map<string, string[] | null>>> {
+  const answer = await post(app, "/api/portal/billing-addresses", { shops: shops.slice(0, ADDRESS_BATCH) }, ADDRESS_TIMEOUT_MS);
+  if (!answer.ok) return answer;
+  const parsed = addressesSchema.safeParse(answer.data);
+  if (!parsed.success) return { ok: false, error: `${app.name} sent addresses this admin cannot read.` };
+  const asked = new Set(shops);
+  const failed = new Set(parsed.data.failed);
+  const addresses = new Map<string, string[] | null>();
+  for (const [shop, lines] of Object.entries(parsed.data.addresses)) {
+    if (asked.has(shop) && !failed.has(shop)) addresses.set(shop, lines);
+  }
+  return { ok: true, data: addresses };
 }

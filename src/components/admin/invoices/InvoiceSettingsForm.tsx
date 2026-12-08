@@ -113,7 +113,7 @@ export function InvoiceSettingsForm({
             <Field label="Send to" htmlFor="inv-to" error={fieldError("emailTo")} hint="Separate addresses with commas.">
               <Input id="inv-to" type="text" inputMode="email" value={emailTo} onChange={(event) => setEmailTo(event.target.value)} placeholder="accounts@example.com" />
             </Field>
-            <Field label="CC (optional)" htmlFor="inv-cc" error={fieldError("emailCc")}>
+            <Field label="CC (optional)" htmlFor="inv-cc" error={fieldError("emailCc")} hint="Separate addresses with commas.">
               <Input id="inv-cc" type="text" inputMode="email" value={emailCc} onChange={(event) => setEmailCc(event.target.value)} placeholder="ca@example.com" />
             </Field>
             {(!emailReady || !cronReady) && (
