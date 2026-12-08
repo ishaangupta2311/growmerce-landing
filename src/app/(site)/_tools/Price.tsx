@@ -7,23 +7,30 @@ import s from "./price.module.css";
 export type PricePlan = {
   name: string;
   monthly: number;
-  /** What the plan gives, each a line under its number. */
+  /** What the plan gives, each a line under its number; with `detail`, the first (its allowance) is set darker. */
   lines: string[];
-  /** The plan's own free trial, when the plans' trials differ. */
-  trial?: string;
   featured?: boolean;
 };
 
 /**
  * A tool's price, as one scene: its three plans, each number as big as
- * three can be, then the line and the small facts under them. The plans
- * are the App Store listing's (src/lib/pricing-plans.ts).
+ * three can be. The plans are the App Store listing's
+ * (src/lib/pricing-plans.ts).
+ *
+ * A plan told in one line (Growsearch's searches) has it under its number,
+ * and the scene ends on its line in big type and the small facts. Plans with
+ * more to them (`detail`: the Agent's minutes and what else sets a plan
+ * apart) are set in type alone, no boxes, each plan to one left edge: the
+ * allowance first, then what else it gives; and the scene's
+ * line heads the scene, at a size that leaves the prices to lead. `slate`
+ * off leaves out the scene's small label (the rail still names it).
  */
-export default function Price({ id, n, name, plans, title, facts = [] }: { id: string; n: string; name: string; plans: PricePlan[]; title: string; facts?: string[] }) {
+export default function Price({ id, n, name, plans, title, facts = [], detail = false, slate = true }: { id: string; n: string; name: string; plans: PricePlan[]; title: string; facts?: string[]; detail?: boolean; slate?: boolean }) {
   return (
     <Play id={id} className={`${t.scene} ${s.price}`}>
-      <div className={`${t.wrap} ${s.priceIn}`}>
-        <Slate n={n}>{name}</Slate>
+      <div className={`${t.wrap} ${s.priceIn}`} data-detail={detail || undefined}>
+        {slate ? <Slate n={n}>{name}</Slate> : null}
+        {detail ? <h2 className={s.lead}>{title}</h2> : null}
         <ul className={s.plans}>
           {plans.map((p, i) => (
             <li key={p.name} className={s.plan} style={{ "--k": i } as CSSProperties}>
@@ -36,16 +43,25 @@ export default function Price({ id, n, name, plans, title, facts = [] }: { id: s
                 {p.monthly}
               </span>
               <span className={s.planPer}>a month</span>
-              {p.lines.map((l) => (
-                <span key={l} className={s.planLine}>
-                  {l}
+              {detail ? (
+                <span className={s.more}>
+                  {p.lines.map((l) => (
+                    <span key={l} className={s.moreLine}>
+                      {l}
+                    </span>
+                  ))}
                 </span>
-              ))}
-              {p.trial ? <span className={s.planTrial}>{p.trial}</span> : null}
+              ) : (
+                p.lines.map((l) => (
+                  <span key={l} className={s.planLine}>
+                    {l}
+                  </span>
+                ))
+              )}
             </li>
           ))}
         </ul>
-        <h2 className={t.h2}>{title}</h2>
+        {detail ? null : <h2 className={t.h2}>{title}</h2>}
         {facts.length ? (
           <ul className={s.facts}>
             {facts.map((f, i) => (

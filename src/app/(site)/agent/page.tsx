@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const RAIL = [...ORDER.map((k) => ({ id: SCENES[k].id, name: SCENES[k].name, dark: SCENES[k].dark })), { id: PRICE.id, name: PRICE.name }];
-const PLANS = AGENT_PLANS.map((p) => ({ name: p.name, monthly: p.monthly, lines: [p.minutes, p.more], trial: p.trial }));
+const PLANS = AGENT_PLANS.map((p) => ({ name: p.name, monthly: p.monthly, lines: [p.minutes, p.more] }));
 
 /* Growmerce Agent, the flagship, as a short film in daylight. It opens on the
    one hand-and-phone shot on the site (the counter hero). Then one shopper's
@@ -38,7 +38,7 @@ export default function AgentReel() {
         <Cart />
         <Read />
         <Yours />
-        <Price id={PRICE.id} n="07" name={PRICE.name} plans={PLANS} title={PRICE.title} />
+        <Price id={PRICE.id} n="07" name={PRICE.name} plans={PLANS} title={PRICE.title} detail slate={false} />
       </div>
       <Close />
     </div>
