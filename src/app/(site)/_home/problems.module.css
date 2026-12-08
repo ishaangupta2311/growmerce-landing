@@ -998,6 +998,30 @@
   object-fit: cover;
 }
 
+/* Waiting on the network: a ring that turns, in the middle of the clip. */
+.clipWait {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
+  margin: calc(-22 * var(--u)) 0 0 calc(-22 * var(--u));
+  border: calc(4 * var(--u)) solid rgba(255, 255, 255, 0.28);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: clipTurn 0.8s linear infinite;
+}
+@keyframes clipTurn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clipWait {
+    animation-duration: 2.4s;
+  }
+}
+
 /* "Click to play video": in the store window's address bar, top right,
    so it never sits on the scene. */
 .clipPlay {

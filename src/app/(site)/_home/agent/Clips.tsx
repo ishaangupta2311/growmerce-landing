@@ -10,7 +10,7 @@ type Cue = { at: number; end: number; text: string };
 
 /* A caption is up from when its line is said until a breath after. A line
    in two parts gives each part its share of the time, by length. Times are
-   seconds into the problem's own clip. The lines the footage already shows
+   seconds into the problem's own clip, which is its highlight. The lines the footage already shows
    in a bubble of its own (the ones with a gloss) are not captioned again,
    and nor is a line the highlight would cut into. */
 const LINGER = 0.25;
@@ -21,7 +21,7 @@ const CUES: Cue[][] = F.problems.map((pr) => {
       .filter((l) => l.at >= pr.from && l.at < pr.to && !l.gloss)
       .flatMap((l) => {
         const all = l.text.reduce((s, x) => s + x.length, 0);
-        let at = l.at - pr.from;
+        let at = l.at - pr.from - from;
         return l.text.map((text) => {
           const dur = (l.dur * text.length) / all;
           const cue = { at, end: at + dur + LINGER, text };
@@ -30,9 +30,51 @@ const CUES: Cue[][] = F.problems.map((pr) => {
         });
       })
       /* Only what is said, start to finish, inside the highlight. */
-      .filter((c) => c.at >= from - 0.05 && c.end <= to + 0.5)
+      .filter((c) => c.at >= -0.05 && c.end <= to - from + 0.5)
   );
 });
+
+const src = (i: number) => `${F.dir}/p${i + 1}.mp4`;
+
+/* The clips, fetched ahead: the one that faces the visitor and the next,
+   while the scene is on screen, each kept whole in memory, so that pressing
+   play starts it at once instead of waiting on the network. A clip pressed
+   before its fetch is done streams from its address as usual, and the
+   fetches still going are called off so it has the connection to itself
+   (play has to start inside the press, for sound, so it cannot wait on
+   them). Not on a connection that asks to save data. */
+const fetched = new Map<number, Promise<boolean>>();
+const held = new Map<number, string>();
+const going = new Map<number, AbortController>();
+function callOffFetches() {
+  going.forEach((a) => a.abort());
+}
+/** Resolves true once the clip is held. */
+function fetchAhead(i: number): Promise<boolean> {
+  if (i < 0 || i >= F.problems.length) return Promise.resolve(false);
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (c?.saveData) return Promise.resolve(false);
+  let f = fetched.get(i);
+  if (!f) {
+    const a = new AbortController();
+    going.set(i, a);
+    f = fetch(src(i), { signal: a.signal })
+      .then((r) => (r.ok ? r.blob() : null))
+      .then((b) => {
+        if (!b) throw new Error("not fetched");
+        held.set(i, URL.createObjectURL(b));
+        return true;
+      })
+      /* Called off or failed: it may be fetched again later. */
+      .catch(() => {
+        fetched.delete(i);
+        return false;
+      })
+      .finally(() => going.delete(i));
+    fetched.set(i, f);
+  }
+  return f;
+}
 
 /**
  * The five problems, each a card in the carousel: the problem restaged in a
@@ -61,6 +103,11 @@ export default function AgentProblems({ step, live }: { step: number; live: bool
     setStarted(null);
   };
   if (started !== null && (started !== step || !live)) stop(live);
+  /* Not while a clip plays: it has the connection to itself. */
+  const playing = started !== null;
+  useEffect(() => {
+    if (live && !playing) fetchAhead(step).then((ok) => ok && fetchAhead(step + 1));
+  }, [step, live, playing]);
   return (
     <Carousel step={step}>
       {(i, active) => (
@@ -81,6 +128,7 @@ export default function AgentProblems({ step, live }: { step: number; live: bool
                 }}
                 onFocus={() => setBack(false)}
                 onClick={(e) => {
+                  if (!held.has(i)) callOffFetches();
                   setPauseFirst(document.activeElement === e.currentTarget);
                   setStarted(i);
                 }}
@@ -99,11 +147,14 @@ export default function AgentProblems({ step, live }: { step: number; live: bool
 /** The clip itself, for as long as it is up: the highlight, once, with its captions and its two controls. */
 function Player({ i, sound, focusPause, onDone, onSound }: { i: number; sound: boolean; focusPause: boolean; onDone: () => void; onSound: (on: boolean) => void }) {
   const pr = F.problems[i];
-  const [from, to] = pr.cut;
   const ref = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
+  /* Waiting on the network: from the press until it plays, and whenever it stalls. */
+  const [waiting, setWaiting] = useState(true);
   /* Where the clip is, for the caption. */
-  const [t, setT] = useState<number>(from);
+  const [t, setT] = useState(0);
+  /* Fixed for as long as the clip is up. */
+  const [url] = useState(() => held.get(i) ?? src(i));
 
   useEffect(() => {
     const v = ref.current;
@@ -113,12 +164,13 @@ function Player({ i, sound, focusPause, onDone, onSound }: { i: number; sound: b
       v.pause();
       return;
     }
-    /* A browser may still refuse sound: play on, muted, and say so. */
+    /* A browser may still refuse sound: play on, muted, and say so. If it
+       refuses even that, show the clip paused, with its Play button. */
     v.play().catch(() => {
-      if (v.muted) return;
+      if (v.muted) return setPaused(true);
       v.muted = true;
       onSound(false);
-      v.play().catch(() => {});
+      v.play().catch(() => setPaused(true));
     });
   }, [paused, sound, onSound]);
 
@@ -127,23 +179,20 @@ function Player({ i, sound, focusPause, onDone, onSound }: { i: number; sound: b
     <>
       <video
         ref={ref}
-        src={`${F.dir}/p${i + 1}.mp4`}
+        src={url}
+        poster={`${F.dir}/p${i + 1}.jpg`}
         width={1152}
         height={828}
         playsInline
         disablePictureInPicture
         preload="auto"
         aria-label={`From the problem film: ${pr.title}`}
-        onLoadedMetadata={(e) => {
-          if (from > 0) e.currentTarget.currentTime = from;
-        }}
-        onTimeUpdate={(e) => {
-          const v = e.currentTarget;
-          if (v.currentTime >= to) onDone();
-          else setT(v.currentTime);
-        }}
+        onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
+        onWaiting={() => setWaiting(true)}
+        onPlaying={() => setWaiting(false)}
         onEnded={onDone}
       />
+      {waiting && !paused ? <span className={p.clipWait} role="status" aria-label="Loading the clip" /> : null}
       <p className={p.clipCap} data-on={cue ? "" : undefined}>
         {cue?.text}
       </p>

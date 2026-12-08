@@ -44,9 +44,10 @@ export const HERO = {
  * own problem-statement film (v4); "Animation" restages each one in a made-up
  * store (see AGENT_SCENES).
  *
- * `from` and `to` are where a problem sits in that film, in seconds, and each
- * clip (p1.mp4 … p5.mp4) is exactly that stretch. `cut` is the highlight the
- * carousel plays, on a loop, in seconds into the clip. A line's `at` and `dur` are on
+ * `from` and `to` are where a problem sits in that film, in seconds. `cut` is
+ * the highlight the carousel plays, in seconds after `from`, and each clip
+ * (p1.mp4 … p5.mp4, poster p1.jpg … p5.jpg) is exactly that highlight and no
+ * more, so it starts without a seek and is small enough to fetch ahead. A line's `at` and `dur` are on
  * the film's clock, and its text is the narration, word for word, split
  * where a long line needs two captions. The two Hinglish lines are already
  * on screen in the footage's own bubble, with their meaning (`gloss`), so
