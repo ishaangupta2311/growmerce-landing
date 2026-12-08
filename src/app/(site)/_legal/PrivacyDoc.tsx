@@ -1,7 +1,6 @@
-import LegalDoc, { type LegalSection } from "@/components/site/LegalDoc";
+import LegalDoc, { type LegalSection } from "./LegalDoc";
 
-/* The privacy policy, without its page. /privacy renders it inside the live
-   Navbar and Footer; the prototype shell renders it bare. */
+/* The privacy policy, without its page: /privacy lays it out (LegalDoc). */
 const CONTACT = "admin@growmerce.ai";
 
 /* The app sections are reproduced from the policy published with the Shopify
@@ -58,18 +57,18 @@ const SECTIONS: LegalSection[] = [
       {
         list: [
           <>
-            <strong className="font-semibold text-charcoal">OpenRouter</strong>{" "}
+            <strong>OpenRouter</strong>{" "}
             converts product text and images, and shopper queries, into
             the numeric representations used for search, and answers shopper
             follow-up questions about results.
           </>,
           <>
-            <strong className="font-semibold text-charcoal">Pinecone</strong>{" "}
+            <strong>Pinecone</strong>{" "}
             stores those numeric representations of the product catalog.
             Each store is isolated in its own namespace.
           </>,
           <>
-            <strong className="font-semibold text-charcoal">Render</strong>{" "}
+            <strong>Render</strong>{" "}
             hosts the application and its database.
           </>,
         ],
@@ -107,7 +106,6 @@ const SECTIONS: LegalSection[] = [
         Questions about this policy can be sent to{" "}
         <a
           href={`mailto:${CONTACT}`}
-          className="font-semibold text-brand underline underline-offset-2"
         >
           {CONTACT}
         </a>
@@ -117,11 +115,14 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
-export default function PrivacyDoc({ bare }: { bare?: boolean }) {
+export default function PrivacyDoc() {
   return (
     <LegalDoc
-      bare={bare}
-      title="Privacy Policy"
+      title={
+        <>
+          Privacy <em>Policy</em>
+        </>
+      }
       updated="September 2, 2026"
       intro={
         <>

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
-import TermsDoc from "@/components/site/TermsDoc";
+import TermsDoc from "../_legal/TermsDoc";
 import { reelHref } from "../_components/reel";
-import Live from "../_live/Live";
 
 export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions",
@@ -11,11 +10,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/terms",
 });
 
-/* The live terms in the Ember shell. */
+/* The terms, in the reel's daylight (see ../_legal). */
 export default function ReelTerms() {
-  return (
-    <Live>
-      <TermsDoc bare privacyHref={reelHref.privacy} />
-    </Live>
-  );
+  return <TermsDoc privacyHref={reelHref.privacy} />;
 }

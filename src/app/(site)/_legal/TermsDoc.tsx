@@ -1,16 +1,14 @@
 import Link from "next/link";
-import LegalDoc, { type LegalSection } from "@/components/site/LegalDoc";
+import LegalDoc, { type LegalSection } from "./LegalDoc";
 import { PRICING_URL } from "@/lib/site-urls";
 
-/* The terms, without their page. /terms renders them inside the live Navbar
-   and Footer; the prototype shell renders them bare. */
+/* The terms, without their page: /terms lays them out (LegalDoc). */
 const CONTACT = "admin@growmerce.ai";
 
 function Mail() {
   return (
     <a
       href={`mailto:${CONTACT}`}
-      className="font-semibold text-brand underline underline-offset-2"
     >
       {CONTACT}
     </a>
@@ -61,7 +59,6 @@ const sections = (privacyHref: string): LegalSection[] => [
         listed on the{" "}
         <Link
           href={PRICING_URL}
-          className="font-semibold text-brand underline underline-offset-2"
         >
           pricing page
         </Link>
@@ -92,7 +89,6 @@ const sections = (privacyHref: string): LegalSection[] => [
         kept is set out in full in our{" "}
         <Link
           href={privacyHref}
-          className="font-semibold text-brand underline underline-offset-2"
         >
           privacy policy
         </Link>
@@ -178,16 +174,17 @@ const sections = (privacyHref: string): LegalSection[] => [
 ];
 
 export default function TermsDoc({
-  bare,
   privacyHref = "/privacy",
 }: {
-  bare?: boolean;
   privacyHref?: string;
 }) {
   return (
     <LegalDoc
-      bare={bare}
-      title="Terms &amp; Conditions"
+      title={
+        <>
+          Terms &amp; <em>Conditions</em>
+        </>
+      }
       updatedLabel="Effective"
       updated="August 25, 2026"
       intro={

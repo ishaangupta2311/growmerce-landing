@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
-import PrivacyDoc from "@/components/site/PrivacyDoc";
-import Live from "../_live/Live";
+import PrivacyDoc from "../_legal/PrivacyDoc";
 
 export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
@@ -10,11 +9,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
 });
 
-/* The live privacy policy in the Ember shell. */
+/* The privacy policy, in the reel's daylight (see ../_legal). */
 export default function ReelPrivacy() {
-  return (
-    <Live>
-      <PrivacyDoc bare />
-    </Live>
-  );
+  return <PrivacyDoc />;
 }
