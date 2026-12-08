@@ -70,7 +70,7 @@ export function InvoiceSettingsForm({
       }}
     >
       <fieldset disabled={readOnly} className="min-w-0 space-y-5">
-        <Card title="Your details" description="Printed at the top of each new invoice. Invoices already issued keep what they were issued with.">
+        <Card title="Your details" description="Printed at the top of each invoice. Saving updates every invoice not emailed yet; a month already emailed keeps what it was sent with.">
           <div className="space-y-4">
             <Field label="Business name" htmlFor="inv-name" error={fieldError("sellerName")}>
               <Input id="inv-name" value={sellerName} maxLength={120} onChange={(event) => setSellerName(event.target.value)} placeholder="Growmerce Technologies Pvt Ltd" />

@@ -46,6 +46,7 @@ export async function getInvoiceSettings(): Promise<InvoiceSettings> {
   return readSettings(requireSql());
 }
 
+/** Saves your details and email settings; see below for which invoices take the new details. */
 export async function saveInvoiceSettings(values: InvoiceSettings, by: string): Promise<void> {
   await transaction(requireSql(), async (tx) => {
     await tx`select pg_advisory_xact_lock(hashtext(${LOCK}))`;
@@ -64,6 +65,23 @@ export async function saveInvoiceSettings(values: InvoiceSettings, by: string): 
       updated_by = excluded.updated_by,
       updated_at = now()
   `;
+    /* Invoices nobody has been sent yet take the new details too, so a fix
+       made before the month's email reaches every invoice in it. A month
+       whose email went out, or may have (sending, unsure), keeps what it was
+       sent with. The numbers never change. Without a business name there is
+       nothing to print, so issued invoices are left as they are. */
+    if (!values.sellerName.trim()) return;
+    await tx`
+      update apps.invoice i set
+        seller_name = ${values.sellerName.trim()},
+        seller_details = ${values.sellerDetails.trim()},
+        note = ${values.note.trim()}
+      where not exists (
+        select 1 from apps.invoice_mailing m
+        where m.month = date_trunc('month', i.charged_at at time zone 'Asia/Kolkata')::date
+          and (m.status <> 'failed' or m.sent_at is not null)
+      )
+    `;
   });
 }
 
