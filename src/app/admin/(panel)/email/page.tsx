@@ -102,6 +102,7 @@ function sendItems(contacts: Contact[], campaigns: Map<string, string>): SendIte
         ...send,
         shop: contact.shop,
         store: contact.shopName ?? contact.shop,
+        to: send.recipient ?? (REPORT_COPY.test(send.emailKey) ? null : contact.email),
         email: emailName(send, campaigns),
       })),
     )

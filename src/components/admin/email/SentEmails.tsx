@@ -9,7 +9,13 @@ import { clsx } from "@/lib/clsx";
 import type { Answer, Send, SentEmail } from "@/lib/growsearch/email";
 
 /** One send as the page lists it: the store it went to, and which email. */
-export type SendItem = Send & { shop: string; store: string; email: string };
+export type SendItem = Send & {
+  shop: string;
+  store: string;
+  email: string;
+  /** The address it went to: a report copy's own, otherwise the store's address as Growsearch holds it now. */
+  to: string | null;
+};
 
 /** The results a send has, latest first. */
 const RESULTS = [
@@ -151,6 +157,11 @@ export default function SentEmails({
                     {!oneStore && item.email !== title && (
                       <span className="block text-xs text-zinc-500">{item.email}</span>
                     )}
+                    {item.to && (
+                      <span className="block truncate text-xs text-zinc-500" title={item.to}>
+                        {item.to}
+                      </span>
+                    )}
                     <span className="mt-0.5 block text-xs text-zinc-500">
                       <LocalTime iso={item.sentAt} />
                     </span>
@@ -169,9 +180,16 @@ export default function SentEmails({
                 <p className="text-sm font-semibold text-zinc-900">
                   {copy?.ok ? (copy.data.subject ?? "(no subject)") : send.email}
                 </p>
-                <p className="text-xs text-zinc-500">
-                  To {send.store} · Sent <LocalTime iso={send.sentAt} />
-                </p>
+                <dl className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs">
+                  <dt className="text-zinc-500">To</dt>
+                  <dd className="break-all text-zinc-900">{send.to ?? "Address not kept"}</dd>
+                  <dt className="text-zinc-500">Store</dt>
+                  <dd className="text-zinc-900">{send.store}</dd>
+                  <dt className="text-zinc-500">Sent</dt>
+                  <dd className="text-zinc-900">
+                    <LocalTime iso={send.sentAt} />
+                  </dd>
+                </dl>
                 <Results send={send} />
               </div>
               {!copy ? (
