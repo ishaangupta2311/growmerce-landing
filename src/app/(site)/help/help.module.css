@@ -1,0 +1,399 @@
+/* Reel Light, the help centre. Shared type, slate and tokens are the tool
+   pages' (../_tools/tools.module.css). The page is plain HTML and CSS: the
+   questions are <details>, the topic links are anchors, and the only motion
+   is the opening frame's entrance. */
+
+.h em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+  color: var(--vermilion);
+}
+
+/* An opened answer grows to its own height where the browser can animate to
+   `auto`; elsewhere it simply opens. */
+.page {
+  interpolate-size: allow-keywords;
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. The opening frame: what this is, and the topics                  */
+/* ------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: calc(var(--nav-h) + clamp(20px, 6svh, 72px)) clamp(44px, 7svh, 80px);
+  background: linear-gradient(180deg, var(--bone) 0%, var(--bone) 52%, var(--sand) 100%);
+}
+.heroIn {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.6fr);
+  grid-template-areas:
+    "copy art"
+    "lede art"
+    "chips art";
+  align-items: center;
+  column-gap: clamp(20px, 4vw, 64px);
+}
+.heroIn > * {
+  animation: helpIn 0.9s var(--ease) both;
+}
+.heroCopy {
+  grid-area: copy;
+}
+.heroCopy h1 {
+  margin-top: 22px;
+  font-size: clamp(44px, 5.6vw, 88px);
+}
+.lede {
+  grid-area: lede;
+  margin: clamp(18px, 3svh, 26px) 0 0;
+  max-width: 34ch;
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.4;
+  letter-spacing: -0.008em;
+  color: var(--tx-2);
+  text-wrap: balance;
+  animation-delay: 0.08s;
+}
+
+/* The studio's sun with the plush in front of it, mid-answer. */
+.heroArt {
+  grid-area: art;
+  position: relative;
+  justify-self: center;
+  width: min(100%, 46svh, 420px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  animation-delay: 0.12s;
+}
+.sun {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side at 50% 42%, #ff8a3c 0, #fd571e 62%, #f04a14 100%);
+  box-shadow:
+    0 0 0 calc(3.5cqw) rgba(253, 87, 30, 0.14),
+    0 0 0 calc(8cqw) rgba(253, 87, 30, 0.07),
+    0 60px 90px -50px rgba(190, 70, 10, 0.7);
+}
+.plush {
+  position: absolute;
+  left: 4%;
+  bottom: -5%;
+  width: 92%;
+  height: auto;
+  max-width: none;
+}
+
+.chips {
+  grid-area: chips;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: clamp(24px, 4.4svh, 40px);
+  animation-delay: 0.16s;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 14px 0 17px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 30px -20px rgba(122, 21, 18, 0.45);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  color: var(--tx);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    transform 0.5s var(--ease);
+}
+/* How many questions the topic holds. */
+.chip b {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--deep);
+  transition: color 0.3s;
+}
+.chip:hover {
+  background: var(--tx);
+  border-color: var(--tx);
+  color: var(--bone);
+  transform: translateY(-1px);
+}
+.chip:hover b {
+  color: var(--amber);
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. The topics                                                       */
+/* ------------------------------------------------------------------ */
+
+.topics {
+  background: var(--sand);
+}
+.topic {
+  /* The nav is 64px once the page has moved; the topic's own padding is the
+     rest of the room above its name. */
+  scroll-margin-top: 24px;
+}
+.topicIn {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  column-gap: clamp(28px, 5vw, 88px);
+  padding-block: clamp(48px, 8svh, 84px);
+  border-top: 1px solid var(--rule);
+}
+.topic:first-child .topicIn {
+  border-top: 0;
+}
+/* The topic's name stays beside its questions while they are read. */
+.topicHead {
+  position: sticky;
+  top: 96px;
+}
+.topicH {
+  margin-top: 16px;
+  font-size: clamp(32px, 3.5vw, 52px);
+}
+.blurb {
+  margin: 16px 0 0;
+  max-width: 34ch;
+  font-size: clamp(15.5px, 1.2vw, 17.5px);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  color: var(--tx-2);
+  text-wrap: pretty;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding-bottom: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tx);
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 1px;
+  transition: color 0.3s;
+}
+.more svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.5s var(--ease);
+}
+.more:hover {
+  color: var(--deep);
+}
+.more:hover svg {
+  transform: translateX(3px);
+}
+
+.faq {
+  border-top: 1px solid var(--rule);
+}
+.q {
+  border-bottom: 1px solid var(--rule);
+}
+.q summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: clamp(16px, 2.4svh, 22px);
+  list-style: none;
+  cursor: pointer;
+  font-size: clamp(17px, 1.45vw, 20px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  transition: color 0.3s;
+}
+.q summary::-webkit-details-marker {
+  display: none;
+}
+.q summary:hover {
+  color: var(--deep);
+}
+/* A plus that turns into a cross. */
+.q summary i {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--card);
+  transition:
+    transform 0.4s var(--ease),
+    background-color 0.3s;
+}
+.q summary i::before,
+.q summary i::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--deep);
+  transition: background-color 0.3s;
+}
+.q summary i::after {
+  transform: rotate(90deg);
+}
+.q[open] summary i {
+  transform: rotate(45deg);
+  background: var(--tx);
+}
+.q[open] summary i::before,
+.q[open] summary i::after {
+  background: var(--bone);
+}
+.q p {
+  margin: 0;
+  padding: 0 50px 22px 0;
+  max-width: 64ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: rgba(42, 11, 18, 0.78);
+  text-wrap: pretty;
+}
+.q::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 0.45s var(--ease),
+    content-visibility 0.45s allow-discrete;
+}
+.q[open]::details-content {
+  block-size: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. The last frame: not answered here                                */
+/* ------------------------------------------------------------------ */
+
+.end {
+  padding-bottom: clamp(96px, 12vw, 168px);
+}
+.end .line {
+  max-width: 44ch;
+  text-wrap: balance;
+}
+/* The quiet twin of the dark pill. Two classes, because it is a button and
+   the shell resets a button's font. */
+.end .way {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--tx);
+  background: none;
+  color: var(--tx);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.end .way:hover {
+  background: var(--tx);
+  color: var(--bone);
+}
+
+/* ------------------------------------------------------------------ */
+/* Small screens                                                       */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 860px) {
+  .hero {
+    padding-block: calc(var(--nav-h) + 26px) 40px;
+  }
+  /* The plush stands beside the one line of copy rather than under all of it. */
+  .heroIn {
+    grid-template-columns: minmax(0, 1fr) clamp(112px, 34vw, 168px);
+    grid-template-areas:
+      "copy copy"
+      "lede art"
+      "chips chips";
+    column-gap: 14px;
+  }
+  .heroCopy h1 {
+    margin-top: 18px;
+  }
+  .lede {
+    margin-top: 0;
+    max-width: none;
+  }
+  .heroArt {
+    width: 100%;
+    margin-block: 14px 6px;
+  }
+  .chips {
+    margin-top: 26px;
+  }
+  .chip {
+    min-height: 44px;
+    gap: 7px;
+    padding: 0 12px 0 15px;
+    font-size: 14px;
+  }
+  .topic {
+    scroll-margin-top: 28px;
+  }
+  .topicIn {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 44px 48px;
+  }
+  .topicHead {
+    position: static;
+    margin-bottom: 26px;
+  }
+  .blurb {
+    max-width: 40ch;
+  }
+  .q summary {
+    gap: 14px;
+    padding-block: 17px;
+  }
+  .q p {
+    padding-right: 0;
+    font-size: 16px;
+  }
+}
+
+@keyframes helpIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroIn > * {
+    animation: none;
+  }
+  .q::details-content,
+  .q summary i,
+  .chip {
+    transition: none;
+  }
+}

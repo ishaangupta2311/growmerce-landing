@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
-import HelpBody from "../../../(site)/help/HelpBody";
+import HelpBody from "./HelpBody";
 
 export const metadata: Metadata = pageMetadata({
   title: "Help centre",
