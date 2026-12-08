@@ -160,11 +160,11 @@
 .rateN {
   display: block;
   margin-bottom: 1.6cqw;
-  font-size: 15.5cqw;
+  font-size: 9cqw;
   font-weight: 700;
   font-variation-settings: "wdth" 78;
-  line-height: 0.84;
-  letter-spacing: -0.05em;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
   color: var(--vermilion);
 }
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { DEFAULT_RATE_BPS, formatRate, HOLD_DAYS } from "@/lib/affiliate/commission";
+import { HOLD_DAYS } from "@/lib/affiliate/commission";
 import { optionalAdmin } from "@/lib/admin/session";
 import { optionalPartner } from "@/lib/affiliate/session";
 import OnboardingVideo from "@/components/affiliate/OnboardingVideo";
@@ -16,8 +16,8 @@ import t from "../_tools/tools.module.css";
 import c from "./program.module.css";
 
 /* Every word here is the programme page's own, cut down: the two offers are
-   their headlines (the rate, then the rest of the sentence), the four steps
-   and the five terms are whole. */
+   the page description's (no rates: a partner's rate is agreed with them and
+   shown only in their dashboard), the four steps and the five terms are whole. */
 const STEPS = [
   ["Apply", "Tell us who you are and how you reach merchants. We read every application by hand."],
   ["Get your code", "One short code, yours. It is in your dashboard the moment you are set up."],
@@ -56,7 +56,7 @@ const TERMS = [
 
 /**
  * The affiliate programme, in the reel's daylight: what it pays (the plush,
- * with the two rates on cards either side of it), how it works, the film of a
+ * with the two offers on cards either side of it), how it works, the film of a
  * client being set up, and the terms.
  *
  * It reads the session cookie, so the page that renders it is dynamic: a
@@ -108,13 +108,13 @@ export default async function ProgramBody() {
             <article className={`${c.rate} ${c.rateA}`}>
               <h2 className={c.rateK}>Web-dev agencies</h2>
               <p className={c.rateLine}>
-                <span className={c.rateN}>{formatRate(DEFAULT_RATE_BPS.agency)}</span> of every payment, every month.
+                <span className={c.rateN}>Every month</span> On every payment, for as long as the store stays.
               </p>
             </article>
             <article className={`${c.rate} ${c.rateB}`}>
               <h2 className={c.rateK}>Creators and influencers</h2>
               <p className={c.rateLine}>
-                <span className={c.rateN}>{formatRate(DEFAULT_RATE_BPS.influencer)}</span> of the first payment.
+                <span className={c.rateN}>First payment</span> A share of it, for every store you bring.
               </p>
             </article>
           </div>
