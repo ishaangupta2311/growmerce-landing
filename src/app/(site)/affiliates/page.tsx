@@ -7,8 +7,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Affiliate program",
-  description:
-    "Refer stores to Growmerce and get paid. Agencies earn on every payment for as long as the store stays; creators earn a share of the first.",
+  description: "Refer stores to Growmerce and get paid.",
   /* Kept out of the index like the rest of /affiliates (src/app/affiliates/metadata.ts): it would rank against the
      marketing pages for our own name. */
   robots: { index: false, follow: true },

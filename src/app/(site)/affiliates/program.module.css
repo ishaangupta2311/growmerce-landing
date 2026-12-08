@@ -61,7 +61,7 @@
   gap: 12px;
 }
 
-/* The studio's sun with the plush in front of it, and a rate on a card at
+/* The studio's sun with the plush in front of it, and a card at
    either shoulder. Everything inside is sized off the art's own width. */
 .art {
   position: relative;
@@ -122,7 +122,8 @@
 .rateA {
   --d: 0.5s;
   left: -8%;
-  bottom: -1%;
+  /* Low enough to leave the plush's hand and its cash in sight. */
+  bottom: -9%;
   transform: translateY(16%) rotate(-9deg);
 }
 .rateB {
@@ -152,6 +153,7 @@
 }
 .rateLine {
   margin: 2.4cqw 0 0;
+  text-wrap: pretty;
   font-size: max(12.5px, 2.95cqw);
   font-weight: 600;
   line-height: 1.15;

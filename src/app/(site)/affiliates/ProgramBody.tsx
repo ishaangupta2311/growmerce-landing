@@ -15,9 +15,10 @@ import Play from "../_tools/Play";
 import t from "../_tools/tools.module.css";
 import c from "./program.module.css";
 
-/* Every word here is the programme page's own, cut down: the two offers are
-   the page description's (no rates: a partner's rate is agreed with them and
-   shown only in their dashboard), the four steps and the five terms are whole. */
+/* Every word here is the programme page's own, cut down: the two cards by the
+   plush are lines from the steps and the terms (no rates or commission terms
+   on the public page: a partner sees their own in the dashboard), the four
+   steps and the five terms are whole. */
 const STEPS = [
   ["Apply", "Tell us who you are and how you reach merchants. We read every application by hand."],
   ["Get your code", "One short code, yours. It is in your dashboard the moment you are set up."],
@@ -55,8 +56,8 @@ const TERMS = [
 ] as const;
 
 /**
- * The affiliate programme, in the reel's daylight: what it pays (the plush,
- * with the two offers on cards either side of it), how it works, the film of a
+ * The affiliate programme, in the reel's daylight: the plush holding its
+ * cash, with two cards either side of it (one code, paid in your currency), how it works, the film of a
  * client being set up, and the terms.
  *
  * It reads the session cookie, so the page that renders it is dynamic: a
@@ -104,17 +105,17 @@ export default async function ProgramBody() {
           <div className={c.art}>
             <span className={c.sun} aria-hidden />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={c.plush} src={`${PLUSH}/p-thumbs-up.webp`} alt="" width={900} height={900} />
+            <img className={c.plush} src={`${PLUSH}/p-cash.webp`} alt="" width={900} height={900} />
             <article className={`${c.rate} ${c.rateA}`}>
-              <h2 className={c.rateK}>Web-dev agencies</h2>
+              <h2 className={c.rateK}>Get your code</h2>
               <p className={c.rateLine}>
-                <span className={c.rateN}>Every month</span> On every payment, for as long as the store stays.
+                <span className={c.rateN}>One code</span> No cookies, no expiry window.
               </p>
             </article>
             <article className={`${c.rate} ${c.rateB}`}>
-              <h2 className={c.rateK}>Creators and influencers</h2>
+              <h2 className={c.rateK}>You get paid</h2>
               <p className={c.rateLine}>
-                <span className={c.rateN}>First payment</span> A share of it, for every store you bring.
+                <span className={c.rateN}>In your currency</span> You tell us where to send it.
               </p>
             </article>
           </div>
