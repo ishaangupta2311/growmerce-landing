@@ -391,6 +391,13 @@
   padding-bottom: var(--below);
   background: linear-gradient(180deg, #fffaf4 0%, var(--bone) 42%, var(--sand) 100%);
 }
+/* On an iPhone the screen runs on past 100lvh under Safari's bar (see the
+   pin in problems.module.css), and so does the title card. */
+@supports (-webkit-touch-callout: none) {
+  .hero {
+    --below: calc(100lvh - 100svh + 72px);
+  }
+}
 .hero::after {
   content: "";
   position: absolute;

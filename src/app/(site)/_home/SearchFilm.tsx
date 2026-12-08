@@ -196,7 +196,6 @@ export default function SearchFilm() {
             <Ticks id={ID} labels={LABELS} step={k} />
           </div>
         </div>
-        <span className={p.sill} aria-hidden />
       </div>
     </section>
   );

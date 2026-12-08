@@ -83,68 +83,54 @@
   padding-bottom: var(--below);
   overflow: clip;
 }
-/* Safari on an iPhone does not draw the page under its bottom bar while a
-   pinned box is at the foot of the screen: it paints a flat band in that
-   box's background colour (ignoring any gradient over it), and with no
-   colour, the page's. It reads that colour only as such a box comes or
-   goes. So the colour under the pin's gradient (which hides it) is the
-   colour of the scene's foot: the band shows it while the toolbar is open
-   and the pin's foot is above it. The sill (below) carries it too; it is
-   the topmost pinned box at the foot while the toolbar is small, and as it
-   comes on with its scene Safari reads the colour again. The band under
-   the status bar is the nav's (.nav in ember.module.css). */
 .agent .pin {
-  --sill: #fd6326;
-  background: linear-gradient(180deg, #fcf6ef, #fbeee1) var(--sill);
+  background: linear-gradient(180deg, #fcf6ef, #fbeee1);
 }
 /* The scene's own ground, as the section has it (see .search above). */
 .search .pin {
-  --sill: #6b1f15;
-  background: linear-gradient(180deg, #1a1114, #231013) var(--sill);
+  background: linear-gradient(180deg, #1a1114, #231013);
 }
-/* A thin pinned strip along the foot of the pin, the colour of the scene
-   there, for Safari's bottom band (above). It lies on the glow it matches.
-   Only Safari on an iPhone or iPad (-webkit-touch-callout) has the bars, and
-   only the phone layout has this foot. */
-.sill {
-  display: none;
-}
+/* Safari on an iPhone lets the page show under its bottom bar, except where
+   it finds a pinned box as wide as the screen at the bar's edge: then it
+   covers the page there with a flat band in one colour, which it works out
+   once and keeps. A scene's foot changes as the page scrolls (the sun, the
+   dusk), and the next scene's is another colour again, so no one colour is
+   right for long: the band stood out against the page.
+   The pin is such a box. Safari passes over one that is as big as the
+   screen and stacked behind its neighbours (a negative z-index: a backdrop,
+   to Safari), so the pin goes behind the rest of its own scene, which is
+   only the scene's markers. No band then: what is under the bar is the
+   scene itself, whatever it is doing.
+   The screen also runs on past 100lvh there (58px on an iPhone 17 Pro,
+   whether the bar is open or small), so the part under the bar is that much
+   taller, with room to spare (what is spare is off the screen). The title
+   card does the same (.hero in home.module.css). Only iPhones and iPads
+   (-webkit-touch-callout) have that bar. */
 @supports (-webkit-touch-callout: none) {
-  @media (max-width: 1023px) {
-    .sill {
-      display: block;
-      grid-area: 1 / 1;
-      align-self: end;
-      justify-self: stretch;
-      position: sticky;
-      bottom: 0;
-      height: 6px;
-      margin-bottom: calc(-1 * var(--below));
-      background: var(--sill);
-      pointer-events: none;
-    }
+  .agent,
+  .search {
+    --below: calc(100lvh - 100svh + 72px);
+    isolation: isolate;
   }
-}
-/* 01's sill goes through the dusk with its ground (see .ground), so as 01
-   leaves, the sill riding up with its foot is the ground's colour and not
-   a line across it. Safari keeps the colour it read as the sill came on. */
-@supports (animation-timeline: scroll()) {
-  .agent .sill[data-travel] {
-    animation: sillDusk linear both;
-    animation-timeline: scroll(root);
-    animation-range: var(--r0) var(--r1);
+  .pin {
+    z-index: -1;
   }
-}
-@keyframes sillDusk {
-  0%,
-  25% {
-    background-color: #fd6326;
+  /* The markers are in front of the pin now; a touch goes through them. */
+  .mark {
+    pointer-events: none;
   }
-  55% {
-    background-color: #7a2a18;
-  }
-  100% {
-    background-color: #1a1114;
+  /* A quick flick brings 02 on before Safari has drawn it, and for a few
+     frames what is not drawn yet shows the page's own colour, cream: a pale
+     block where the dark scene should be. A plain colour on a layer of its
+     own needs no drawing, so 02's dark lies under all of it as one. */
+  .search::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: #1a1114;
+    will-change: transform;
+    pointer-events: none;
   }
 }
 .stage {

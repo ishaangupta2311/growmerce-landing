@@ -66,7 +66,6 @@ export default function AgentFilm() {
             <Ticks id={ID} labels={LABELS} step={step} />
           </div>
         </div>
-        <span className={p.sill} data-sun-with="2" aria-hidden />
       </div>
     </section>
   );
