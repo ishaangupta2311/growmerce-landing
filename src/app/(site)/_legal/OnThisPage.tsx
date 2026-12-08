@@ -38,8 +38,12 @@ export default function OnThisPage({ items }: { items: Item[] }) {
 
     const inBand = new Set<Element>();
     let atEnd = false;
-    /* A link that was just followed is the answer until the reader moves the
-       page themselves: the glide passes every section on its way. */
+    /* A link that was just followed is the answer while the page glides to
+       it, passing every section on its way, and after: a short section near
+       the end cannot climb to the line. It stops being the answer as soon as
+       the reader moves the page some other way (wheel, touch, keys, a press
+       on the scrollbar, Back and Forward), or when the page comes to rest
+       with its heading off the screen. */
     let chosen: string | null = null;
 
     const pick = () => {
@@ -86,10 +90,19 @@ export default function OnThisPage({ items }: { items: Item[] }) {
       chosen = null;
       pick();
     };
+    const rest = () => {
+      const el = chosen ? document.getElementById(chosen) : null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) release();
+    };
     document.addEventListener("click", follow);
     window.addEventListener("wheel", release, { passive: true });
     window.addEventListener("touchmove", release, { passive: true });
     window.addEventListener("keydown", release);
+    window.addEventListener("pointerdown", release);
+    window.addEventListener("popstate", release);
+    window.addEventListener("scrollend", rest);
     return () => {
       band.disconnect();
       end.disconnect();
@@ -97,6 +110,9 @@ export default function OnThisPage({ items }: { items: Item[] }) {
       window.removeEventListener("wheel", release);
       window.removeEventListener("touchmove", release);
       window.removeEventListener("keydown", release);
+      window.removeEventListener("pointerdown", release);
+      window.removeEventListener("popstate", release);
+      window.removeEventListener("scrollend", rest);
     };
   }, [items]);
 
