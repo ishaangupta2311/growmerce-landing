@@ -1,0 +1,187 @@
+/* The price: a tool's plans, each number as big as three can be, then the
+   line and the small facts under them. One scene for every tool page (see
+   Price.tsx), so Growsearch and Growmerce Agent show their prices alike. */
+
+.price {
+  --lx: 50%;
+  --ly: 46%;
+  --la: 0.42;
+}
+.priceIn {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: center;
+  gap: clamp(14px, 4.4vw, 72px);
+  margin: clamp(10px, 2.2vw, 30px) 0 clamp(16px, 3vw, 44px);
+  padding: 0;
+  list-style: none;
+}
+/* On a phone the tag would push its plan out of line: it sits above the name. */
+@media (max-width: 599px) {
+  .plans {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-top: 34px;
+  }
+  .planName {
+    position: relative;
+  }
+  .planName i {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+}
+.plan {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: clamp(4px, 0.6vw, 8px);
+  opacity: 0;
+  transform: translateY(40px) scale(0.94);
+  transition:
+    opacity 0.9s var(--ease) calc(var(--k) * 110ms),
+    transform 1.2s var(--ease) calc(var(--k) * 110ms);
+}
+.price[data-on] .plan {
+  opacity: 1;
+  transform: none;
+}
+.planName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: clamp(11px, 1.05vw, 14px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx);
+}
+.planName i {
+  padding: 4px 8px 3px;
+  border-radius: 999px;
+  background: var(--deep);
+  color: var(--sand);
+  font-size: 0.72em;
+  font-style: normal;
+  letter-spacing: 0.12em;
+}
+.planPer {
+  margin-top: -0.2em;
+  font-family: var(--mono);
+  font-size: clamp(10px, 1vw, 13px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.planLine {
+  max-width: 18ch;
+  font-size: clamp(12px, 1.1vw, 15px);
+  line-height: 1.3;
+  color: var(--tx-2);
+  text-wrap: balance;
+}
+/* A plan's own trial, when the plans' trials differ. */
+.planTrial {
+  margin-top: 4px;
+  padding: 5px 10px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(122, 21, 18, 0.18);
+  font-family: var(--mono);
+  font-size: clamp(9px, 0.85vw, 11px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tx);
+  white-space: nowrap;
+}
+.figNum {
+  display: flex;
+  align-items: flex-start;
+  font-size: clamp(60px, 13vw, 200px);
+  font-weight: 700;
+  font-variation-settings: "wdth" 78;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: var(--vermilion);
+  background: linear-gradient(180deg, var(--ember) 8%, var(--vermilion) 52%, var(--oxblood) 108%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding: 0.08em 0.04em 0.04em;
+}
+.figNum sup {
+  margin: 0.1em 0.06em 0 0;
+  font-size: 0.42em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.price .priceIn > h2 {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.8s var(--ease) 0.25s,
+    transform 0.9s var(--ease) 0.25s;
+}
+.price[data-on] .priceIn > h2 {
+  opacity: 1;
+  transform: none;
+}
+.facts {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.facts li {
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 30px -20px rgba(122, 21, 18, 0.45);
+  backdrop-filter: blur(10px);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s var(--ease) calc(450ms + var(--k) * 120ms),
+    transform 0.7s var(--ease) calc(450ms + var(--k) * 120ms);
+}
+.price[data-on] .facts li {
+  opacity: 1;
+  transform: none;
+}
+
+/* Three plans across a phone: each gets a third, its lines a size smaller. */
+@media (max-width: 599px) {
+  .planLine {
+    font-size: 11.5px;
+  }
+  .planTrial {
+    padding: 4px 6px 3px;
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan,
+  .price .priceIn > h2,
+  .facts li {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}

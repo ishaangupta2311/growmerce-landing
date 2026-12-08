@@ -1,10 +1,10 @@
-import type { CSSProperties } from "react";
 import { CATEGORY_LABEL, PRODUCTS } from "@/components/proto/catalog";
 import { search } from "@/components/proto/search-engine";
 import { PLANS } from "@/lib/pricing-plans";
 import { InstallPill } from "../../../(site)/_components/ui";
 import { PLUSH, REEL, Sibling, Slate } from "../../../(site)/_tools/bits";
 import Play from "../../../(site)/_tools/Play";
+import Price from "../../../(site)/_tools/Price";
 import Analytics from "./Analytics";
 import { COST, END, HERO_QUERIES, LEDGER, SEARCHES } from "./copy";
 import t from "../../../(site)/_tools/tools.module.css";
@@ -43,39 +43,10 @@ export function Ledger() {
   );
 }
 
-/** The price: the three plans, as big as the page goes (the live plans, lib/pricing-plans). */
+/** The price: the three plans (the live plans, lib/pricing-plans). */
 export function Cost() {
-  return (
-    <Play id={COST.id} className={`${t.scene} ${g.cost}`}>
-      <div className={`${t.wrap} ${g.costIn}`}>
-        <Slate n="06">{COST.name}</Slate>
-        <ul className={g.plans}>
-          {PLANS.map((p, i) => (
-            <li key={p.name} className={g.plan} data-top={p.featured ? "" : undefined} style={{ "--k": i } as CSSProperties}>
-              <span className={g.planName}>
-                {p.name}
-                {p.featured ? <i>Most picked</i> : null}
-              </span>
-              <span className={g.figNum}>
-                <sup>$</sup>
-                {p.monthly}
-              </span>
-              <span className={g.planPer}>a month</span>
-              <span className={g.planSearches}>{p.searches}</span>
-            </li>
-          ))}
-        </ul>
-        <h2 className={t.h2}>{COST.title}</h2>
-        <ul className={g.facts}>
-          {COST.facts.map((f, i) => (
-            <li key={f} style={{ "--k": i } as CSSProperties}>
-              {f}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Play>
-  );
+  const plans = PLANS.map((p) => ({ name: p.name, monthly: p.monthly, lines: [p.searches], featured: p.featured }));
+  return <Price id={COST.id} n="06" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} />;
 }
 
 /** The last frame: install, then the sibling tool and the way home. */

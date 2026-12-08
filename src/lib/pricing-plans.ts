@@ -76,3 +76,13 @@ export const PLAN_GROUPS = [
     ],
   },
 ];
+
+/* Growmerce Agent's plans, as its App Store listing has them. The minutes
+   are the plan's voice chat each month; the next line is what else sets the
+   plan apart (everything in the plan below it is included). */
+export type AgentPlan = { name: string; monthly: number; yearly?: number; minutes: string; more: string; trial?: string };
+export const AGENT_PLANS: AgentPlan[] = [
+  { name: "Starter", monthly: 99, yearly: 1099, minutes: "400 voice chat minutes per month", more: "Analytics for the last 14 days", trial: "7-day free trial" },
+  { name: "Plus", monthly: 199, yearly: 2199, minutes: "1,200 voice chat minutes per month", more: "Full analytics history and AI insights", trial: "14-day free trial" },
+  { name: "Pro", monthly: 399, minutes: "3,000 voice chat minutes per month", more: "Priority support and custom feature requests" },
+];

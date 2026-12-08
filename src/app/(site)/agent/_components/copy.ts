@@ -75,6 +75,9 @@ export const SCENES: Record<SceneKey, { id: string; name: string; title: string;
 };
 export const ORDER: SceneKey[] = ["tap", "point", "choice", "cart", "read", "yours"];
 
+/** The price, after the scenes (the plans are in lib/pricing-plans). The line is the listing's own. */
+export const PRICE = { id: "price", name: "The price", title: "Choose the plan that best fits your business." };
+
 /** The owner's list. The first row is the visit above; the rest are the kinds of question the listing shows, with no invented people. */
 export const CONVERSATIONS: { q: string; how: "Voice" | "Typed"; when: string }[] = [
   { q: "Headphones for the train", how: "Voice", when: "Just now" },
