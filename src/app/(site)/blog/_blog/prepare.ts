@@ -104,10 +104,13 @@ function figures(root: HTMLElement) {
     const lone = tag(child) === "p" && blank(child.text) && child.querySelectorAll("img").length === 1;
     if (tag(child) !== "img" && !lone) continue;
     const img = tag(child) === "img" ? child : child.querySelector("img")!;
+    /* An image that is a link stays one: its link goes into the figure with it. */
+    const link = img.parentNode;
+    const moved = link !== child && isElement(link) && tag(link) === "a" && blank(link.text) ? link : img;
 
     const figure = make("<figure></figure>");
     child.replaceWith(figure);
-    figure.appendChild(img);
+    figure.appendChild(moved);
 
     const next = following(figure);
     if (next && tag(next) === "p" && allItalic(next)) {
@@ -179,6 +182,8 @@ function headings(root: HTMLElement): Section[] {
     for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
     used.add(id);
     child.setAttribute("id", id);
+    /* The rail's links move focus here, so Tab goes on from the part read. */
+    child.setAttribute("tabindex", "-1");
     sections.push({ id, title });
   }
   return sections;

@@ -38,7 +38,14 @@ export default function Sections({ sections }: { sections: Section[] }) {
       <ol>
         {sections.map((s, i) => (
           <li key={s.id}>
-            <a href={`#${s.id}`} aria-current={i === active ? "true" : undefined}>
+            <a
+              href={`#${s.id}`}
+              aria-current={i === active ? "true" : undefined}
+              /* The page's smooth scroll takes the jump over from the browser,
+                 which would have moved focus with it: move it here instead,
+                 to the heading, without a second scroll. */
+              onClick={() => document.getElementById(s.id)?.focus({ preventScroll: true })}
+            >
               <b>{String(i + 1).padStart(2, "0")}</b>
               <span>{s.title}</span>
             </a>
