@@ -38,17 +38,22 @@ export function emailConfig(): EmailConfig | null {
 }
 
 export type OutgoingEmail = {
-  to: string;
+  to: string | string[];
+  cc?: string[];
   subject: string;
   html: string;
   text: string;
+  /** Files, their content base64-encoded. Resend takes up to 40 MB in all. */
+  attachments?: { filename: string; content: string; contentType?: string }[];
   /** Makes a retried send a no-op at Resend rather than a second email. */
   idempotencyKey?: string;
+  /** Longer than the default for a caller that is not an auth hook, such as an email carrying files. */
+  timeoutMs?: number;
 };
 
 export type SendOutcome =
   | { ok: true; id: string | null }
-  | { ok: false; reason: "not_configured" | "unreachable" | "rejected"; detail: string };
+  | { ok: false; reason: "not_configured" | "unreachable" | "rejected"; detail: string; status?: number };
 
 export async function sendEmail(message: OutgoingEmail): Promise<SendOutcome> {
   const config = emailConfig();
@@ -67,14 +72,24 @@ export async function sendEmail(message: OutgoingEmail): Promise<SendOutcome> {
       },
       body: JSON.stringify({
         from: config.from,
-        to: [message.to],
+        to: Array.isArray(message.to) ? message.to : [message.to],
+        ...(message.cc?.length ? { cc: message.cc } : {}),
         subject: message.subject,
         html: message.html,
         text: message.text,
+        ...(message.attachments?.length
+          ? {
+              attachments: message.attachments.map((file) => ({
+                filename: file.filename,
+                content: file.content,
+                ...(file.contentType ? { content_type: file.contentType } : {}),
+              })),
+            }
+          : {}),
         ...(config.replyTo ? { reply_to: config.replyTo } : {}),
       }),
       cache: "no-store",
-      signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+      signal: AbortSignal.timeout(message.timeoutMs ?? RESEND_TIMEOUT_MS),
     });
   } catch (err) {
     const why = err instanceof Error ? err.name : "unknown";
@@ -86,6 +101,7 @@ export async function sendEmail(message: OutgoingEmail): Promise<SendOutcome> {
     return {
       ok: false,
       reason: "rejected",
+      status: response.status,
       detail: `${response.status}: ${(body?.message ?? "no detail").slice(0, 160)}`,
     };
   }

@@ -56,6 +56,11 @@ const nextConfig: NextConfig = {
      costs nothing if the tracer would have found it anyway. */
   outputFileTracingIncludes: {
     "/api/preview": ["./node_modules/@sparticuz/chromium/bin/**"],
+    /* Invoice PDFs: the downloads, the monthly email, and the Invoices page,
+       whose "Email now" button prints them in a Server Action. */
+    "/api/cron/invoices": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/admin/invoices": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/admin/invoices/**": ["./node_modules/@sparticuz/chromium/bin/**"],
   },
 
   experimental: {

@@ -39,6 +39,8 @@ const VIEW_ONLY = ["view"] as const;
 const VIEW_EDIT = ["view", "edit"] as const;
 
 export const APP_SETTINGS = "apps.settings";
+/** Every app's invoices; edit changes the details printed on them and the monthly email. */
+export const INVOICES = "invoices";
 
 export function appKey(appId: string): string {
   return `app:${appId}`;
@@ -71,6 +73,12 @@ export function sections(apps: readonly { id: string; name: string }[]): Section
           levels: VIEW_EDIT,
         })),
         { key: APP_SETTINGS, label: "App settings", hint: "add, change and remove apps", levels: VIEW_EDIT },
+        {
+          key: INVOICES,
+          label: "Invoices",
+          hint: "every app's invoices; edit changes your details on them and the monthly email",
+          levels: VIEW_EDIT,
+        },
       ],
     },
     {
@@ -173,6 +181,7 @@ export function homeFor(grant: Grant): string {
   const pages: [boolean, string][] = [
     [allows(grant, "overview"), "/admin"],
     [allowsApps(grant), "/admin/apps"],
+    [allows(grant, INVOICES), "/admin/invoices"],
     [allows(grant, "blog.posts"), "/admin/blog"],
     [allows(grant, "blog.categories"), "/admin/blog/categories"],
     [allows(grant, "blog.tags"), "/admin/blog/tags"],

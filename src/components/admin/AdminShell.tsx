@@ -16,6 +16,7 @@ import {
   Mail,
   Megaphone,
   Menu,
+  ReceiptText,
   ScrollText,
   ShieldCheck,
   Tags,
@@ -27,7 +28,7 @@ import {
 } from "lucide-react";
 import { signOutAdmin } from "@/app/admin/_actions/auth";
 import { clsx } from "@/lib/clsx";
-import { allows, allowsApps, type Grant } from "@/lib/team/permissions";
+import { allows, allowsApps, INVOICES, type Grant } from "@/lib/team/permissions";
 import { ToastProvider } from "./overlay";
 
 type NavItem = {
@@ -50,7 +51,10 @@ const NAV: { label?: string; items: NavItem[] }[] = [
   { items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true, shows: tab("overview") }] },
   {
     label: "Apps",
-    items: [{ href: "/admin/apps", label: "Your apps", icon: LayoutGrid, shows: allowsApps }],
+    items: [
+      { href: "/admin/apps", label: "Your apps", icon: LayoutGrid, shows: allowsApps },
+      { href: "/admin/invoices", label: "Invoices", icon: ReceiptText, shows: tab(INVOICES) },
+    ],
   },
   {
     label: "Blog",

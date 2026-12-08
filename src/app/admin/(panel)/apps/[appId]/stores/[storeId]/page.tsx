@@ -5,28 +5,34 @@ import { Eye, ExternalLink } from "lucide-react";
 
 import { PlatformChip, StatusChip } from "@/components/admin/apps/bits";
 import { DashboardFrame, ReloadViewButton, StoreSwitcher } from "@/components/admin/apps/DashboardFrame";
+import { PaymentsPanel } from "@/components/admin/apps/Payments";
+import { StoreTabs, type StoreTab } from "@/components/admin/apps/StoreTabs";
 import { StarButton, StarMark } from "@/components/admin/apps/StoreTable";
 import { LocalTime } from "@/components/admin/overlay";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAccess } from "@/lib/admin/session";
-import { BILLING_STATE, formatMoney, formatPrice, mayCharge, planName } from "@/lib/apps/billing";
+import { BILLING_STATE, formatPrice, planName } from "@/lib/apps/billing";
 import { loadCharges, withCharges } from "@/lib/apps/charges";
 import { loadPlans, withPlans } from "@/lib/apps/plans";
 import { appSecret, dashboardUrl, fetchStores } from "@/lib/apps/connection";
 import { storeIdFromSegment } from "@/lib/apps/paths";
 import { getApp, hiddenStores, starredStores } from "@/lib/apps/store";
-import type { AppRow, StoreBilling } from "@/lib/apps/types";
-import { allows, appKey, APP_SETTINGS, type Grant } from "@/lib/team/permissions";
+import type { AppRow } from "@/lib/apps/types";
+import { allows, appKey, APP_SETTINGS, INVOICES, type Grant } from "@/lib/team/permissions";
 
 export const metadata: Metadata = { title: "Store dashboard" };
+
+/* The Payments tab may print nothing, but it reads every charge from Shopify. */
+export const maxDuration = 60;
 
 /**
  * One store's dashboard, exactly as its merchant sees it in the app, framed
  * read-only. The pass in the frame's address lasts half an hour; rendering
  * this page mints a new one.
  */
-export default async function StorePage({ params }: PageProps<"/admin/apps/[appId]/stores/[storeId]">) {
+export default async function StorePage({ params, searchParams }: PageProps<"/admin/apps/[appId]/stores/[storeId]">) {
   const { appId, storeId: segment } = await params;
+  const tab: StoreTab = (await searchParams).tab === "payments" ? "payments" : "dashboard";
   const { grant } = await requireAccess(appKey(appId));
   const storeId = storeIdFromSegment(segment);
   const app = await getApp(appId);
@@ -36,64 +42,13 @@ export default async function StorePage({ params }: PageProps<"/admin/apps/[appI
     <>
       <PageHeader back={{ href: `/admin/apps/${app.id}`, label: app.name }} title="Store dashboard" />
       <Suspense fallback={<div aria-busy="true" className="h-[520px] animate-pulse rounded-xl border border-zinc-200 bg-white" />}>
-        <StoreDashboard app={app} storeId={storeId} grant={grant} />
+        <StoreDashboard app={app} storeId={storeId} grant={grant} tab={tab} />
       </Suspense>
     </>
   );
 }
 
-/** The plan's state and price, the date that matters next, and what Shopify has charged so far. */
-function billingFacts(billing: StoreBilling) {
-  const price = formatPrice(billing);
-  const charges = billing.charges;
-  return [
-    { label: "Billing", value: price ? `${BILLING_STATE[billing.state].label} · ${price}` : BILLING_STATE[billing.state].label },
-    ...(billing.state === "trial" ? [{ label: "Trial ends", value: <LocalTime iso={billing.trialEndsAt} mode="date" /> }] : []),
-    ...(billing.cancelled
-      ? [{ label: "Cancelled", value: billing.endsAt ? <>Runs out <LocalTime iso={billing.endsAt} mode="date" /></> : "Runs out at the end of the cycle" }]
-      : []),
-    ...(billing.nextChargeAt
-      ? [
-          {
-            label: billing.state === "trial" ? "First charge" : "Next charge",
-            value: (
-              <>
-                {billing.nextChargeAmount ? `${formatMoney(billing.nextChargeAmount)} on ` : ""}
-                <LocalTime iso={billing.nextChargeAt} mode="date" />
-              </>
-            ),
-          },
-        ]
-      : mayCharge(billing)
-        ? [{ label: "Next charge", value: <>{billing.nextChargeAmount ? `${formatMoney(billing.nextChargeAmount)}, ` : ""}Shopify gave no date</> }]
-        : []),
-    {
-      /* A newer charge naming no store could be this store's. */
-      label: charges?.newerUnmatched ? "Last matched charge" : "Last charged",
-      value: !charges ? (
-        "No charge records"
-      ) : charges.last ? (
-        <>
-          {charges.last.amount === null ? "Amount unknown," : formatMoney({ amount: charges.last.amount, currency: charges.last.currency })} on <LocalTime iso={charges.last.at} mode="date" />
-        </>
-      ) : charges.complete ? (
-        "Never"
-      ) : (
-        "None matched (some charges name no store)"
-      ),
-    },
-    ...(charges?.count && charges.total
-      ? [
-          {
-            label: "Paid so far",
-            value: `${charges.complete ? "" : "At least "}${formatMoney(charges.total)} over ${charges.count} charge${charges.count === 1 ? "" : "s"}`,
-          },
-        ]
-      : []),
-  ];
-}
-
-async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: string; grant: Grant }) {
+async function StoreDashboard({ app, storeId, grant, tab }: { app: AppRow; storeId: string; grant: Grant; tab: StoreTab }) {
   if (!appSecret(app)) {
     return (
       <Card title="Not connected yet">
@@ -129,9 +84,11 @@ async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: s
     .sort((a, b) => Number(starred.has(b.id)) - Number(starred.has(a.id)) || a.name.localeCompare(b.name))
     .map((candidate) => ({ id: candidate.id, name: candidate.name }));
 
+  /* The header keeps the plan at a glance; the Payments tab has the rest. */
+  const price = store.billing ? formatPrice(store.billing) : null;
   const facts = [
     { label: "Plan", value: planName(store) ?? "-" },
-    ...(store.billing ? billingFacts(store.billing) : []),
+    ...(price ? [{ label: "Price", value: price }] : []),
     { label: store.status === "active" ? "First seen" : "Uninstalled", value: <LocalTime iso={store.status === "active" ? store.since : store.inactiveSince} mode="date" /> },
     {
       label: store.activity?.period === "month" ? "Searches this month" : "Searches, 30 days",
@@ -152,6 +109,9 @@ async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: s
             )}
             <PlatformChip platform={store.platform} />
             {store.status === "uninstalled" && <StatusChip tone="off">Uninstalled</StatusChip>}
+            {store.billing && store.billing.state !== "none" && (
+              <StatusChip tone={BILLING_STATE[store.billing.state].tone}>{BILLING_STATE[store.billing.state].label}</StatusChip>
+            )}
           </div>
           <dl className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-xs text-zinc-500">
             {facts.map((fact) => (
@@ -171,24 +131,34 @@ async function StoreDashboard({ app, storeId, grant }: { app: AppRow; storeId: s
         </div>
       </section>
 
-      {src ? (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-sky-100 bg-sky-50 px-3.5 py-2 text-[13px] text-sky-900">
-            <span className="inline-flex items-center gap-2">
-              <Eye aria-hidden className="size-4 shrink-0" />
-              You&rsquo;re seeing exactly what this store owner sees in {app.name}. Read-only: nothing here changes their store.
-            </span>
-            <ReloadViewButton />
-          </div>
-          <DashboardFrame src={src} title={`${app.name} dashboard for ${store.name}`} />
-        </>
-      ) : (
-        <Card>
-          <EmptyState title="No dashboard for this store yet">
-            {app.name} doesn&rsquo;t offer a dashboard for {store.platform === "woocommerce" ? "WooCommerce" : "this kind of"} store.
-          </EmptyState>
-        </Card>
-      )}
+      <StoreTabs
+        initial={tab}
+        dashboard={
+          src ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-sky-100 bg-sky-50 px-3.5 py-2 text-[13px] text-sky-900">
+                <span className="inline-flex items-center gap-2">
+                  <Eye aria-hidden className="size-4 shrink-0" />
+                  You&rsquo;re seeing exactly what this store owner sees in {app.name}. Read-only: nothing here changes their store.
+                </span>
+                <ReloadViewButton />
+              </div>
+              <DashboardFrame src={src} title={`${app.name} dashboard for ${store.name}`} />
+            </>
+          ) : (
+            <Card>
+              <EmptyState title="No dashboard for this store yet">
+                {app.name} doesn&rsquo;t offer a dashboard for {store.platform === "woocommerce" ? "WooCommerce" : "this kind of"} store.
+              </EmptyState>
+            </Card>
+          )
+        }
+        payments={
+          <Suspense fallback={<div aria-busy="true" className="h-64 animate-pulse rounded-xl border border-zinc-200 bg-white" />}>
+            <PaymentsPanel app={app} store={store} canInvoices={allows(grant, INVOICES)} />
+          </Suspense>
+        }
+      />
     </div>
   );
 }
