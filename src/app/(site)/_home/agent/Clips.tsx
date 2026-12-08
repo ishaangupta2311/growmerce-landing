@@ -42,13 +42,12 @@ const src = (i: number) => `${F.dir}/p${i + 1}.mp4`;
    before its fetch is done streams from its address as usual, and the
    fetches still going are called off so it has the connection to itself
    (play has to start inside the press, for sound, so it cannot wait on
-   them). Not on a connection that asks to save data. */
+   them). A fetch for a clip that is no longer the facing one or the next,
+   or with the scene gone, is called off too. Not on a connection that asks
+   to save data. */
 const fetched = new Map<number, Promise<boolean>>();
 const held = new Map<number, string>();
 const going = new Map<number, AbortController>();
-function callOffFetches() {
-  going.forEach((a) => a.abort());
-}
 /** Resolves true once the clip is held. */
 function fetchAhead(i: number): Promise<boolean> {
   if (i < 0 || i >= F.problems.length) return Promise.resolve(false);
@@ -106,7 +105,18 @@ export default function AgentProblems({ step, live }: { step: number; live: bool
   /* Not while a clip plays: it has the connection to itself. */
   const playing = started !== null;
   useEffect(() => {
-    if (live && !playing) fetchAhead(step).then((ok) => ok && fetchAhead(step + 1));
+    const keep = live && !playing ? [step, step + 1] : [];
+    going.forEach((a, k) => {
+      if (!keep.includes(k)) a.abort();
+    });
+    if (!keep.length) return;
+    let current = true;
+    fetchAhead(step).then((ok) => {
+      if (ok && current) fetchAhead(step + 1);
+    });
+    return () => {
+      current = false;
+    };
   }, [step, live, playing]);
   return (
     <Carousel step={step}>
@@ -128,7 +138,6 @@ export default function AgentProblems({ step, live }: { step: number; live: bool
                 }}
                 onFocus={() => setBack(false)}
                 onClick={(e) => {
-                  if (!held.has(i)) callOffFetches();
                   setPauseFirst(document.activeElement === e.currentTarget);
                   setStarted(i);
                 }}
