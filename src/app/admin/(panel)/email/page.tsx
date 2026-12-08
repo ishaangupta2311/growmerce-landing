@@ -135,7 +135,10 @@ function sendItems(contacts: Contact[], campaigns: Map<string, string>): SendIte
         ...send,
         shop: contact.shop,
         store: storeName(contact),
-        to: send.recipient ?? (REPORT_COPY.test(send.emailKey) ? null : contact.email),
+        // An app from before every send carried its To leaves `recipient` out,
+        // and then a merchant's send went to the store's address. A null is
+        // an address that was not kept, or was erased: never guessed.
+        to: send.recipient === undefined ? (REPORT_COPY.test(send.emailKey) ? null : contact.email) : send.recipient,
         email: emailName(send, campaigns),
         cc: send.cc ?? [],
         alsoTo: [] as string[],
@@ -145,8 +148,13 @@ function sendItems(contacts: Contact[], campaigns: Map<string, string>): SendIte
         (item) => reportWeek(item.emailKey),
       );
       for (const week of weeks.values()) {
-        const addresses = [...new Set(week.map((item) => item.to).filter((to) => to !== null))];
-        for (const item of week) item.alsoTo = addresses.filter((to) => to !== item.to);
+        // Everyone the week's report reached, in To or CC: in the week the
+        // report moved to CC, some got a separate copy and others were CC'd.
+        const addresses = new Set(week.flatMap((item) => [item.to, ...item.cc]).filter((to) => to !== null));
+        for (const item of week) {
+          const own = new Set([item.to, ...item.cc]);
+          item.alsoTo = [...addresses].filter((address) => !own.has(address));
+        }
       }
       return items;
     })

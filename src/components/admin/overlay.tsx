@@ -57,7 +57,9 @@ export function Modal({
         if (event.target === ref.current) onClose();
       }}
       className={clsx(
-        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-2xl backdrop:bg-zinc-950/45",
+        // A dialog renders where its trigger sits (a table cell, say) and
+        // would inherit that spot's text alignment and wrapping.
+        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 text-left font-normal whitespace-normal text-zinc-900 shadow-2xl backdrop:bg-zinc-950/45",
         { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-5xl" }[size],
       )}
     >
