@@ -292,7 +292,7 @@ function ReelSheet({ home, here, onClose }: { home: string; here: string; onClos
     <div ref={ref} id="em-sheet" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
       <ul className={s.sheetList}>
         <li>
-          <Link href={home} className={s.sheetItem} onClick={onClose}>
+          <Link href={home} className={s.sheetItem} onClick={onClose} aria-current={isCurrent(here, home) ? "page" : undefined}>
             Home
             <span className={s.mono}>01</span>
           </Link>
@@ -316,7 +316,7 @@ function ReelSheet({ home, here, onClose }: { home: string; here: string; onClos
         </li>
         {REEL_NAV.map((it, i) => (
           <li key={it.name}>
-            <Link href={it.href} className={s.sheetItem} onClick={onClose}>
+            <Link href={it.href} className={s.sheetItem} onClick={onClose} aria-current={(it.within ? isWithin(here, it.href) : isCurrent(here, it.href)) ? "page" : undefined}>
               {it.name}
               <span className={s.mono}>0{i + 3}</span>
             </Link>
