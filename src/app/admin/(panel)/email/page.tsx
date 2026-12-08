@@ -11,7 +11,23 @@ import {
   type EmailResults,
   type OwnerAlerts,
 } from "@/lib/growsearch/email";
-import { Eye, Mail, Megaphone, Store } from "lucide-react";
+import {
+  Bell,
+  ChartColumn,
+  Eye,
+  Forward,
+  Hand,
+  Mail,
+  Megaphone,
+  PenLine,
+  Star,
+  Store,
+  UserMinus,
+  UserX,
+  Users,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 
 import { StatusChip } from "@/components/admin/apps/bits";
 import { EmailTabs } from "@/components/admin/email/EmailTabs";
@@ -34,26 +50,31 @@ export const metadata: Metadata = { title: "Merchant email" };
  * view gets the lists and results only.
  */
 
-const LIFECYCLE: Record<string, { name: string; when: string }> = {
+const LIFECYCLE: Record<string, { name: string; when: string; icon: LucideIcon }> = {
   welcome: {
     name: "Welcome",
     when: "On install, to a store with no searches yet.",
+    icon: Hand,
   },
   setup_nudge: {
     name: "Setup nudge",
     when: "Two days after install, if still no search has arrived.",
+    icon: Wrench,
   },
   review_request: {
     name: "Review request",
     when: "After 100 searches over at least 14 days. Sent once.",
+    icon: Star,
   },
   weekly_report: {
     name: "Weekly report",
     when: "Every Monday, last week's search numbers, to each store that had searches. All weeks added up.",
+    icon: ChartColumn,
   },
   weekly_report_copy: {
     name: "Weekly report copy",
     when: "The same report, to the extra addresses set on the Stores tab. All weeks added up.",
+    icon: Forward,
   },
 };
 
@@ -121,29 +142,72 @@ function percent(count: number, sent: number): string {
  */
 function Results({ results }: { results: EmailResults }) {
   const figures = [
-    { label: "sent", value: String(results.sent), title: undefined },
+    { label: "Sent", value: String(results.sent), title: undefined },
     {
-      label: "opened",
+      label: "Opened",
       value: percent(results.opened, results.sent),
       title: `${results.opened} of ${results.sent}`,
     },
     {
-      label: "clicked",
+      label: "Clicked",
       value: percent(results.clicked, results.sent),
       title: `${results.clicked} of ${results.sent}`,
     },
   ];
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-      {figures.map((figure) => (
-        <div key={figure.label} title={figure.title} className="text-right tabular-nums">
-          <div className="text-sm font-semibold text-zinc-900">{figure.value}</div>
-          <div className="text-[11px] text-zinc-500">{figure.label}</div>
-        </div>
-      ))}
+    <div className="flex flex-wrap items-center gap-2">
+      <dl className="flex divide-x divide-zinc-200 rounded-lg bg-zinc-50 py-1.5 ring-1 ring-zinc-200/70">
+        {figures.map((figure) => (
+          <div
+            key={figure.label}
+            title={figure.title}
+            className="flex w-[4.25rem] flex-col-reverse px-2 text-center tabular-nums"
+          >
+            <dt className="text-[10.5px] font-semibold tracking-wide text-zinc-500 uppercase">{figure.label}</dt>
+            <dd className="text-[15px] leading-tight font-bold text-zinc-900">{figure.value}</dd>
+          </div>
+        ))}
+      </dl>
       {results.bounced > 0 && <StatusChip tone="bad">{results.bounced} bounced</StatusChip>}
       {results.complained > 0 && <StatusChip tone="bad">{results.complained} marked spam</StatusChip>}
     </div>
+  );
+}
+
+/**
+ * A titled block on a tab. The header sits on a tinted band with an icon, so
+ * each block reads as one unit against the white rows below it.
+ */
+function Section({
+  icon: Icon,
+  title,
+  description,
+  actions,
+  flush = false,
+  children,
+}: {
+  icon: LucideIcon;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+  /** Rows and tables run edge to edge; other content gets padding. */
+  flush?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+      <header className="flex flex-wrap items-center gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-3.5 sm:px-5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-zinc-700 shadow-xs ring-1 ring-zinc-200">
+          <Icon className="size-[18px]" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[15px] font-bold text-zinc-900">{title}</h2>
+          {description && <p className="mt-0.5 text-xs leading-snug text-zinc-500">{description}</p>}
+        </div>
+        {actions}
+      </header>
+      {flush ? children : <div className="p-4 sm:p-5">{children}</div>}
+    </section>
   );
 }
 
@@ -151,12 +215,14 @@ function Results({ results }: { results: EmailResults }) {
 function EmailRow({
   name,
   about,
+  icon: Icon,
   results,
   last,
   sends,
   once = false,
 }: {
   name: string;
+  icon: LucideIcon;
   about: React.ReactNode;
   results: EmailResults;
   last: string | null;
@@ -165,9 +231,12 @@ function EmailRow({
   once?: boolean;
 }) {
   return (
-    <li className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:px-5">
+    <li className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-zinc-50/70 sm:flex-row sm:items-center sm:px-5">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-brand ring-1 ring-orange-100">
+        <Icon className="size-5" />
+      </span>
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-semibold text-zinc-900">{name}</div>
+        <div className="text-[15px] font-semibold text-zinc-900">{name}</div>
         <div className="mt-0.5 text-xs leading-snug text-zinc-500">{about}</div>
       </div>
       <Results results={results} />
@@ -256,17 +325,19 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
   const { totals } = overview;
 
   const automatic = (
-    <Card
+    <Section
+      icon={Mail}
       title="Automatic emails"
       description="Growsearch sends these by itself, checking once a day for who is due one."
       actions={canSend ? <SweepButton /> : undefined}
-      bodyClassName="p-0 sm:p-0"
+      flush
     >
-      <ul className="divide-y divide-zinc-100">
+      <ul className="divide-y divide-zinc-200/70">
         {overview.lifecycle.map((email) => (
           <EmailRow
             key={email.key}
             name={LIFECYCLE[email.key]?.name ?? email.key}
+            icon={LIFECYCLE[email.key]?.icon ?? Mail}
             about={LIFECYCLE[email.key]?.when}
             results={email}
             last={email.lastSentAt}
@@ -274,15 +345,16 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
           />
         ))}
       </ul>
-    </Card>
+    </Section>
   );
 
   const campaigns = (
     <div className="space-y-6">
-      <Card
+      <Section
+        icon={Megaphone}
         title="Sent campaigns"
         description="One-off emails written here and sent to every store at once."
-        bodyClassName="p-0 sm:p-0"
+        flush
       >
         {overview.campaigns.length === 0 ? (
           <div className="p-4 sm:p-5">
@@ -291,11 +363,12 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
             </EmptyState>
           </div>
         ) : (
-          <ul className="divide-y divide-zinc-100">
+          <ul className="divide-y divide-zinc-200/70">
             {overview.campaigns.map((campaign) => (
               <EmailRow
                 key={campaign.id}
                 name={campaign.subject}
+                icon={Megaphone}
                 about={
                   <>
                     {campaign.audience === "all" ? "Every store, uninstalled too" : "Installed stores"}
@@ -311,22 +384,27 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
             ))}
           </ul>
         )}
-      </Card>
-      <Card title="Write a campaign">
+      </Section>
+      <Section
+        icon={PenLine}
+        title="Write a campaign"
+        description="Send yourself a test first, then send it to merchants."
+      >
         {canSend ? (
           <CampaignForm campaignId={randomUUID()} audiences={overview.audiences} adminEmail={admin.email} />
         ) : (
           <p className="text-sm text-zinc-600">View only. Your role can see what was sent but not send email.</p>
         )}
-      </Card>
+      </Section>
     </div>
   );
 
   const stores = (
-    <Card
+    <Section
+      icon={Store}
       title={`${overview.contacts.length} store${overview.contacts.length === 1 ? "" : "s"}`}
       description="Every store Growsearch can email. Add an agency’s address to send them each weekly report too."
-      bodyClassName="p-0 sm:p-0"
+      flush
     >
       {overview.contacts.length === 0 ? (
         <div className="p-4 sm:p-5">
@@ -338,12 +416,12 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[13px]">
             <caption className="sr-only">Every store on the merchant email list</caption>
-            <thead className="text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">
-              <tr className="border-b border-zinc-100">
-                <th className="px-4 py-2 font-semibold sm:px-5">Store</th>
-                <th className="px-3 py-2 font-semibold">Merchant email</th>
-                <th className="px-3 py-2 font-semibold">Also send weekly report to</th>
-                <th className="px-4 py-2 text-right font-semibold sm:px-5">Emails sent</th>
+            <thead className="bg-zinc-100/70 text-[11px] font-semibold tracking-wide text-zinc-600 uppercase">
+              <tr className="border-b border-zinc-200">
+                <th className="px-4 py-2.5 font-semibold sm:px-5">Store</th>
+                <th className="px-3 py-2.5 font-semibold">Merchant email</th>
+                <th className="px-3 py-2.5 font-semibold">Also send weekly report to</th>
+                <th className="px-4 py-2.5 text-right font-semibold sm:px-5">Emails sent</th>
               </tr>
             </thead>
             <tbody>
@@ -351,21 +429,34 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
                 const received = sends.filter((send) => send.shop === contact.shop);
                 const status = STATUS[contact.status];
                 return (
-                  <tr key={contact.shop} className="border-b border-zinc-100 align-top last:border-0">
-                    <th scope="row" className="px-4 py-3 font-normal sm:px-5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-zinc-900">{contact.shopName ?? contact.shop}</span>
-                        <StatusChip tone={status.tone}>{status.label}</StatusChip>
-                      </div>
-                      <div className="mt-0.5 text-xs text-zinc-500">
-                        {contact.shopName ? `${contact.shop} · ` : ""}joined{" "}
-                        {formatDate(new Date(contact.subscribedAt))}
+                  <tr
+                    key={contact.shop}
+                    className="border-b border-zinc-100 align-top transition-colors last:border-0 hover:bg-zinc-50/70"
+                  >
+                    <th scope="row" className="px-4 py-3.5 font-normal sm:px-5">
+                      <div className="flex gap-3">
+                        <span
+                          aria-hidden
+                          className="grid size-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-sm font-bold text-brand uppercase ring-1 ring-orange-100"
+                        >
+                          {(contact.shopName ?? contact.shop).trim().charAt(0)}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-zinc-900">{contact.shopName ?? contact.shop}</span>
+                            <StatusChip tone={status.tone}>{status.label}</StatusChip>
+                          </div>
+                          <div className="mt-0.5 text-xs text-zinc-500">
+                            {contact.shopName ? `${contact.shop} · ` : ""}joined{" "}
+                            {formatDate(new Date(contact.subscribedAt))}
+                          </div>
+                        </div>
                       </div>
                     </th>
-                    <td className="px-3 py-3 break-all text-zinc-700">
+                    <td className="px-3 py-3.5 break-all text-zinc-700">
                       {contact.email ?? <span className="text-zinc-400">None</span>}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3.5">
                       {canSend ? (
                         <EmailListField
                           action={saveReportCopies}
@@ -380,7 +471,7 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
                         <span className="text-zinc-400">None</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap sm:px-5">
+                    <td className="px-4 py-3.5 text-right whitespace-nowrap sm:px-5">
                       {received.length === 0 ? (
                         <span className="text-zinc-400">None yet</span>
                       ) : (
@@ -401,16 +492,17 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
           </table>
         </div>
       )}
-    </Card>
+    </Section>
   );
 
   const alerts = (
-    <Card
+    <Section
+      icon={Bell}
       title="Team alerts"
       description="An email to your team when a store installs Growsearch, approves a plan, or uninstalls."
     >
       <TeamAlerts alerts={overview.ownerAlerts} canEdit={canSend} />
-    </Card>
+    </Section>
   );
 
   return (
@@ -429,22 +521,36 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
               label: "Getting email",
               value: totals.subscribed,
               note: "Installed and subscribed",
+              icon: Users,
+              tile: "bg-emerald-50 text-emerald-600 ring-emerald-100",
             },
             {
               label: "Opted out",
               value: totals.unsubscribed,
               note: "Unsubscribed, bounced or spam",
+              icon: UserMinus,
+              tile: "bg-amber-50 text-amber-600 ring-amber-100",
             },
             {
               label: "Uninstalled",
               value: totals.uninstalled,
               note: "No more automatic emails",
+              icon: UserX,
+              tile: "bg-zinc-100 text-zinc-500 ring-zinc-200",
             },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-xl border border-zinc-200 bg-white px-4 py-3 shadow-xs">
-              <div className="text-xs font-semibold text-zinc-500">{stat.label}</div>
-              <div className="mt-0.5 text-2xl font-bold text-zinc-900 tabular-nums">{stat.value}</div>
-              <div className="text-[11px] text-zinc-500">{stat.note}</div>
+            <div
+              key={stat.label}
+              className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 shadow-sm"
+            >
+              <span className={`hidden size-10 shrink-0 place-items-center rounded-xl ring-1 sm:grid ${stat.tile}`}>
+                <stat.icon className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-zinc-500">{stat.label}</div>
+                <div className="text-2xl leading-tight font-bold text-zinc-900 tabular-nums">{stat.value}</div>
+                <div className="text-[11px] text-zinc-500">{stat.note}</div>
+              </div>
             </div>
           ))}
         </div>
