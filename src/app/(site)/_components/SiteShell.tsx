@@ -30,8 +30,8 @@ const plexMono = IBM_Plex_Mono({
    taps to stop a fling zoomed the page right in (pinching still zooms). */
 const SCROLL_RESET = "html{scroll-behavior:auto!important;touch-action:manipulation}";
 /* The page's own colour, which nothing on the page shows (every section
-   paints its own) but Safari on an iPhone paints the band under its status
-   bar in, over any section without a pinned box at the top. */
+   paints its own) but the browser shows past either end when the page is
+   pulled beyond its top or bottom. */
 const PAGE = "body{background:#fbf5ee}";
 
 /**

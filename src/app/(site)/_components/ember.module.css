@@ -439,11 +439,19 @@
   --nav-pill-bg: var(--sand);
   --nav-pill-fg: var(--plum);
   color: var(--nav-fg);
+  /* The colour of the surface under the header, for Safari on an iPhone,
+     which paints the band under its status bar in the background colour of
+     the fixed box at the top of the screen (and follows it as it changes).
+     Clipped to the text, which covers it, so it is never seen here. */
+  background-color: #2a0b12;
+  -webkit-background-clip: text;
+  background-clip: text;
   transition:
     color 0.4s,
     background-color 0.4s;
 }
 .nav[data-tone="bone"] {
+  background-color: var(--bone);
   --nav-fg: var(--ink);
   --nav-fg-2: rgba(20, 16, 16, 0.68);
   --nav-cur: var(--ink);
@@ -453,6 +461,7 @@
   --nav-pill-fg: var(--sand);
 }
 .nav[data-tone="ink"] {
+  background-color: var(--ink);
   --nav-fg: var(--sand);
   --nav-fg-2: rgba(246, 231, 216, 0.68);
   --nav-cur: var(--ember);
@@ -705,15 +714,25 @@
   flex-direction: column;
 }
 /* A thin strip along the foot of the screen, the colour of the sheet's
-   foot, for the band Safari on an iPhone paints under its bottom bar. */
+   foot, for the band Safari on an iPhone paints under its bottom bar. Only
+   Safari on an iPhone or iPad (-webkit-touch-callout), at the sizes the
+   menu is for: other browsers have no band and would show the strip. */
 .sheetSill {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 6px;
-  background: #d24a22;
-  pointer-events: none;
+  display: none;
+}
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 1023px) {
+    .sheetSill {
+      display: block;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 6px;
+      background: #d24a22;
+      pointer-events: none;
+    }
+  }
 }
 .sheet::after {
   content: "";

@@ -83,12 +83,13 @@
   padding-bottom: var(--below);
   overflow: clip;
 }
-/* Safari on an iPhone does not draw the page under its status bar and
-   bottom bar while a pinned box is at that edge of the screen: it paints a
-   flat band in that box's background colour (ignoring any gradient over it),
-   and with no colour, the page's. So the pin carries a colour, its own top
-   one, under the same gradient the scene has (which hides it), and the sill
-   (below) carries the colour at its foot. */
+/* Safari on an iPhone does not draw the page under its bottom bar while a
+   pinned box is at the foot of the screen: it paints a flat band in that
+   box's background colour (ignoring any gradient over it), and with no
+   colour, the page's. So the pin carries a colour of the scene's, under the
+   gradient (which hides it), and the sill (below), the topmost pinned box
+   at the foot, carries the colour there. The band under the status bar is
+   the nav's (.nav in ember.module.css). */
 .agent .pin {
   background: linear-gradient(180deg, #fcf6ef, #fbeee1) #fcf6ef;
   --sill: #fd6326;
@@ -101,22 +102,25 @@
 }
 /* A thin pinned strip along the foot of the pin, the colour of the scene
    there, for Safari's bottom band (above). It lies on the glow it matches.
-   Only phones and tablets have the bars. */
+   Only Safari on an iPhone or iPad (-webkit-touch-callout) has the bars, and
+   only the phone layout has this foot. */
 .sill {
   display: none;
 }
-@media (max-width: 1023px) {
-  .sill {
-    display: block;
-    grid-area: 1 / 1;
-    align-self: end;
-    justify-self: stretch;
-    position: sticky;
-    bottom: 0;
-    height: 6px;
-    margin-bottom: calc(-1 * var(--below));
-    background: var(--sill);
-    pointer-events: none;
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 1023px) {
+    .sill {
+      display: block;
+      grid-area: 1 / 1;
+      align-self: end;
+      justify-self: stretch;
+      position: sticky;
+      bottom: 0;
+      height: 6px;
+      margin-bottom: calc(-1 * var(--below));
+      background: var(--sill);
+      pointer-events: none;
+    }
   }
 }
 .stage {
