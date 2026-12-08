@@ -116,10 +116,11 @@ export function Select({
 /**
  * The agency-or-creator choice, as two cards rather than a dropdown.
  *
- * It decides how the person is paid — once per store, or every month that store
- * stays — and it is not editable afterwards without us doing it by hand. A
- * choice with those consequences should state them at the point it is made,
- * which a `<select>` has nowhere to put.
+ * It decides how the person is paid, and it is not editable afterwards without
+ * us doing it by hand, so each card says plainly who it is for, which a
+ * `<select>` has nowhere to put. The terms themselves are not stated here: the
+ * forms are public, and commission terms are never shown in public (a partner
+ * sees their own in the dashboard).
  *
  * Still a radio group underneath, so it works without JavaScript, arrow-keys
  * correctly, and submits as one field.
@@ -135,12 +136,12 @@ export function KindChoice({
     {
       value: "agency",
       title: "Web-dev agency",
-      body: "You build and look after stores. You earn on every payment a store you referred makes, for as long as it stays subscribed.",
+      body: "You build and look after stores.",
     },
     {
       value: "influencer",
       title: "Creator or influencer",
-      body: "You send merchants our way. You earn a one-off share of the first payment from every store you bring.",
+      body: "You send merchants our way.",
     },
   ];
 

@@ -11,8 +11,8 @@ export const affiliateMetadata: Metadata = {
     default: "Affiliate program",
     template: "%s · Growmerce affiliates",
   },
-  description:
-    "Earn on every store you bring to Growmerce. Recurring commission for agencies, a one-off share for creators.",
+  /* No commission terms: this is public on the sign-in and application pages. */
+  description: "Refer stores to Growmerce and get paid.",
   /* Nothing under here belongs in an index: half of it is behind a login and
      the other half would rank against the marketing pages for our own name. */
   robots: { index: false, follow: true },
