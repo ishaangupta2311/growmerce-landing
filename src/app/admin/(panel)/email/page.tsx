@@ -107,7 +107,7 @@ function emailName(
         ? `Weekly report copy to ${recipient}`
         : "Weekly report copy"
       : "Weekly report";
-    const date = key.slice(WEEKLY_REPORT_PREFIX.length, WEEKLY_REPORT_PREFIX.length + "2026-11-16".length);
+    const date = reportWeek(key);
     const monday = new Date(`${date}T00:00:00Z`);
     return Number.isNaN(monday.getTime())
       ? name
@@ -121,19 +121,39 @@ function storeName(contact: Pick<Contact, "shopName" | "shop">): string {
   return contact.shopName?.trim() || contact.shop;
 }
 
-/** Every send, newest first, labelled with its store and email, to open from a row. */
+/**
+ * Every send, newest first, labelled with its store and email, to open from a
+ * row. A week's report goes to the merchant and, separately, to each copy
+ * address; each of those sends also lists where the others went, so opening
+ * any one shows everyone who got that week's report.
+ */
 function sendItems(contacts: Contact[], campaigns: Map<string, string>): SendItem[] {
   return contacts
-    .flatMap((contact) =>
-      contact.sends.map((send) => ({
+    .flatMap((contact) => {
+      const items = contact.sends.map((send) => ({
         ...send,
         shop: contact.shop,
         store: storeName(contact),
         to: send.recipient ?? (REPORT_COPY.test(send.emailKey) ? null : contact.email),
         email: emailName(send, campaigns),
-      })),
-    )
+        alsoTo: [] as string[],
+      }));
+      const weeks = Map.groupBy(
+        items.filter((item) => item.emailKey.startsWith(WEEKLY_REPORT_PREFIX)),
+        (item) => reportWeek(item.emailKey),
+      );
+      for (const week of weeks.values()) {
+        const addresses = [...new Set(week.map((item) => item.to).filter((to) => to !== null))];
+        for (const item of week) item.alsoTo = addresses.filter((to) => to !== item.to);
+      }
+      return items;
+    })
     .sort((a, b) => b.sentAt.localeCompare(a.sentAt));
+}
+
+/** The Monday a weekly report send is for (`2026-11-16`), shared by the report and its copies. */
+function reportWeek(key: string): string {
+  return key.slice(WEEKLY_REPORT_PREFIX.length, WEEKLY_REPORT_PREFIX.length + "2026-11-16".length);
 }
 
 /** "42%" of the emails sent, or "-" before any. */
