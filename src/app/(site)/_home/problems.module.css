@@ -86,19 +86,21 @@
 /* Safari on an iPhone does not draw the page under its bottom bar while a
    pinned box is at the foot of the screen: it paints a flat band in that
    box's background colour (ignoring any gradient over it), and with no
-   colour, the page's. So the pin carries a colour of the scene's, under the
-   gradient (which hides it), and the sill (below), the topmost pinned box
-   at the foot, carries the colour there. The band under the status bar is
-   the nav's (.nav in ember.module.css). */
+   colour, the page's. It reads that colour only as such a box comes or
+   goes. So the colour under the pin's gradient (which hides it) is the
+   colour of the scene's foot: the band shows it while the toolbar is open
+   and the pin's foot is above it. The sill (below) carries it too; it is
+   the topmost pinned box at the foot while the toolbar is small, and as it
+   comes on with its scene Safari reads the colour again. The band under
+   the status bar is the nav's (.nav in ember.module.css). */
 .agent .pin {
-  background: linear-gradient(180deg, #fcf6ef, #fbeee1) #fcf6ef;
   --sill: #fd6326;
+  background: linear-gradient(180deg, #fcf6ef, #fbeee1) var(--sill);
 }
+/* The scene's own ground, as the section has it (see .search above). */
 .search .pin {
-  background:
-    radial-gradient(44% 46% at 50% 78%, #4a1414 0, rgba(74, 20, 20, 0) 100%),
-    linear-gradient(180deg, #1a1114, #231013) #1a1114;
   --sill: #6b1f15;
+  background: linear-gradient(180deg, #1a1114, #231013) var(--sill);
 }
 /* A thin pinned strip along the foot of the pin, the colour of the scene
    there, for Safari's bottom band (above). It lies on the glow it matches.
@@ -121,6 +123,28 @@
       background: var(--sill);
       pointer-events: none;
     }
+  }
+}
+/* 01's sill goes through the dusk with its ground (see .ground), so as 01
+   leaves, the sill riding up with its foot is the ground's colour and not
+   a line across it. Safari keeps the colour it read as the sill came on. */
+@supports (animation-timeline: scroll()) {
+  .agent .sill[data-travel] {
+    animation: sillDusk linear both;
+    animation-timeline: scroll(root);
+    animation-range: var(--r0) var(--r1);
+  }
+}
+@keyframes sillDusk {
+  0%,
+  25% {
+    background-color: #fd6326;
+  }
+  55% {
+    background-color: #7a2a18;
+  }
+  100% {
+    background-color: #1a1114;
   }
 }
 .stage {
@@ -629,9 +653,6 @@
   100% {
     opacity: 0;
   }
-}
-.search .pin {
-  background: none;
 }
 .now {
   --tw: calc(940 * var(--u));
@@ -1890,6 +1911,10 @@
     --cl: calc(16 * var(--u));
     --ct: calc(292 * var(--u));
     --cw: calc(358 * var(--u));
+    /* One place along the row: a card and the gap after it, or, where the
+       screen is wider than the stage, enough to take a card clear past the
+       screen's edge. */
+    --place: max(calc(390 * var(--u)), calc(50vw + 180 * var(--u)));
   }
   .flow {
     perspective: none;
@@ -1901,13 +1926,13 @@
   .card[data-p="2"],
   .card[data-p="3"] {
     opacity: 1;
-    transform: translateX(calc(100% + 32 * var(--u)));
+    transform: translateX(var(--place));
   }
   .card[data-p="-1"],
   .card[data-p="-2"],
   .card[data-p="-3"] {
     opacity: 1;
-    transform: translateX(calc(-100% - 32 * var(--u)));
+    transform: translateX(calc(-1 * var(--place)));
   }
   .card[data-p="out"] {
     transform: scale(0.92);
@@ -2113,26 +2138,60 @@
    moves the page half a step has the next card half way in. The row is on a
    card whenever the page comes to rest on a step (SnapZone), and the last
    card goes on out to the left as the end comes. The scroll is the scene's
-   own, from its first step to its end, five steps on. Without scroll-tied
-   animations the row slides a place as each step comes on (data-p). */
+   own, from its first step to its end, five steps on. The end rides in
+   behind the last card as the row's sixth place, its line, the assistant
+   and the link already set, and the sun rises over that last step. Without
+   scroll-tied animations the row slides a place as each step comes on
+   (data-p) and the end fades up when its step does. */
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .agent {
       view-timeline: --agent block;
     }
-    .agent .flow .card {
+    .agent .flow .card,
+    .agent .pay {
       animation: cardRow linear both;
       animation-timeline: --agent;
       animation-range: contain 0px contain calc(5 * var(--gap));
     }
+    /* Every card stays in the row; the screen's edge is what hides it. */
+    .agent .flow .card {
+      opacity: 1;
+    }
+    .agent .pay {
+      --i: 5;
+    }
+    .agent .pay .endLine,
+    .agent .pay .endCta,
+    .agent .payPlush {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .agent .sun {
+      animation: sunUp linear both;
+      animation-timeline: --agent;
+      animation-range: contain calc(4 * var(--gap)) contain calc(5 * var(--gap));
+    }
   }
 }
+/* A place along the row: see --place (.car, phone). */
 @keyframes cardRow {
   from {
-    transform: translateX(calc(var(--i) * (100% + 32 * var(--u))));
+    transform: translateX(calc(var(--i) * var(--place)));
   }
   to {
-    transform: translateX(calc((var(--i) - 5) * (100% + 32 * var(--u))));
+    transform: translateX(calc((var(--i) - 5) * var(--place)));
+  }
+}
+@keyframes sunUp {
+  from {
+    opacity: 0;
+    transform: translateY(calc(60 * var(--u)));
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

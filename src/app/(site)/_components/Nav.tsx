@@ -157,7 +157,6 @@ function Sheet({ onClose }: { onClose: () => void }) {
   }, []);
   return (
     <div ref={ref} id="em-sheet" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
-      <span className={s.sheetSill} aria-hidden />
       <ul className={s.sheetList}>
         {NAV_ITEMS.slice(0, 2).map((it, i) => (
           <li key={it.href}>
@@ -286,7 +285,6 @@ function ReelSheet({ home, here, onClose }: { home: string; here: string; onClos
   }, []);
   return (
     <div ref={ref} id="em-sheet" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
-      <span className={s.sheetSill} aria-hidden />
       <ul className={s.sheetList}>
         <li>
           <Link href={home} className={s.sheetItem} onClick={onClose}>

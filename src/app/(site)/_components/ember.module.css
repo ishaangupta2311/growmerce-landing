@@ -703,36 +703,15 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--sand);
-  /* The colour under the gradient is for Safari on an iPhone, which paints
-     the band under its status bar in it (see .pin in problems.module.css);
-     the sill does the bottom one. */
+  /* The colour under the gradient is the sheet's foot, for Safari on an
+     iPhone, which paints the band under its bottom bar in it (see .pin in
+     problems.module.css); the band under the status bar is the nav's. */
   background:
     radial-gradient(600px 400px at 50% 110%, rgba(255, 183, 107, 0.45), transparent 70%),
-    linear-gradient(180deg, #2a0b12 0%, #6e1313 45%, #c8341b 100%) #2a0b12;
+    linear-gradient(180deg, #2a0b12 0%, #6e1313 45%, #c8341b 100%) #d24a22;
   animation: emFade 0.4s var(--ease) both;
   display: flex;
   flex-direction: column;
-}
-/* A thin strip along the foot of the screen, the colour of the sheet's
-   foot, for the band Safari on an iPhone paints under its bottom bar. Only
-   Safari on an iPhone or iPad (-webkit-touch-callout), at the sizes the
-   menu is for: other browsers have no band and would show the strip. */
-.sheetSill {
-  display: none;
-}
-@supports (-webkit-touch-callout: none) {
-  @media (max-width: 1023px) {
-    .sheetSill {
-      display: block;
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 6px;
-      background: #d24a22;
-      pointer-events: none;
-    }
-  }
 }
 .sheet::after {
   content: "";

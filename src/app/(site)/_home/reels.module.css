@@ -45,7 +45,10 @@
   --gap: 14px;
   position: relative;
   overflow: hidden;
-  padding: 84px 0 84px;
+  /* The row's foot holds the frames' shadows (see .row); what is left of
+     the 130px under them is the stage's own. */
+  padding: 84px 0 calc(130px - var(--shade));
+  --shade: calc(var(--fw) * 0.24);
 }
 /* Late-afternoon sun from the top right, a warm bounce from the floor. */
 .sunlight {
@@ -53,6 +56,15 @@
   inset: 0;
   background:
     radial-gradient(58% 70% at 88% -12%, rgba(255, 183, 107, 0.62), rgba(255, 183, 107, 0) 62%), radial-gradient(46% 52% at 4% 104%, rgba(255, 122, 51, 0.2), rgba(255, 122, 51, 0) 62%), linear-gradient(180deg, var(--bone) 0%, #f8ecdf 100%);
+}
+/* On a phone the floor fades into the page the next scene stands on, so the
+   stage ends without an edge. (On a laptop the stage fills the screen.) */
+.sunlight::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 120px;
+  background: linear-gradient(180deg, rgba(251, 245, 238, 0), var(--bone));
 }
 .slate {
   position: relative;
@@ -85,9 +97,11 @@
   position: relative;
   display: flex;
   gap: var(--gap);
-  /* Room inside the scroller for the frames' shadows, and side padding so
-     the first and last reel can rest in the middle. */
-  padding: 14px calc((100% - var(--fw)) / 2) 46px;
+  /* Room inside the scroller for the frames' shadows, all the way down, as
+     the scroller clips whatever falls outside it (the deepest falls 0.23 of
+     a frame's width below it); and side padding so the first and last reel
+     can rest in the middle. */
+  padding: 14px calc((100% - var(--fw)) / 2) var(--shade);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -291,6 +305,9 @@
     justify-items: center;
     align-items: center;
     padding: calc(var(--nav-h) + 20px) 0 28px;
+  }
+  .sunlight::after {
+    content: none;
   }
   .intro,
   .row {
