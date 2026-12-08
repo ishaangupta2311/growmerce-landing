@@ -1,0 +1,61 @@
+/* Reel Light, the preview's page (/try/preview): its ground and its title.
+   The stage under the title is dressed by
+   src/app/try/components/preview.module.css. */
+
+.h em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+  color: var(--vermilion);
+}
+
+.page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  padding-block: calc(var(--nav-h) + clamp(16px, 4svh, 40px)) clamp(64px, 9vw, 120px);
+  background: linear-gradient(180deg, var(--bone) 0%, var(--bone) 420px, var(--sand) 1100px);
+}
+/* The sun, low behind the stage. */
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 900px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(40% 46% at 34% 62%, rgba(255, 150, 80, 0.4), rgba(255, 150, 80, 0) 72%);
+}
+.head {
+  margin-bottom: clamp(24px, 4svh, 40px);
+}
+.head > * {
+  animation: previewIn 0.9s var(--ease) both;
+}
+.head h1 {
+  margin-top: 16px;
+  font-size: clamp(36px, 4.6vw, 68px);
+  animation-delay: 0.08s;
+}
+/* While the stage is on its way. */
+.wait {
+  height: 420px;
+  border-radius: 28px;
+  background: rgba(42, 11, 18, 0.06);
+}
+
+@keyframes previewIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .head > * {
+    animation: none;
+  }
+}

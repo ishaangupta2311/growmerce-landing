@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import PlatformStrip from "@/components/site/PlatformStrip";
-import TryForm from "./components/TryForm";
+import TryForm from "@/app/try/components/TryForm";
 
 /* These describe what the job actually does, and they have to keep doing so.
    Step one used to promise "your demo store opens in a new tab", left over from
@@ -26,8 +26,8 @@ const NEXT = [
   },
 ];
 
-/** The free-trial page's body, without the Navbar, `<main>` or Footer: /try wraps
- * it in the live ones, the prototype's shell supplies its own. */
+/** The old site's free-trial page, without its Navbar, `<main>` or Footer (the
+ * page beside this supplies them). The site's own is src/app/(site)/try. */
 export default function TryBody({
   privacyHref,
 }: { privacyHref?: string } = {}) {

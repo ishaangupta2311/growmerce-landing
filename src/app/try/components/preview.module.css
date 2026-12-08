@@ -1,0 +1,429 @@
+/* Reel Light, the preview stage (PreviewStage.tsx): everything around the
+   drawn storefront — the before/after switch, the caption, the panels shown
+   while the job runs or when it fails, and the demo-store card. The
+   storefront itself (StoreFrame, GrowsearchWidget, NativeSearchPanel) wears
+   the visitor's own theme and is not styled here.
+
+   The colours and type are the site shell's and the reel pages' tokens
+   (--tx, --rule, --card, --mono …), set on the page this renders in
+   (src/app/(site)/try/preview). */
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: clamp(28px, 3.4vw, 48px);
+}
+.main {
+  min-width: 0;
+}
+.under {
+  margin-top: 32px;
+}
+
+/* ------------------------------------------------------------------ */
+/* The switch, the storefront's frame, the caption                     */
+/* ------------------------------------------------------------------ */
+
+.modes {
+  display: inline-flex;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 30px -20px rgba(122, 21, 18, 0.45);
+}
+/* Two classes on the buttons here: the shell resets a button's font. */
+.modes .mode {
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--tx-2);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.modes .mode:hover {
+  color: var(--tx);
+}
+.modes .mode[aria-pressed="true"] {
+  background: var(--tx);
+  color: var(--bone);
+}
+
+.mock {
+  width: 100%;
+}
+.mock > :global(.gs-canvas) {
+  overflow: hidden;
+  border-radius: clamp(14px, 1.6vw, 22px);
+  box-shadow:
+    0 0 0 1px rgba(42, 11, 18, 0.1),
+    0 50px 70px -48px rgba(122, 21, 18, 0.55),
+    0 10px 24px -14px rgba(42, 11, 18, 0.16);
+}
+/* The storefront is the old site's markup, dressed in Tailwind utilities,
+   which sit in a cascade layer; the shell's own rules for links, buttons and
+   focus are unlayered and would win over them whatever their specificity.
+   `revert-layer` hands each back to the layer that styled it. */
+.mock.mock a {
+  text-decoration: revert-layer;
+}
+.mock.mock button {
+  font: revert-layer;
+  cursor: revert-layer;
+}
+.mock.mock :focus-visible {
+  outline: revert-layer;
+  outline-offset: revert-layer;
+}
+
+.caption {
+  /* The taller of the two captions, so the page does not move under the
+     switch that changed it. */
+  min-height: 3.1em;
+  margin: 20px 0 0;
+  max-width: 78ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--tx-2);
+  text-wrap: pretty;
+}
+.caption b {
+  font-weight: 600;
+  color: var(--tx);
+}
+.caption .captured {
+  font-weight: 600;
+  color: var(--tx);
+  /* `anywhere`, not `break-all`: a host has hyphens and dots to break at. */
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.3s;
+}
+.caption .captured:hover {
+  color: var(--deep);
+}
+
+/* ------------------------------------------------------------------ */
+/* Panels: working, and something went wrong                           */
+/* ------------------------------------------------------------------ */
+
+.panel,
+.demo {
+  border-radius: 28px;
+  background: linear-gradient(160deg, #fffdfa, rgba(255, 253, 250, 0.78));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 44px 60px -44px rgba(122, 21, 18, 0.5),
+    0 8px 20px -12px rgba(42, 11, 18, 0.12);
+}
+.panel {
+  padding: clamp(26px, 3.4vw, 48px);
+}
+.slate {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--deep);
+}
+/* The rec dot. */
+.slate i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.panelH,
+.demoH {
+  margin: 14px 0 0;
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--tx);
+}
+.panelH {
+  font-size: clamp(28px, 3vw, 44px);
+}
+.panelP {
+  margin: 14px 0 0;
+  max-width: 54ch;
+  font-size: clamp(15.5px, 1.2vw, 17px);
+  line-height: 1.5;
+  color: var(--tx-2);
+  text-wrap: pretty;
+}
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.steps {
+  list-style: none;
+  margin: clamp(24px, 3.4svh, 34px) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 13px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 16px;
+  letter-spacing: -0.005em;
+  color: var(--tx-3);
+  transition: color 0.3s;
+}
+.steps li:not([data-state="waiting"]) {
+  font-weight: 600;
+  color: var(--tx);
+}
+.stepDot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rule);
+  color: var(--bone);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+.stepDot i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rule);
+}
+.steps li[data-state="running"] .stepDot {
+  border-color: var(--brand);
+}
+.steps li[data-state="running"] .stepDot i {
+  background: var(--brand);
+}
+.steps li[data-state="done"] .stepDot {
+  border-color: var(--tx);
+  background: var(--tx);
+}
+
+/* ------------------------------------------------------------------ */
+/* Pills                                                               */
+/* ------------------------------------------------------------------ */
+
+/* Two classes: one of these is a button, and the shell resets its font. */
+.layout .pill,
+.layout .pillLine,
+.layout .install {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.5s var(--ease),
+    background-color 0.3s,
+    color 0.3s;
+}
+.layout .pill {
+  border: 0;
+  background: var(--tx);
+  color: var(--bone);
+  box-shadow: 0 16px 30px -16px rgba(42, 11, 18, 0.6);
+}
+.layout .pill:hover {
+  transform: translateY(-1px);
+  background: var(--deep);
+  box-shadow:
+    0 20px 34px -16px rgba(185, 46, 20, 0.6),
+    0 0 0 6px rgba(232, 67, 31, 0.14);
+}
+.pill svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.5s var(--ease);
+}
+.pill:hover svg {
+  transform: translateX(3px);
+}
+/* `.install` is InstallOnShopify's button, which brings the old site's
+   bordered style with it (a Tailwind utility, so everything set here wins). */
+.layout .pillLine,
+.layout .install {
+  border: 1.5px solid var(--tx);
+  background: none;
+  color: var(--tx);
+  box-shadow: none;
+}
+.layout .pillLine:hover,
+.layout .install:hover {
+  transform: none;
+  background: var(--tx);
+  color: var(--bone);
+}
+.install svg {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* The demo store                                                      */
+/* ------------------------------------------------------------------ */
+
+.demo {
+  padding: 26px;
+}
+.demoH {
+  font-size: 28px;
+}
+.demoP {
+  margin: 12px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--tx-2);
+  text-wrap: pretty;
+}
+.pw {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 12px 12px 12px 18px;
+  border-radius: 16px;
+  border: 1px dashed rgba(185, 46, 20, 0.45);
+  background: rgba(246, 231, 216, 0.5);
+}
+.pw code {
+  font-family: var(--mono);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--deep);
+}
+.pw button {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(42, 11, 18, 0.24);
+  background: var(--card);
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.pw button:hover {
+  background: var(--tx);
+  color: var(--bone);
+}
+.demo .pill,
+.demo .install {
+  width: 100%;
+  margin-top: 18px;
+}
+.demo .install {
+  margin-top: 14px;
+}
+.demoFine {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--tx-2);
+}
+.demoOwn {
+  margin-top: 22px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.demo .plans {
+  display: block;
+  margin-top: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--tx);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.3s;
+}
+.demo .plans:hover {
+  color: var(--deep);
+}
+
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .demo {
+    max-width: 520px;
+  }
+}
+@media (max-width: 640px) {
+  .caption {
+    min-height: 7.8em;
+  }
+  .modes {
+    display: flex;
+  }
+  .modes .mode {
+    flex: 1;
+    padding: 0 10px;
+    font-size: 13.5px;
+  }
+  .panelActions > * {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout .pill,
+  .layout .pillLine,
+  .layout .install,
+  .pill svg {
+    transition: none;
+  }
+}

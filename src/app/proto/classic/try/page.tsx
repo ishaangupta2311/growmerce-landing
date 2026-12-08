@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
-import TryBody from "../../../try/TryBody";
+import TryBody from "./TryBody";
 
 export const metadata: Metadata = pageMetadata({
   title: "Try it free",

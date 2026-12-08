@@ -11,7 +11,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import Arrow from "@/components/site/Arrow";
+import { ArrowIcon } from "@/app/(site)/_components/icons";
 import { OpenDemoStoreButton } from "@/components/site/OpenDemoStore";
 import InstallOnShopify from "@/components/site/InstallOnShopify";
 import { DEMO_STORE_PASSWORD, SHOPIFY_LISTING_LIVE, PRICING_URL } from "@/lib/site-urls";
@@ -27,6 +27,7 @@ import StoreFrame from "./StoreFrame";
 import GrowsearchWidget from "./GrowsearchWidget";
 import NativeSearchPanel from "./NativeSearchPanel";
 import { FIXTURES, isFixtureKey, type FixtureKey } from "./fixture";
+import p from "./preview.module.css";
 
 /* Chrome-bar heights for the two canvases; the canvas boxes themselves are
    `.gs-canvas--wide` / `--compact` in globals.css. */
@@ -261,9 +262,9 @@ function Stage({
         <div
           role="group"
           aria-labelledby={groupId}
-          className="mb-4 inline-flex rounded-full border border-line bg-cream p-1"
+          className={p.modes}
         >
-          <span id={groupId} className="sr-only">
+          <span id={groupId} className={p.sr}>
             Compare your store&apos;s own search with Growsearch
           </span>
           {MODES.map((mode) => {
@@ -274,11 +275,7 @@ function Stage({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setWantsGrowsearch(mode.id === "after")}
-                className={`font-poppins rounded-full px-4 py-2 text-[13px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-5 sm:text-[14px] ${
-                  active
-                    ? "bg-brand text-white"
-                    : "text-body-mute hover:text-charcoal"
-                }`}
+                className={p.mode}
               >
                 {mode.label}
               </button>
@@ -287,7 +284,9 @@ function Stage({
         </div>
       ) : null}
 
-      <div className="gs-stage w-full" style={themeVars(result.theme)}>
+      {/* `p.mock` hands the storefront inside back its own styles: the site's
+          shell would otherwise restyle its buttons and links. */}
+      <div className={`gs-stage ${p.mock}`} style={themeVars(result.theme)}>
         <Canvas result={result} compact={false} withGrowsearch={withGrowsearch} />
         <Canvas result={result} compact withGrowsearch={withGrowsearch} />
       </div>
@@ -296,12 +295,9 @@ function Stage({
           is reserved to the taller of the two captions — measured, not
           guessed — because they are different lengths and the page must not
           move under the control that changed it. On the light fixture the
-          before caption is 118px at 390px wide and 52px at 1440; the after
-          caption is 96px and 52px. */}
-      <p
-        aria-live="polite"
-        className="mt-5 min-h-[7.5rem] text-[14.5px] leading-relaxed text-body-mute sm:min-h-[3.25rem]"
-      >
+          before caption is the longer of the two: five lines at 390px wide,
+          two at 1440. */}
+      <p aria-live="polite" className={p.caption}>
         <StageCaption
           result={result}
           withGrowsearch={withGrowsearch}
@@ -344,9 +340,7 @@ function StageCaption({
        its reserved height on both canvases. */
     return (
       <>
-        <span className="font-semibold text-charcoal">
-          Your own search, as a shopper first meets it.
-        </span>{" "}
+        <b>Your own search, as a shopper first meets it.</b>{" "}
         We opened it and took a screenshot, nothing typed, nothing
         redrawn. The box waits for a keyword; Growsearch takes the whole
         sentence.
@@ -362,10 +356,10 @@ function StageCaption({
                  break at, and break-all ignored them and split
                  "northwind-and-c|o" at 390px. This only breaks when the
                  line would otherwise overflow. */
-              className="font-semibold [overflow-wrap:anywhere] text-charcoal underline underline-offset-4 transition-colors hover:text-brand"
+              className={p.captured}
             >
               {capturedAt}
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className={p.sr}> (opens in a new tab)</span>
             </a>
             .
           </>
@@ -376,17 +370,13 @@ function StageCaption({
 
   return synthesised ? (
     <>
-      <span className="font-semibold text-charcoal">
-        {THEME_SOURCE_LINE.default}
-      </span>{" "}
+      <b>{THEME_SOURCE_LINE.default}</b>{" "}
       On a store we can read, every colour above comes from the storefront
       itself.
     </>
   ) : (
     <>
-      <span className="font-semibold text-charcoal">
-        {THEME_SOURCE_LINE[result.themeSource]}
-      </span>{" "}
+      <b>{THEME_SOURCE_LINE[result.themeSource]}</b>{" "}
       A mock-up of Growsearch on {result.store}. Nothing was installed
       and nothing on your store changed.
     </>
@@ -395,22 +385,13 @@ function StageCaption({
 
 function StepList({ active, done }: { active: number; done: boolean }) {
   return (
-    <ol className="space-y-4">
+    <ol className={p.steps}>
       {STEPS.map((label, i) => {
         const complete = done || i < active;
         const running = !done && i === active;
         return (
-          <li key={label} className="flex items-center gap-4">
-            <span
-              aria-hidden
-              className={`grid size-8 shrink-0 place-items-center rounded-full border-2 transition-colors ${
-                complete
-                  ? "border-brand bg-brand text-white"
-                  : running
-                    ? "border-brand text-brand"
-                    : "border-line text-muted"
-              }`}
-            >
+          <li key={label} data-state={complete ? "done" : running ? "running" : "waiting"}>
+            <span aria-hidden className={p.stepDot}>
               {complete ? (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                   <path
@@ -421,21 +402,11 @@ function StepList({ active, done }: { active: number; done: boolean }) {
                     strokeLinejoin="round"
                   />
                 </svg>
-              ) : running ? (
-                <span className="step-pulse block size-2.5 rounded-full bg-brand" />
               ) : (
-                <span className="block size-2.5 rounded-full bg-line" />
+                <i className={running ? "step-pulse" : undefined} />
               )}
             </span>
-            <span
-              className={`text-[16px] ${
-                complete || running
-                  ? "font-semibold text-charcoal"
-                  : "text-muted"
-              }`}
-            >
-              {label}
-            </span>
+            {label}
           </li>
         );
       })}
@@ -445,22 +416,17 @@ function StepList({ active, done }: { active: number; done: boolean }) {
 
 function LoadingPanel({ store, step }: { store: string; step: number }) {
   return (
-    <div className="rounded-[26px] border border-line bg-cream px-7 py-10 sm:px-10 sm:py-12">
-      <p className="font-poppins text-[11px] font-bold tracking-[0.18em] text-brand uppercase">
-        <span
-          aria-hidden
-          className="step-pulse mr-2 inline-block size-[7px] rounded-full bg-brand align-middle"
-        />
+    <div className={p.panel}>
+      <p className={p.slate}>
+        <i aria-hidden className="step-pulse" />
         Working
       </p>
-      <h2 className="font-poppins mt-3 text-[clamp(1.375rem,3.4vw,1.875rem)] leading-tight font-extrabold tracking-[-0.02em] text-charcoal">
-        Building your preview of {store}
-      </h2>
-      <p className="mt-3 max-w-[52ch] text-[15.5px] leading-relaxed text-body-mute">
+      <h2 className={p.panelH}>Building your preview of {store}</h2>
+      <p className={p.panelP}>
         This takes about twenty seconds. We&apos;re reading the public page
         only. Nothing is being installed and nothing changes.
       </p>
-      <div className="mt-8" aria-live="polite">
+      <div aria-live="polite">
         <StepList active={step} done={false} />
       </div>
     </div>
@@ -477,19 +443,11 @@ function ErrorPanel({
   action: ReactNode;
 }) {
   return (
-    <div className="rounded-[26px] border-2 border-brand/25 bg-cream px-7 py-9 sm:px-10">
-      <p className="font-poppins text-[11px] font-bold tracking-[0.18em] text-brand uppercase">
-        Heads up
-      </p>
-      <h2 className="font-poppins mt-3 text-[clamp(1.375rem,3.4vw,1.75rem)] leading-tight font-extrabold tracking-[-0.02em] text-charcoal">
-        {title}
-      </h2>
-      <p className="mt-3 max-w-[54ch] text-[15.5px] leading-relaxed text-body-mute">
-        {body}
-      </p>
-      <div className="mt-7 flex flex-wrap items-center gap-4 [&>*]:max-[430px]:w-full">
-        {action}
-      </div>
+    <div className={p.panel}>
+      <p className={p.slate}>Heads up</p>
+      <h2 className={p.panelH}>{title}</h2>
+      <p className={p.panelP}>{body}</p>
+      <div className={p.panelActions}>{action}</div>
     </div>
   );
 }
@@ -509,18 +467,13 @@ function DemoStoreCard() {
   };
 
   return (
-    <aside className="rounded-[26px] border border-line bg-white p-7 shadow-[0_24px_60px_-40px_rgba(23,23,23,0.5)]">
-      <p className="font-poppins text-[11px] font-bold tracking-[0.18em] text-brand uppercase">
-        <span
-          aria-hidden
-          className="mr-2 inline-block size-[7px] rounded-full bg-brand align-middle"
-        />
+    <aside className={p.demo}>
+      <p className={p.slate}>
+        <i aria-hidden />
         Your demo store
       </p>
-      <h2 className="font-poppins mt-3 text-[21px] leading-snug font-extrabold tracking-[-0.02em] text-charcoal">
-        Open the demo store
-      </h2>
-      <p className="mt-2.5 text-[14.5px] leading-relaxed text-body-mute">
+      <h2 className={p.demoH}>Open the demo store</h2>
+      <p className={p.demoP}>
         A live Shopify storefront running Growsearch, so there is nothing to
         install. Search it the way a shopper actually talks,
         &ldquo;something warm for a rainy commute&rdquo;.
@@ -528,37 +481,30 @@ function DemoStoreCard() {
 
       {/* The storefront asks for this on arrival, so it has to be readable
           and grabbable before they go. */}
-      <div className="mt-5 flex items-center justify-between gap-4 rounded-[14px] border-2 border-dashed border-brand/40 bg-cream px-5 py-3.5">
-        <code className="font-poppins text-[22px] leading-none font-extrabold tracking-[0.08em] text-brand">
-          {DEMO_STORE_PASSWORD}
-        </code>
-        <button
-          type="button"
-          onClick={copy}
-          className="font-poppins shrink-0 rounded-[8px] border-2 border-brand px-3 py-1.5 text-[12.5px] font-bold text-brand transition-colors hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
+      <div className={p.pw}>
+        <code>{DEMO_STORE_PASSWORD}</code>
+        <button type="button" onClick={copy}>
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <p aria-live="polite" className="sr-only">
+      <p aria-live="polite" className={p.sr}>
         {copied ? "Password copied to clipboard" : ""}
       </p>
 
-      <OpenDemoStoreButton className="cta-primary mt-5 w-full max-[359px]:px-4 max-[359px]:text-[15px]">
+      <OpenDemoStoreButton className={p.pill}>
         Open the demo store
+        <ArrowIcon />
       </OpenDemoStoreButton>
-      <p className="mt-3 text-center text-[12.5px] text-muted">
-        Opens in a new tab, already unlocked.
-      </p>
+      <p className={p.demoFine}>Opens in a new tab, already unlocked.</p>
 
       {/* The card above is about someone else's store; this is the line where
           it becomes theirs. Kept below the demo button because the password
           and the button are one unit — but given the rule and its own copy so
           it does not read as the demo store's smaller sibling. */}
-      <div className="mt-6 border-t border-line pt-5">
+      <div className={p.demoOwn}>
         {/* Turns over with the flag, so this never promises an App Store page
             that Shopify has not published yet. */}
-        <p className="text-[13.5px] leading-relaxed text-body-mute">
+        <p className={p.demoP}>
           {SHOPIFY_LISTING_LIVE ? (
             <>
               Seen enough? Growsearch installs on your own store from the
@@ -571,14 +517,8 @@ function DemoStoreCard() {
             </>
           )}
         </p>
-        <InstallOnShopify
-          className="mt-3.5 w-full max-[359px]:px-4 max-[359px]:text-[15px]"
-          source="try-preview"
-        />
-        <Link
-          href={PRICING_URL}
-          className="mt-4 block text-center text-[13.5px] font-semibold text-charcoal underline underline-offset-4 transition-colors hover:text-brand"
-        >
+        <InstallOnShopify className={p.install} source="try-preview" />
+        <Link href={PRICING_URL} className={p.plans}>
           See plans
         </Link>
       </div>
@@ -696,8 +636,8 @@ function PreviewRun({
     (state.code === "unauthorized" || state.code === null);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12">
-      <div className="min-w-0">
+    <div className={p.layout}>
+      <div className={p.main}>
         {state.status === "loading" ? (
           <LoadingPanel store={store} step={step} />
         ) : state.status === "ready" ? (
@@ -715,12 +655,9 @@ function PreviewRun({
                 : `Preview links are good for fifteen minutes. Ask for a fresh one for ${store} and we'll run it again.`
             }
             action={
-              <Link
-                href={`/try?store=${encodeURIComponent(store)}`}
-                className="cta-primary"
-              >
+              <Link href={`/try?store=${encodeURIComponent(store)}`} className={p.pill}>
                 Get a new link
-                <Arrow className="cta-arrow size-5" />
+                <ArrowIcon />
               </Link>
             }
           />
@@ -733,12 +670,12 @@ function PreviewRun({
                 "The store didn't answer in time. Here's what Growsearch looks like anyway. The real thing wears your colours, your radius and your products."
               }
               action={
-                <Link href="/try" className="cta-secondary">
+                <Link href="/try" className={p.pillLine}>
                   Try another domain
                 </Link>
               }
             />
-            <div className="mt-8">
+            <div className={p.under}>
               <Stage result={fallback} synthesised />
             </div>
           </>
