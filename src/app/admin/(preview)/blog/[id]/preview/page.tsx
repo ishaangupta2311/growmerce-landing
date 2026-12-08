@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import BlogArticle from "@/components/blog/BlogArticle";
+import SiteShell from "@/app/(site)/_components/SiteShell";
+import BlogArticle from "@/app/(site)/blog/_blog/BlogArticle";
 import { requireAccess } from "@/lib/admin/session";
 import { loadArticleById } from "@/lib/blog/public";
 import { requireSql } from "@/lib/blog/sql";
@@ -17,9 +18,11 @@ export default async function SavedPostPreview({ params }: PageProps<"/admin/blo
   if (!result) notFound();
 
   return (
-    <BlogArticle
-      article={result.article}
-      preview={{ label: "Saved version. Not visible to readers unless published.", backHref: `/admin/blog/${id}/edit` }}
-    />
+    <SiteShell>
+      <BlogArticle
+        article={result.article}
+        preview={{ label: "Saved version. Not visible to readers unless published.", backHref: `/admin/blog/${id}/edit` }}
+      />
+    </SiteShell>
   );
 }

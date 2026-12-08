@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import BlogArticle from "@/components/blog/BlogArticle";
 import { fallbackExcerpt, getLivePost, relatedPosts } from "@/lib/blog/public";
 import { SLUG_PATTERN } from "@/lib/blog/slug";
 import { SITE_ORIGIN } from "@/lib/site-urls";
-import Live from "../../_live/Live";
+import BlogArticle from "../_blog/BlogArticle";
 
 export const revalidate = 60;
 
@@ -90,9 +89,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
         /* `<` escaped so a title containing "</script>" cannot end the tag. */
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <Live>
-        <BlogArticle article={article} related={related} bare />
-      </Live>
+      <BlogArticle article={article} related={related} />
     </>
   );
 }

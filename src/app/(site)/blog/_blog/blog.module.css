@@ -1,0 +1,1164 @@
+/* Reel Light, the blog: the listing (/blog, /blog/page/N) and the article
+   (/blog/[slug]). The shared type, slate, pill and page tokens are the tool
+   pages' (../../_tools/tools.module.css); colours, fonts and easing are the
+   Ember tokens on the layout's root. Motion is transform and opacity, on
+   load for the top of a page and started by [data-on] (Play) below it. */
+
+/* The one accent: a word or two of a headline in the italic serif. */
+.h em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+  color: var(--vermilion);
+}
+
+/* ------------------------------------------------------------------ */
+/* Listing: the opening                                                */
+/* ------------------------------------------------------------------ */
+
+.top {
+  position: relative;
+  isolation: isolate;
+  background: var(--bone);
+}
+.topIn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(16px, 4vw, 64px);
+  padding-block: calc(var(--nav-h) + clamp(28px, 5svh, 56px)) clamp(28px, 4.4svh, 48px);
+}
+.topCopy > * {
+  animation: blogIn 0.9s var(--ease) both;
+}
+.topCopy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.topCopy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.topCopy h1 {
+  margin-top: 20px;
+  max-width: 13em;
+  font-size: clamp(40px, 5.4vw, 84px);
+}
+.lede {
+  margin: 20px 0 0;
+  max-width: 30ch;
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.4;
+  letter-spacing: -0.008em;
+  color: var(--tx-2);
+  text-wrap: balance;
+}
+/* The studio's sun with the plush in front of it, mid-sentence. */
+.topArt {
+  position: relative;
+  container-type: inline-size;
+  width: clamp(150px, 21vw, 300px);
+  aspect-ratio: 1;
+  margin-right: clamp(0px, 3vw, 48px);
+  animation: blogIn 1.1s var(--ease) 0.1s both;
+}
+.sun {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side at 50% 42%, #ff8a3c 0, #fd571e 62%, #f04a14 100%);
+  box-shadow:
+    0 0 0 3.5cqw rgba(253, 87, 30, 0.14),
+    0 0 0 8cqw rgba(253, 87, 30, 0.07),
+    0 18cqw 26cqw -16cqw rgba(190, 70, 10, 0.7);
+}
+.plush {
+  position: absolute;
+  left: 4%;
+  bottom: -5%;
+  width: 92%;
+  max-width: none;
+  height: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Listing: the posts                                                  */
+/* ------------------------------------------------------------------ */
+
+.list {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(8px, 1.4vw, 20px) clamp(64px, 7vw, 112px);
+  background: linear-gradient(180deg, var(--bone) 0%, var(--bone) 55%, var(--sand) 100%);
+}
+/* A low sun behind the last row, before the footer cuts to ink. */
+.list::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(100%, 720px);
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(46% 62% at 50% 100%, rgba(255, 150, 80, 0.42), rgba(255, 150, 80, 0) 72%);
+}
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.7vw, 24px);
+}
+.cell {
+  display: grid;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s var(--ease) calc(min(var(--k, 0), 6) * 70ms),
+    transform 0.9s var(--ease) calc(min(var(--k, 0), 6) * 70ms);
+}
+[data-on] .cell {
+  opacity: 1;
+  transform: none;
+}
+/* The newest post leads: two columns wide and two rows tall. */
+.grid[data-lead] > :first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #fffdfa, rgba(255, 253, 250, 0.78));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 36px 52px -40px rgba(122, 21, 18, 0.5),
+    0 8px 20px -12px rgba(42, 11, 18, 0.12);
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 44px 56px -38px rgba(122, 21, 18, 0.6),
+    0 10px 24px -12px rgba(42, 11, 18, 0.16);
+}
+/* Covers are drawn at 2:1 with words on them, so they are never cropped. */
+.cover {
+  position: relative;
+  flex: none;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: 17px;
+  background: var(--tile);
+}
+.cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease);
+}
+.card:hover .cover img {
+  transform: scale(1.025);
+}
+/* A post with no cover: the sun on its own. */
+.blank {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side at 50% 42%, #ff8a3c 0, #fd571e 62%, #f04a14 100%);
+  box-shadow:
+    0 0 0 10px rgba(253, 87, 30, 0.14),
+    0 0 0 24px rgba(253, 87, 30, 0.07);
+}
+.cardText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 10px 6px;
+}
+.cardK {
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--deep);
+}
+.cardH {
+  margin: 0;
+  font-size: clamp(19px, 1.62vw, 24px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  color: var(--tx);
+}
+/* The title is the card's one link; it covers the whole card. */
+.cardH a {
+  color: inherit;
+  outline: none;
+}
+.cardH a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+}
+.cardH a:focus-visible::after {
+  outline: 2px solid var(--deep);
+  outline-offset: 3px;
+}
+.cardLine {
+  display: -webkit-box;
+  margin: 14px 0 0;
+  max-width: 62ch;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  color: var(--tx-2);
+}
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: auto 0 0;
+  padding-top: 18px;
+}
+.by {
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.go {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tx);
+  color: var(--bone);
+  transition: background-color 0.3s;
+}
+.go svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.5s var(--ease);
+}
+.card:hover .go {
+  background: var(--deep);
+}
+.card:hover .go svg {
+  transform: translateX(2px);
+}
+.card[data-lead] .cardText {
+  padding: clamp(18px, 1.8vw, 26px) clamp(10px, 1.2vw, 18px) 8px;
+}
+.card[data-lead] .cardH {
+  max-width: 22em;
+  font-size: clamp(24px, 3vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.028em;
+}
+.card[data-lead] .go {
+  width: 44px;
+  height: 44px;
+}
+
+/* Nothing published yet. */
+.none {
+  display: grid;
+  justify-items: center;
+  padding-block: clamp(24px, 6svh, 72px);
+  text-align: center;
+}
+.noneH {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 44px);
+}
+.noneLine {
+  margin: 14px 0 28px;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.4;
+  color: var(--tx-2);
+}
+
+/* The pages of the listing. */
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin-top: clamp(40px, 5vw, 72px);
+}
+.nums {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.num {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--tx-2);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.num:hover {
+  background: rgba(42, 11, 18, 0.07);
+  color: var(--tx);
+}
+.num[aria-current] {
+  background: var(--tx);
+  color: var(--bone);
+}
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--tx);
+  color: var(--tx);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.step svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.5s var(--ease);
+}
+.step[data-back] svg {
+  transform: scaleX(-1);
+}
+.step:hover {
+  background: var(--tx);
+  color: var(--bone);
+}
+.step:hover svg {
+  transform: translateX(3px);
+}
+.step[data-back]:hover svg {
+  transform: scaleX(-1) translateX(3px);
+}
+
+/* ------------------------------------------------------------------ */
+/* Article: the title card                                             */
+/* ------------------------------------------------------------------ */
+
+.post {
+  --measure: 680px;
+  --frame: 1080px;
+  position: relative;
+  background: var(--bone);
+}
+.head {
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(var(--nav-h) + clamp(20px, 4.4svh, 48px));
+}
+/* Daylight behind the cover. */
+.head[data-cover]::before {
+  content: "";
+  position: absolute;
+  inset: 30% 0 -8%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(40% 52% at 68% 62%, rgba(255, 150, 80, 0.4), rgba(255, 150, 80, 0) 72%);
+}
+.frame {
+  width: min(100% - 2 * var(--gutter), var(--frame));
+  margin-inline: auto;
+}
+.headIn > * {
+  animation: blogIn 0.9s var(--ease) both;
+}
+.headIn > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.headIn > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.headIn > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.crumb a {
+  color: var(--deep);
+  transition: color 0.3s;
+}
+.crumb a:hover {
+  color: var(--tx);
+}
+.crumb i {
+  font-style: normal;
+  color: var(--tx-3);
+}
+.title {
+  margin-top: 20px;
+  max-width: 20em;
+  font-size: clamp(34px, 4.7vw, 66px);
+  line-height: 0.98;
+}
+.standfirst {
+  margin: 22px 0 0;
+  max-width: 46ch;
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  color: var(--tx-2);
+  text-wrap: pretty;
+}
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 26px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.byline b {
+  font-weight: 500;
+  color: var(--tx);
+}
+.byline i {
+  font-style: normal;
+  color: var(--tx-3);
+}
+/* The writer: a photo, or their initials on the sun. */
+.face {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(closest-side at 50% 42%, #ff8a3c 0, #fd571e 62%, #f04a14 100%);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.face[data-big] {
+  width: 56px;
+  height: 56px;
+  font-size: 16px;
+}
+.heroCover {
+  position: relative;
+  margin-top: clamp(28px, 3.6vw, 48px);
+  overflow: hidden;
+  border-radius: clamp(18px, 2.4vw, 32px);
+  background: var(--tile);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 60px 80px -56px rgba(122, 21, 18, 0.6),
+    0 12px 28px -16px rgba(42, 11, 18, 0.16);
+  animation: blogIn 1.1s var(--ease) 0.2s both;
+}
+.heroCover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ------------------------------------------------------------------ */
+/* Article: the rail and the column                                    */
+/* ------------------------------------------------------------------ */
+
+.body {
+  padding-block: clamp(40px, 5.4vw, 80px) clamp(64px, 7vw, 112px);
+}
+.col {
+  max-width: var(--measure);
+  margin-inline: auto;
+  min-width: 0;
+}
+.rail {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .body[data-rail] {
+    display: grid;
+    grid-template-columns: 216px minmax(0, var(--measure)) minmax(0, 1fr);
+    column-gap: 52px;
+    align-items: start;
+  }
+  .body[data-rail] .col {
+    margin-inline: 0;
+  }
+  /* Which part of the article is on screen, like the scene rail on a tool page. */
+  .rail {
+    display: block;
+    position: sticky;
+    top: calc(var(--nav-h) + 12px);
+    max-height: calc(100vh - var(--nav-h) - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .rail ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .rail a {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 6px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 13px;
+    line-height: 1.3;
+    letter-spacing: -0.004em;
+    color: var(--tx-3);
+    transition: color 0.3s;
+  }
+  .rail a b {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+  }
+  .rail a span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .rail a:hover {
+    color: var(--tx);
+  }
+  .rail a[aria-current] {
+    color: var(--tx);
+  }
+  .rail a[aria-current] b {
+    font-weight: 500;
+    color: var(--deep);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Article: the text                                                   */
+/* ------------------------------------------------------------------ */
+
+/* Every element the sanitiser lets through (src/lib/blog/sanitize.ts), as
+   prepare.ts hands it over. Selectors with a tag on the end need the doubled
+   class to outrank the shell's own `.root a`. */
+.prose {
+  counter-reset: part;
+  font-size: clamp(17px, 1.32vw, 19px);
+  line-height: 1.65;
+  letter-spacing: -0.004em;
+  color: rgba(42, 11, 18, 0.86);
+  overflow-wrap: break-word;
+  text-align: start;
+}
+.prose > * {
+  margin-block: 0;
+}
+.prose > * + * {
+  margin-top: 1.15em;
+}
+/* Never justified, whatever the editor was told: on a phone it is mostly gaps. */
+.prose [style*="justify"] {
+  text-align: start !important;
+}
+.prose strong {
+  font-weight: 600;
+  color: var(--tx);
+}
+.prose.prose a:any-link {
+  color: var(--tx);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--vermilion);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+.prose.prose a:any-link:hover {
+  color: var(--deep);
+}
+.prose a :is(u, strong) {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+.prose u {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.prose s {
+  color: var(--tx-3);
+}
+.prose mark {
+  padding: 0.05em 0.2em;
+  border-radius: 4px;
+  background: rgba(255, 183, 107, 0.55);
+  color: inherit;
+}
+
+/* Headings. A part of the article opens like a scene: a rule, its number, its name. */
+.prose :is(h2, h3, h4) {
+  color: var(--tx);
+  text-wrap: balance;
+  scroll-margin-top: calc(var(--nav-h) + 8px);
+}
+.prose :is(h2, h3, h4) strong {
+  font-weight: inherit;
+}
+.prose h2 {
+  font-size: clamp(27px, 2.9vw, 40px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+}
+.prose > h2 {
+  counter-increment: part;
+  margin-top: 2.1em;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--rule);
+}
+.prose > h2:first-child {
+  margin-top: 0;
+}
+.prose > h2::before {
+  content: counter(part, decimal-leading-zero);
+  display: block;
+  margin-bottom: 1.3em;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variation-settings: normal;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  color: var(--deep);
+}
+.prose h3 {
+  font-size: clamp(21px, 1.85vw, 26px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.prose > h3 {
+  margin-top: 1.9em;
+}
+.prose h4 {
+  font-size: 1.06em;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+.prose > h4 {
+  margin-top: 1.7em;
+}
+.prose > :is(h2, h3, h4) + * {
+  margin-top: 0.75em;
+}
+.prose > h2 + h3 {
+  margin-top: 1.1em;
+}
+
+/* Lists: an ember dot, or the number in the slate's face. */
+.prose :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.prose ul {
+  list-style: none;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li {
+  position: relative;
+}
+.prose li + li {
+  margin-top: 0.5em;
+}
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.12em;
+  top: 0.66em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.prose ol > li {
+  padding-left: 0.2em;
+}
+.prose ol > li::marker {
+  font-family: var(--mono);
+  font-size: 0.74em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--deep);
+}
+.prose li > :is(p, ul, ol) {
+  margin: 0;
+}
+.prose li > * + :is(p, ul, ol) {
+  margin-top: 0.5em;
+}
+
+/* A quotation is the one place the article speaks in the accent face. */
+.prose blockquote {
+  padding-left: 0.9em;
+  border-left: 2px solid var(--vermilion);
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-size: 1.5em;
+  font-variation-settings: normal;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  color: var(--tx);
+  text-wrap: pretty;
+}
+.prose > blockquote {
+  margin-block: 1.4em;
+}
+.prose blockquote > * {
+  margin: 0;
+}
+.prose blockquote > * + * {
+  margin-top: 0.5em;
+}
+.prose blockquote strong {
+  font-weight: inherit;
+}
+
+.prose code {
+  padding: 0.14em 0.4em;
+  border-radius: 6px;
+  background: var(--bone-2);
+  color: #8a2410;
+  font-family: var(--mono);
+  font-size: 0.84em;
+  letter-spacing: 0;
+}
+.prose pre {
+  padding: 1.15em 1.3em;
+  overflow-x: auto;
+  border-radius: 18px;
+  background: #150b0b;
+  color: var(--sand);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  tab-size: 2;
+}
+.prose > pre {
+  margin-block: 1.8em;
+}
+.prose pre code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+}
+
+.prose hr {
+  height: 1px;
+  margin-block: 2.6em;
+  border: 0;
+  background: var(--rule);
+}
+
+/* Pictures. An image the editor left inline still fits the column. */
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+.prose > figure {
+  margin-block: 2.1em;
+}
+/* No `width` here: the image's own width and height attributes hold its
+   place in the column before it has loaded. */
+.prose figure img {
+  margin-inline: auto;
+  border-radius: clamp(12px, 1.4vw, 18px);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 36px 48px -40px rgba(122, 21, 18, 0.45);
+}
+.prose figcaption {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 2px solid var(--brand);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.003em;
+  color: var(--tx-2);
+  text-wrap: pretty;
+}
+.prose figcaption :is(em, strong) {
+  font-style: normal;
+  font-weight: inherit;
+  color: inherit;
+}
+
+/* A note set apart from the text. */
+.prose aside {
+  padding: 1.2em 1.4em;
+  border-radius: 22px;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  font-size: 0.94em;
+  line-height: 1.55;
+  color: var(--tx);
+}
+.prose > aside {
+  margin-block: 1.9em;
+}
+.prose aside > * {
+  margin: 0;
+}
+.prose aside > * + * {
+  margin-top: 0.7em;
+}
+
+/* A table sits on a card of its own, which scrolls sideways when a phone is
+   narrower than its columns can be read at; the page never does. */
+.prose [data-table] {
+  overflow-x: auto;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 36px 48px -40px rgba(122, 21, 18, 0.4);
+}
+.prose > [data-table] {
+  margin-block: 2em;
+}
+.prose table {
+  width: 100%;
+  min-width: calc(var(--cols, 2) * 150px);
+  border-collapse: collapse;
+  font-size: 0.84em;
+  line-height: 1.45;
+  letter-spacing: -0.003em;
+}
+.prose :is(th, td) {
+  padding: 14px 18px;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+  font-weight: inherit;
+}
+.prose tr:first-child > :is(th, td) {
+  border-top: 0;
+}
+.prose :is(th, td) > * {
+  margin: 0;
+  text-align: start !important;
+}
+.prose :is(th, td) > * + * {
+  margin-top: 0.5em;
+}
+.prose :is(th, tr[data-head] > td) {
+  padding-block: 15px;
+  background: rgba(42, 11, 18, 0.035);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  vertical-align: bottom;
+  color: var(--tx-2);
+}
+.prose :is(th, tr[data-head] > td) strong {
+  font-weight: 500;
+  color: inherit;
+}
+
+/* ------------------------------------------------------------------ */
+/* Article: what it is filed under, and who wrote it                   */
+/* ------------------------------------------------------------------ */
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: clamp(40px, 4.4vw, 60px) 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+.tagsK {
+  margin-right: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.tag {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 30px -20px rgba(122, 21, 18, 0.45);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.008em;
+}
+.writer {
+  display: flex;
+  gap: 16px;
+  margin-top: clamp(32px, 3.6vw, 48px);
+  padding: clamp(18px, 2vw, 26px);
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 30px 44px -34px rgba(122, 21, 18, 0.5);
+}
+.writerK {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--deep);
+}
+.writerName {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.writerBio {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--tx-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* Article: the next frame                                             */
+/* ------------------------------------------------------------------ */
+
+.more {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(56px, 6.4vw, 104px) clamp(64px, 7vw, 112px);
+  border-radius: clamp(28px, 5vw, 72px) clamp(28px, 5vw, 72px) 0 0;
+  background: var(--sand);
+}
+.more::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(46% 56% at 50% 100%, rgba(255, 122, 51, 0.42), rgba(255, 122, 51, 0) 100%);
+}
+.moreHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 28px;
+  margin-bottom: clamp(24px, 3vw, 44px);
+}
+.moreHead h2 {
+  margin-top: 16px;
+}
+
+/* An admin's preview of a draft: said once, out of the way of the page. */
+.preview {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 90;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 14px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 10px 18px;
+  border-radius: 22px;
+  transform: translateX(-50%);
+  background: #150b0b;
+  color: var(--sand);
+  box-shadow: 0 20px 40px -16px rgba(42, 11, 18, 0.6);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+.preview b {
+  font-weight: 600;
+  color: var(--ember);
+}
+.preview.preview a {
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Small screens                                                       */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid[data-lead] > :first-child {
+    grid-row: auto;
+  }
+}
+@media (max-width: 640px) {
+  .topIn {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: calc(var(--nav-h) + 20px);
+  }
+  .topCopy h1 {
+    max-width: 8.4em;
+    font-size: clamp(34px, 10.6vw, 44px);
+  }
+  /* The sun sets beside the last lines instead of taking a row to itself. */
+  .topArt {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 22px;
+    width: 29vw;
+    margin: 0;
+  }
+  .lede {
+    max-width: 58%;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid[data-lead] > :first-child {
+    grid-column: auto;
+  }
+  .card[data-lead] .go {
+    width: 36px;
+    height: 36px;
+  }
+  .prose :is(ul, ol) {
+    padding-left: 1.3em;
+  }
+  /* A wide table runs to the screen's edge, so it reads as something to swipe. */
+  .prose [data-table] {
+    margin-right: calc(-1 * var(--gutter));
+    border-radius: 18px 0 0 18px;
+  }
+  .writer {
+    flex-direction: column;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes blogIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topCopy > *,
+  .topArt,
+  .headIn > *,
+  .heroCover {
+    animation: none;
+  }
+  .cell {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .card,
+  .cover img,
+  .go svg,
+  .step svg {
+    transition: none;
+  }
+}
+/* Without scripts nothing would ever mark the list as on screen. */
+@media (scripting: none) {
+  .cell {
+    opacity: 1;
+    transform: none;
+  }
+}

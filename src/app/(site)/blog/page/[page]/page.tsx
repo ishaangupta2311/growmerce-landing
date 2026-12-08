@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import BlogIndex from "@/components/blog/BlogIndex";
 import { listLivePosts } from "@/lib/blog/public";
 import { BLOG_CARD } from "@/lib/blog/share";
 import { SHARED_OPEN_GRAPH } from "@/lib/page-metadata";
-import Live from "../../../_live/Live";
+import BlogIndex from "../../_blog/BlogIndex";
 
 export const revalidate = 60;
 
@@ -43,9 +42,5 @@ export default async function BlogPaged({ params }: PageProps<"/blog/page/[page]
   const { items, pageCount } = await listLivePosts(page);
   if (page > pageCount) notFound();
 
-  return (
-    <Live>
-      <BlogIndex posts={items} page={page} pageCount={pageCount} bare />
-    </Live>
-  );
+  return <BlogIndex posts={items} page={page} pageCount={pageCount} />;
 }

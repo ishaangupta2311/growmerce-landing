@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import BlogArticle from "@/components/blog/BlogArticle";
+import SiteShell from "@/app/(site)/_components/SiteShell";
+import BlogArticle from "@/app/(site)/blog/_blog/BlogArticle";
 import { requireAccess } from "@/lib/admin/session";
 import { getPreview } from "@/lib/blog/previews";
 import { allows } from "@/lib/team/permissions";
@@ -21,12 +22,14 @@ export default async function EditorPreview({ params }: PageProps<"/admin/blog/p
   const fallback = allows(admin.grant, "blog.posts", "edit") ? "/admin/blog/new" : "/admin/blog";
 
   return (
-    <BlogArticle
-      article={article}
-      preview={{
-        label: "Showing the editor’s current content, including unsaved changes.",
-        backHref: article.id ? `/admin/blog/${article.id}/edit` : fallback,
-      }}
-    />
+    <SiteShell>
+      <BlogArticle
+        article={article}
+        preview={{
+          label: "Showing the editor’s current content, including unsaved changes.",
+          backHref: article.id ? `/admin/blog/${article.id}/edit` : fallback,
+        }}
+      />
+    </SiteShell>
   );
 }

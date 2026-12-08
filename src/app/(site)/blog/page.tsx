@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import BlogIndex from "@/components/blog/BlogIndex";
 import { listLivePosts } from "@/lib/blog/public";
 import { BLOG_CARD } from "@/lib/blog/share";
 import { SHARED_OPEN_GRAPH } from "@/lib/page-metadata";
-import Live from "../_live/Live";
+import BlogIndex from "./_blog/BlogIndex";
 
 /* Rebuilt in the background at most once a minute, and immediately when an
    admin publishes (see src/lib/blog/revalidate.ts). The minute is what lets a
@@ -20,9 +19,5 @@ export const metadata: Metadata = {
 
 export default async function BlogPage() {
   const { items, pageCount } = await listLivePosts(1);
-  return (
-    <Live>
-      <BlogIndex posts={items} page={1} pageCount={pageCount} bare />
-    </Live>
-  );
+  return <BlogIndex posts={items} page={1} pageCount={pageCount} />;
 }
