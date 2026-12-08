@@ -115,6 +115,11 @@ function emailName(
   return LIFECYCLE[key]?.name ?? key;
 }
 
+/** The store's name, or its myshopify domain when it has none (or a blank one). */
+function storeName(contact: Pick<Contact, "shopName" | "shop">): string {
+  return contact.shopName?.trim() || contact.shop;
+}
+
 /** Every send, newest first, labelled with its store and email, to open from a row. */
 function sendItems(contacts: Contact[], campaigns: Map<string, string>): SendItem[] {
   return contacts
@@ -122,7 +127,7 @@ function sendItems(contacts: Contact[], campaigns: Map<string, string>): SendIte
       contact.sends.map((send) => ({
         ...send,
         shop: contact.shop,
-        store: contact.shopName ?? contact.shop,
+        store: storeName(contact),
         to: send.recipient ?? (REPORT_COPY.test(send.emailKey) ? null : contact.email),
         email: emailName(send, campaigns),
       })),
@@ -439,15 +444,15 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
                           aria-hidden
                           className="grid size-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-sm font-bold text-brand uppercase ring-1 ring-orange-100"
                         >
-                          {(contact.shopName ?? contact.shop).trim().charAt(0)}
+                          {storeName(contact).charAt(0)}
                         </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-semibold text-zinc-900">{contact.shopName ?? contact.shop}</span>
+                            <span className="font-semibold text-zinc-900">{storeName(contact)}</span>
                             <StatusChip tone={status.tone}>{status.label}</StatusChip>
                           </div>
                           <div className="mt-0.5 text-xs text-zinc-500">
-                            {contact.shopName ? `${contact.shop} · ` : ""}joined{" "}
+                            {storeName(contact) !== contact.shop ? `${contact.shop} · ` : ""}joined{" "}
                             {formatDate(new Date(contact.subscribedAt))}
                           </div>
                         </div>
@@ -462,7 +467,7 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
                           action={saveReportCopies}
                           shop={contact.shop}
                           value={contact.reportCopyEmails ?? []}
-                          label={`Weekly report copies for ${contact.shopName ?? contact.shop}`}
+                          label={`Weekly report copies for ${storeName(contact)}`}
                           placeholder="Add an address"
                         />
                       ) : contact.reportCopyEmails?.length ? (
@@ -476,7 +481,7 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
                         <span className="text-zinc-400">None yet</span>
                       ) : (
                         <SentEmails
-                          title={`Emails to ${contact.shopName ?? contact.shop}`}
+                          title={`Emails to ${storeName(contact)}`}
                           sends={received}
                           className={buttonClass("secondary", "sm")}
                         >
