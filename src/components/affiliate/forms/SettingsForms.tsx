@@ -5,15 +5,16 @@ import { useActionState } from "react";
 import { saveProfile, savePayoutPreferences, type FormState } from "@/app/affiliates/actions";
 import type { Partner } from "@/lib/affiliate/types";
 
-import { Field, Select, TextArea } from "../Field";
-import FormBanner from "../FormBanner";
-import Submit from "../Submit";
+import { Field, Select, TextArea } from "../reel/Field";
+import FormBanner from "../reel/FormBanner";
+import Submit from "../reel/Submit";
+import r from "../reel/reel.module.css";
 
 export function ProfileForm({ partner }: { partner: Partner }) {
   const [state, action] = useActionState<FormState, FormData>(saveProfile, undefined);
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className={r.form}>
       <FormBanner state={state} />
 
       <Field name="name" label="Your name" required defaultValue={partner.name} />
@@ -25,7 +26,7 @@ export function ProfileForm({ partner }: { partner: Partner }) {
         defaultValue={partner.website ?? ""}
       />
 
-      <div className="sm:max-w-[220px]">
+      <div className={r.formEnd}>
         <Submit pendingLabel="Saving…" variant="secondary">
           Save
         </Submit>
@@ -49,7 +50,7 @@ export function PayoutForm({ partner }: { partner: Partner }) {
   const [state, action] = useActionState<FormState, FormData>(savePayoutPreferences, undefined);
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className={r.form}>
       <FormBanner state={state} />
 
       <Select
@@ -91,7 +92,7 @@ export function PayoutForm({ partner }: { partner: Partner }) {
         hint="Whatever your bank needs. We read these by hand, so write them the way your bank writes them."
       />
 
-      <div className="sm:max-w-[260px]">
+      <div className={r.formEnd}>
         <Submit pendingLabel="Saving…" variant="secondary">
           Save payout details
         </Submit>

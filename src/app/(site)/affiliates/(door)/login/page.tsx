@@ -30,7 +30,17 @@ export default async function LoginPage({
 
   return (
     <AuthShell
-      title={toAdmin ? "Sign in to the admin" : "Sign in"}
+      title={
+        toAdmin ? (
+          <>
+            Sign in to the <em>admin</em>
+          </>
+        ) : (
+          <>
+            Sign <em>in</em>
+          </>
+        )
+      }
       lede={
         toAdmin
           ? "The blog and the affiliate program, with your Growmerce account."

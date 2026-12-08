@@ -1,0 +1,9 @@
+/* The page a closed account lands on: one screen, like the site's 404. */
+.closed {
+  min-height: max(100svh, 600px);
+  display: grid;
+  align-content: center;
+  padding-block: calc(var(--nav-h) + 24px) clamp(40px, 7svh, 80px);
+  background: linear-gradient(180deg, var(--bone) 0%, var(--bone) 56%, var(--sand) 100%);
+  overflow: hidden;
+}

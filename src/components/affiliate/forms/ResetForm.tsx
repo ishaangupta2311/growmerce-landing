@@ -5,9 +5,10 @@ import { useActionState } from "react";
 
 import { resetPassword, type FormState } from "@/app/affiliates/actions";
 
-import { Field } from "../Field";
-import FormBanner from "../FormBanner";
-import Submit from "../Submit";
+import { Field } from "../reel/Field";
+import FormBanner from "../reel/FormBanner";
+import Submit from "../reel/Submit";
+import r from "../reel/reel.module.css";
 
 /**
  * Choosing a new password.
@@ -22,7 +23,7 @@ export default function ResetForm() {
   const [state, action] = useActionState<FormState, FormData>(resetPassword, undefined);
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className={r.form}>
       <FormBanner state={state} />
 
       <Field
@@ -43,8 +44,8 @@ export default function ResetForm() {
 
       <Submit pendingLabel="Saving…">Set my new password</Submit>
 
-      <p className="text-center text-[14.5px] text-body-mute">
-        <Link href="/affiliates/forgot" className="font-bold text-brand underline">
+      <p className={r.formFoot} data-centre>
+        <Link href="/affiliates/forgot" className={r.link}>
           Send myself a new link
         </Link>
       </p>

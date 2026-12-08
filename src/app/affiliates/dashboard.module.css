@@ -1,0 +1,388 @@
+/* Reel Light, the partner dashboard: its frame (a slim bar, the page, a line
+   of a footer) and the layouts of its pages. The panels, figures, tables and
+   controls are the affiliate kit's (src/components/affiliate/reel); the type
+   and tokens are the site's. */
+
+/* ------------------------------------------------------------------ */
+/* The frame                                                           */
+/* ------------------------------------------------------------------ */
+
+.app {
+  --w: min(100% - 2 * var(--gutter), 1200px);
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+/* Daylight: the sun low behind the top of the page. */
+.app::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 620px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(46% 70% at 86% 0%, rgba(255, 150, 80, 0.34), rgba(255, 150, 80, 0) 72%);
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(251, 245, 238, 0.8);
+  border-bottom: 1px solid var(--rule);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.barIn {
+  width: var(--w);
+  margin-inline: auto;
+  min-height: 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 20px;
+}
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.brandMark {
+  width: 28px;
+  height: 28px;
+}
+.tag {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 1px solid rgba(42, 11, 18, 0.22);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.barTabs {
+  min-width: 0;
+}
+.barEnd {
+  justify-self: end;
+}
+
+.main {
+  flex: 1;
+  width: var(--w);
+  margin-inline: auto;
+  padding-block: clamp(28px, 4vw, 52px) clamp(48px, 6vw, 88px);
+  display: grid;
+  align-content: start;
+  gap: clamp(22px, 2.6vw, 34px);
+}
+
+.foot {
+  width: var(--w);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-block: 22px 26px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--tx-2);
+}
+.foot p {
+  margin: 0;
+}
+.footLinks {
+  display: flex;
+  gap: 22px;
+}
+.footLinks a {
+  color: var(--tx-2);
+  transition: color 0.3s;
+}
+.footLinks a:hover {
+  color: var(--tx);
+}
+
+/* A page that failed, in this frame or (underNav) in the site's. */
+.failed {
+  display: grid;
+  align-content: center;
+  min-height: min(72svh, 720px);
+  padding-block: clamp(24px, 5svh, 56px);
+}
+.failedUnderNav {
+  width: min(100% - 2 * var(--gutter), 1312px);
+  margin-inline: auto;
+  min-height: max(100svh, 600px);
+  padding-block: calc(var(--nav-h) + 24px) clamp(40px, 7svh, 80px);
+}
+.failed code {
+  font-family: var(--mono);
+}
+
+/* ------------------------------------------------------------------ */
+/* Who is signed in                                                    */
+/* ------------------------------------------------------------------ */
+
+.who {
+  display: grid;
+  gap: 14px;
+}
+.whoSlate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.whoName {
+  font-size: clamp(38px, 4.6vw, 64px);
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+.whoTerms {
+  margin: 0;
+  max-width: 52ch;
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.4;
+  color: var(--tx-2);
+}
+
+/* A page's blocks, one under the other. */
+.stack {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
+  min-width: 0;
+}
+.stack > * {
+  min-width: 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(16px, 2vw, 24px);
+}
+
+/* ------------------------------------------------------------------ */
+/* Overview: the code, and how to use it                               */
+/* ------------------------------------------------------------------ */
+
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(16px, 2vw, 24px);
+}
+/* The code on the sun, with the plush pointing at it. */
+.sunCard {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 22px;
+  min-height: 320px;
+  padding: clamp(22px, 2.4vw, 32px);
+  border-radius: 28px;
+  background: radial-gradient(120% 90% at 30% 0%, #ff8a3c, #fd571e 58%, #f04a14);
+  border: 1px solid rgba(255, 190, 140, 0.9);
+  box-shadow:
+    0 0 0 8px rgba(253, 87, 30, 0.12),
+    0 50px 64px -40px rgba(190, 70, 10, 0.85);
+  color: var(--tx);
+}
+.sunSlate {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx);
+}
+.sunCode {
+  align-self: center;
+}
+.sunText {
+  margin: 0;
+  max-width: min(34ch, 62%);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--tx);
+}
+.sunText code {
+  font-family: var(--mono);
+  font-size: 0.94em;
+}
+.sunPlush {
+  position: absolute;
+  right: -7%;
+  bottom: -13%;
+  z-index: -1;
+  width: min(48%, 230px);
+  max-width: none;
+  height: auto;
+}
+.filmText {
+  margin-top: 14px;
+}
+
+@media (max-width: 1000px) {
+  .barIn {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-top: 12px;
+  }
+  .barTabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    /* The row of tabs runs to the screen's edges and scrolls under them. */
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0 var(--gutter) 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Fades at the edges: there is more of the row to either side. */
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - 28px), transparent 100%);
+  }
+  .barTabs::-webkit-scrollbar {
+    display: none;
+  }
+  .barTabs nav {
+    overflow: visible;
+    width: max-content;
+  }
+  .lead,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sunCard {
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 640px) {
+  .sunText {
+    max-width: 62%;
+  }
+  .sunPlush {
+    width: 44%;
+    right: -8%;
+  }
+  .foot {
+    justify-content: center;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Earnings, payouts, settings                                         */
+/* ------------------------------------------------------------------ */
+
+.period {
+  font-size: 14px;
+  color: var(--tx-2);
+}
+@media (min-width: 641px) {
+  .period {
+    white-space: nowrap;
+  }
+}
+.paid {
+  color: var(--tx-2);
+}
+.reversed {
+  font-weight: 400;
+  color: var(--tx-2);
+  text-decoration: line-through;
+}
+
+/* How payouts work: three numbered lines on sand. */
+.works {
+  display: grid;
+  gap: 18px;
+  padding: clamp(22px, 2.6vw, 34px);
+  border-radius: 24px;
+  background: var(--sand);
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.steps li {
+  display: grid;
+  grid-template-columns: clamp(34px, 5vw, 72px) minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.steps p {
+  margin: 0;
+  max-width: 70ch;
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  color: var(--tx);
+}
+.stepN {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--deep);
+}
+
+.codes {
+  display: grid;
+  gap: 16px;
+}
+.terms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+  margin: 0;
+}
+.terms dt {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.terms dd {
+  margin: 6px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.terms .email {
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.termsNote {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 640px) {
+  .terms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

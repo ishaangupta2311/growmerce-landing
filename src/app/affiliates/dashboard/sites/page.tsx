@@ -4,11 +4,14 @@ import { formatDate, formatMoney } from "@/lib/affiliate/format";
 import { offsetFor, PAGE_SIZE, pageCountFor, pageFrom } from "@/lib/affiliate/paging";
 import { requirePartner } from "@/lib/affiliate/session";
 import { referralCountFor, referralsFor } from "@/lib/affiliate/store";
-import Empty from "@/components/affiliate/Empty";
+import Empty from "@/components/affiliate/reel/Empty";
 import Pager from "@/components/affiliate/Pager";
-import Panel from "@/components/affiliate/Panel";
-import { ReferralPill } from "@/components/affiliate/StatusPill";
-import { Body, Head, Row, RowHeader, Table, Td, Th } from "@/components/affiliate/Table";
+import Panel from "@/components/affiliate/reel/Panel";
+import { ReferralPill } from "@/components/affiliate/reel/StatusPill";
+import { Body, Head, Row, RowHeader, Table, Td, Th } from "@/components/affiliate/reel/Table";
+import r from "@/components/affiliate/reel/reel.module.css";
+
+import d from "../../dashboard.module.css";
 
 export const metadata: Metadata = { title: "Referred stores" };
 
@@ -40,10 +43,10 @@ export default async function SitesPage({
   const referrals = await referralsFor(partner.id, partner.payoutCurrency, PAGE_SIZE, offsetFor(page));
 
   return (
-    <div className="space-y-6">
+    <div className={d.stack}>
       <Panel title={`Referred stores (${total})`} scroll={referrals.length > 0}>
         {referrals.length === 0 ? (
-          <Empty title="No stores have used your code yet">
+          <Empty plush title="No stores have used your code yet">
             A store lands here the moment a merchant types your code into
             Growsearch. There is no cookie and no expiry window, so it does not
             matter how long ago they heard about you.
@@ -62,22 +65,20 @@ export default async function SitesPage({
               {referrals.map((referral) => (
                 <Row key={referral.id}>
                   <RowHeader>
-                    <span className="font-poppins font-bold text-charcoal">
-                      {referral.shopName ?? referral.shop}
-                    </span>
-                    {referral.shopName && (
-                      <span className="block text-[13.5px] text-body-mute">{referral.shop}</span>
-                    )}
+                    <span className={r.name}>{referral.shopName ?? referral.shop}</span>
+                    {referral.shopName && <span className={r.sub}>{referral.shop}</span>}
                   </RowHeader>
-                  <Td>
+                  <Td label="Status">
                     <ReferralPill status={referral.status} />
                   </Td>
-                  <Td>{referral.plan ?? <span className="text-muted">-</span>}</Td>
-                  <Td>{formatDate(referral.linkedAt)}</Td>
-                  <Td>
-                    <code className="font-poppins text-[14px] text-body-mute">{referral.code}</code>
+                  <Td label="Plan">{referral.plan ?? <span className={r.dim}>-</span>}</Td>
+                  <Td label="Referred">{formatDate(referral.linkedAt)}</Td>
+                  <Td label="Code">
+                    <code className={r.mono}>{referral.code}</code>
                   </Td>
-                  <Td numeric>{formatMoney(referral.earnedCents, referral.currency)}</Td>
+                  <Td numeric primary>
+                    {formatMoney(referral.earnedCents, referral.currency)}
+                  </Td>
                 </Row>
               ))}
             </Body>

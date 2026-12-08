@@ -1,5 +1,7 @@
 import { signOut } from "@/app/affiliates/actions";
 
+import r from "../reel/reel.module.css";
+
 /**
  * Sign out, as a form rather than a link.
  *
@@ -14,10 +16,7 @@ import { signOut } from "@/app/affiliates/actions";
 export default function SignOutButton() {
   return (
     <form action={signOut}>
-      <button
-        type="submit"
-        className="font-poppins text-[14.5px] font-bold text-body-mute transition-colors hover:text-brand"
-      >
+      <button type="submit" className={r.out}>
         Sign out
       </button>
     </form>

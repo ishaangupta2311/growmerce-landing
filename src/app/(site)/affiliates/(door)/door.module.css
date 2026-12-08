@@ -1,0 +1,167 @@
+/* Reel Light, the way in to the affiliate programme: sign in, apply, reset.
+   One scene on the site's daylight ground. The type, slate and tokens are the
+   tool pages' (../../_tools/tools.module.css); the controls are the affiliate
+   kit's (src/components/affiliate/reel). */
+
+.door {
+  position: relative;
+  isolation: isolate;
+  /* Not `hidden`: the heading stays put beside a long form (see `.copy`). */
+  overflow: clip;
+  min-height: max(100svh, 640px);
+  display: grid;
+  align-items: center;
+  padding-block: calc(var(--nav-h) + clamp(20px, 4svh, 44px)) clamp(48px, 8svh, 96px);
+  background: linear-gradient(180deg, var(--bone) 0%, var(--bone) 55%, var(--sand) 100%);
+}
+/* The sun, low behind the card. */
+.door::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(30% 420px at 74% 46%, rgba(255, 150, 80, 0.42), rgba(255, 150, 80, 0) 72%);
+}
+.in {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 5vw, 88px);
+}
+.copy {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  /* Level with the top of the card, which starts below the plush. */
+  padding-top: calc(var(--perch) * 0.7 + clamp(12px, 3svh, 36px));
+}
+.copy > * {
+  animation: doorIn 0.9s var(--ease) both;
+}
+.copy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.copy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.h {
+  margin-top: 20px;
+  font-size: clamp(40px, 5vw, 76px);
+  line-height: 0.95;
+}
+.lede {
+  margin: 22px 0 0;
+  max-width: 30ch;
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.4;
+  letter-spacing: -0.008em;
+  color: var(--tx-2);
+  text-wrap: balance;
+}
+
+/* The card, and the plush looking over it. */
+.in {
+  --perch: clamp(140px, 15vw, 216px);
+}
+.stage {
+  position: relative;
+  isolation: isolate;
+  justify-self: end;
+  width: min(100%, 540px);
+  padding-top: calc(var(--perch) * 0.7);
+  animation: doorIn 0.9s var(--ease) 0.12s both;
+}
+.perch {
+  position: absolute;
+  top: 0;
+  right: clamp(18px, 3vw, 40px);
+  z-index: -1;
+  width: var(--perch);
+  aspect-ratio: 1;
+}
+.sun {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side at 50% 42%, #ff8a3c 0, #fd571e 62%, #f04a14 100%);
+  box-shadow:
+    0 0 0 calc(var(--perch) * 0.05) rgba(253, 87, 30, 0.14),
+    0 0 0 calc(var(--perch) * 0.11) rgba(253, 87, 30, 0.07);
+}
+.perch img {
+  position: absolute;
+  left: 0;
+  bottom: -2%;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  animation: perchUp 1.1s cubic-bezier(0.34, 1.4, 0.64, 1) 0.35s both;
+}
+.card {
+  padding: clamp(22px, 2.6vw, 36px);
+  border-radius: 28px;
+  background: linear-gradient(160deg, #fffdfa, #fffaf4);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 44px 60px -44px rgba(122, 21, 18, 0.5),
+    0 8px 20px -12px rgba(42, 11, 18, 0.12);
+}
+.notice {
+  margin-bottom: 20px;
+}
+
+@keyframes doorIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@keyframes perchUp {
+  from {
+    transform: translateY(46%);
+  }
+}
+
+@media (max-width: 860px) {
+  .door {
+    min-height: 0;
+    align-items: start;
+    padding-top: calc(var(--nav-h) + 20px);
+  }
+  .door::before {
+    background: radial-gradient(90% 320px at 70% 300px, rgba(255, 150, 80, 0.36), rgba(255, 150, 80, 0) 72%);
+  }
+  .in {
+    --perch: 100px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .copy {
+    position: static;
+    padding-top: 0;
+  }
+  .h {
+    margin-top: 16px;
+  }
+  /* The plush stands in the corner beside the last of these lines. */
+  .lede {
+    margin-top: 16px;
+    max-width: min(26ch, 100% - var(--perch) - 22px);
+  }
+  .stage {
+    justify-self: stretch;
+    width: 100%;
+    margin-top: calc(var(--perch) * -0.3);
+  }
+  .perch {
+    right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy > *,
+  .stage,
+  .perch img {
+    animation: none;
+  }
+}

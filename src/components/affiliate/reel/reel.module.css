@@ -1,0 +1,964 @@
+/* Reel Light for the affiliate pages: the programme page, the sign-in and
+   application pages, and the partner dashboard. This is their kit (type
+   accent, buttons, form controls, panels, figures, tables, pills); each
+   surface keeps its own layout next to its pages.
+
+   Colours, fonts and easing are the site's: the Ember tokens on the shell's
+   root (src/app/(site)/_components/ember.module.css) and the page tokens of
+   the tool pages (src/app/(site)/_tools/tools.module.css `.page`), so every
+   rule here expects both above it.
+
+   The shell's root styles links, buttons and focus rings with one class and
+   one element (`.root a`), which outranks a single class. Where a rule here
+   has to win over those, its class is doubled. */
+
+/* Everything of the affiliate pages sits in one of these. */
+.af.af :focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 3px;
+}
+
+/* The one accent: a single word of a headline in the italic serif. */
+.h em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+  color: var(--vermilion);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Links and buttons                                                   */
+/* ------------------------------------------------------------------ */
+
+.link.link {
+  color: var(--deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: color 0.3s;
+}
+.link.link:hover {
+  color: var(--vermilion);
+}
+
+/* The dark pill, as a button or a link. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tx);
+  color: var(--bone);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  box-shadow: 0 16px 30px -16px rgba(42, 11, 18, 0.6);
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.5s var(--ease),
+    background-color 0.3s,
+    color 0.3s;
+}
+.btn svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.5s var(--ease);
+}
+.btn:hover {
+  transform: translateY(-1px);
+  background: var(--deep);
+  box-shadow:
+    0 20px 34px -16px rgba(185, 46, 20, 0.6),
+    0 0 0 6px rgba(232, 67, 31, 0.14);
+}
+.btn:hover svg {
+  transform: translateX(3px);
+}
+/* Its quiet twin: an outline that fills on hover. */
+.btnGhost {
+  composes: btn;
+  background: transparent;
+  color: var(--tx);
+  box-shadow: inset 0 0 0 1.5px var(--tx);
+}
+.btnGhost:hover {
+  background: var(--tx);
+  color: var(--bone);
+  box-shadow: inset 0 0 0 1.5px var(--tx);
+}
+.btnWide {
+  width: 100%;
+}
+.btnSm {
+  height: 42px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Sign out: a word, not a button. */
+.out {
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  color: var(--tx-2);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.out:hover {
+  color: var(--tx);
+}
+
+/* ------------------------------------------------------------------ */
+/* Form controls                                                       */
+/* ------------------------------------------------------------------ */
+
+.form {
+  display: grid;
+  gap: 20px;
+}
+.field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.label {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tx);
+}
+.optional {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--tx-2);
+}
+.input {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border: 1px solid rgba(42, 11, 18, 0.2);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--tx);
+  font-family: inherit;
+  font-size: 16px;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.input::placeholder {
+  color: var(--tx-3);
+}
+.input.input:focus-visible {
+  outline: none;
+}
+.input:focus {
+  border-color: var(--tx);
+  box-shadow: 0 0 0 4px rgba(232, 67, 31, 0.16);
+}
+textarea.input {
+  height: auto;
+  min-height: 116px;
+  padding: 12px 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+select.input {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='m3 4.5 3 3 3-3' fill='none' stroke='%232A0B12' stroke-width='1.5' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px;
+}
+.hint {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--tx-2);
+}
+/* The lines under a form: where else to go. */
+.formFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--tx-2);
+}
+.formFoot[data-centre] {
+  justify-content: center;
+  text-align: center;
+}
+.formNote {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tx-2);
+}
+/* A form's button when it should not run the width of its card. */
+.formEnd {
+  max-width: 280px;
+}
+
+/* Agency or creator: two cards over a radio group. */
+.kind {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.kindGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.kindCard {
+  position: relative;
+  display: block;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.2);
+  cursor: pointer;
+  transition:
+    box-shadow 0.3s,
+    background-color 0.3s;
+}
+.kindCard:has(:checked) {
+  background: #fff5ea;
+  box-shadow:
+    inset 0 0 0 1.5px var(--tx),
+    0 0 0 4px rgba(232, 67, 31, 0.12);
+}
+.kindCard:has(:focus-visible) {
+  outline: 2px solid var(--deep);
+  outline-offset: 3px;
+}
+.kindCard input {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--vermilion);
+}
+.kindTitle {
+  margin: 0;
+  padding-right: 26px;
+  font-size: 17px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.kindBody {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--tx-2);
+}
+
+/* What a form says back: what went wrong, or that it worked. */
+.banner {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.banner[data-kind="error"] {
+  background: rgba(232, 67, 31, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(232, 67, 31, 0.42);
+  color: #9a2410;
+}
+.banner[data-kind="notice"] {
+  background: rgba(42, 11, 18, 0.05);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--tx);
+}
+
+/* A standing notice on a page: something the partner should know first. */
+.note {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: #fff1e0;
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 51, 0.5);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tx);
+}
+.note strong {
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/* Panels                                                              */
+/* ------------------------------------------------------------------ */
+
+.panel {
+  min-width: 0;
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 30px 44px -34px rgba(122, 21, 18, 0.42),
+    0 2px 8px -4px rgba(42, 11, 18, 0.08);
+}
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 22px 24px 14px;
+}
+.panelTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.panelBody {
+  padding: 4px 24px 24px;
+}
+.panelScroll {
+  overflow-x: auto;
+  padding-bottom: 10px;
+  border-radius: 0 0 24px 24px;
+}
+/* What sits opposite a panel's title: a way on, or a fact. */
+.more.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--deep);
+}
+.more svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.5s var(--ease);
+}
+.more:hover svg {
+  transform: translateX(3px);
+}
+.aside {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.text {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tx-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* Figures                                                             */
+/* ------------------------------------------------------------------ */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.stat {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px 22px 22px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 30px 44px -34px rgba(122, 21, 18, 0.42);
+}
+.statLabel {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.statValue {
+  margin: 0;
+  font-size: clamp(32px, 3.1vw, 46px);
+  font-weight: 700;
+  font-variation-settings: "wdth" 80;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.statNote {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--tx-2);
+}
+/* The one figure the page is opened for: in ink, with the ember numeral. */
+.stat[data-top] {
+  background: var(--tx);
+  border-color: transparent;
+  box-shadow: 0 34px 44px -30px rgba(42, 11, 18, 0.7);
+}
+.stat[data-top] .statLabel,
+.stat[data-top] .statNote {
+  color: rgba(251, 245, 238, 0.76);
+}
+.stat[data-top] .statValue {
+  color: var(--ember);
+}
+.groupTitle {
+  margin: 0 0 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* Tables                                                              */
+/* ------------------------------------------------------------------ */
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.th {
+  padding: 8px 24px 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tx-2);
+}
+.row {
+  border-top: 1px solid var(--rule);
+}
+.td,
+.rowHead {
+  padding: 15px 24px;
+  vertical-align: middle;
+  font-size: 15px;
+  font-weight: 400;
+  text-align: left;
+  color: var(--tx);
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.td[data-primary] {
+  font-weight: 600;
+}
+/* The first cell's own words: the thing the row is about, and its small print. */
+.name {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--tx-2);
+  overflow-wrap: anywhere;
+}
+.soon {
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--tx-2);
+  white-space: nowrap;
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+  color: var(--tx-2);
+}
+.dim {
+  color: var(--tx-3);
+}
+.codeCell {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--deep);
+}
+
+/* On a phone a row is a small card: what it is about and its amount on the
+   first line, the rest beneath as labelled pairs. The cells keep their table
+   roles (set in Table.tsx), so it is still read out as a table. */
+@media (max-width: 640px) {
+  .table {
+    display: block;
+    min-width: 0;
+  }
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table tbody {
+    display: block;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px 16px;
+    padding: 16px 18px;
+  }
+  .td,
+  .rowHead {
+    display: block;
+    min-width: 0;
+    padding: 0;
+  }
+  /* The name runs the row's width, and leaves room at its right for the
+     amount, which sits on the same line. */
+  .rowHead {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .rowHead:has(~ .td[data-primary]) {
+    padding-right: 104px;
+  }
+  .td[data-primary] {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: end;
+    text-align: right;
+    font-size: 16px;
+  }
+  .td:not([data-primary]) {
+    text-align: left;
+    font-size: 14.5px;
+  }
+  .td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 5px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tx-2);
+  }
+  .soon {
+    display: block;
+    margin: 5px 0 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Pills                                                               */
+/* ------------------------------------------------------------------ */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pill[data-tone="good"] {
+  background: var(--tx);
+  color: var(--bone);
+}
+.pill[data-tone="warn"] {
+  background: rgba(255, 122, 51, 0.2);
+  color: #7d240b;
+}
+.pill[data-tone="quiet"] {
+  background: rgba(42, 11, 18, 0.07);
+  color: var(--tx-2);
+}
+.pill[data-tone="gone"] {
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.2);
+  color: var(--tx-2);
+  text-decoration: line-through;
+}
+
+/* ------------------------------------------------------------------ */
+/* Nothing here yet                                                    */
+/* ------------------------------------------------------------------ */
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 34px 20px 36px;
+  border-radius: 18px;
+  background: rgba(246, 231, 216, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.1);
+  text-align: center;
+}
+/* The plush on a small sun of its own. */
+.emptyPlush {
+  width: 104px;
+  height: 104px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side at 50% 42%, #ff8a3c 0, #fd571e 62%, #f04a14 100%);
+  box-shadow: 0 0 0 6px rgba(253, 87, 30, 0.12);
+}
+.emptyTitle {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  letter-spacing: -0.02em;
+}
+.emptyBody {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--tx-2);
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pages of a table                                                    */
+/* ------------------------------------------------------------------ */
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pagerSum {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.pagerNums {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pageNum {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tx);
+  transition: background-color 0.3s;
+}
+.pageNum:hover {
+  background: rgba(42, 11, 18, 0.07);
+}
+.pageNum[aria-current="page"] {
+  background: var(--tx);
+  color: var(--bone);
+}
+.pageGap {
+  padding: 0 2px;
+  color: var(--tx-3);
+}
+.pageEdge {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--tx);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.pageEdge:hover {
+  background: var(--tx);
+  color: var(--bone);
+}
+
+/* ------------------------------------------------------------------ */
+/* The code, and the film                                              */
+/* ------------------------------------------------------------------ */
+
+.copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.code {
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(42, 11, 18, 0.2);
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--tx);
+  user-select: all;
+}
+/* On the dashboard's sun card the code is the headline. */
+.copy[data-big] {
+  gap: 18px;
+}
+.copy[data-big] .code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: inherit;
+  font-size: clamp(38px, 4.4vw, 62px);
+  font-weight: 700;
+  font-variation-settings: "wdth" 80;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  background: var(--sand);
+}
+
+/* ------------------------------------------------------------------ */
+/* One message on a screen: a closed account, a page that failed       */
+/* ------------------------------------------------------------------ */
+
+.solo {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+.solo > * {
+  animation: soloIn 0.9s var(--ease) both;
+}
+.solo > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+.solo > :nth-child(3) {
+  animation-delay: 0.18s;
+}
+.solo > :nth-child(4) {
+  animation-delay: 0.26s;
+}
+.soloSun {
+  position: relative;
+  width: clamp(150px, 24svh, 220px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side at 50% 42%, #ff8a3c 0, #fd571e 62%, #f04a14 100%);
+  box-shadow:
+    0 0 0 10px rgba(253, 87, 30, 0.14),
+    0 0 0 24px rgba(253, 87, 30, 0.07),
+    0 34px 44px -30px rgba(190, 70, 10, 0.7);
+}
+.soloSun img {
+  position: absolute;
+  left: -5%;
+  bottom: -9%;
+  width: 110%;
+  max-width: none;
+  height: auto;
+}
+.soloH {
+  margin: clamp(30px, 5svh, 48px) 0 0;
+  font-size: clamp(32px, 3.8vw, 56px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+  color: var(--tx);
+}
+.soloLine {
+  margin: 18px 0 0;
+  max-width: 44ch;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.45;
+  color: var(--tx-2);
+  text-wrap: balance;
+}
+.soloWays {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
+  margin-top: clamp(24px, 3.6svh, 34px);
+}
+.soloSmall {
+  margin: 22px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--tx-2);
+}
+
+@keyframes soloIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solo > * {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .kindGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panelHead {
+    padding: 20px 18px 12px;
+  }
+  .panelBody {
+    padding: 4px 18px 20px;
+  }
+  .panelScroll {
+    overflow-x: visible;
+    padding-bottom: 4px;
+  }
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The quiet figures become ledger lines: the word, then its number. */
+  .stat:not([data-top]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 8px 14px;
+    padding: 16px 18px;
+  }
+  .stat:not([data-top]) .statValue {
+    font-size: 26px;
+    text-align: right;
+  }
+  .stat:not([data-top]) .statNote {
+    grid-column: 1 / -1;
+  }
+  .stat[data-top] .statValue {
+    font-size: 48px;
+  }
+  .formEnd {
+    max-width: none;
+  }
+  .pager {
+    justify-content: center;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The dashboard's tabs                                                */
+/* ------------------------------------------------------------------ */
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--tx-2);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.tab:hover {
+  background: rgba(42, 11, 18, 0.06);
+  color: var(--tx);
+}
+.tab[aria-current="page"] {
+  background: var(--tx);
+  color: var(--bone);
+  font-weight: 600;
+}

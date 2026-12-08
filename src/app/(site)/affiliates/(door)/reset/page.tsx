@@ -15,7 +15,12 @@ export const metadata: Metadata = { title: "Choose a new password" };
 export default function ResetPage() {
   return (
     <AuthShell
-      title="Choose a new password"
+      title={
+        <>
+          Choose a new <em>password</em>
+        </>
+      }
+      plush="e-on-it"
       lede="Then we will take you straight to your dashboard."
     >
       <ResetForm />

@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import SignOutButton from "@/components/affiliate/forms/SignOutButton";
+import Solo from "@/components/affiliate/reel/Solo";
+import r from "@/components/affiliate/reel/reel.module.css";
+
+import { ArrowIcon } from "../../../_components/icons";
+import t from "../../../_tools/tools.module.css";
+import d from "./closed.module.css";
 
 export const metadata: Metadata = { title: "Account unavailable" };
 
@@ -18,25 +24,23 @@ export const metadata: Metadata = { title: "Account unavailable" };
  */
 export default function ClosedPage() {
   return (
-    <div className="mx-auto w-full max-w-[560px] px-5 py-24 text-center">
-      <h1 className="text-[clamp(1.6rem,4vw,2.2rem)] leading-tight font-bold">
-        This account is not active.
-      </h1>
-      <p className="mt-4 text-[16px] leading-relaxed text-body-mute">
-        Your affiliate account is closed for now, so the dashboard is not
-        available. If that is a surprise, write to us. It is a short
-        conversation and we would rather have it than not.
-      </p>
-
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link href="/help" className="cta-primary">
+    <section className={d.closed} data-em-tone="bone">
+      <Solo
+        className={t.wrap}
+        plush="e-sorry"
+        title={
+          <>
+            This account is not <em>active</em>.
+          </>
+        }
+        line="Your affiliate account is closed for now, so the dashboard is not available. If that is a surprise, write to us. It is a short conversation and we would rather have it than not."
+      >
+        <Link href="/help" className={r.btn}>
           Contact us
+          <ArrowIcon />
         </Link>
-      </div>
-
-      <div className="mt-8 flex justify-center">
         <SignOutButton />
-      </div>
-    </div>
+      </Solo>
+    </section>
   );
 }

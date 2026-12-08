@@ -5,12 +5,15 @@ import { formatCountdown, formatDate, formatMoney } from "@/lib/affiliate/format
 import { requirePartner } from "@/lib/affiliate/session";
 import { offsetFor, PAGE_SIZE, pageCountFor, pageFrom } from "@/lib/affiliate/paging";
 import { commissionCountFor, commissionsFor, totalsFor } from "@/lib/affiliate/store";
-import Empty from "@/components/affiliate/Empty";
+import Empty from "@/components/affiliate/reel/Empty";
 import Pager from "@/components/affiliate/Pager";
-import Panel from "@/components/affiliate/Panel";
-import StatCard from "@/components/affiliate/StatCard";
-import { CommissionPill } from "@/components/affiliate/StatusPill";
-import { Body, Head, Row, RowHeader, Table, Td, Th } from "@/components/affiliate/Table";
+import Panel from "@/components/affiliate/reel/Panel";
+import StatCard, { Stats } from "@/components/affiliate/reel/StatCard";
+import { CommissionPill } from "@/components/affiliate/reel/StatusPill";
+import { Body, Head, Row, RowHeader, Table, Td, Th } from "@/components/affiliate/reel/Table";
+import r from "@/components/affiliate/reel/reel.module.css";
+
+import d from "../../dashboard.module.css";
 
 export const metadata: Metadata = { title: "Earnings" };
 
@@ -64,15 +67,11 @@ export default async function EarningsPage({
         ];
 
   return (
-    <div className="space-y-8">
+    <div className={d.stack}>
       {balances.map((total) => (
         <section key={total.currency}>
-          {balances.length > 1 && (
-            <h2 className="mb-3 font-poppins text-[15px] font-bold text-charcoal">
-              In {total.currency}
-            </h2>
-          )}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {balances.length > 1 && <h2 className={r.groupTitle}>In {total.currency}</h2>}
+          <Stats>
             <StatCard
               emphasis
               label="Owed to you"
@@ -89,21 +88,17 @@ export default async function EarningsPage({
               value={formatMoney(total.lifetimeCents, total.currency)}
               note="Everything ever earned, minus anything reversed."
             />
-          </div>
+          </Stats>
         </section>
       ))}
 
       <Panel
         title={`Every commission (${total})`}
         scroll={commissions.length > 0}
-        action={
-          <span className="font-poppins text-[14.5px] text-body-mute">
-            Your rate: {formatRate(partner.commissionRateBps)}
-          </span>
-        }
+        action={<span className={r.aside}>Your rate: {formatRate(partner.commissionRateBps)}</span>}
       >
         {commissions.length === 0 ? (
-          <Empty title="Nothing earned yet">
+          <Empty plush title="Nothing earned yet">
             Commission is created the day a store you referred actually pays us.
             An install or a free trial does not earn; the payment does.
           </Empty>
@@ -120,44 +115,32 @@ export default async function EarningsPage({
               {commissions.map((commission) => (
                 <Row key={commission.id}>
                   <RowHeader>
-                    <span className="font-poppins font-bold text-charcoal">
-                      {commission.shopName ?? commission.shop}
-                    </span>
-                    <span className="block text-[13.5px] text-body-mute">
+                    <span className={r.name}>{commission.shopName ?? commission.shop}</span>
+                    <span className={r.sub}>
                       {commission.kind === "one_time" ? "One-off" : "Recurring"} ·{" "}
                       {formatDate(commission.createdAt)}
                     </span>
                   </RowHeader>
-                  <Td>
+                  <Td label="Status">
                     <CommissionPill status={commission.status} />
                     {commission.status === "pending" && (
-                      <span className="ml-2 text-[13.5px] whitespace-nowrap text-body-mute">
-                        {formatCountdown(clearsAt(commission.createdAt))}
-                      </span>
+                      <span className={r.soon}>{formatCountdown(clearsAt(commission.createdAt))}</span>
                     )}
                   </Td>
-                  <Td>
+                  <Td label="Period">
                     {commission.periodStart && commission.periodEnd ? (
-                      <span className="text-[14px] whitespace-nowrap text-body-mute">
+                      <span className={d.period}>
                         {formatDate(commission.periodStart)} – {formatDate(commission.periodEnd)}
                       </span>
                     ) : (
-                      <span className="text-muted">-</span>
+                      <span className={r.dim}>-</span>
                     )}
                   </Td>
-                  <Td numeric>
-                    <span className="text-body-mute">
-                      {formatMoney(commission.chargeCents, commission.currency)}
-                    </span>
+                  <Td numeric label="Store paid">
+                    <span className={d.paid}>{formatMoney(commission.chargeCents, commission.currency)}</span>
                   </Td>
-                  <Td numeric>
-                    <span
-                      className={
-                        commission.status === "reversed"
-                          ? "text-muted line-through"
-                          : "font-bold text-charcoal"
-                      }
-                    >
+                  <Td numeric primary>
+                    <span className={commission.status === "reversed" ? d.reversed : undefined}>
                       {formatMoney(commission.amountCents, commission.currency)}
                     </span>
                   </Td>

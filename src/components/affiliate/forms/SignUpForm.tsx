@@ -5,9 +5,10 @@ import { useActionState } from "react";
 
 import { signUp, type FormState } from "@/app/affiliates/actions";
 
-import { Field, KindChoice } from "../Field";
-import FormBanner from "../FormBanner";
-import Submit from "../Submit";
+import { Field, KindChoice } from "../reel/Field";
+import FormBanner from "../reel/FormBanner";
+import Submit from "../reel/Submit";
+import r from "../reel/reel.module.css";
 
 /**
  * The application form.
@@ -26,12 +27,12 @@ export default function SignUpForm() {
 
   if (state?.notice) {
     return (
-      <div className="space-y-4">
+      <div className={r.form}>
         <FormBanner state={state} />
-        <p className="text-[15px] leading-relaxed text-body-mute">
+        <p className={r.formNote}>
           Nothing arrived? It can take a minute, and it sometimes lands in spam.
           You can{" "}
-          <Link href="/affiliates/login" className="font-bold text-brand underline">
+          <Link href="/affiliates/login" className={r.link}>
             sign in
           </Link>{" "}
           once you have clicked the link.
@@ -41,7 +42,7 @@ export default function SignUpForm() {
   }
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className={r.form}>
       <FormBanner state={state} />
 
       <KindChoice />
@@ -88,9 +89,9 @@ export default function SignUpForm() {
 
       <Submit pendingLabel="Creating your account…">Create my account</Submit>
 
-      <p className="text-center text-[14.5px] text-body-mute">
+      <p className={r.formFoot} data-centre>
         Already applied?{" "}
-        <Link href="/affiliates/login" className="font-bold text-brand underline">
+        <Link href="/affiliates/login" className={r.link}>
           Sign in
         </Link>
       </p>

@@ -1,20 +1,41 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import Link from "next/link";
 
+import GrowmerceMark from "@/components/proto/GrowmerceMark";
+import DashboardNav from "@/components/affiliate/DashboardNav";
+import SignOutButton from "@/components/affiliate/forms/SignOutButton";
+import r from "@/components/affiliate/reel/reel.module.css";
+
+import s from "../(site)/_components/ember.module.css";
+import { serif } from "../(site)/_components/fonts";
+import t from "../(site)/_tools/tools.module.css";
+import d from "./dashboard.module.css";
+import { affiliateMetadata } from "./metadata";
+
 /**
- * The chrome every affiliate page shares.
+ * The frame of the partner dashboard: a slim bar with the logo, the
+ * dashboard's own tabs and Sign out, and a line of a footer.
  *
- * Deliberately not the marketing `Navbar`. That header carries four mega-menus
- * about Growsearch, and a partner reading their earnings has not come here to
- * be sold the product they already sell. What they need is a way back to the
- * public site and nothing competing with it.
+ * Everything else under /affiliates is a page of the site and sits in the
+ * site's shell with its nav and footer (src/app/(site)/affiliates). The
+ * dashboard does not, on purpose. The site's nav is there to show people the
+ * products, and a partner reading their earnings has not come to be sold the
+ * product they already sell; under it the dashboard's tabs would be a second
+ * row of navigation fighting the first. So here the tabs are the navigation,
+ * the logo is the way back to the site, and nothing competes with the figures.
+ *
+ * It is the same site all the same: the type, the tokens and the logo are the
+ * shell's own (the fonts are declared as SiteShell declares them, which is
+ * what makes them the same files).
+ *
+ * This layout reads nothing about the partner, so it still stands when the
+ * pages inside it cannot be loaded: `error.tsx` beside it is shown in this
+ * frame, with the tabs and Sign out still to hand.
  */
 
 /**
- * Nothing under `/affiliates` can be prerendered: every page reads the session
- * cookie, including the public programme page, which shows "open my dashboard"
- * to a partner who is already signed in.
+ * Nothing under here can be prerendered: every page reads the session cookie.
  *
  * Declared here rather than left to Next.js to infer. The inference works — the
  * first `cookies()` call opts a route out of the static pass — but it means the
@@ -25,57 +46,60 @@ import Link from "next/link";
  */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: {
-    default: "Affiliate program",
-    template: "%s · Growmerce affiliates",
-  },
-  description:
-    "Earn on every store you bring to Growmerce. Recurring commission for agencies, a one-off share for creators.",
-  /* Nothing under here belongs in an index: half of it is behind a login and
-     the other half would rank against the marketing pages for our own name. */
-  robots: { index: false, follow: true },
-};
+export const metadata: Metadata = affiliateMetadata;
+
+const archivo = Archivo({
+  variable: "--font-em-archivo",
+  subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-em-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+/* The page's own colour past either end of the page, and no smooth scrolling
+   on the way to a new tab (globals.css turns it on; see SiteShell). */
+const PAGE = "html{scroll-behavior:auto!important}body{background:#fbf5ee}";
 
 export default function AffiliatesLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-white font-bricolage">
-      <header className="border-b border-line bg-cream">
-        <div className="mx-auto flex h-[72px] w-full max-w-[1180px] items-center justify-between px-5 sm:px-8">
-          <Link href="/" aria-label="Growmerce home" className="shrink-0">
-            <Image
-              src="/brand/logo.svg"
-              alt="Growmerce"
-              width={349}
-              height={67}
-              priority
-              className="h-9 w-auto"
-            />
-          </Link>
-          <p className="font-poppins text-[14px] font-bold tracking-[0.04em] text-brand uppercase">
-            Affiliates
-          </p>
-        </div>
-      </header>
+    <div className={`${archivo.variable} ${plexMono.variable} ${serif.variable} ${s.root}`}>
+      <style>{PAGE}</style>
+      <div className={`${t.page} ${r.af} ${d.app}`}>
+        <header className={d.bar}>
+          <div className={d.barIn}>
+            <div className={d.brandRow}>
+              <Link href="/" aria-label="Growmerce home" className={d.brand}>
+                <GrowmerceMark className={d.brandMark} />
+                Growmerce
+              </Link>
+              <p className={d.tag}>Affiliates</p>
+            </div>
+            <div className={d.barTabs}>
+              <DashboardNav />
+            </div>
+            <div className={d.barEnd}>
+              <SignOutButton />
+            </div>
+          </div>
+        </header>
 
-      <main className="flex-1">{children}</main>
+        <main className={d.main}>{children}</main>
 
-      <footer className="border-t border-line bg-cream">
-        <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-3 px-5 py-6 text-[14px] text-body-mute sm:px-8">
+        <footer className={d.foot}>
           <p>© {new Date().getFullYear()} Growmerce</p>
-          <nav className="flex gap-5">
-            <Link href="/terms" className="hover:text-brand">
-              Terms
-            </Link>
-            <Link href="/privacy" className="hover:text-brand">
-              Privacy
-            </Link>
-            <Link href="/help" className="hover:text-brand">
-              Help
-            </Link>
+          <nav aria-label="Footer" className={d.footLinks}>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/help">Help</Link>
           </nav>
-        </div>
-      </footer>
+        </footer>
+      </div>
     </div>
   );
 }

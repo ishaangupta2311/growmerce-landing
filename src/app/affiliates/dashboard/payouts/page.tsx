@@ -5,10 +5,14 @@ import { HOLD_DAYS } from "@/lib/affiliate/commission";
 import { formatDate, formatMoney } from "@/lib/affiliate/format";
 import { requirePartner } from "@/lib/affiliate/session";
 import { payoutsFor, totalsFor } from "@/lib/affiliate/store";
-import Empty from "@/components/affiliate/Empty";
-import Panel from "@/components/affiliate/Panel";
-import StatCard from "@/components/affiliate/StatCard";
-import { Body, Head, Row, RowHeader, Table, Td, Th } from "@/components/affiliate/Table";
+import Empty from "@/components/affiliate/reel/Empty";
+import Panel from "@/components/affiliate/reel/Panel";
+import StatCard, { Stats } from "@/components/affiliate/reel/StatCard";
+import { Body, Head, Row, RowHeader, Table, Td, Th } from "@/components/affiliate/reel/Table";
+import r from "@/components/affiliate/reel/reel.module.css";
+
+import t from "../../../(site)/_tools/tools.module.css";
+import d from "../../dashboard.module.css";
 
 export const metadata: Metadata = { title: "Payouts" };
 
@@ -52,15 +56,11 @@ export default async function PayoutsPage() {
   const hasPayoutDetails = Boolean(partner.payoutMethod && partner.payoutDetails);
 
   return (
-    <div className="space-y-8">
+    <div className={d.stack}>
       {balances.map((owed) => (
         <section key={owed.currency}>
-          {balances.length > 1 && (
-            <h2 className="mb-3 font-poppins text-[15px] font-bold text-charcoal">
-              In {owed.currency}
-            </h2>
-          )}
-          <div className="grid gap-4 sm:grid-cols-3">
+          {balances.length > 1 && <h2 className={r.groupTitle}>In {owed.currency}</h2>}
+          <Stats>
             <StatCard
               emphasis
               label="Ready to pay"
@@ -73,22 +73,15 @@ export default async function PayoutsPage() {
               note={`Becomes payable ${HOLD_DAYS} days after each payment.`}
             />
             <StatCard label="Paid to date" value={formatMoney(owed.paidCents, owed.currency)} />
-          </div>
+          </Stats>
         </section>
       ))}
 
       {!hasPayoutDetails && (
-        <p
-          role="status"
-          className="rounded-[12px] border border-brand/25 bg-cream px-5 py-4 text-[15px] leading-relaxed text-charcoal"
-        >
-          <strong className="font-bold">We do not know where to send your money.</strong>{" "}
-          Your commissions are safe and still adding up, but nothing can be paid
-          out until you{" "}
-          <Link
-            href="/affiliates/dashboard/settings"
-            className="font-bold text-brand underline"
-          >
+        <p role="status" className={r.note}>
+          <strong>We do not know where to send your money.</strong> Your commissions are safe and
+          still adding up, but nothing can be paid out until you{" "}
+          <Link href="/affiliates/dashboard/settings" className={r.link}>
             add your payout details
           </Link>
           .
@@ -97,7 +90,7 @@ export default async function PayoutsPage() {
 
       <Panel title="Payout history" scroll={payouts.length > 0}>
         {payouts.length === 0 ? (
-          <Empty title="No payouts yet">
+          <Empty plush title="No payouts yet">
             We pay out by hand once a month, against everything that has cleared.
             When we do, it appears here with the reference your bank will show.
           </Empty>
@@ -114,28 +107,22 @@ export default async function PayoutsPage() {
               {payouts.map((payout) => (
                 <Row key={payout.id}>
                   <RowHeader>
-                    <span className="font-poppins font-bold text-charcoal">
-                      {formatDate(payout.paidAt)}
-                    </span>
+                    <span className={r.name}>{formatDate(payout.paidAt)}</span>
                   </RowHeader>
-                  <Td>{METHOD_LABEL[payout.method] ?? payout.method}</Td>
-                  <Td>
+                  <Td label="Method">{METHOD_LABEL[payout.method] ?? payout.method}</Td>
+                  <Td label="Reference">
                     {payout.reference ? (
-                      <code className="font-poppins text-[14px] text-body-mute">
-                        {payout.reference}
-                      </code>
+                      <code className={r.mono}>{payout.reference}</code>
                     ) : (
-                      <span className="text-muted">-</span>
+                      <span className={r.dim}>-</span>
                     )}
                   </Td>
-                  <Td>
+                  <Td label="Covers">
                     {payout.commissionCount} commission
                     {payout.commissionCount === 1 ? "" : "s"}
                   </Td>
-                  <Td numeric>
-                    <span className="font-bold">
-                      {formatMoney(payout.amountCents, payout.currency)}
-                    </span>
+                  <Td numeric primary>
+                    {formatMoney(payout.amountCents, payout.currency)}
                   </Td>
                 </Row>
               ))}
@@ -144,30 +131,43 @@ export default async function PayoutsPage() {
         )}
       </Panel>
 
-      <section className="rounded-[16px] border border-line bg-cream p-6 sm:p-7">
-        <h2 className="font-poppins text-[16px] font-bold text-charcoal">How payouts work</h2>
-        <ol className="mt-4 space-y-3 text-[15px] leading-relaxed text-body-mute">
+      <section className={d.works}>
+        <h2 className={t.slate}>How payouts work</h2>
+        <ol className={d.steps}>
           <li>
-            <strong className="font-bold text-charcoal">1.</strong> A store you
-            referred pays us. Your commission is created the same day and starts
-            its {HOLD_DAYS}-day hold.
+            <span className={d.stepN} aria-hidden>
+              01
+            </span>
+            <p>
+              A store you referred pays us. Your commission is created the same day and starts its{" "}
+              {HOLD_DAYS}-day hold.
+            </p>
           </li>
           <li>
-            <strong className="font-bold text-charcoal">2.</strong> After{" "}
-            {HOLD_DAYS} days the payment can no longer be refunded, so the
-            commission clears and becomes owed to you.
+            <span className={d.stepN} aria-hidden>
+              02
+            </span>
+            <p>
+              After {HOLD_DAYS} days the payment can no longer be refunded, so the commission clears
+              and becomes owed to you.
+            </p>
           </li>
           <li>
-            <strong className="font-bold text-charcoal">3.</strong> Once a month
-            we send everything that has cleared, to the details on your settings
-            page, and record it above.
+            <span className={d.stepN} aria-hidden>
+              03
+            </span>
+            <p>
+              Once a month we send everything that has cleared, to the details on your settings
+              page, and record it above.
+            </p>
           </li>
         </ol>
-        <p className="mt-4 text-[14.5px] text-body-mute">
+        <p className={r.text}>
           Anything unclear or missing?{" "}
-          <Link href="/help" className="font-bold text-brand underline">
+          <Link href="/help" className={r.link}>
             Ask us
-          </Link>. We would rather explain it than have you guess.
+          </Link>
+          . We would rather explain it than have you guess.
         </p>
       </section>
     </div>

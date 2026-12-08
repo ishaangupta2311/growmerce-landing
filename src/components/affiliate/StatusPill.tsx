@@ -7,6 +7,9 @@ import type { CommissionStatus, PartnerStatus, ReferralStatus } from "@/lib/affi
  * are chosen to be readable without the legend: a referral is "not yet paying"
  * rather than "linked", a commission is "clearing" rather than "pending". The
  * database's vocabulary is for the database.
+ *
+ * The words and tones are exported for the partner dashboard, which shows the
+ * same ones in its own look (`./reel/StatusPill`).
  */
 
 const TONE = {
@@ -16,7 +19,7 @@ const TONE = {
   gone: "bg-white text-muted ring-line line-through decoration-muted/60",
 } as const;
 
-type Tone = keyof typeof TONE;
+export type Tone = keyof typeof TONE;
 
 function Pill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return (
@@ -28,7 +31,7 @@ function Pill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   );
 }
 
-const REFERRAL: Record<ReferralStatus, { tone: Tone; label: string }> = {
+export const REFERRAL: Record<ReferralStatus, { tone: Tone; label: string }> = {
   linked: { tone: "quiet", label: "Not yet paying" },
   trialing: { tone: "warn", label: "On trial" },
   active: { tone: "good", label: "Subscribed" },
@@ -40,7 +43,7 @@ export function ReferralPill({ status }: { status: ReferralStatus }) {
   return <Pill tone={REFERRAL[status].tone}>{REFERRAL[status].label}</Pill>;
 }
 
-const COMMISSION: Record<CommissionStatus, { tone: Tone; label: string }> = {
+export const COMMISSION: Record<CommissionStatus, { tone: Tone; label: string }> = {
   pending: { tone: "warn", label: "Clearing" },
   approved: { tone: "good", label: "Owed to you" },
   paid: { tone: "quiet", label: "Paid" },
@@ -51,7 +54,7 @@ export function CommissionPill({ status }: { status: CommissionStatus }) {
   return <Pill tone={COMMISSION[status].tone}>{COMMISSION[status].label}</Pill>;
 }
 
-const PARTNER: Record<PartnerStatus, { tone: Tone; label: string }> = {
+export const PARTNER: Record<PartnerStatus, { tone: Tone; label: string }> = {
   pending: { tone: "warn", label: "Awaiting approval" },
   approved: { tone: "good", label: "Approved" },
   rejected: { tone: "gone", label: "Not approved" },

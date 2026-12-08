@@ -4,9 +4,10 @@ import { useActionState } from "react";
 
 import { completeApplication, type FormState } from "@/app/affiliates/actions";
 
-import { Field, KindChoice } from "../Field";
-import FormBanner from "../FormBanner";
-import Submit from "../Submit";
+import { Field, KindChoice } from "../reel/Field";
+import FormBanner from "../reel/FormBanner";
+import Submit from "../reel/Submit";
+import r from "../reel/reel.module.css";
 
 /**
  * The second half of joining, shown to anyone signed in who has no partner
@@ -26,7 +27,7 @@ export default function ApplyForm({
   const [state, action] = useActionState<FormState, FormData>(completeApplication, undefined);
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className={r.form}>
       <FormBanner state={state} />
 
       <KindChoice defaultValue={defaults.kind} />

@@ -1,7 +1,8 @@
 import Link, { type LinkProps } from "next/link";
 
 import { rangeOn } from "@/lib/affiliate/paging";
-import { clsx } from "@/lib/clsx";
+
+import r from "./reel/reel.module.css";
 
 /**
  * Previous / numbered / next, under a paginated table.
@@ -37,22 +38,19 @@ export default function Pager({
   const { from, to } = rangeOn(page, total);
 
   return (
-    <nav
-      aria-label={`${noun} pages`}
-      className="flex flex-wrap items-center justify-between gap-3 px-1"
-    >
-      <p className="text-[14px] text-body-mute">
+    <nav aria-label={`${noun} pages`} className={r.pager}>
+      <p className={r.pagerSum}>
         Showing {from}–{to} of {total} {noun}s
       </p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={r.pagerNums}>
         {page > 1 && (
-          <Link href={href(page - 1)} rel="prev" className={EDGE}>
+          <Link href={href(page - 1)} rel="prev" className={r.pageEdge}>
             ← Newer
           </Link>
         )}
         {windowAround(page, pageCount).map((n, i) =>
           n === null ? (
-            <span key={`gap-${i}`} aria-hidden className="px-1 text-muted">
+            <span key={`gap-${i}`} aria-hidden className={r.pageGap}>
               …
             </span>
           ) : (
@@ -60,17 +58,14 @@ export default function Pager({
               key={n}
               href={href(n)}
               aria-current={n === page ? "page" : undefined}
-              className={clsx(
-                "grid size-10 place-items-center rounded-[10px] text-[15px] font-bold",
-                n === page ? "bg-brand text-white" : "text-charcoal hover:bg-cream hover:text-brand",
-              )}
+              className={r.pageNum}
             >
               {n}
             </Link>
           ),
         )}
         {page < pageCount && (
-          <Link href={href(page + 1)} rel="next" className={EDGE}>
+          <Link href={href(page + 1)} rel="next" className={r.pageEdge}>
             Older →
           </Link>
         )}
@@ -78,10 +73,6 @@ export default function Pager({
     </nav>
   );
 }
-
-const EDGE =
-  "rounded-[10px] border border-line px-4 py-2 text-[15px] font-bold text-charcoal " +
-  "hover:border-brand hover:text-brand";
 
 /** `1 … 4 5 [6] 7 8 … 40`: the current page with two neighbours each side, plus both ends. */
 function windowAround(page: number, pageCount: number): (number | null)[] {

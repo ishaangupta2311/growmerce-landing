@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useEffect } from "react";
 
+import Solo from "@/components/affiliate/reel/Solo";
+import r from "@/components/affiliate/reel/reel.module.css";
+
+import d from "./dashboard.module.css";
+
 /**
  * What the affiliate surface shows when something throws.
  *
@@ -16,42 +21,48 @@ import { useEffect } from "react";
  *
  * The message never includes `error.message`. These errors carry query text and
  * occasionally parameters, and the parameters are somebody's payout details.
+ *
+ * Shown in the dashboard's frame; the sign-in and application pages show the
+ * same thing under the site's nav (`underNav`, from their own boundary).
  */
 export default function AffiliateError({
   error,
   reset,
+  underNav = false,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
+  underNav?: boolean;
 }) {
   useEffect(() => {
     console.error("[affiliate] page failed", error);
   }, [error]);
 
   return (
-    <div className="mx-auto w-full max-w-[560px] px-5 py-24 text-center">
-      <h1 className="text-[clamp(1.6rem,4vw,2.2rem)] leading-tight font-bold">
-        We could not load your dashboard.
-      </h1>
-      <p className="mt-4 text-[16px] leading-relaxed text-body-mute">
-        Nothing has been lost. Your referrals and your balance are safe. This is
-        us failing to read them, and it is usually over in a moment.
-      </p>
-
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={reset} className="cta-primary">
+    <div className={`${d.failed} ${underNav ? d.failedUnderNav : ""}`} data-em-tone="bone">
+      <Solo
+        plush="e-sorry"
+        title={
+          <>
+            We could not load your <em>dashboard</em>.
+          </>
+        }
+        line="Nothing has been lost. Your referrals and your balance are safe. This is us failing to read them, and it is usually over in a moment."
+        small={
+          error.digest ? (
+            <>
+              If you write to us, quote <code>{error.digest}</code>.
+            </>
+          ) : undefined
+        }
+      >
+        <button type="button" onClick={reset} className={r.btn}>
           Try again
         </button>
-        <Link href="/help" className="cta-secondary">
+        <Link href="/help" className={r.btnGhost}>
           Get help
         </Link>
-      </div>
-
-      {error.digest && (
-        <p className="mt-8 text-[13px] text-muted">
-          If you write to us, quote <code className="font-poppins">{error.digest}</code>.
-        </p>
-      )}
+      </Solo>
     </div>
   );
 }

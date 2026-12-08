@@ -1,3 +1,5 @@
+import r from "./reel/reel.module.css";
+
 const SRC = "/video/affiliate-onboarding";
 
 /**
@@ -31,12 +33,12 @@ export default function OnboardingVideo() {
       width={1920}
       height={1080}
       aria-label="Tutorial: onboarding a client onto Growsearch with your affiliate code"
-      className="aspect-video h-auto w-full rounded-[12px] border border-line bg-cream"
+      className={r.video}
     >
       <source src={`${SRC}.av1.mp4`} type='video/mp4; codecs="av01.0.08M.08"' />
       <source src={`${SRC}.mp4`} type="video/mp4" />
       Your browser cannot play this video.{" "}
-      <a href={`${SRC}.mp4`} className="font-bold text-brand underline">
+      <a href={`${SRC}.mp4`} className={r.link}>
         Download it instead
       </a>
       .

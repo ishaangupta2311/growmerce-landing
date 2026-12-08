@@ -1,26 +1,22 @@
 import type { Metadata } from "next";
-import ProgramBody from "@/app/affiliates/ProgramBody";
-import Live from "../_live/Live";
+import ProgramBody from "./ProgramBody";
 
-/* The programme page reads the session cookie, as the live /affiliates does
-   (its layout declares this for the whole segment; this copy is outside it). */
+/* The programme page reads the session cookie: a partner who is already
+   signed in is shown the way to their dashboard instead of the way to apply. */
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Affiliate program",
   description:
     "Refer stores to Growmerce and get paid. Agencies earn on every payment for as long as the store stays; creators earn a share of the first.",
-  /* Kept out of the index like the rest of /affiliates (src/app/affiliates/layout.tsx): it would rank against the
+  /* Kept out of the index like the rest of /affiliates (src/app/affiliates/metadata.ts): it would rank against the
      marketing pages for our own name. */
   robots: { index: false, follow: true },
 };
 
-/* The affiliate programme page in the site's shell. Its Apply, Sign in and
-   dashboard links go to the pages under /affiliates, which have their own shell. */
+/* The affiliate programme, in the site's shell. Apply and Sign in lead to the
+   pages in (door) beside this one; the dashboard has its own frame
+   (src/app/affiliates). */
 export default function ReelAffiliates() {
-  return (
-    <Live>
-      <ProgramBody />
-    </Live>
-  );
+  return <ProgramBody />;
 }

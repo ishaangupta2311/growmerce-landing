@@ -42,7 +42,12 @@ export default async function ApplyPage() {
 
   return (
     <AuthShell
-      title="One more step"
+      title={
+        <>
+          One more <em>step</em>
+        </>
+      }
+      plush="e-happy"
       lede="This is what your account will be set up as. Change anything that is not right. After this, the way you are paid is only editable by us."
     >
       <ApplyForm
