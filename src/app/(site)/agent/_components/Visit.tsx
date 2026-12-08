@@ -2,16 +2,17 @@
 
 import { productImage } from "@/components/proto/catalog";
 import { CheckIcon } from "../../_components/icons";
-import { PLUSH, Slate, Words } from "../../_tools/bits";
+import { Next, PLUSH, Slate, Words } from "../../_tools/bits";
 import { useScene } from "../../_tools/hooks";
-import { ASKS, COMPARE, EARBUDS, HEADPHONES, SAYS, SCENES, type SceneKey } from "./copy";
+import { ASKS, COMPARE, EARBUDS, HEADPHONES, nextOf, SAYS, SCENES, type SceneKey } from "./copy";
 import { Bubble, ChatCard, PCard, Pill, Said, Store, Tick } from "./widget";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
 
 /* One shopper's visit, in four scenes. Each scene is a short script: a list
    of beats with how long each one holds. The scene's clock runs only while
-   it is in the middle of the screen, and the script loops. */
+   it is in the middle of the screen. The script plays once and rests on its
+   last beat, the finished frame, and then the way on to the next scene shows. */
 
 function Copy({ k, n }: { k: SceneKey; n: number }) {
   const sc = SCENES[k];
@@ -24,10 +25,20 @@ function Copy({ k, n }: { k: SceneKey; n: number }) {
   );
 }
 
-/* 01. The tap: wait, a finger lands, the pill listens, the words arrive, hold, clear. */
-const TAP = [1500, 700, 900, 2500, 2400, 500] as const;
+/** The way on, at the foot of a scene once it has played. */
+export function Way({ k }: { k: SceneKey }) {
+  const next = nextOf(k);
+  return (
+    <Next to={next.id} n={next.n}>
+      {next.name}
+    </Next>
+  );
+}
+
+/* 01. The tap: wait, a finger lands, the pill listens, the words arrive; it rests on the heard words. */
+const TAP = [1500, 700, 900, 2500] as const;
 export function Tap() {
-  const { ref, beat, attrs } = useScene(TAP, 4);
+  const { ref, beat, attrs } = useScene(TAP);
   const heard = beat >= 3 && beat <= 4;
   return (
     <section ref={ref} id={SCENES.tap.id} className={`${t.scene} ${a.tap}`} data-em-tone="bone" {...attrs}>
@@ -45,14 +56,15 @@ export function Tap() {
           </Store>
         </div>
       </div>
+      <Way k="tap" />
     </section>
   );
 }
 
-/* 02. The answer: one sec, the first, the second, both, clear. */
-const POINT = [1100, 2500, 2500, 2600, 500] as const;
+/* 02. The answer: one sec, the first, the second; it rests on both and the offer to compare, then listens for the reply. */
+const POINT = [1100, 2500, 2500] as const;
 export function Point() {
-  const { ref, beat, attrs } = useScene(POINT, 3);
+  const { ref, beat, done, attrs } = useScene(POINT, 1200);
   const ring = beat === 1 ? [HEADPHONES.id] : beat === 2 || beat === 3 ? [HEADPHONES.id, EARBUDS.id] : [];
   const pointer = beat === 1 ? HEADPHONES.id : beat === 2 || beat === 3 ? EARBUDS.id : null;
   const say = beat === 1 ? SAYS.first : beat === 2 ? SAYS.second : beat === 3 ? SAYS.both : null;
@@ -68,19 +80,20 @@ export function Point() {
                   <Words text={say} step={70} />
                 </Bubble>
               ) : null}
-              <Pill mode={beat === 0 ? "thinking" : beat === 4 ? "listening" : "speaking"} />
+              <Pill mode={beat === 0 ? "thinking" : done ? "listening" : "speaking"} />
             </div>
           </Store>
         </div>
       </div>
+      <Way k="point" />
     </section>
   );
 }
 
-/* 03. The choice: the question, then four facts tick in, the verdict, hold, clear. */
-const CHOICE = [700, 2000, 520, 520, 520, 520, 2600, 2800, 500] as const;
+/* 03. The choice: the question, then four facts tick in, the verdict; it rests on the verdict. */
+const CHOICE = [700, 2000, 520, 520, 520, 520, 2600] as const;
 export function Choice() {
-  const { ref, beat, attrs } = useScene(CHOICE, 7);
+  const { ref, beat, attrs } = useScene(CHOICE);
   const asked = beat >= 1 && beat <= 7;
   const ticks = beat >= 2 && beat <= 7 ? Math.min(beat - 1, 4) : 0;
   const answered = beat >= 6 && beat <= 7;
@@ -119,14 +132,15 @@ export function Choice() {
           </div>
         </div>
       </div>
+      <Way k="choice" />
     </section>
   );
 }
 
-/* 04. The cart: wait, the ask, the headphones fly, the count ticks and the card lands, hold, clear. */
-const CART = [900, 2300, 900, 3600, 500] as const;
+/* 04. The cart: wait, the ask, the headphones fly; it rests on the count ticked and the card landed. */
+const CART = [900, 2300, 900] as const;
 export function Cart() {
-  const { ref, beat, attrs } = useScene(CART, 3);
+  const { ref, beat, attrs } = useScene(CART);
   const asked = beat >= 1 && beat <= 3;
   const added = beat === 3;
   return (
@@ -164,6 +178,7 @@ export function Cart() {
           </Store>
         </div>
       </div>
+      <Way k="cart" />
     </section>
   );
 }

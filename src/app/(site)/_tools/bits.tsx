@@ -42,6 +42,22 @@ export function PillLink({ href, children, className = "" }: { href: string; chi
   );
 }
 
+/**
+ * The way on, at the foot of a scene: the next scene's number and name, and
+ * an arrow. It shows once the scene has played to its finished frame (the
+ * scene's section carries [data-done]), so the scene hands off to the next.
+ */
+export function Next({ to, n, children }: { to: string; n: ReactNode; children: ReactNode }) {
+  return (
+    <a href={`#${to}`} className={t.next}>
+      <span>Next</span>
+      <b>{n}</b>
+      <span>{children}</span>
+      <i aria-hidden>↓</i>
+    </a>
+  );
+}
+
 /** Words that arrive one at a time once their parent is on screen, like a live transcript. */
 export function Words({ text, step = 95, lead = 0, className = "" }: { text: string; step?: number; lead?: number; className?: string }) {
   const words = text.split(" ");

@@ -6,6 +6,7 @@ import { PLUSH, Slate } from "../../_tools/bits";
 import { useScene } from "../../_tools/hooks";
 import Mascot3D from "../../_tools/Mascot3D";
 import { ASSISTANT, CONVERSATIONS, INSTRUCTIONS, LOOKS, NAMES, OFFER, SCENES, TRANSCRIPT } from "./copy";
+import { Way } from "./Visit";
 import { Pill } from "./widget";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
@@ -13,13 +14,13 @@ import a from "../agent.module.css";
 /* The cut to the owner's side: the same visit, now as something to read,
    and then the three things the owner sets. */
 
-/* 05. Rows land one by one, the newest opens, its lines appear, hold, clear. */
-const READ = [600, 380, 380, 380, 380, 800, 5200, 500] as const;
+/* 05. Rows land one by one, the newest opens; it rests on its lines, done once the last has come in. */
+const READ = [600, 380, 380, 380, 380, 800] as const;
 export function Read() {
-  const { ref, beat, loop, attrs } = useScene(READ, 6);
+  const { ref, beat, attrs } = useScene(READ, 2900);
   const rows = beat >= 1 && beat <= 6 ? Math.min(beat, CONVERSATIONS.length) : 0;
-  /* Once read, the conversation stays open: later loops only re-deal the list. */
-  const open = beat === 6 || loop > 0;
+  /* The newest opens once the list has landed, and stays open: the scene rests here. */
+  const open = beat === 6;
   const picked = beat >= 5 && beat <= 6;
   const sc = SCENES.read;
   return (
@@ -69,14 +70,15 @@ export function Read() {
           </div>
         </div>
       </div>
+      <Way k="read" />
     </section>
   );
 }
 
-/* 06. A name is typed, the look changes twice, the instructions are typed, saved, clear. */
-const YOURS = [700, 1500, 1200, 1200, 2400, 2600, 500] as const;
+/* 06. A name is typed, the look changes twice, the instructions are typed; it rests on saved. */
+const YOURS = [700, 1500, 1200, 1200, 2400] as const;
 export function Yours() {
-  const { ref, beat, loop, attrs } = useScene(YOURS, 5);
+  const { ref, beat, loop, attrs } = useScene(YOURS);
   const name = NAMES[loop % NAMES.length];
   const named = beat >= 1 && beat <= 5;
   const look = beat === 2 ? 1 : beat >= 3 && beat <= 5 ? 2 : 0;
@@ -139,6 +141,7 @@ export function Yours() {
           </div>
         </div>
       </div>
+      <Way k="yours" />
     </section>
   );
 }
