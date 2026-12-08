@@ -608,10 +608,6 @@
    sun. On a phone-sized screen the shot sits under the words and runs off
    the bottom of the frame. --p is how far the hero has scrolled away. */
 .hero {
-  /* Safari's bands on an iPhone (EdgeTint): the top of the gradient, and
-     the sun the phone stands in. */
-  --edge-top: #fffaf4;
-  --edge-bot: #fec58a;
   --p: 0;
   --hot: #fd571e;
   position: relative;

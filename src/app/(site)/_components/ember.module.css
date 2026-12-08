@@ -470,18 +470,6 @@
   margin-inline: auto;
   transition: height 0.5s var(--ease);
 }
-/* The thin box Safari on an iPhone takes its bottom band's colour from
-   (EdgeTint). It has to be a few pixels tall to count; it sits under the
-   band, so it is never seen. Under the modals, which take the band over. */
-.edge {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 59;
-  height: 6px;
-  pointer-events: none;
-}
 .navBg {
   position: absolute;
   inset: 0;
@@ -706,15 +694,26 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--sand);
-  /* Safari's bands on an iPhone (EdgeTint): the ends of the gradient. */
-  --edge-top: #2a0b12;
-  --edge-bot: #d24a22;
+  /* The colour under the gradient is for Safari on an iPhone, which paints
+     the band under its status bar in it (see .pin in problems.module.css);
+     the sill does the bottom one. */
   background:
     radial-gradient(600px 400px at 50% 110%, rgba(255, 183, 107, 0.45), transparent 70%),
-    linear-gradient(180deg, #2a0b12 0%, #6e1313 45%, #c8341b 100%);
+    linear-gradient(180deg, #2a0b12 0%, #6e1313 45%, #c8341b 100%) #2a0b12;
   animation: emFade 0.4s var(--ease) both;
   display: flex;
   flex-direction: column;
+}
+/* A thin strip along the foot of the screen, the colour of the sheet's
+   foot, for the band Safari on an iPhone paints under its bottom bar. */
+.sheetSill {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: #d24a22;
+  pointer-events: none;
 }
 .sheet::after {
   content: "";

@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import SearchLogHydrator from "@/components/proto/SearchLogHydrator";
 import SmoothScroll from "./SmoothScroll";
-import EdgeTint from "./EdgeTint";
 import Nav from "./Nav";
 import Footer from "./Footer";
 import { DemoModalProvider } from "./DemoModal";
@@ -30,10 +29,14 @@ const plexMono = IBM_Plex_Mono({
    their own (SmoothScroll). And no double-tap zoom: on an iPhone two quick
    taps to stop a fling zoomed the page right in (pinching still zooms). */
 const SCROLL_RESET = "html{scroll-behavior:auto!important;touch-action:manipulation}";
+/* The page's own colour, which nothing on the page shows (every section
+   paints its own) but Safari on an iPhone paints the band under its status
+   bar in, over any section without a pinned box at the top. */
+const PAGE = "body{background:#fbf5ee}";
 
 /**
  * The frame every page of the site sits in: its type, smooth scrolling, the
- * colour of Safari's bands on an iPhone, the nav and the footer. Used by the
+ * page's colour, the nav and the footer. Used by the
  * layouts of (site) and (growsearch) and by the 404 (src/app/not-found.tsx),
  * which renders outside any layout but the root.
  *
@@ -45,10 +48,9 @@ const SCROLL_RESET = "html{scroll-behavior:auto!important;touch-action:manipulat
 export default function SiteShell({ here, children }: { here?: string; children: ReactNode }) {
   return (
     <div className={`${archivo.variable} ${plexMono.variable} ${s.root}`}>
-      <style>{SCROLL_RESET}</style>
+      <style>{SCROLL_RESET + PAGE}</style>
       <SearchLogHydrator />
       <SmoothScroll />
-      <EdgeTint />
       <DemoModalProvider>
         <Nav here={here} />
         <main>{children}</main>

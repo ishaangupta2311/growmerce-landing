@@ -32,7 +32,7 @@ export default function AgentFilm() {
       <div className={p.pin}>
         <div className={p.stage} data-end={step === N ? "" : undefined} data-live={live ? "" : undefined}>
           {/* The ground at dusk, coming on (see .ground). */}
-          <span className={p.ground} data-sun-with="2" data-edge-ground="" aria-hidden>
+          <span className={p.ground} data-sun-with="2" aria-hidden>
             <i />
             <i />
             <i />
@@ -66,6 +66,7 @@ export default function AgentFilm() {
             <Ticks id={ID} labels={LABELS} step={step} />
           </div>
         </div>
+        <span className={p.sill} aria-hidden />
       </div>
     </section>
   );

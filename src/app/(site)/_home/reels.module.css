@@ -9,8 +9,6 @@
    came over from the old "Reels" home, cannot collide with the home's.) */
 
 .track {
-  --edge-top: #fbf5ee;
-  --edge-bot: #fbf5ee;
   /* Brand colours from the plush kit. */
   --orange: #fd571e;
   --charcoal: #18202a;

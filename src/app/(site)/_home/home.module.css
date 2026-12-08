@@ -370,11 +370,6 @@
    It arrives from the right dark, passes the plush at --gx, and leaves lit.
    Everything on the film is sized in em: 1em is a 25th of a frame's width. */
 .hero {
-  /* The colours of Safari's bands at the top and the foot of an iPhone's
-     screen while this section is there (EdgeTint): paper above, the sun
-     below. */
-  --edge-top: #fffaf4;
-  --edge-bot: #f79e56;
   /* The first stop of the scroll (SnapZone). */
   scroll-snap-align: start;
   --p: 0;
@@ -739,8 +734,6 @@
 /* ------------------------------------------------------------------ */
 
 .studio {
-  --edge-top: var(--bone);
-  --edge-bot: var(--bone);
   position: relative;
   background: var(--bone);
   padding-block: clamp(90px, 12vh, 120px);
@@ -895,9 +888,6 @@ a.credit:hover .creditFoot svg {
 /* ------------------------------------------------------------------ */
 
 .end {
-  /* The sun fills the screen (EdgeTint). */
-  --edge-top: #fd571e;
-  --edge-bot: #fd571e;
   position: relative;
   isolation: isolate;
   overflow: hidden;

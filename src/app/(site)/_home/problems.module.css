@@ -30,27 +30,17 @@
   /* How far the screen runs on under the browser's own bar, as Chrome on
      Android hides its address bar when you scroll. Zero on a laptop. The pin
      covers it too, so what shows there is the scene, never the page behind
-     it. (Safari on an iPhone paints a band of colour there: EdgeTint.) */
+     it. */
   --below: calc(100lvh - 100svh);
   position: relative;
   height: calc(100svh + var(--below) + (var(--steps) - 1) * var(--gap) + var(--tail, 0px));
   line-height: 1.2;
 }
-/* The colours of Safari's bands at the top and the foot of an iPhone's
-   screen (EdgeTint): the scene's paper or dark above, the glow at its foot
-   below. */
 .agent {
-  --edge-top: #fbf3ea;
-  --edge-bot: #fbf3ea;
   background: linear-gradient(180deg, #fcf6ef, #fbeee1);
   color: var(--plum);
 }
-.agent .pin {
-  --edge-bot: #fd6025;
-}
 .search {
-  --edge-top: #1e1114;
-  --edge-bot: #74231a;
   --fedora: #d5362b;
   background: linear-gradient(180deg, #1a1114, #231013);
   color: #fff;
@@ -93,10 +83,44 @@
   padding-bottom: var(--below);
   overflow: clip;
 }
+/* Safari on an iPhone does not draw the page under its status bar and
+   bottom bar while a pinned box is at that edge of the screen: it paints a
+   flat band in that box's background colour (ignoring any gradient over it),
+   and with no colour, the page's. So the pin carries a colour, its own top
+   one, under the same gradient the scene has (which hides it), and the sill
+   (below) carries the colour at its foot. */
+.agent .pin {
+  background: linear-gradient(180deg, #fcf6ef, #fbeee1) #fcf6ef;
+  --sill: #fd6326;
+}
 .search .pin {
-  background: radial-gradient(44% 46% at 50% 78%, #4a1414 0, rgba(74, 20, 20, 0) 100%);
+  background:
+    radial-gradient(44% 46% at 50% 78%, #4a1414 0, rgba(74, 20, 20, 0) 100%),
+    linear-gradient(180deg, #1a1114, #231013) #1a1114;
+  --sill: #6b1f15;
+}
+/* A thin pinned strip along the foot of the pin, the colour of the scene
+   there, for Safari's bottom band (above). It lies on the glow it matches.
+   Only phones and tablets have the bars. */
+.sill {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .sill {
+    display: block;
+    grid-area: 1 / 1;
+    align-self: end;
+    justify-self: stretch;
+    position: sticky;
+    bottom: 0;
+    height: 6px;
+    margin-bottom: calc(-1 * var(--below));
+    background: var(--sill);
+    pointer-events: none;
+  }
 }
 .stage {
+  grid-area: 1 / 1;
   position: relative;
   flex: none;
   --w: calc(1440 * var(--u));
@@ -1430,13 +1454,25 @@
    shows whatever it is over as it really is. The shelf is drawn in its own
    unit, --p (a tile and its gap are 102 of them), so a phone can show fewer,
    bigger tiles. --cc and --rr are the column and row of the tile the lens is
-   on; the picture inside the lens moves the opposite way, in step, so it
-   stays put on the shelf. */
+   on (--txK and --tyK are step K's, set by SearchFilm); the picture inside
+   the lens moves the opposite way, in step, so it stays put on the shelf. */
 .shelf {
   --p: calc(1.12 * var(--u));
   --cols: 10;
-  --cc: var(--c);
-  --rr: var(--r);
+  --tx0: var(--lx0);
+  --tx1: var(--lx1);
+  --tx2: var(--lx2);
+  --tx3: var(--lx3);
+  --tx4: var(--lx4);
+  --tx5: var(--lx5);
+  --ty0: var(--ly0);
+  --ty1: var(--ly1);
+  --ty2: var(--ly2);
+  --ty3: var(--ly3);
+  --ty4: var(--ly4);
+  --ty5: var(--ly5);
+  --cc: var(--sx);
+  --rr: var(--sy);
   position: absolute;
   left: calc(155.5 * var(--u));
   top: calc(428 * var(--u));
@@ -1608,6 +1644,70 @@
 }
 [data-end] .lens {
   opacity: 0;
+}
+
+/* The lens moves with the scroll itself, not after it: from each problem's
+   spot to the next as the page goes from one step to the next, so every bit
+   of scroll moves it, and it is on the spot whenever the page comes to rest
+   on a step. The scroll is the scene's own, from its first step (the top of
+   the scene at the top of the window) to its last problem, five steps on;
+   it holds there through the end. Without scroll-tied animations, or with
+   reduced motion, it goes to each step's spot as the step comes on. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .search {
+      view-timeline: --search block;
+    }
+    .lens,
+    .win .grid {
+      animation: lensPath linear both;
+      animation-timeline: --search;
+      animation-range: contain 0px contain calc(5 * var(--gap));
+    }
+    .win .grid {
+      animation-name: lensView;
+    }
+  }
+}
+@keyframes lensPath {
+  0% {
+    transform: translate(calc((var(--tx0) * 102 + 45) * var(--p)), calc((var(--ty0) * 102 + 45) * var(--p)));
+  }
+  20% {
+    transform: translate(calc((var(--tx1) * 102 + 45) * var(--p)), calc((var(--ty1) * 102 + 45) * var(--p)));
+  }
+  40% {
+    transform: translate(calc((var(--tx2) * 102 + 45) * var(--p)), calc((var(--ty2) * 102 + 45) * var(--p)));
+  }
+  60% {
+    transform: translate(calc((var(--tx3) * 102 + 45) * var(--p)), calc((var(--ty3) * 102 + 45) * var(--p)));
+  }
+  80% {
+    transform: translate(calc((var(--tx4) * 102 + 45) * var(--p)), calc((var(--ty4) * 102 + 45) * var(--p)));
+  }
+  100% {
+    transform: translate(calc((var(--tx5) * 102 + 45) * var(--p)), calc((var(--ty5) * 102 + 45) * var(--p)));
+  }
+}
+@keyframes lensView {
+  0% {
+    transform: translate(calc((42 - var(--tx0) * 102) * var(--p)), calc((44 - var(--ty0) * 102) * var(--p)));
+  }
+  20% {
+    transform: translate(calc((42 - var(--tx1) * 102) * var(--p)), calc((44 - var(--ty1) * 102) * var(--p)));
+  }
+  40% {
+    transform: translate(calc((42 - var(--tx2) * 102) * var(--p)), calc((44 - var(--ty2) * 102) * var(--p)));
+  }
+  60% {
+    transform: translate(calc((42 - var(--tx3) * 102) * var(--p)), calc((44 - var(--ty3) * 102) * var(--p)));
+  }
+  80% {
+    transform: translate(calc((42 - var(--tx4) * 102) * var(--p)), calc((44 - var(--ty4) * 102) * var(--p)));
+  }
+  100% {
+    transform: translate(calc((42 - var(--tx5) * 102) * var(--p)), calc((44 - var(--ty5) * 102) * var(--p)));
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1917,8 +2017,18 @@
   .shelf {
     --p: calc(358 / 498 * var(--u));
     --cols: 5;
-    --cc: var(--mc);
-    --rr: var(--mr);
+    --tx0: var(--mx0);
+    --tx1: var(--mx1);
+    --tx2: var(--mx2);
+    --tx3: var(--mx3);
+    --tx4: var(--mx4);
+    --tx5: var(--mx5);
+    --ty0: var(--my0);
+    --ty1: var(--my1);
+    --ty2: var(--my2);
+    --ty3: var(--my3);
+    --ty4: var(--my4);
+    --ty5: var(--my5);
     left: calc(16 * var(--u));
     top: calc(372 * var(--u));
     width: calc(498 * var(--p));
@@ -1992,6 +2102,33 @@
   30% {
     opacity: 1;
     transform: translateY(calc(-5 * var(--a)));
+  }
+}
+
+/* On a phone the row of cards moves with the scroll itself: a finger that
+   moves the page half a step has the next card half way in. The row is on a
+   card whenever the page comes to rest on a step (SnapZone), and the last
+   card goes on out to the left as the end comes. The scroll is the scene's
+   own, from its first step to its end, five steps on. Without scroll-tied
+   animations the row slides a place as each step comes on (data-p). */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .agent {
+      view-timeline: --agent block;
+    }
+    .agent .flow .card {
+      animation: cardRow linear both;
+      animation-timeline: --agent;
+      animation-range: contain 0px contain calc(5 * var(--gap));
+    }
+  }
+}
+@keyframes cardRow {
+  from {
+    transform: translateX(calc(var(--i) * (100% + 32 * var(--u))));
+  }
+  to {
+    transform: translateX(calc((var(--i) - 5) * (100% + 32 * var(--u))));
   }
 }
 

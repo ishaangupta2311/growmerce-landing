@@ -14,14 +14,36 @@ const ID = "sc-search";
 const N = F.problems.length;
 const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), F.payoff.line.join("")];
 
-/* Where the lens goes for each problem: over the product the search should
-   have found (problems 2, 3 and 5), and otherwise parked on the shelf's last
-   tile. A tile's column and row depend on how many the shelf has across:
-   ten on a laptop, five (of the first twenty) on a phone. */
+/* Where the lens is at each problem: over the product the search should
+   have found (problems 2, 3 and 5), and otherwise on a tile the overlay
+   leaves clear, never the one it was on the step before, so every step of
+   the scroll moves it. A spot is a tile's column and row on the shelf,
+   which is ten across on a laptop and five (of the first twenty) on a phone. */
+type Spot = readonly [number, number];
 const FINDS = [undefined, F.typo.find, F.sentence.find, undefined, F.blog.find, undefined] as const;
-const spot = (i: number) => ({ "--c": i % 10, "--r": Math.floor(i / 10), "--mc": i % 5, "--mr": Math.floor(i / 5) }) as CSSProperties;
-const PARKED = { "--c": 9, "--r": 2, "--mc": 4, "--mr": 3 } as CSSProperties;
-const LENS = FINDS.map((f) => (f ? spot((F.shelf as readonly string[]).indexOf(f.cut)) : PARKED));
+const IDLE: Record<number, { laptop: Spot; phone: Spot }> = {
+  0: { laptop: [1, 2], phone: [4, 3] },
+  3: { laptop: [9, 2], phone: [4, 3] },
+  5: { laptop: [1, 1], phone: [1, 3] },
+};
+const tile = (cut: string, across: number): Spot => {
+  const i = (F.shelf as readonly string[]).indexOf(cut);
+  return [i % across, Math.floor(i / across)];
+};
+const SPOTS = FINDS.map((f, i) => (f ? { laptop: tile(f.cut, 10), phone: tile(f.cut, 5) } : IDLE[i]));
+/* Every step's spot, for both shelves (--lxK, --lyK; --mxK, --myK), and
+   which step is on (--sx, --sy). Where an animation can be tied to the
+   scroll the lens travels the whole path with it (.lens); elsewhere it goes
+   to the step's spot. */
+const PATH = Object.fromEntries(
+  SPOTS.flatMap(({ laptop, phone }, i) => [
+    [`--lx${i}`, laptop[0]],
+    [`--ly${i}`, laptop[1]],
+    [`--mx${i}`, phone[0]],
+    [`--my${i}`, phone[1]],
+  ]),
+);
+const lensAt = (k: number) => ({ ...PATH, "--sx": `var(--tx${k})`, "--sy": `var(--ty${k})` }) as CSSProperties;
 
 const on = (yes: boolean) => (yes ? "" : undefined);
 
@@ -70,7 +92,7 @@ export default function SearchFilm() {
       <div className={p.pin}>
         <div className={p.stage} data-end={on(end)} data-live={on(live)}>
           {/* The ground at dusk, going out (see .ground). */}
-          <span className={p.ground} data-out="" data-sun-with="2" data-edge-ground="" aria-hidden>
+          <span className={p.ground} data-out="" data-sun-with="2" aria-hidden>
             <i />
             <i />
             <i />
@@ -117,7 +139,7 @@ export default function SearchFilm() {
               </div>
             </div>
 
-            <div className={p.shelf} style={LENS[Math.min(k, N - 1)]} aria-hidden>
+            <div className={p.shelf} style={lensAt(Math.min(k, N - 1))} aria-hidden>
               <div className={p.grid}>{SHELF}</div>
               <div className={p.lens}>
                 <div className={p.win}>
@@ -174,6 +196,7 @@ export default function SearchFilm() {
             <Ticks id={ID} labels={LABELS} step={k} />
           </div>
         </div>
+        <span className={p.sill} aria-hidden />
       </div>
     </section>
   );

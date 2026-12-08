@@ -20,9 +20,6 @@
 /* ------------------------------------------------------------------ */
 
 .hero {
-  /* Safari's bands on an iPhone (EdgeTint). */
-  --edge-top: var(--bone);
-  --edge-bot: #f6e9dc;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -180,9 +177,6 @@
   background: var(--sand);
 }
 .contact {
-  /* Safari's bands on an iPhone (EdgeTint): stops from the gradient. */
-  --edge-top: #6a1412;
-  --edge-bot: #b92e14;
   position: relative;
   isolation: isolate;
   overflow: hidden;
