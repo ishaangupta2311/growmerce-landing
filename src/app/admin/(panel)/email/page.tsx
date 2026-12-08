@@ -14,6 +14,7 @@ import {
 import {
   Bell,
   ChartColumn,
+  ChevronDown,
   Eye,
   Forward,
   Hand,
@@ -189,6 +190,7 @@ function Section({
   description,
   actions,
   flush = false,
+  collapsible = false,
   children,
 }: {
   icon: LucideIcon;
@@ -197,21 +199,53 @@ function Section({
   actions?: React.ReactNode;
   /** Rows and tables run edge to edge; other content gets padding. */
   flush?: boolean;
+  /**
+   * Starts closed, and the whole header opens and closes it. A native
+   * <details>, so it needs no client code, and what is typed inside stays
+   * put while it is closed.
+   */
+  collapsible?: boolean;
   children: React.ReactNode;
 }) {
+  const heading = (
+    <>
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-zinc-700 shadow-xs ring-1 ring-zinc-200">
+        <Icon className="size-[18px]" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 className="text-[15px] font-bold text-zinc-900">{title}</h2>
+        {description && <p className="mt-0.5 text-xs leading-snug text-zinc-500">{description}</p>}
+      </div>
+    </>
+  );
+  const body = flush ? children : <div className="p-4 sm:p-5">{children}</div>;
+  const box = "overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm";
+  const band = "flex flex-wrap items-center gap-3 bg-zinc-50 px-4 py-3.5 sm:px-5";
+
+  if (collapsible) {
+    return (
+      <details className={`group ${box}`}>
+        <summary
+          className={`${band} cursor-pointer list-none transition-colors group-open:border-b group-open:border-zinc-200 hover:bg-zinc-100/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden`}
+        >
+          {heading}
+          {actions}
+          <ChevronDown
+            aria-hidden
+            className="size-5 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180"
+          />
+        </summary>
+        {body}
+      </details>
+    );
+  }
   return (
-    <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
-      <header className="flex flex-wrap items-center gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-3.5 sm:px-5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-zinc-700 shadow-xs ring-1 ring-zinc-200">
-          <Icon className="size-[18px]" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[15px] font-bold text-zinc-900">{title}</h2>
-          {description && <p className="mt-0.5 text-xs leading-snug text-zinc-500">{description}</p>}
-        </div>
+    <section className={box}>
+      <header className={`${band} border-b border-zinc-200`}>
+        {heading}
         {actions}
       </header>
-      {flush ? children : <div className="p-4 sm:p-5">{children}</div>}
+      {body}
     </section>
   );
 }
@@ -364,7 +398,9 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
         {overview.campaigns.length === 0 ? (
           <div className="p-4 sm:p-5">
             <EmptyState icon={<Megaphone className="size-5" />} title="No campaign sent yet">
-              {canSend ? "Write one below. Send yourself a test first." : "Campaigns appear here once one is sent."}
+              {canSend
+                ? "Open Write a campaign below. Send yourself a test first."
+                : "Campaigns appear here once one is sent."}
             </EmptyState>
           </div>
         ) : (
@@ -394,6 +430,7 @@ export default async function AdminEmailPage({ searchParams }: PageProps<"/admin
         icon={PenLine}
         title="Write a campaign"
         description="Send yourself a test first, then send it to merchants."
+        collapsible
       >
         {canSend ? (
           <CampaignForm campaignId={randomUUID()} audiences={overview.audiences} adminEmail={admin.email} />
