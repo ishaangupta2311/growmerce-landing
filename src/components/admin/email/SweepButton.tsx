@@ -20,7 +20,7 @@ export default function SweepButton() {
         </p>
       )}
       <ActionButton name="intent" value="sweep">
-        Send what is due now
+        Send due emails now
       </ActionButton>
     </form>
   );

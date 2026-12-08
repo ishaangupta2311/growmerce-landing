@@ -24,7 +24,7 @@ export function StoreTabs({ initial, dashboard, payments }: { initial: StoreTab;
     const url = new URL(window.location.href);
     if (next === "dashboard") url.searchParams.delete("tab");
     else url.searchParams.set("tab", next);
-    window.history.replaceState(window.history.state, "", url);
+    window.history.replaceState(null, "", url);
   };
 
   return (

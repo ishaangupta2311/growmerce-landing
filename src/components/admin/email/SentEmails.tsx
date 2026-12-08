@@ -72,10 +72,13 @@ export default function SentEmails({
   title,
   sends,
   children,
+  className,
 }: {
   title: string;
   sends: SendItem[];
   children: ReactNode;
+  /** The opening button's look; a dotted link by default. */
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(0);
@@ -89,7 +92,10 @@ export default function SentEmails({
     if (!open || !send || copies[key]) return;
     let current = true;
     viewSentEmail(send.shop, send.emailKey)
-      .catch(() => ({ ok: false as const, error: "Could not load this email. Try again." }))
+      .catch(() => ({
+        ok: false as const,
+        error: "Could not load this email. Try again.",
+      }))
       .then((answer) => {
         if (current) setCopies((all) => ({ ...all, [key]: answer }));
       });
@@ -99,13 +105,17 @@ export default function SentEmails({
   }, [open, send, key, copies]);
 
   if (sends.length === 0) return <>{children}</>;
+  const oneStore = sends.every((item) => item.shop === sends[0].shop);
 
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="cursor-pointer text-left decoration-brand/40 decoration-dotted underline-offset-4 hover:text-brand hover:underline focus-visible:underline"
+        className={
+          className ??
+          "cursor-pointer text-left decoration-brand/40 decoration-dotted underline-offset-4 hover:text-brand hover:underline focus-visible:underline"
+        }
       >
         {children}
       </button>
@@ -136,8 +146,11 @@ export default function SentEmails({
                         : "border-transparent hover:border-zinc-200 hover:bg-zinc-50",
                     )}
                   >
-                    <span className="block font-semibold text-zinc-900">{item.store}</span>
-                    {item.email !== title && <span className="block text-xs text-zinc-500">{item.email}</span>}
+                    {/* One store's emails are told apart by which email; one email's sends by store. */}
+                    <span className="block font-semibold text-zinc-900">{oneStore ? item.email : item.store}</span>
+                    {!oneStore && item.email !== title && (
+                      <span className="block text-xs text-zinc-500">{item.email}</span>
+                    )}
                     <span className="mt-0.5 block text-xs text-zinc-500">
                       <LocalTime iso={item.sentAt} />
                     </span>
