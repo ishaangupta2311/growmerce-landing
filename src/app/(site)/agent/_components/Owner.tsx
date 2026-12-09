@@ -17,7 +17,7 @@ import a from "../agent.module.css";
 /* 05. Rows land one by one, the newest opens; it rests on its lines, done once the last has come in. */
 const READ = [600, 380, 380, 380, 380, 800] as const;
 export function Read() {
-  const { ref, beat, attrs } = useScene(READ, 2900);
+  const { ref, beat, marks, steps, attrs } = useScene(READ, 2900);
   const rows = beat >= 1 && beat <= 6 ? Math.min(beat, CONVERSATIONS.length) : 0;
   /* The newest opens once the list has landed, and stays open: the scene rests here. */
   const open = beat === 6;
@@ -29,6 +29,7 @@ export function Read() {
         <div className={t.copy}>
           <Slate n="Cut to">Your side of the counter</Slate>
           <h2 className={t.h2}>{sc.title}</h2>
+          {steps}
         </div>
         <div className={t.art}>
           <div className={a.inbox}>
@@ -71,6 +72,7 @@ export function Read() {
         </div>
       </div>
       <Way k="read" />
+      {marks}
     </section>
   );
 }
@@ -78,7 +80,7 @@ export function Read() {
 /* 06. A name is typed, the look changes twice, the instructions are typed; it rests on saved. */
 const YOURS = [700, 1500, 1200, 1200, 2400] as const;
 export function Yours() {
-  const { ref, beat, loop, attrs } = useScene(YOURS);
+  const { ref, beat, loop, marks, steps, attrs } = useScene(YOURS);
   const name = NAMES[loop % NAMES.length];
   const named = beat >= 1 && beat <= 5;
   const look = beat === 2 ? 1 : beat >= 3 && beat <= 5 ? 2 : 0;
@@ -91,6 +93,7 @@ export function Yours() {
         <div className={t.copy}>
           <Slate n="06">{sc.name}</Slate>
           <h2 className={t.h2}>{sc.title}</h2>
+          {steps}
         </div>
         <div className={t.art}>
           <div className={a.yoursArt}>
@@ -142,6 +145,7 @@ export function Yours() {
         </div>
       </div>
       <Way k="yours" />
+      {marks}
     </section>
   );
 }

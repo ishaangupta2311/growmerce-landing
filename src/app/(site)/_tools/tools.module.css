@@ -364,6 +364,58 @@
   }
 }
 
+/* Scroll mode (hooks SceneMode): the section is as tall as its beats need,
+   and its contents pin to the screen while the scroll plays them. The pin is
+   a screen-sized sticky box, so it sits at z-index -1 inside its isolated
+   section: iOS Safari then finds no box at the bottom edge and draws no band
+   under its toolbar (see the home scenes). */
+.scene[data-scroll] {
+  display: block;
+  align-content: normal;
+  min-height: calc(100svh + (var(--beats) + 0.6) * var(--step));
+  padding-block: 0;
+}
+.scene[data-scroll] > .sceneIn {
+  position: sticky;
+  z-index: -1;
+  top: 0;
+  box-sizing: border-box;
+  height: 100svh;
+  padding-block: clamp(100px, 8.6vw, 128px) clamp(60px, 5.5vw, 88px);
+}
+.scene[data-scroll] .next {
+  display: none;
+}
+/* One marker per beat, from its point to the end of the section; a beat
+   plays when its marker's top passes the middle of the screen. */
+.mark {
+  position: absolute;
+  left: 0;
+  top: calc(50svh + var(--at) * var(--step));
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+}
+/* The beats of a scroll-mode scene, filled as they play: more to come while any are empty. */
+.steps {
+  display: flex;
+  gap: 8px;
+  margin-top: 32px;
+}
+.steps i {
+  width: 36px;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--rule);
+  transition: background-color 0.3s;
+}
+.steps i[data-on] {
+  background: var(--vermilion);
+}
+.cut .steps i[data-on] {
+  background: var(--ember);
+}
+
 /* The one dark band on each page: the cut to the owner's side. */
 .cut {
   --tx: var(--sand);
@@ -606,6 +658,20 @@
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 899px) {
+  /* Pinned scenes must fit a phone with its browser bars showing. */
+  .scene[data-scroll] > .sceneIn {
+    padding-block: calc(var(--nav-h, 64px) + 14px) 12px;
+  }
+  .scene[data-scroll] .line {
+    display: none;
+  }
+  .scene[data-scroll] .steps {
+    margin-top: 16px;
+  }
+  .scene[data-scroll] .art {
+    margin-top: 22px;
+    zoom: 0.84;
+  }
   .hero {
     min-height: 0;
     display: block;

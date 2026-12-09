@@ -1757,6 +1757,15 @@
   .inboxOpen {
     padding: 16px 14px 18px;
   }
+  /* Scroll mode pins the scene to the screen, and the list and the opened
+     conversation stacked are taller than a phone: once it opens, the
+     conversation takes the list's place. */
+  [data-scroll] .inbox:has(.inboxOpen[data-on]) .inboxList {
+    display: none;
+  }
+  [data-scroll] .inbox:not(:has(.inboxOpen[data-on])) .inboxOpen {
+    display: none;
+  }
   .yoursArt {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
@@ -1774,6 +1783,17 @@
   }
   .preview .pill {
     font-size: 12px;
+  }
+  /* Pinned in scroll mode, the settings must fit a phone: the offer, which
+     never changes in the scene, stays out, and the plush is smaller. */
+  [data-scroll] .settings > .field:last-child {
+    display: none;
+  }
+  [data-scroll] .preview {
+    padding-block: 10px 16px;
+  }
+  [data-scroll] .previewPlush {
+    width: 130px;
   }
 }
 
