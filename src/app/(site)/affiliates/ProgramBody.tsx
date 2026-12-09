@@ -15,7 +15,9 @@ import Play from "../_tools/Play";
 import t from "../_tools/tools.module.css";
 import c from "./program.module.css";
 
-/* Every word here is the programme page's own, cut down: the two cards by the
+/* The headline and the line under it are the user's (2026-12-09): the
+   programme is a partnership with agencies and creators. Every other word is
+   the programme page's own, cut down: the two cards by the
    plush are lines from the steps and the terms (no rates or commission terms
    on the public page: a partner sees their own in the dashboard), the four
    steps and the five terms are whole. */
@@ -74,9 +76,9 @@ export default async function ProgramBody() {
           <div className={c.heroCopy}>
             <Slate>Growmerce affiliates</Slate>
             <h1 className={`${t.h1} ${r.h}`}>
-              Get <em>paid</em> for every store you bring us
+              Bring Growmerce to your <em>clients</em>
             </h1>
-            <p className={c.lede}>You already decide which apps the stores you work with install.</p>
+            <p className={c.lede}>For web-dev agencies that build and market Shopify stores, and creators who make content for them.</p>
             <div className={`${t.ctas} ${c.ctas}`}>
               {admin ? (
                 <Link href="/admin" className={r.btn}>
