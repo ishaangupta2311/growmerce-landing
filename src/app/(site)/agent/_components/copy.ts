@@ -63,7 +63,7 @@ export const COMPARE: { product: Product; facts: [string, string] }[] = [
 /** The listing's own example offer (settings slide, "Current offers"). */
 export const OFFER = { code: "FREESHIPPING", big: "Free shipping", small: "on orders over $100" };
 
-export type SceneKey = "tap" | "point" | "choice" | "cart" | "read" | "yours";
+export type SceneKey = "tap" | "point" | "choice" | "cart" | "read" | "numbers" | "yours";
 
 export const SCENES: Record<SceneKey, { id: string; name: string; title: string; line?: string; dark?: boolean }> = {
   tap: { id: "scene-tap", name: "The tap", title: "One tap. Then they just ask.", line: "Out loud, or typed." },
@@ -71,9 +71,11 @@ export const SCENES: Record<SceneKey, { id: string; name: string; title: string;
   choice: { id: "scene-choice", name: "The choice", title: "Stuck between two? It explains.", line: "In plain words, from your product details." },
   cart: { id: "scene-cart", name: "The cart", title: "They say “add it”. It’s added." },
   read: { id: "scene-read", name: "Your side", title: "You read every conversation.", dark: true },
+  /* The listing's fifth feature: "See what shoppers asked for and what they added to their carts". */
+  numbers: { id: "scene-numbers", name: "The numbers", title: "See what they asked for, and what they added.", dark: true },
   yours: { id: "scene-yours", name: "Make it yours", title: "Its name. Its look. Your rules." },
 };
-export const ORDER: SceneKey[] = ["tap", "point", "choice", "cart", "read", "yours"];
+export const ORDER: SceneKey[] = ["tap", "point", "choice", "cart", "read", "numbers", "yours"];
 
 /** The price, after the scenes (the plans are in lib/pricing-plans). The line is the listing's own. */
 export const PRICE = { id: "price", name: "The price", title: "Choose the plan that best fits your business." };
@@ -114,3 +116,39 @@ export const LOOKS = [
 export const INSTRUCTIONS = "Keep answers short and friendly.";
 
 export const END = { title: "Want it on your store?", cta: "Get early access" };
+
+/** A scene's number as the rail shows it ("06"). */
+export const sceneNo = (k: SceneKey) => String(ORDER.indexOf(k) + 1).padStart(2, "0");
+
+/**
+ * The owner's analytics, as the app's own Home page lays it out
+ * (digital-salesman-app app/components/analytics-dashboard.tsx): the summary
+ * line and its four facts, conversations per day against the previous
+ * period, "Worth doing this week" and "Reasons to chat". Every label is the
+ * app's; the figures are a demo store's month. A thing a shopper asked for
+ * that the shop does not sell is the app's "Couldn't find" card.
+ */
+export const NUMBERS = {
+  days: 30,
+  conversations: "412 conversations",
+  time: "19 hours",
+  value: "$18,240",
+  facts: [
+    ["268", "items added to carts"],
+    ["38%", "of conversations ended with something in the cart"],
+    ["2m 46s", "average conversation"],
+    ["61%", "of conversations were by voice"],
+  ] as [string, string][],
+  change: "24% vs previous 30 days",
+  worth: [
+    { chip: "Couldn’t find", tone: "amber", title: "Earbuds for swimming", why: `Asked in 14 chats · ${ASSISTANT} found no match`, trend: "▲ 5 this week", action: "Search products" },
+    { chip: "Unanswered", tone: "violet", title: "Shipping and delivery", why: `Asked in 9 chats · ${ASSISTANT} couldn’t answer`, action: "Edit instructions" },
+    { chip: "Sold out", tone: "red", title: "Leather Backpack", why: `${ASSISTANT} showed it in 6 chats while it was sold out`, action: "Update stock" },
+  ] as { chip: string; tone: "amber" | "violet" | "red"; title: string; why: string; trend?: string; action: string }[],
+  reasons: [
+    ["Finding a product", 58],
+    ["Questions about a product", 31],
+    ["Comparing products", 24],
+    ["Price felt too high", 7],
+  ] as [string, number][],
+};

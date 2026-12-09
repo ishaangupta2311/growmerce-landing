@@ -7,7 +7,7 @@ import Rail from "../_tools/Rail";
 import Close from "./_components/Close";
 import { ORDER, PRICE, SCENES } from "./_components/copy";
 import Hero from "./_components/Hero";
-import { Read, Yours } from "./_components/Owner";
+import { Numbers, Read, Yours } from "./_components/Owner";
 import { Cart, Choice, Point, Tap } from "./_components/Visit";
 import t from "../_tools/tools.module.css";
 
@@ -25,7 +25,7 @@ const PLANS = AGENT_PLANS.map((p) => ({ name: p.name, monthly: p.monthly, lines:
 /* Growmerce Agent, the flagship, as a short film in daylight. It opens on the
    one hand-and-phone shot on the site (the counter hero). Then one shopper's
    visit: they tap the assistant, ask out loud, get pointed to two products,
-   have them compared and add one to the cart. Then the cut to the owner: reading the conversation, and making it theirs. Then the price. */
+   have them compared and add one to the cart. Then the cut to the owner: reading the conversation, the month's numbers, and making it theirs. Then the price. */
 export default function AgentReel() {
   return (
     <div className={`${serif.variable} ${t.page}`}>
@@ -37,8 +37,9 @@ export default function AgentReel() {
         <Choice />
         <Cart />
         <Read />
+        <Numbers />
         <Yours />
-        <Price id={PRICE.id} n="07" name={PRICE.name} plans={PLANS} title={PRICE.title} detail slate={false} />
+        <Price id={PRICE.id} n={String(ORDER.length + 1).padStart(2, "0")} name={PRICE.name} plans={PLANS} title={PRICE.title} detail slate={false} />
       </div>
       <Close />
     </div>

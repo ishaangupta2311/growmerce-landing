@@ -7,7 +7,7 @@ import ScrollScenes from "../../_tools/ScrollScenes";
 import Close from "../_components/Close";
 import { ORDER, PRICE, SCENES } from "../_components/copy";
 import Hero from "../_components/Hero";
-import { Read, Yours } from "../_components/Owner";
+import { Numbers, Read, Yours } from "../_components/Owner";
 import { Cart, Choice, Point, Tap } from "../_components/Visit";
 import t from "../../_tools/tools.module.css";
 
@@ -34,9 +34,10 @@ export default function AgentScrollTrial() {
           <Choice />
           <Cart />
           <Read />
+          <Numbers />
           <Yours />
         </ScrollScenes>
-        <Price id={PRICE.id} n="07" name={PRICE.name} plans={PLANS} title={PRICE.title} detail slate={false} />
+        <Price id={PRICE.id} n={String(ORDER.length + 1).padStart(2, "0")} name={PRICE.name} plans={PLANS} title={PRICE.title} detail slate={false} />
       </div>
       <Close />
     </div>
