@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { productImage } from "@/components/proto/catalog";
 import { CheckIcon } from "../../_components/icons";
 import { Next, PLUSH, Slate, Words } from "../../_tools/bits";
@@ -15,14 +14,13 @@ import a from "../agent.module.css";
    it is in the middle of the screen. The script plays once and rests on its
    last beat, the finished frame, and then the way on to the next scene shows. */
 
-function Copy({ k, n, steps }: { k: SceneKey; n: number; steps?: ReactNode }) {
+function Copy({ k, n }: { k: SceneKey; n: number }) {
   const sc = SCENES[k];
   return (
     <div className={t.copy}>
       <Slate n={`0${n}`}>{sc.name}</Slate>
       <h2 className={t.h2}>{sc.title}</h2>
       {sc.line ? <p className={t.line}>{sc.line}</p> : null}
-      {steps}
     </div>
   );
 }
@@ -40,12 +38,12 @@ export function Way({ k }: { k: SceneKey }) {
 /* 01. The tap: wait, a finger lands, the pill listens, the words arrive; it rests on the heard words. */
 const TAP = [1500, 700, 900, 2500] as const;
 export function Tap() {
-  const { ref, beat, marks, steps, attrs } = useScene(TAP);
+  const { ref, beat, attrs } = useScene(TAP);
   const heard = beat >= 3 && beat <= 4;
   return (
     <section ref={ref} id={SCENES.tap.id} className={`${t.scene} ${a.tap}`} data-em-tone="bone" {...attrs}>
       <div className={`${t.wrap} ${t.sceneIn}`}>
-        <Copy k="tap" n={1} steps={steps} />
+        <Copy k="tap" n={1} />
         <div className={t.art}>
           <Store>
             <div className={a.dock}>
@@ -59,7 +57,6 @@ export function Tap() {
         </div>
       </div>
       <Way k="tap" />
-      {marks}
     </section>
   );
 }
@@ -67,14 +64,14 @@ export function Tap() {
 /* 02. The answer: one sec, the first, the second; it rests on both and the offer to compare, then listens for the reply. */
 const POINT = [1100, 2500, 2500] as const;
 export function Point() {
-  const { ref, beat, done, marks, steps, attrs } = useScene(POINT, 1200);
+  const { ref, beat, done, attrs } = useScene(POINT, 1200);
   const ring = beat === 1 ? [HEADPHONES.id] : beat === 2 || beat === 3 ? [HEADPHONES.id, EARBUDS.id] : [];
   const pointer = beat === 1 ? HEADPHONES.id : beat === 2 || beat === 3 ? EARBUDS.id : null;
   const say = beat === 1 ? SAYS.first : beat === 2 ? SAYS.second : beat === 3 ? SAYS.both : null;
   return (
     <section ref={ref} id={SCENES.point.id} className={`${t.scene} ${t.sand} ${t.flip} ${a.point}`} data-em-tone="bone" {...attrs}>
       <div className={`${t.wrap} ${t.sceneIn}`}>
-        <Copy k="point" n={2} steps={steps} />
+        <Copy k="point" n={2} />
         <div className={t.art}>
           <Store ring={ring} pointer={pointer}>
             <div className={a.dock}>
@@ -89,7 +86,6 @@ export function Point() {
         </div>
       </div>
       <Way k="point" />
-      {marks}
     </section>
   );
 }
@@ -97,14 +93,14 @@ export function Point() {
 /* 03. The choice: the question, then four facts tick in, the verdict; it rests on the verdict. */
 const CHOICE = [700, 2000, 520, 520, 520, 520, 2600] as const;
 export function Choice() {
-  const { ref, beat, marks, steps, attrs } = useScene(CHOICE);
+  const { ref, beat, attrs } = useScene(CHOICE);
   const asked = beat >= 1 && beat <= 7;
   const ticks = beat >= 2 && beat <= 7 ? Math.min(beat - 1, 4) : 0;
   const answered = beat >= 6 && beat <= 7;
   return (
     <section ref={ref} id={SCENES.choice.id} className={`${t.scene} ${a.choice}`} data-em-tone="bone" {...attrs}>
       <div className={`${t.wrap} ${t.sceneIn}`}>
-        <Copy k="choice" n={3} steps={steps} />
+        <Copy k="choice" n={3} />
         <div className={t.art}>
           <div className={a.choiceArt}>
             <div className={a.heard} data-on={asked ? "" : undefined}>
@@ -137,7 +133,6 @@ export function Choice() {
         </div>
       </div>
       <Way k="choice" />
-      {marks}
     </section>
   );
 }
@@ -145,13 +140,13 @@ export function Choice() {
 /* 04. The cart: wait, the ask, the headphones fly; it rests on the count ticked and the card landed. */
 const CART = [900, 2300, 900] as const;
 export function Cart() {
-  const { ref, beat, marks, steps, attrs } = useScene(CART);
+  const { ref, beat, attrs } = useScene(CART);
   const asked = beat >= 1 && beat <= 3;
   const added = beat === 3;
   return (
     <section ref={ref} id={SCENES.cart.id} className={`${t.scene} ${t.sand} ${t.flip} ${a.cart}`} data-em-tone="bone" {...attrs}>
       <div className={`${t.wrap} ${t.sceneIn}`}>
-        <Copy k="cart" n={4} steps={steps} />
+        <Copy k="cart" n={4} />
         <div className={t.art}>
           <Store cart={added ? 1 : 0} fly={beat === 2} ring={asked ? [HEADPHONES.id] : []}>
             <div className={a.heard} data-on={asked ? "" : undefined}>
@@ -184,7 +179,6 @@ export function Cart() {
         </div>
       </div>
       <Way k="cart" />
-      {marks}
     </section>
   );
 }

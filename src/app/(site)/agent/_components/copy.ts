@@ -63,19 +63,18 @@ export const COMPARE: { product: Product; facts: [string, string] }[] = [
 /** The listing's own example offer (settings slide, "Current offers"). */
 export const OFFER = { code: "FREESHIPPING", big: "Free shipping", small: "on orders over $100" };
 
-export type SceneKey = "tap" | "point" | "choice" | "cart" | "read" | "numbers" | "yours";
+export type SceneKey = "tap" | "point" | "choice" | "cart" | "numbers" | "yours";
 
 export const SCENES: Record<SceneKey, { id: string; name: string; title: string; line?: string; dark?: boolean }> = {
   tap: { id: "scene-tap", name: "The tap", title: "One tap. Then they just ask.", line: "Out loud, or typed." },
   point: { id: "scene-point", name: "The answer", title: "It points to the right ones.", line: "Right there on the page." },
   choice: { id: "scene-choice", name: "The choice", title: "Stuck between two? It explains.", line: "In plain words, from your product details." },
   cart: { id: "scene-cart", name: "The cart", title: "They say “add it”. It’s added." },
-  read: { id: "scene-read", name: "Your side", title: "You read every conversation.", dark: true },
   /* The listing's fifth feature: "See what shoppers asked for and what they added to their carts". */
-  numbers: { id: "scene-numbers", name: "The numbers", title: "See what they asked for, and what they added.", dark: true },
+  numbers: { id: "scene-numbers", name: "Your side", title: "See what they asked for, and what they added.", dark: true },
   yours: { id: "scene-yours", name: "Make it yours", title: "Its name. Its look. Your rules." },
 };
-export const ORDER: SceneKey[] = ["tap", "point", "choice", "cart", "read", "numbers", "yours"];
+export const ORDER: SceneKey[] = ["tap", "point", "choice", "cart", "numbers", "yours"];
 
 /** The price, after the scenes (the plans are in lib/pricing-plans). The line is the listing's own. */
 export const PRICE = { id: "price", name: "The price", title: "Choose the plan that best fits your business." };
@@ -87,24 +86,6 @@ export function nextOf(k: SceneKey): { id: string; n: string; name: string } {
   const n = String(i + 1).padStart(2, "0");
   return next ? { id: SCENES[next].id, n, name: SCENES[next].name } : { id: PRICE.id, n, name: PRICE.name };
 }
-
-/** The owner's list. The first row is the visit above; the rest are the kinds of question the listing shows, with no invented people. */
-export const CONVERSATIONS: { q: string; how: "Voice" | "Typed"; when: string }[] = [
-  { q: "Headphones for the train", how: "Voice", when: "Just now" },
-  { q: "Do you have this shirt in black?", how: "Typed", when: "15 min ago" },
-  { q: "Any offers right now?", how: "Voice", when: "1 hr ago" },
-  { q: "Where is my order?", how: "Typed", when: "Yesterday" },
-];
-
-/** The first row, opened: the visit, as the owner reads it. */
-export const TRANSCRIPT: { who: "Shopper" | "Assistant"; text: string; note?: string }[] = [
-  { who: "Shopper", text: ASKS.need },
-  { who: "Assistant", text: SAYS.first, note: "Pointed to 2 products" },
-  { who: "Shopper", text: ASKS.which },
-  { who: "Assistant", text: SAYS.verdict },
-  { who: "Shopper", text: ASKS.add },
-  { who: "Assistant", text: "Done. It’s in your cart.", note: "Added to cart" },
-];
 
 /** Names the settings scene tries out, one per loop: the owner's choice, not the mascot's name. */
 export const NAMES = ["Mira", "Otto", "Juno"];
@@ -124,9 +105,12 @@ export const sceneNo = (k: SceneKey) => String(ORDER.indexOf(k) + 1).padStart(2,
  * The owner's analytics, as the app's own Home page lays it out
  * (digital-salesman-app app/components/analytics-dashboard.tsx): the summary
  * line and its four facts, conversations per day against the previous
- * period, "Worth doing this week" and "Reasons to chat". Every label is the
- * app's; the figures are a demo store's month. A thing a shopper asked for
- * that the shop does not sell is the app's "Couldn't find" card.
+ * period, "Worth doing this week", "Selling through", "Shown a lot, never
+ * added", the busiest hours, "Reasons to chat" and, last, "In shoppers' own
+ * words". Every label is the app's; the figures are a demo store's month,
+ * and the products are the demo catalogue's. Counts are chats, as in the app,
+ * and they agree: "Worth doing" is ranked by them, and the price step
+ * counts the "Price felt too high" chats (3% of 412) and a few budgets.
  */
 export const NUMBERS = {
   days: 30,
@@ -142,13 +126,30 @@ export const NUMBERS = {
   change: "24% vs previous 30 days",
   worth: [
     { chip: "Couldn’t find", tone: "amber", title: "Earbuds for swimming", why: `Asked in 14 chats · ${ASSISTANT} found no match`, trend: "▲ 5 this week", action: "Search products" },
+    { chip: "Price", tone: "grey", title: "Prices", why: "A price or budget came up in 13 chats", action: "Create discount" },
     { chip: "Unanswered", tone: "violet", title: "Shipping and delivery", why: `Asked in 9 chats · ${ASSISTANT} couldn’t answer`, action: "Edit instructions" },
     { chip: "Sold out", tone: "red", title: "Leather Backpack", why: `${ASSISTANT} showed it in 6 chats while it was sold out`, action: "Update stock" },
-  ] as { chip: string; tone: "amber" | "violet" | "red"; title: string; why: string; trend?: string; action: string }[],
+  ] as { chip: string; tone: "amber" | "violet" | "red" | "grey"; title: string; why: string; trend?: string; action: string }[],
+  /** "Selling through": chats it was shown in, chats it was added in after being shown. */
+  selling: [
+    { product: HEADPHONES, shown: 96, added: 41 },
+    { product: EARBUDS, shown: 88, added: 37 },
+    { product: pick("speaker-sand"), shown: 54, added: 19 },
+  ],
+  stuck: [
+    { product: pick("wool-coat-camel"), shown: 23 },
+    { product: pick("hiking-boot-brown"), shown: 17 },
+  ],
   reasons: [
     ["Finding a product", 58],
     ["Questions about a product", 31],
     ["Comparing products", 24],
-    ["Price felt too high", 7],
+    ["Price felt too high", 3],
   ] as [string, number][],
+  /** The latest conversations, in the shopper's words: the first is the visit above. */
+  quotes: [
+    { text: ASKS.need, voice: true, when: "Just now", outcome: { tone: "green", text: `Added ${HEADPHONES.name}` } },
+    { text: "Do you have this shirt in black?", voice: false, when: "15 min ago", outcome: { tone: "green", text: "Added Linen Shirt" } },
+    { text: "Any earbuds I can swim with?", voice: true, when: "1 hr ago", outcome: { tone: "amber", text: "Couldn’t find" } },
+  ] as { text: string; voice: boolean; when: string; outcome: { tone: "green" | "amber"; text: string } }[],
 };

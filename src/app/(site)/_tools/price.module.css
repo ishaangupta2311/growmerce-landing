@@ -183,7 +183,10 @@
   opacity: 1;
   transform: none;
 }
+/* The line sits clear above the plans, so it reads as the scene's heading
+   and not as a caption on the numbers. */
 [data-detail] .plans {
+  margin-top: clamp(36px, 5vw, 84px);
   margin-bottom: 0;
 }
 /* Each plan to one left edge: its name, its price, and all under it. */
@@ -219,7 +222,7 @@
   [data-detail] .plans {
     grid-template-columns: 1fr;
     gap: 0;
-    margin-top: 18px;
+    margin-top: 28px;
   }
   [data-detail] .plan {
     grid-template-columns: 118px 1fr;

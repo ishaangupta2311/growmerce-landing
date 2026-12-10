@@ -2,8 +2,8 @@
    is in ../_tools/tools.module.css; this file is the picture inside each
    scene: the shop window, the assistant's widget rebuilt from the real one
    (charcoal call pill, white chat card, grey reply bubble, black-footed
-   product cards, dark "said" pill with an orange mic), and the owner's two
-   screens. The widget keeps the store's own system font, as it does in a
+   product cards, dark "said" pill with an orange mic), and the owner's
+   analytics and settings. The widget keeps the store's own system font, as it does in a
    real shop, so it reads as product UI and not as page type. */
 
 .hero,
@@ -11,7 +11,7 @@
 .point,
 .choice,
 .cart,
-.read,
+.numbers,
 .yours,
 .end {
   --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -1184,194 +1184,27 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* 05 Cut to the owner: every conversation                              */
-/* ------------------------------------------------------------------ */
-
-.read {
-  --lx: 70%;
-}
-.inbox {
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
-  overflow: hidden;
-  border-radius: 24px;
-  background: #fff;
-  color: #1a1a1a;
-  font-family: var(--ui);
-  box-shadow:
-    0 60px 90px -44px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 0 120px -20px rgba(255, 122, 51, 0.45);
-}
-.inboxList {
-  padding: 22px 0 8px;
-  border-right: 1px solid #eef0f2;
-}
-.inboxTitle {
-  margin: 0 22px 14px;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-.inboxFind {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  margin: 0 22px 12px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid #d9dce1;
-  font-size: 14px;
-  color: #8a9099;
-}
-.inboxFind svg {
-  width: 15px;
-  height: 15px;
-}
-.inboxList ol,
-.inboxOpen ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 7px 10px;
-  padding: 13px 22px 14px;
-  border-top: 1px solid #eef0f2;
-  opacity: 0;
-  transform: translateY(-10px);
-  transition:
-    opacity 0.35s,
-    transform 0.5s var(--ease),
-    background-color 0.3s,
-    box-shadow 0.3s;
-}
-.row[data-on] {
-  opacity: 1;
-  transform: none;
-}
-.row[data-picked] {
-  background: #fff3ec;
-  box-shadow: inset 3px 0 0 var(--brand);
-}
-.rowQ {
-  grid-column: 1 / -1;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-}
-.rowHow {
-  justify-self: start;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #e9edf2;
-  color: #374151;
-  font-size: 12px;
-  font-weight: 600;
-}
-.rowHow[data-how="Voice"] {
-  background: #ffe5d9;
-  color: #c2410c;
-}
-.rowWhen {
-  font-size: 12.5px;
-  color: #6b7280;
-}
-.inboxOpen {
-  padding: 22px 20px 20px;
-  background: #f7f7f8;
-}
-.openTop {
-  display: grid;
-  gap: 3px;
-  margin: 0 0 6px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #e6e8eb;
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-.inboxOpen[data-on] .openTop {
-  opacity: 1;
-}
-.openTop b {
-  font-size: 15px;
-  letter-spacing: -0.01em;
-}
-.openTop span {
-  font-size: 12.5px;
-  color: #6b7280;
-}
-.inboxOpen ol {
-  display: grid;
-}
-.turn {
-  display: grid;
-  justify-items: start;
-  gap: 3px;
-  max-width: 90%;
-  margin-top: 9px;
-  opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity 0.4s calc(200ms + var(--k) * 430ms),
-    transform 0.5s var(--ease) calc(200ms + var(--k) * 430ms);
-}
-.inboxOpen[data-on] .turn {
-  opacity: 1;
-  transform: none;
-}
-.inboxOpen:not([data-on]) .turn {
-  transition-delay: 0s;
-}
-.turn[data-who="Shopper"] {
-  justify-self: end;
-  justify-items: end;
-}
-.turnWho {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #8a9099;
-}
-.turnTx {
-  padding: 8px 12px;
-  border-radius: 14px 14px 14px 4px;
-  background: #e9ebee;
-  font-size: 13.5px;
-  line-height: 1.35;
-}
-.turn[data-who="Shopper"] .turnTx {
-  border-radius: 14px 14px 4px 14px;
-  background: #111;
-  color: #fff;
-}
-.turnNote {
-  padding-left: 4px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #c2410c;
-}
-.turnNote::before {
-  content: "→ ";
-}
-
-/* ------------------------------------------------------------------ */
-/* 06 The numbers: the owner's analytics, as the app's Home lays it out  */
+/* 05 Cut to the owner: the app's Home, as it lays out the month       */
 /* ------------------------------------------------------------------ */
 
 .numbers {
-  --lx: 30%;
+  --lx: 50%;
+  --ly: 70%;
+}
+/* The dashboard takes the scene's whole width, under the words. */
+.numbers .numbersIn {
+  display: block;
+}
+.numbersIn > :first-child {
+  max-width: 40ch;
+}
+.numbersIn > :last-child {
+  margin-top: clamp(28px, 3.4vw, 48px);
 }
 .dash {
   overflow: hidden;
   border-radius: 24px;
-  background: #f4f5f7;
+  background: #f1f2f4;
   color: #1a1a1a;
   font-family: var(--ui);
   box-shadow:
@@ -1379,17 +1212,14 @@
     0 0 0 1px rgba(255, 255, 255, 0.1),
     0 0 120px -20px rgba(255, 122, 51, 0.45);
 }
-.dashTop,
-.dashLow {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-}
 .dashTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   background: #fff;
   border-bottom: 1px solid #e6e8eb;
 }
 .dashSum {
-  padding: 20px 20px 18px;
+  padding: 22px 24px 20px;
 }
 .dashWho {
   display: flex;
@@ -1440,12 +1270,13 @@
 }
 .dashFacts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px 16px;
-  margin: 14px 0 0;
+  margin: 16px 0 0;
 }
 .dashFacts div {
   display: grid;
+  align-content: start;
   gap: 2px;
 }
 .dashFacts dt {
@@ -1464,12 +1295,12 @@
   display: grid;
   align-content: start;
   gap: 10px;
-  padding: 20px 20px 16px;
+  padding: 22px 24px 18px;
   border-left: 1px solid #eef0f2;
 }
 .dashChart svg {
   width: 100%;
-  height: 132px;
+  height: 150px;
   overflow: visible;
 }
 .dashHead {
@@ -1528,31 +1359,71 @@
 .dashLegend i[data-before] {
   background: #b8bec7;
 }
-.dashWorth,
-.dashReasons {
-  padding: 18px 20px 20px;
+
+/* Under the summary, the app's cards on its grey page: what is worth doing
+   down the left; what sells and what doesn't, why shoppers come and when;
+   and last, one row of what they said. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "worth sell stuck"
+    "worth reasons busy"
+    "words words words";
+  gap: 12px;
+  padding: 12px;
 }
-.dashWorth ol,
-.dashReasons ul {
+.card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 18px 18px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 0 0 1px #e6e8eb;
+}
+.card ol,
+.card ul {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
   gap: 8px;
 }
+.worth {
+  grid-area: worth;
+}
+.sell {
+  grid-area: sell;
+}
+.stuck {
+  grid-area: stuck;
+}
+.busy {
+  grid-area: busy;
+}
+.reasons {
+  grid-area: reasons;
+}
+.words {
+  grid-area: words;
+}
+
+/* Worth doing this week */
 .act {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 3px 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 0 0 1px #eceef1;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #fafafb;
+  box-shadow: 0 0 0 1px #eceef1;
 }
 .act b {
   grid-column: 1;
-  font-size: 14px;
+  font-size: 13.5px;
   letter-spacing: -0.01em;
 }
 .chip {
@@ -1562,6 +1433,7 @@
   border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
 }
 .chip[data-tone="amber"] {
   background: #fef3c7;
@@ -1574,6 +1446,14 @@
 .chip[data-tone="red"] {
   background: #fee2e2;
   color: #991b1b;
+}
+.chip[data-tone="grey"] {
+  background: #eef0f2;
+  color: #374151;
+}
+.chip[data-tone="green"] {
+  background: #dcfce7;
+  color: #166534;
 }
 .actWhy {
   grid-column: 1;
@@ -1597,24 +1477,231 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.dashReasons {
-  border-left: 1px solid #e6e8eb;
+
+/* A product as the app lists it: its photo, its name and price. */
+.prod {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
-.dashReasons li {
+.prod img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f4f4f5;
+}
+.prod > span {
+  display: grid;
+  min-width: 0;
+}
+.prod b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.prod > span > span {
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+/* Selling through */
+.sell table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.sell th {
+  padding: 0 0 6px;
+  border-bottom: 1px solid #eef0f2;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7280;
+  text-align: right;
+  white-space: nowrap;
+}
+.sell th:first-child {
+  text-align: left;
+}
+.sell td {
+  padding: 8px 0 8px 10px;
+  border-bottom: 1px solid #f3f4f6;
+  text-align: right;
+  white-space: nowrap;
+}
+.sell td:first-child {
+  width: 100%;
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+.sell tr:last-child td {
+  border-bottom: 0;
+}
+.rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.rate > i {
+  width: 34px;
+  height: 5px;
+  border-radius: 3px;
+  background: #eef0f2;
+  overflow: hidden;
+}
+.rate > i > i {
+  display: block;
+  width: var(--rate);
+  height: 100%;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.9s var(--ease) calc(200ms + var(--k) * 140ms);
+}
+.sell[data-on] .rate > i > i {
+  transform: none;
+}
+.rate > span {
+  font-weight: 400;
+  color: #6b7280;
+}
+.inCarts {
+  font-weight: 600;
+  color: #15803d;
+}
+
+/* Shown a lot, never added */
+.stuck li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stuckN {
+  display: grid;
+  justify-items: end;
+  font-size: 11px;
+  color: #6b7280;
+}
+.stuckN b {
+  font-size: 18px;
+  font-weight: 700;
+  color: #b45309;
+  font-variant-numeric: tabular-nums;
+}
+.hint {
+  margin: 2px 0 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #fffbeb;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #78350f;
+}
+
+/* When they come: the busiest stretch, then the week by hour. */
+.callout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.callout p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.callout b {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.callout span {
+  font-size: 12px;
+  line-height: 1.3;
+  color: #6b7280;
+}
+.heat {
+  display: grid;
+  gap: 3px;
+}
+.heatRow {
+  display: grid;
+  grid-template-columns: 26px repeat(24, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+}
+.heatRow > span {
+  font-size: 10px;
+  color: #6b7280;
+}
+.heatHours > span {
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+.heat i,
+.heatKey i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: #eef0f2;
+}
+.heat i[data-l="1"],
+.heatKey i[data-l="1"] {
+  background: #ffe1cf;
+}
+.heat i[data-l="2"],
+.heatKey i[data-l="2"] {
+  background: #ffb48c;
+}
+.heat i[data-l="3"],
+.heatKey i[data-l="3"] {
+  background: #ff7d45;
+}
+.heat i[data-l="4"],
+.heatKey i[data-l="4"] {
+  background: #e3460f;
+}
+.heatKey {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin: 0;
+  font-size: 10.5px;
+  color: #6b7280;
+}
+.heatKey i {
+  width: 10px;
+}
+.heatKey i:first-of-type {
+  margin-left: 3px;
+}
+.heatKey i:last-of-type {
+  margin-right: 3px;
+}
+
+/* Reasons to chat */
+.reasons li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 5px 10px;
   font-size: 12.5px;
   color: #374151;
 }
-.dashReasons li > i {
+.reasons li > i {
   grid-column: 1;
   height: 8px;
   border-radius: 4px;
-  background: #e6e8eb;
+  background: #eef0f2;
   overflow: hidden;
 }
-.dashReasons li > i > i {
+.reasons li > i > i {
   display: block;
   width: var(--share);
   height: 100%;
@@ -1624,7 +1711,7 @@
   transform-origin: 0 50%;
   transition: transform 0.9s var(--ease) calc(var(--k) * 120ms);
 }
-.dashReasons[data-on] li > i > i {
+.reasons[data-on] li > i > i {
   transform: none;
 }
 .pct {
@@ -1637,10 +1724,43 @@
   color: #111;
 }
 
-/* The beats: each part waits, then lands. */
+/* In shoppers' own words: the latest three, side by side. */
+.words ul {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.words li {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fafafb;
+  box-shadow: 0 0 0 1px #eceef1;
+}
+.words blockquote {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #111;
+}
+.voiceMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+/* The beats: every card is there from the start; what is in it lands on its beat. */
 .dashLine,
 .dashFacts div,
-.act {
+.act,
+.sell tbody tr,
+.stuck li,
+.hint,
+.callout,
+.heat i,
+.words li {
   opacity: 0;
   transform: translateY(8px);
   transition:
@@ -1650,12 +1770,28 @@
 .dashFacts div {
   transition-delay: calc(250ms + var(--k) * 110ms);
 }
-.act {
-  transition-delay: calc(var(--k) * 260ms);
+.act,
+.sell tbody tr,
+.stuck li,
+.words li {
+  transition-delay: calc(var(--k) * 200ms);
+}
+.hint {
+  transition-delay: 500ms;
+}
+.heat i {
+  transform: scale(0.4);
+  transition-delay: calc(var(--h) * 22ms);
 }
 .dashLine[data-on],
 .dashFacts[data-on] div,
-.act[data-on] {
+.act[data-on],
+.sell[data-on] tbody tr,
+.stuck[data-on] li,
+.stuck[data-on] .hint,
+.busy[data-on] .callout,
+.busy[data-on] .heat i,
+.words[data-on] li {
   opacity: 1;
   transform: none;
 }
@@ -1676,20 +1812,84 @@
 .dashChart[data-on] .dashBefore {
   opacity: 1;
 }
+
+/* A narrower screen: two cards to a row, the month's figures two by two. */
+@media (max-width: 1180px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "worth sell"
+      "worth reasons"
+      "stuck busy"
+      "words words";
+  }
+  .dashFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* A phone: one column. "Shown in" and the cards that repeat what is above
+   (shown a lot, the last quote) stay out, as the app keeps its phone short. */
+@media (max-width: 899px) {
+  .numbersIn > :last-child {
+    margin-top: 28px;
+  }
+  .dash {
+    border-radius: 18px;
+  }
+  .dashTop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashChart {
+    border-left: 0;
+    border-top: 1px solid #eef0f2;
+  }
+  .dashSum,
+  .dashChart {
+    padding-inline: 16px;
+  }
+  .dashChart svg {
+    height: 110px;
+  }
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    padding: 8px;
+    gap: 8px;
+  }
+  .board > .card {
+    grid-area: auto;
+    padding-inline: 14px;
+  }
+  .words ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stuck,
+  .words li:nth-child(3),
+  .sell [data-phone="off"] {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .dashLine,
   .dashFacts div,
   .act,
+  .sell tbody tr,
+  .stuck li,
+  .hint,
+  .callout,
+  .heat i,
+  .words li,
   .dashNow,
   .dashArea,
   .dashBefore,
-  .dashReasons li > i > i {
+  .rate > i > i,
+  .reasons li > i > i {
     transition: none;
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* 07 Make it yours                                                    */
+/* 06 Make it yours                                                    */
 /* ------------------------------------------------------------------ */
 
 .yours {
@@ -2066,59 +2266,6 @@
     bottom: -150px;
     width: 130px;
   }
-  .inbox {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .dashTop,
-  .dashLow {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .dashChart,
-  .dashReasons {
-    border-left: 0;
-    border-top: 1px solid #eef0f2;
-  }
-  .dashSum,
-  .dashChart,
-  .dashWorth,
-  .dashReasons {
-    padding-inline: 16px;
-  }
-  /* Pinned in scroll mode, the dashboard keeps what fits a phone: the
-     summary line, the chart and the two things most worth doing. */
-  [data-scroll] .dashFacts,
-  [data-scroll] .dashReasons,
-  [data-scroll] .dashLegend,
-  [data-scroll] .act:nth-child(n + 3) {
-    display: none;
-  }
-  [data-scroll] .dashChart svg {
-    height: 90px;
-  }
-  .inboxList {
-    border-right: 0;
-    border-bottom: 1px solid #eef0f2;
-    padding-top: 18px;
-  }
-  .inboxTitle,
-  .inboxFind {
-    margin-inline: 16px;
-  }
-  .row {
-    padding: 11px 16px 12px;
-  }
-  .inboxOpen {
-    padding: 16px 14px 18px;
-  }
-  /* Scroll mode pins the scene to the screen, and the list and the opened
-     conversation stacked are taller than a phone: once it opens, the
-     conversation takes the list's place. */
-  [data-scroll] .inbox:has(.inboxOpen[data-on]) .inboxList {
-    display: none;
-  }
-  [data-scroll] .inbox:not(:has(.inboxOpen[data-on])) .inboxOpen {
-    display: none;
-  }
   .yoursArt {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
@@ -2136,17 +2283,6 @@
   }
   .preview .pill {
     font-size: 12px;
-  }
-  /* Pinned in scroll mode, the settings must fit a phone: the offer, which
-     never changes in the scene, stays out, and the plush is smaller. */
-  [data-scroll] .settings > .field:last-child {
-    display: none;
-  }
-  [data-scroll] .preview {
-    padding-block: 10px 16px;
-  }
-  [data-scroll] .previewPlush {
-    width: 130px;
   }
 }
 
@@ -2296,9 +2432,6 @@
   .added,
   .thumbs,
   .thinker img,
-  .row,
-  .turn,
-  .openTop,
   .saved,
   .swatches i,
   .endPlush {

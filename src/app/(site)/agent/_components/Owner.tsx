@@ -1,81 +1,19 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { CheckIcon, SearchIcon } from "../../_components/icons";
+import { CheckIcon } from "../../_components/icons";
 import { PLUSH, Slate } from "../../_tools/bits";
 import { useScene } from "../../_tools/hooks";
 import Mascot3D from "../../_tools/Mascot3D";
-import { ASSISTANT, CONVERSATIONS, INSTRUCTIONS, LOOKS, NAMES, NUMBERS, OFFER, SCENES, sceneNo, TRANSCRIPT } from "./copy";
+import { productThumb } from "@/components/proto/catalog";
+import { ASSISTANT, INSTRUCTIONS, LOOKS, NAMES, NUMBERS, OFFER, SCENES, sceneNo } from "./copy";
 import { Way } from "./Visit";
 import { Pill } from "./widget";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
 
-/* The cut to the owner's side: the same visit, now as something to read,
+/* The cut to the owner's side: what the month's conversations add up to,
    and then the three things the owner sets. */
-
-/* 05. Rows land one by one, the newest opens; it rests on its lines, done once the last has come in. */
-const READ = [600, 380, 380, 380, 380, 800] as const;
-export function Read() {
-  const { ref, beat, marks, steps, attrs } = useScene(READ, 2900);
-  const rows = beat >= 1 && beat <= 6 ? Math.min(beat, CONVERSATIONS.length) : 0;
-  /* The newest opens once the list has landed, and stays open: the scene rests here. */
-  const open = beat === 6;
-  const picked = beat >= 5 && beat <= 6;
-  const sc = SCENES.read;
-  return (
-    <section ref={ref} id={sc.id} className={`${t.scene} ${t.cut} ${a.read}`} data-em-tone="ink" {...attrs}>
-      <div className={`${t.wrap} ${t.sceneIn}`}>
-        <div className={t.copy}>
-          <Slate n="Cut to">Your side of the counter</Slate>
-          <h2 className={t.h2}>{sc.title}</h2>
-          {steps}
-        </div>
-        <div className={t.art}>
-          <div className={a.inbox}>
-            <div className={a.inboxList}>
-              <p className={a.inboxTitle}>Conversations</p>
-              <p className={a.inboxFind}>
-                <SearchIcon />
-                Find a question
-              </p>
-              <ol>
-                {CONVERSATIONS.map((c, i) => (
-                  <li key={c.q} className={a.row} data-on={rows > i ? "" : undefined} data-picked={picked && i === 0 ? "" : undefined}>
-                    <span className={a.rowQ}>{c.q}</span>
-                    <span className={a.rowHow} data-how={c.how}>
-                      {c.how}
-                    </span>
-                    <span className={a.rowWhen}>{c.when}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className={a.inboxOpen} data-on={open ? "" : undefined}>
-              <p className={a.openTop}>
-                <b>{CONVERSATIONS[0].q}</b>
-                <span>
-                  {CONVERSATIONS[0].how} · {CONVERSATIONS[0].when}
-                </span>
-              </p>
-              <ol>
-                {TRANSCRIPT.map((l, i) => (
-                  <li key={i} className={a.turn} data-who={l.who} style={{ "--k": i } as CSSProperties}>
-                    <span className={a.turnWho}>{l.who}</span>
-                    <span className={a.turnTx}>{l.text}</span>
-                    {l.note ? <span className={a.turnNote}>{l.note}</span> : null}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </div>
-      </div>
-      <Way k="read" />
-      {marks}
-    </section>
-  );
-}
 
 /* Conversations per day over the month, this period and the one before: a
    demo store's, rising, busiest at weekends. They add up to the summary's
@@ -93,20 +31,68 @@ const NOW_LINE = line(PER_DAY);
 const NOW_AREA = `${NOW_LINE} L${CHART.w} ${CHART.h} L0 ${CHART.h} Z`;
 const BEFORE_LINE = line(BEFORE);
 
-/* 06. The numbers: the dashboard opens, the month's summary lands, the chart
-   draws, the things worth doing come in one by one, the reasons fill. */
-const NUMBERS_BEATS = [600, 1500, 1500, 1500] as const;
+/* The same month by weekday and hour (Monday first, the store's time): a
+   day's shape, evenings busiest and weekends busier, scaled to the 412
+   conversations. Worked out once, the same on the server and the browser. */
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const HEAT = (() => {
+  const hour = [0.2, 0.1, 0.05, 0.03, 0.03, 0.05, 0.15, 0.35, 0.55, 0.6, 0.62, 0.7, 0.85, 0.8, 0.6, 0.55, 0.6, 0.75, 0.95, 1.3, 1.5, 1.4, 1, 0.5];
+  const day = [0.8, 0.85, 0.85, 0.9, 1, 1.2, 1.35];
+  const raw = day.map((d, di) => hour.map((h, hi) => h * d * (0.85 + ((di * 7 + hi * 13) % 5) * 0.06)));
+  const sum = raw.flat().reduce((x, y) => x + y, 0);
+  const exact = raw.map((r) => r.map((v) => (v / sum) * 412));
+  const heat = exact.map((r) => r.map(Math.floor));
+  /* Largest remainders take the counts left over, so the month adds up. */
+  const left = 412 - heat.flat().reduce((x, y) => x + y, 0);
+  exact
+    .flatMap((r, d) => r.map((v, h) => ({ d, h, rest: v - Math.floor(v) })))
+    .sort((x, y) => y.rest - x.rest)
+    .slice(0, left)
+    .forEach(({ d, h }) => heat[d][h]++);
+  return heat;
+})();
+const HEAT_MAX = Math.max(...HEAT.flat());
+const level = (n: number) => (n === 0 ? 0 : Math.min(4, Math.ceil((n / HEAT_MAX) * 4)));
+const hourName = (h: number) => (h === 0 ? "12 am" : h === 12 ? "12 pm" : h < 12 ? `${h} am` : `${h - 12} pm`);
+const hourShort = (h: number) => (h === 0 || h === 24 ? "12a" : h === 12 ? "12p" : h < 12 ? `${h}a` : `${h - 12}p`);
+/* The busiest three-hour stretch of the week, read as the app reads it (its busiest()). */
+const BUSY = (() => {
+  const total = HEAT.flat().reduce((x, y) => x + y, 0);
+  const byHour = Array.from({ length: 24 }, (_, h) => HEAT.reduce((n, d) => n + d[h], 0));
+  let start = 0;
+  let best = -1;
+  for (let h = 0; h < 24; h++) {
+    const n = byHour[h] + byHour[(h + 1) % 24] + byHour[(h + 2) % 24];
+    if (n > best) {
+      best = n;
+      start = h;
+    }
+  }
+  const totals = HEAT.map((d) => d.reduce((x, y) => x + y, 0));
+  const part = start >= 5 && start < 11 ? "Mornings" : start >= 11 && start < 16 ? "Afternoons" : start >= 16 && start < 22 ? "Evenings" : "Late nights";
+  const end = (start + 3) % 24;
+  const window = start < 12 === end < 12 && end !== 0 ? `${hourName(start).replace(/ (am|pm)$/, "")}–${hourName(end)}` : `${hourName(start)}–${hourName(end)}`;
+  return { part, window, share: Math.round((best / total) * 100), day: DAYS[totals.indexOf(Math.max(...totals))] };
+})();
+
+const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+/* 05. Cut to the owner's side: the app's Home. The month's summary lands and
+   the chart draws, then what is worth doing, what sells through it, when
+   shoppers come and why, and last, the latest conversations in the
+   shoppers' own words. Every card is there from the start; each fills in on
+   its beat. */
+const NUMBERS_BEATS = [700, 1300, 1300, 1300, 1300] as const;
 export function Numbers() {
-  const { ref, beat, marks, steps, attrs } = useScene(NUMBERS_BEATS, 1200);
+  const { ref, beat, attrs } = useScene(NUMBERS_BEATS, 1200);
   const sc = SCENES.numbers;
   const on = (b: number) => (beat >= b ? "" : undefined);
   return (
     <section ref={ref} id={sc.id} className={`${t.scene} ${t.cut} ${a.numbers}`} data-em-tone="ink" {...attrs}>
-      <div className={`${t.wrap} ${t.sceneIn}`}>
+      <div className={`${t.wrap} ${t.sceneIn} ${a.numbersIn}`}>
         <div className={t.copy}>
-          <Slate n={sceneNo("numbers")}>{sc.name}</Slate>
+          <Slate n="Cut to">Your side of the counter</Slate>
           <h2 className={t.h2}>{sc.title}</h2>
-          {steps}
         </div>
         <div className={t.art}>
           <div className={a.dash}>
@@ -137,7 +123,7 @@ export function Numbers() {
                   ))}
                 </dl>
               </div>
-              <div className={a.dashChart} data-on={on(2)}>
+              <div className={a.dashChart} data-on={on(1)}>
                 <p className={a.dashHead}>
                   <b>Conversations per day</b>
                   <span className={a.dashUp}>↑ {NUMBERS.change}</span>
@@ -165,15 +151,15 @@ export function Numbers() {
                 </p>
               </div>
             </div>
-            <div className={a.dashLow}>
-              <div className={a.dashWorth}>
+            <div className={a.board}>
+              <div className={`${a.card} ${a.worth}`}>
                 <p className={a.dashHead}>
                   <b>Worth doing this week</b>
                   <span>Ranked by how many chats it came up in</span>
                 </p>
                 <ol>
                   {NUMBERS.worth.map((w, i) => (
-                    <li key={w.title} className={a.act} data-on={on(3)} style={{ "--k": i } as CSSProperties}>
+                    <li key={w.title} className={a.act} data-on={on(2)} style={{ "--k": i } as CSSProperties}>
                       <span className={a.chip} data-tone={w.tone}>
                         {w.chip}
                       </span>
@@ -187,9 +173,119 @@ export function Numbers() {
                   ))}
                 </ol>
               </div>
-              <div className={a.dashReasons} data-on={on(4)}>
+              <div className={`${a.card} ${a.sell}`} data-on={on(3)}>
+                <p className={a.dashHead}>
+                  <b>Selling through {ASSISTANT}</b>
+                  <span>Most added to cart</span>
+                </p>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Product</th>
+                      <th scope="col" data-phone="off">
+                        Shown in
+                      </th>
+                      <th scope="col">Added in</th>
+                      <th scope="col">In carts</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {NUMBERS.selling.map(({ product: p, shown, added }, i) => {
+                      const rate = Math.round((added / shown) * 100);
+                      return (
+                        <tr key={p.id} style={{ "--k": i, "--rate": `${rate}%` } as CSSProperties}>
+                          <td>
+                            <span className={a.prod}>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={productThumb(p.id)} alt="" width={256} height={256} loading="lazy" />
+                              <span>
+                                <b>{p.name}</b>
+                                <span>{money(p.price)}</span>
+                              </span>
+                            </span>
+                          </td>
+                          <td data-phone="off">{shown}</td>
+                          <td>
+                            <span className={a.rate}>
+                              {added}
+                              <i aria-hidden>
+                                <i />
+                              </i>
+                              <span>{rate}%</span>
+                            </span>
+                          </td>
+                          <td className={a.inCarts}>{money(added * p.price)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className={`${a.card} ${a.stuck}`} data-on={on(3)}>
+                <p className={a.dashHead}>
+                  <b>Shown a lot, never added</b>
+                  <span>Worth a look</span>
+                </p>
+                <ul>
+                  {NUMBERS.stuck.map(({ product: p, shown }, i) => (
+                    <li key={p.id} style={{ "--k": i } as CSSProperties}>
+                      <span className={a.prod}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={productThumb(p.id)} alt="" width={256} height={256} loading="lazy" />
+                        <span>
+                          <b>{p.name}</b>
+                          <span>{money(p.price)}</span>
+                        </span>
+                      </span>
+                      <span className={a.stuckN}>
+                        <b>{shown}</b> chats
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className={a.hint}>Shown often but never added. Check the price, photos and description.</p>
+              </div>
+              <div className={`${a.card} ${a.busy}`} data-on={on(4)}>
+                <div className={a.callout}>
+                  <p>
+                    <b>{BUSY.part}</b>
+                    <span>
+                      Busiest {BUSY.window}, most on {BUSY.day}s
+                    </span>
+                  </p>
+                  <p>
+                    <b>{BUSY.share}%</b>
+                    <span>of conversations start {BUSY.window}</span>
+                  </p>
+                </div>
+                <div className={a.heat} role="img" aria-label={`Conversations by weekday and hour: busiest ${BUSY.window}, most on ${BUSY.day}s.`}>
+                  {HEAT.map((d, di) => (
+                    <div key={di} className={a.heatRow}>
+                      <span>{DAYS[di].slice(0, 3)}</span>
+                      {d.map((n, h) => (
+                        <i key={h} data-l={level(n)} style={{ "--h": h } as CSSProperties} />
+                      ))}
+                    </div>
+                  ))}
+                  <div className={`${a.heatRow} ${a.heatHours}`}>
+                    <span />
+                    {Array.from({ length: 24 }, (_, h) => (
+                      <span key={h}>{h % 6 === 0 ? hourShort(h) : ""}</span>
+                    ))}
+                  </div>
+                </div>
+                <p className={a.heatKey} aria-hidden>
+                  Fewer
+                  {[0, 1, 2, 3, 4].map((l) => (
+                    <i key={l} data-l={l} />
+                  ))}
+                  More
+                </p>
+              </div>
+              <div className={`${a.card} ${a.reasons}`} data-on={on(4)}>
                 <p className={a.dashHead}>
                   <b>Reasons to chat</b>
+                  <span>A conversation can have more than one</span>
                 </p>
                 <ul>
                   {NUMBERS.reasons.map(([what, share], i) => (
@@ -203,20 +299,39 @@ export function Numbers() {
                   ))}
                 </ul>
               </div>
+              <div className={`${a.card} ${a.words}`} data-on={on(5)}>
+                <p className={a.dashHead}>
+                  <b>In shoppers’ own words</b>
+                  <span>Latest conversations</span>
+                </p>
+                <ul>
+                  {NUMBERS.quotes.map((q, i) => (
+                    <li key={q.text} style={{ "--k": i } as CSSProperties}>
+                      <blockquote>“{q.text}”</blockquote>
+                      <span className={a.voiceMeta}>
+                        <span>{q.voice ? "Voice" : "Text"}</span>
+                        <span>{q.when}</span>
+                        <span className={a.chip} data-tone={q.outcome.tone}>
+                          {q.outcome.text}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </div>
       </div>
       <Way k="numbers" />
-      {marks}
     </section>
   );
 }
 
-/* 07. A name is typed, the look changes twice, the instructions are typed; it rests on saved. */
+/* 06. A name is typed, the look changes twice, the instructions are typed; it rests on saved. */
 const YOURS = [700, 1500, 1200, 1200, 2400] as const;
 export function Yours() {
-  const { ref, beat, loop, marks, steps, attrs } = useScene(YOURS);
+  const { ref, beat, loop, attrs } = useScene(YOURS);
   const name = NAMES[loop % NAMES.length];
   const named = beat >= 1 && beat <= 5;
   const look = beat === 2 ? 1 : beat >= 3 && beat <= 5 ? 2 : 0;
@@ -229,7 +344,6 @@ export function Yours() {
         <div className={t.copy}>
           <Slate n={sceneNo("yours")}>{sc.name}</Slate>
           <h2 className={t.h2}>{sc.title}</h2>
-          {steps}
         </div>
         <div className={t.art}>
           <div className={a.yoursArt}>
@@ -281,7 +395,6 @@ export function Yours() {
         </div>
       </div>
       <Way k="yours" />
-      {marks}
     </section>
   );
 }
