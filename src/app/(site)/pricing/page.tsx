@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/pricing",
 });
 
-/* What every plan carries: the live page's four groups (PLAN_GROUPS), each with its glyph. */
+/* What every plan carries: the live page's four groups (PLAN_GROUPS), each with its glyph and, in small type, what's in it. */
 const GLYPHS: Record<string, string> = {
   "Search and discovery":
     "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm5 11.5 4.5 4.5",
@@ -113,7 +113,14 @@ export default function PricingReel() {
                   >
                     <path d={GLYPHS[g.name]} />
                   </svg>
-                  {g.name}
+                  <span className={c.groupBody}>
+                    {g.name}
+                    <ul className={c.items}>
+                      {g.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </span>
                 </li>
               ))}
             </ul>

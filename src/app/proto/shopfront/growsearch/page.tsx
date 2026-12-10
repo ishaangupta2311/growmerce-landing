@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FEATURE_ROWS } from "@/app/proto/classic/growsearch/features/rows-data";
+import { FEATURE_ROWS } from "@/lib/growsearch-features";
 import { GROWSEARCH_FAQ } from "@/lib/faqs";
 import Storefront from "../_components/Storefront";
 import FeatureRows from "../_components/FeatureRows";

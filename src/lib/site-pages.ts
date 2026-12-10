@@ -15,6 +15,7 @@ export const MARKETING_PAGES: readonly SitePage[] = [
   { path: "/pricing", label: "Pricing" },
   { path: "/try", label: "Try it free" },
   { path: "/help", label: "Help centre" },
+  { path: "/compare", label: "Growsearch vs the alternatives" },
   { path: "/blog", label: "Blog" },
   { path: "/privacy", label: "Privacy policy" },
   { path: "/terms", label: "Terms" },

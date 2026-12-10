@@ -13,7 +13,7 @@ const TOTAL = HELP_TOPICS.reduce((n, topic) => n + topic.items.length, 0);
 /* The old site's pages that this one has no page for (RETIRED in
    next.config.ts): each now forwards to Growsearch, so a topic that came from
    one of them has no page of its own to point at. */
-const GONE = new Set(["/growsearch/features", "/solutions", "/compare", "/fit"]);
+const GONE = new Set(["/growsearch/features", "/solutions", "/fit"]);
 
 const two = (n: number) => String(n).padStart(2, "0");
 

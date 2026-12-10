@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { GROWSEARCH_FAQ } from "@/lib/faqs";
-import { FEATURE_ROWS } from "@/app/proto/classic/growsearch/features/rows-data";
+import { FEATURE_ROWS } from "@/lib/growsearch-features";
 import CompactDemo from "../_components/CompactDemo";
 import VideoRow from "../_components/VideoRow";
 import Ledger from "../_components/Ledger";

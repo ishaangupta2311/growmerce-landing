@@ -29,7 +29,7 @@ const ALIASES: Record<string, string[]> = {
 
 /* The old site's pages that the new one has no page for. Each was about
    Growsearch, so each goes to it, for good. */
-const RETIRED = ["/products/ai-search", "/solutions", "/compare", "/fit", "/growsearch/features"];
+const RETIRED = ["/products/ai-search", "/solutions", "/fit", "/growsearch/features"];
 
 const nextConfig: NextConfig = {
   /* On the production build the site's links are absolute (see

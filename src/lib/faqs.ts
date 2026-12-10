@@ -153,7 +153,7 @@ const ABOUT_FAQ: FaqItem[] = [
   },
   {
     q: "How do I get in touch?",
-    a: "Drop your store URL in the form above, and we'll come back with a teardown of the three workflows most likely costing you hours, before any call.",
+    a: "Use the contact form on our About page, and we'll make sure it reaches the right person.",
   },
   {
     q: "Does Growmerce sell or share shopper data?",

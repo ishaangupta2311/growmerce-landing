@@ -1,5 +1,5 @@
 import Reveal from "@/components/site/Reveal";
-import type { FeatureRowData } from "../rows-data";
+import type { FeatureRowData } from "@/lib/growsearch-features";
 import ReelVideo from "./ReelVideo";
 
 function SlidersIcon() {

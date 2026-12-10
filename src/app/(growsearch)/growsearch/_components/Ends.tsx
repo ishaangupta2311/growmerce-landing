@@ -1,12 +1,13 @@
 import { CATEGORY_LABEL, PRODUCTS } from "@/components/proto/catalog";
 import { search } from "@/components/proto/search-engine";
-import { PLANS } from "@/lib/pricing-plans";
+import { FEATURE_ROWS } from "@/lib/growsearch-features";
+import { PLAN_GROUPS, PLANS } from "@/lib/pricing-plans";
 import { InstallPill } from "../../../(site)/_components/ui";
 import { PLUSH, REEL, Sibling, Slate } from "../../../(site)/_tools/bits";
 import Play from "../../../(site)/_tools/Play";
 import Price from "../../../(site)/_tools/Price";
 import Analytics from "./Analytics";
-import { COST, END, HERO_QUERIES, LEDGER, SEARCHES } from "./copy";
+import { COST, END, FEATURES, HERO_QUERIES, LEDGER, SEARCHES } from "./copy";
 import t from "../../../(site)/_tools/tools.module.css";
 import g from "../growsearch.module.css";
 
@@ -43,10 +44,63 @@ export function Ledger() {
   );
 }
 
+/**
+ * Every feature, as type: what shoppers get and what the owner sees (each a
+ * name with its details in small lines), then what the catalogue and the
+ * setup take care of. No cards; rules between the lines.
+ */
+export function Features() {
+  const extra = PLAN_GROUPS.filter((pg) => pg.name === "Catalog understanding" || pg.name === "Setup and support");
+  const group = (key: "feel" | "see") => (
+    <section className={g.featGroup}>
+      <h3 className={g.featGroupH}>{FEATURES[key].name}</h3>
+      <p className={g.featGroupLine}>{FEATURES[key].line}</p>
+      <ul className={g.featList}>
+        {FEATURE_ROWS.filter((r) => r.group === key).map((r) => (
+          <li key={r.title}>
+            <b>{r.title}</b>
+            <ul>
+              {r.bullets.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+  return (
+    <Play id={FEATURES.id} className={`${t.scene} ${g.feats}`}>
+      <div className={t.wrap}>
+        <div className={g.featsHead}>
+          <Slate n="06">{FEATURES.name}</Slate>
+          <h2 className={t.h2}>{FEATURES.title}</h2>
+        </div>
+        <div className={g.featCols}>
+          {group("feel")}
+          <div className={g.featSide}>
+            {group("see")}
+            {extra.map((pg) => (
+              <section key={pg.name} className={g.featGroup}>
+                <h3 className={g.featGroupH}>{pg.name}</h3>
+                <ul className={`${g.featList} ${g.featPlain}`}>
+                  {pg.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Play>
+  );
+}
+
 /** The price: the three plans (the live plans, lib/pricing-plans). */
 export function Cost() {
   const plans = PLANS.map((p) => ({ name: p.name, monthly: p.monthly, lines: [p.searches], featured: p.featured }));
-  return <Price id={COST.id} n="06" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} />;
+  return <Price id={COST.id} n="07" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} />;
 }
 
 /** The last frame: install, then the sibling tool and the way home. */

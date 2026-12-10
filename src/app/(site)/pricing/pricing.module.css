@@ -246,8 +246,8 @@
 }
 .group {
   display: grid;
-  align-content: space-between;
-  gap: clamp(18px, 3svh, 34px);
+  align-content: start;
+  gap: clamp(16px, 2.4svh, 26px);
   padding: clamp(16px, 1.6vw, 22px);
   border-radius: 22px;
   background: var(--card);
@@ -267,6 +267,24 @@
 .more[data-on] .group {
   opacity: 1;
   transform: none;
+}
+.groupBody {
+  display: grid;
+  gap: 12px;
+}
+/* What's in the group: small, quiet lines under its name. */
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+  font-size: clamp(13px, 0.95vw, 14px);
+  font-weight: 400;
+  font-variation-settings: "wdth" 100;
+  line-height: 1.38;
+  letter-spacing: 0;
+  color: var(--tx-2);
 }
 .group svg {
   width: 44px;

@@ -9,7 +9,7 @@ import { GROWSEARCH_FEATURES } from "@/lib/site-urls";
 import CombinesItAll from "./components/CombinesItAll";
 import FeatureReelGrid from "./components/FeatureReelGrid";
 import ClosingCta from "./components/ClosingCta";
-import { FEATURE_ROWS } from "./rows-data";
+import { FEATURE_ROWS } from "@/lib/growsearch-features";
 import { FEATURES_FAQ } from "@/lib/faqs";
 
 export const metadata: Metadata = pageMetadata({
