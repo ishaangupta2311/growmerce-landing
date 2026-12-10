@@ -30,7 +30,7 @@ export default function Footer() {
     </li>
   );
   return (
-    <footer className={s.footer} data-em-tone="ink">
+    <footer className={s.footer} data-em-tone="ink" data-page-end>
       <div className={`${s.wrap} ${s.footIn}`}>
         <div className={s.footBrand}>
           <Link href={reel ? reelHome : href.home} className={s.brand} aria-label="Growmerce home">

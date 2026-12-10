@@ -31,8 +31,19 @@ const plexMono = IBM_Plex_Mono({
 const SCROLL_RESET = "html{scroll-behavior:auto!important;touch-action:manipulation}";
 /* The page's own colour, which nothing on the page shows (every section
    paints its own) but the browser shows past either end when the page is
-   pulled beyond its top or bottom. */
-const PAGE = "body{background:#fbf5ee}";
+   pulled beyond its top or bottom. Safari on an iPhone also shows it under
+   its bottom bar once the page has ended, below the footer, where cream
+   read as a white strip. So from the moment the footer comes on screen it is
+   the footer's ink, and cream again when the footer goes: an animation run
+   by the footer's place in the window (a view timeline), not a script.
+   Where scroll-driven animations aren't supported it stays cream (without
+   the timeline the animation would end at once, on ink). */
+const PAGE =
+  "body{background:#fbf5ee}" +
+  "@supports (animation-timeline:view()){" +
+  "body{timeline-scope:--page-end;animation:page-end linear both;animation-timeline:--page-end;animation-range:entry 0% entry 1%}" +
+  "footer[data-page-end]{view-timeline:--page-end}" +
+  "@keyframes page-end{from{background-color:#fbf5ee}to{background-color:#141010}}}";
 
 /**
  * The frame every page of the site sits in: its type, smooth scrolling, the
