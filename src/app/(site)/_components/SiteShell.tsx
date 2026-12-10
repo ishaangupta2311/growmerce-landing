@@ -36,14 +36,18 @@ const SCROLL_RESET = "html{scroll-behavior:auto!important;touch-action:manipulat
    read as a white strip. So from the moment the footer comes on screen it is
    the footer's ink, and cream again when the footer goes: an animation run
    by the footer's place in the window (a view timeline), not a script.
+   At the very top of the page it is cream whatever the footer does (a
+   second animation, on the page's scroll, laid over the first), so pulling
+   a short page down, its footer already on screen, shows cream above it.
    Where scroll-driven animations aren't supported it stays cream (without
    the timeline the animation would end at once, on ink). */
 const PAGE =
   "body{background:#fbf5ee}" +
   "@supports (animation-timeline:view()){" +
-  "body{timeline-scope:--page-end;animation:page-end linear both;animation-timeline:--page-end;animation-range:entry 0% entry 1%}" +
+  "body{timeline-scope:--page-end;animation:page-end linear both,page-top linear both;animation-timeline:--page-end,scroll(root);animation-range:entry 0% entry 1%,0px 2px}" +
   "footer[data-page-end]{view-timeline:--page-end}" +
-  "@keyframes page-end{from{background-color:#fbf5ee}to{background-color:#141010}}}";
+  "@keyframes page-end{from{background-color:#fbf5ee}to{background-color:#141010}}" +
+  "@keyframes page-top{from{background-color:#fbf5ee}}}";
 
 /**
  * The frame every page of the site sits in: its type, smooth scrolling, the
