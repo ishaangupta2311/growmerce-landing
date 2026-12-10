@@ -79,14 +79,6 @@ export const ORDER: SceneKey[] = ["tap", "point", "choice", "cart", "numbers", "
 /** The price, after the scenes (the plans are in lib/pricing-plans). The line is the listing's own. */
 export const PRICE = { id: "price", name: "The price", title: "Choose the plan that best fits your business." };
 
-/** What follows a scene, numbered as the rail numbers it: the next scene, or after the last one the price. */
-export function nextOf(k: SceneKey): { id: string; n: string; name: string } {
-  const i = ORDER.indexOf(k) + 1;
-  const next = ORDER[i];
-  const n = String(i + 1).padStart(2, "0");
-  return next ? { id: SCENES[next].id, n, name: SCENES[next].name } : { id: PRICE.id, n, name: PRICE.name };
-}
-
 /** Names the settings scene tries out, one per loop: the owner's choice, not the mascot's name. */
 export const NAMES = ["Mira", "Otto", "Juno"];
 export const LOOKS = [

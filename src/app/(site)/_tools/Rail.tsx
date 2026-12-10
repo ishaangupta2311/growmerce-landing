@@ -12,9 +12,17 @@ export default function Rail({ scenes, label }: { scenes: { id: string; name: st
   const [active, setActive] = useState(0);
   useEffect(() => {
     const els = scenes.map((sc) => document.getElementById(sc.id)).filter((el): el is HTMLElement => !!el);
+    /* Scenes can overlap (the Agent's sheets slide over the one before), so
+       the scene shown is the last one across the middle of the screen. */
+    const across = new Set<number>();
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(els.indexOf(e.target as HTMLElement));
+        for (const e of entries) {
+          const i = els.indexOf(e.target as HTMLElement);
+          if (e.isIntersecting) across.add(i);
+          else across.delete(i);
+        }
+        if (across.size) setActive(Math.max(...across));
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );

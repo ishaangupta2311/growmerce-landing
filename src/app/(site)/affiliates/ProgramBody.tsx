@@ -18,8 +18,9 @@ import c from "./program.module.css";
 /* The headline and the line under it are the user's (2026-12-09): the
    programme is a partnership with agencies and creators. Every other word is
    the programme page's own, cut down: the two cards by the
-   plush are lines from the steps and the terms (no rates or commission terms
-   on the public page: a partner sees their own in the dashboard), the four
+   plush are the user's (2026-12-10: best-in-class AI, easy onboarding), a
+   label and one big word each; no rates or commission terms on the public page (a
+   partner sees their own in the dashboard), the four
    steps and the five terms are whole. */
 const STEPS = [
   ["Apply", "Tell us who you are and how you reach merchants. We read every application by hand."],
@@ -59,7 +60,7 @@ const TERMS = [
 
 /**
  * The affiliate programme, in the reel's daylight: the plush holding its
- * cash, with two cards either side of it (one code, paid in your currency), how it works, the film of a
+ * cash, with two cards either side of it (best-in-class AI for clients, easy onboarding), how it works, the film of a
  * client being set up, and the terms.
  *
  * It reads the session cookie, so the page that renders it is dynamic: a
@@ -108,17 +109,15 @@ export default async function ProgramBody() {
             <span className={c.sun} aria-hidden />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className={c.plush} src={`${PLUSH}/p-cash.webp`} alt="" width={900} height={900} />
-            <article className={`${c.rate} ${c.rateA}`}>
-              <h2 className={c.rateK}>Get your code</h2>
-              <p className={c.rateLine}>
-                <span className={c.rateN}>One code</span> No cookies, no expiry window.
+            <article className={`${c.rate} ${c.rateB}`}>
+              <h2 className={c.rateK}>For your clients</h2>
+              <p className={c.rateN} data-long>
+                Best‑in‑class AI
               </p>
             </article>
-            <article className={`${c.rate} ${c.rateB}`}>
-              <h2 className={c.rateK}>You get paid</h2>
-              <p className={c.rateLine}>
-                <span className={c.rateN}>In your currency</span> You tell us where to send it.
-              </p>
+            <article className={`${c.rate} ${c.rateA}`}>
+              <h2 className={c.rateK}>Onboarding</h2>
+              <p className={c.rateN}>Easy</p>
             </article>
           </div>
         </div>

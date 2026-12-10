@@ -2,9 +2,9 @@
 
 import { productImage } from "@/components/proto/catalog";
 import { CheckIcon } from "../../_components/icons";
-import { Next, PLUSH, Slate, Words } from "../../_tools/bits";
+import { PLUSH, Slate, Words } from "../../_tools/bits";
 import { useScene } from "../../_tools/hooks";
-import { ASKS, COMPARE, EARBUDS, HEADPHONES, nextOf, SAYS, SCENES, type SceneKey } from "./copy";
+import { ASKS, COMPARE, EARBUDS, HEADPHONES, SAYS, SCENES, type SceneKey } from "./copy";
 import { Bubble, ChatCard, PCard, Pill, Said, Store, Tick } from "./widget";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
@@ -12,7 +12,8 @@ import a from "../agent.module.css";
 /* One shopper's visit, in four scenes. Each scene is a short script: a list
    of beats with how long each one holds. The scene's clock runs only while
    it is in the middle of the screen. The script plays once and rests on its
-   last beat, the finished frame, and then the way on to the next scene shows. */
+   last beat, the finished frame; the next scene's sheet peeks up under it
+   (Sheet.tsx). */
 
 function Copy({ k, n }: { k: SceneKey; n: number }) {
   const sc = SCENES[k];
@@ -25,23 +26,13 @@ function Copy({ k, n }: { k: SceneKey; n: number }) {
   );
 }
 
-/** The way on, at the foot of a scene once it has played. */
-export function Way({ k }: { k: SceneKey }) {
-  const next = nextOf(k);
-  return (
-    <Next to={next.id} n={next.n}>
-      {next.name}
-    </Next>
-  );
-}
-
 /* 01. The tap: wait, a finger lands, the pill listens, the words arrive; it rests on the heard words. */
 const TAP = [1500, 700, 900, 2500] as const;
 export function Tap() {
   const { ref, beat, attrs } = useScene(TAP);
   const heard = beat >= 3 && beat <= 4;
   return (
-    <section ref={ref} id={SCENES.tap.id} className={`${t.scene} ${a.tap}`} data-em-tone="bone" {...attrs}>
+    <section ref={ref} className={`${t.scene} ${a.tap}`} data-em-tone="bone" {...attrs}>
       <div className={`${t.wrap} ${t.sceneIn}`}>
         <Copy k="tap" n={1} />
         <div className={t.art}>
@@ -56,7 +47,6 @@ export function Tap() {
           </Store>
         </div>
       </div>
-      <Way k="tap" />
     </section>
   );
 }
@@ -69,7 +59,7 @@ export function Point() {
   const pointer = beat === 1 ? HEADPHONES.id : beat === 2 || beat === 3 ? EARBUDS.id : null;
   const say = beat === 1 ? SAYS.first : beat === 2 ? SAYS.second : beat === 3 ? SAYS.both : null;
   return (
-    <section ref={ref} id={SCENES.point.id} className={`${t.scene} ${t.sand} ${t.flip} ${a.point}`} data-em-tone="bone" {...attrs}>
+    <section ref={ref} className={`${t.scene} ${t.sand} ${t.flip} ${a.point}`} data-em-tone="bone" {...attrs}>
       <div className={`${t.wrap} ${t.sceneIn}`}>
         <Copy k="point" n={2} />
         <div className={t.art}>
@@ -85,7 +75,6 @@ export function Point() {
           </Store>
         </div>
       </div>
-      <Way k="point" />
     </section>
   );
 }
@@ -98,7 +87,7 @@ export function Choice() {
   const ticks = beat >= 2 && beat <= 7 ? Math.min(beat - 1, 4) : 0;
   const answered = beat >= 6 && beat <= 7;
   return (
-    <section ref={ref} id={SCENES.choice.id} className={`${t.scene} ${a.choice}`} data-em-tone="bone" {...attrs}>
+    <section ref={ref} className={`${t.scene} ${a.choice}`} data-em-tone="bone" {...attrs}>
       <div className={`${t.wrap} ${t.sceneIn}`}>
         <Copy k="choice" n={3} />
         <div className={t.art}>
@@ -132,7 +121,6 @@ export function Choice() {
           </div>
         </div>
       </div>
-      <Way k="choice" />
     </section>
   );
 }
@@ -144,7 +132,7 @@ export function Cart() {
   const asked = beat >= 1 && beat <= 3;
   const added = beat === 3;
   return (
-    <section ref={ref} id={SCENES.cart.id} className={`${t.scene} ${t.sand} ${t.flip} ${a.cart}`} data-em-tone="bone" {...attrs}>
+    <section ref={ref} className={`${t.scene} ${t.sand} ${t.flip} ${a.cart}`} data-em-tone="bone" {...attrs}>
       <div className={`${t.wrap} ${t.sceneIn}`}>
         <Copy k="cart" n={4} />
         <div className={t.art}>
@@ -178,7 +166,6 @@ export function Cart() {
           </Store>
         </div>
       </div>
-      <Way k="cart" />
     </section>
   );
 }

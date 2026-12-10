@@ -302,65 +302,114 @@
   grid-column: 1 / span 7;
 }
 
-/* The way on (bits Next): at the foot of the scene, hidden while the scene
-   plays, then it rises in and its arrow bobs once the scene is done. */
-.next {
+/* Sheets (Sheet.tsx): each scene is a sheet laid over the one before.
+   A scene scrolls until its foot reaches the foot of the screen and then
+   stays put, while the next sheet, already peeking up by --peek, slides up
+   over it; once covered, it leaves. The room for that is a box at the
+   foot of the wrapper, which the next wrapper overlaps. Plain sticky positioning, no
+   script on scroll (Sheet.tsx only measures the sheet's height). A pinned
+   sheet is a full-width box at the screen's foot, so it sits at z-index -1
+   inside its isolated wrapper: iOS Safari then draws no band under its
+   toolbar (see the home scenes). */
+.sheets {
+  --peek: 92px;
+  --room: 100svh;
+}
+.sheetWrap {
+  position: relative;
+  isolation: isolate;
+}
+/* The room, as a box: a sticky box stops at its parent's content edge, so padding would give it none. */
+.sheetWrap::after {
+  content: "";
+  display: block;
+  height: var(--room);
+}
+.sheetWrap:last-child::after {
+  content: none;
+}
+.sheetWrap + .sheetWrap {
+  margin-top: calc(-1 * (var(--room) + var(--peek)));
+}
+.sheet {
+  position: sticky;
+  z-index: -1;
+  top: min(0px, calc(100svh - var(--h, 100svh)));
+}
+/* Each scene's foot keeps clear of the next sheet's peek, and each is at
+   least a screen tall, so the next shows only its peek while it plays. */
+.sheet > .scene {
+  min-height: 100svh;
+  padding-bottom: calc(clamp(60px, 5.5vw, 88px) + var(--peek));
+}
+.sheetWrap:last-child > .sheet > .scene {
+  padding-bottom: clamp(60px, 5.5vw, 88px);
+}
+.sheetWrap + .sheetWrap > .sheet {
+  overflow: clip;
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -30px 60px -30px rgba(42, 11, 18, 0.45);
+}
+/* The sheet's tab: a grip and the scene's number and name, all that shows while it peeks. */
+.sheetTab {
   position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: clamp(18px, 2.4vw, 32px);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 4px;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: 0;
+  padding-top: 12px;
   font-family: var(--mono);
   font-size: 12px;
-  line-height: 1.4;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--tx-2);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, 10px);
-  transition:
-    opacity 0.6s var(--ease),
-    transform 0.8s var(--ease),
-    visibility 0s 0.6s,
-    color 0.3s;
+  color: rgba(42, 11, 18, 0.7);
+  pointer-events: none;
 }
-.scene[data-done] .next {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0);
-  transition:
-    opacity 0.6s var(--ease) 0.5s,
-    transform 0.8s var(--ease) 0.5s,
-    visibility 0s,
-    color 0.3s;
+.sheetTab i {
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(42, 11, 18, 0.2);
 }
-.next:hover {
-  color: var(--tx);
-}
-.next b {
+.sheetTab b {
+  margin-right: 12px;
   font-weight: 500;
   color: var(--vermilion);
 }
-.next i {
-  display: inline-block;
-  font-style: normal;
-  color: var(--vermilion);
+.sheet[data-dark] .sheetTab {
+  color: rgba(246, 231, 216, 0.8);
 }
-.scene[data-done] .next i {
-  animation: nextBob 1.6s var(--ease) 1.1s infinite;
+.sheet[data-dark] .sheetTab i {
+  background: rgba(246, 231, 216, 0.25);
 }
-@keyframes nextBob {
-  0%,
-  100% {
-    transform: none;
+.sheet[data-dark] .sheetTab b {
+  color: var(--ember);
+}
+/* A phone: the scene's own label sits right under the grip. It only fades
+   in once the scene plays, so until then the tab carries the label, and
+   then hands it over. */
+@media (max-width: 899px) {
+  .sheets {
+    --peek: 96px;
   }
-  45% {
-    transform: translateY(5px);
+  .sheetWrap + .sheetWrap > .sheet {
+    border-radius: 26px 26px 0 0;
+  }
+  .sheetWrap + .sheetWrap > .sheet > .scene {
+    padding-top: 48px;
+  }
+  .sheet > .scene {
+    padding-bottom: calc(48px + var(--peek));
+  }
+  .sheetTab span {
+    transition: opacity 0.4s;
+  }
+  .sheet:has(> .scene[data-on]) .sheetTab span {
+    opacity: 0;
   }
 }
 
@@ -376,9 +425,7 @@
 .cut::before {
   background: radial-gradient(46% 50% at var(--lx, 76%) 52%, rgba(232, 67, 31, 0.34), rgba(232, 67, 31, 0) 72%), radial-gradient(30% 36% at var(--lx, 76%) 52%, rgba(255, 183, 107, 0.2), rgba(255, 183, 107, 0) 100%);
 }
-.cut .slate b,
-.cut .next b,
-.cut .next i {
+.cut .slate b {
   color: var(--ember);
 }
 .cut .h2 em {
@@ -696,13 +743,6 @@
     opacity: 1;
     transform: none;
     transition: none;
-  }
-  .next,
-  .scene[data-done] .next {
-    transition: none;
-  }
-  .scene[data-done] .next i {
-    animation: none;
   }
   .cta,
   .cta svg,

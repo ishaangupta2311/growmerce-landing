@@ -1184,25 +1184,210 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* 05 Cut to the owner: the app's Home, as it lays out the month       */
+/* 05 Cut to the owner: the app's Home, a part at a time, then all of it */
 /* ------------------------------------------------------------------ */
 
 .numbers {
   --lx: 50%;
   --ly: 70%;
 }
-/* The dashboard takes the scene's whole width, under the words. */
-.numbers .numbersIn {
+/* The title, on one line where there is room. */
+@media (min-width: 1000px) {
+  .numbers h2 {
+    white-space: nowrap;
+  }
+}
+
+/* The steps (Numbers): the section is several screens tall and its stage
+   is pinned; down its height sits one marker per step, and the step that
+   is on is the one whose marker is across the middle of the window. Each
+   marker is a stop of the scroll while the steps are pinned (Numbers turns
+   snapping on), so one scroll is one step. The stage is a screen-sized
+   sticky box, so it sits at z-index -1 inside its isolated section: iOS
+   Safari then draws no band under its toolbar. */
+section.numbers[data-steps] {
   display: block;
+  align-content: normal;
+  min-height: 0;
+  padding-top: 0;
 }
-.numbersIn > :first-child {
-  max-width: 40ch;
+[data-steps] .steps {
+  --gap: 70svh;
+  position: relative;
+  height: calc(100svh + (var(--n) - 1) * var(--gap));
 }
-.numbersIn > :last-child {
-  margin-top: clamp(28px, 3.4vw, 48px);
+.stepMark {
+  position: absolute;
+  left: 0;
+  top: calc((var(--i) - 0.5) * var(--gap) + 50svh);
+  width: 1px;
+  height: var(--gap);
+  scroll-margin-top: calc(50svh - var(--gap) / 2);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  pointer-events: none;
+}
+.stepMark[data-step="0"] {
+  top: 0;
+  height: calc(50svh + var(--gap) / 2);
+  scroll-margin-top: 0;
+}
+.stepMark:last-of-type {
+  height: calc(50svh + var(--gap) / 2);
+}
+/* A stop a screen above the steps. Snapping is on while the first step
+   rests at the top, and with no stop above it a scroll back up would land
+   on the first step again; this gives it somewhere to go, out of the zone.
+   It is a stop only while the steps are pinned (data-out, from Numbers). */
+.stepOut {
+  position: absolute;
+  left: 0;
+  top: -100svh;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+[data-out] > .stepOut {
+  scroll-snap-align: start;
+}
+[data-steps] .stage {
+  position: sticky;
+  z-index: -1;
+  top: 0;
+  box-sizing: border-box;
+  height: 100svh;
+  padding: calc(var(--nav-h, 64px) + clamp(20px, 3vw, 44px)) 0 clamp(24px, 3vw, 40px);
+}
+.stageIn {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 40px);
+}
+[data-steps] .stageIn {
+  height: 100%;
+}
+.stageBody {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: clamp(20px, 2.4vw, 32px);
+  align-items: center;
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 0.9s var(--ease) 0.1s,
+    transform 1.1s var(--ease) 0.1s;
+}
+.numbers[data-on] .stageBody {
+  opacity: 1;
+  transform: none;
+}
+/* Where the steps are: each part's name, the one on lit, with a bar. */
+.stepList {
+  grid-column: 1 / span 3;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid rgba(246, 231, 216, 0.16);
+}
+.stepList li {
+  position: relative;
+  padding: 11px 0 11px 18px;
+  font-size: 15px;
+  line-height: 1.25;
+  color: rgba(246, 231, 216, 0.42);
+  transition: color 0.3s;
+}
+.stepList li::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ember);
+  transform: scaleY(0);
+  transition: transform 0.4s var(--ease);
+}
+.stepList b {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+}
+.stepList li[data-past] {
+  color: rgba(246, 231, 216, 0.62);
+}
+.stepList li[data-now] {
+  color: var(--sand);
+}
+.stepList li[data-now] b {
+  color: var(--ember);
+}
+.stepList li[data-now]::before {
+  transform: none;
+}
+.stepNow {
+  display: none;
+}
+/* The cards, one on at a time: the next rises in, the last steps up and away.
+   The deck is the room the stage leaves; each card is laid out at its full
+   size (--max) and drawn at --fit, the most of that which fits the room
+   (Numbers measures it on resize), so a short window still shows the card
+   whole. */
+.deck {
+  --max: 1.12;
+  grid-column: 4 / -1;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+.deckCard {
+  grid-area: 1 / 1;
+  align-self: center;
+  opacity: 0;
+  transform: translateY(56px) scale(0.97);
+  transition:
+    opacity 0.45s,
+    transform 0.7s var(--ease);
+  pointer-events: none;
+}
+.deckCard[data-past] {
+  transform: translateY(-40px) scale(0.97);
+}
+.deckCard[data-now] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.08s;
+  pointer-events: auto;
+}
+.deckCard > .card {
+  width: calc(100% / var(--max));
+  transform: scale(var(--fit, var(--max)));
+  transform-origin: left center;
+  box-shadow:
+    0 50px 80px -40px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 110px -24px rgba(255, 122, 51, 0.45);
+}
+
+/* At a glance: the whole Home, once the steps are done. */
+.glance {
+  padding-top: clamp(64px, 7vw, 112px);
+}
+.glance > :first-child {
+  margin-bottom: 22px;
 }
 .dash {
-  overflow: hidden;
+  display: grid;
+  gap: 12px;
+  padding: 12px;
   border-radius: 24px;
   background: #f1f2f4;
   color: #1a1a1a;
@@ -1212,11 +1397,11 @@
     0 0 0 1px rgba(255, 255, 255, 0.1),
     0 0 120px -20px rgba(255, 122, 51, 0.45);
 }
-.dashTop {
-  display: grid;
+/* The month: the summary beside the chart, one card. */
+.card.month {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  background: #fff;
-  border-bottom: 1px solid #e6e8eb;
+  gap: 0;
+  padding: 0;
 }
 .dashSum {
   padding: 22px 24px 20px;
@@ -1371,12 +1556,13 @@
     "worth reasons busy"
     "words words words";
   gap: 12px;
-  padding: 12px;
 }
 .card {
   display: grid;
   align-content: start;
   gap: 12px;
+  color: #1a1a1a;
+  font-family: var(--ui);
   min-width: 0;
   padding: 16px 18px 18px;
   border-radius: 14px;
@@ -1827,16 +2013,63 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-/* A phone: one column. "Shown in" and the cards that repeat what is above
-   (shown a lot, the last quote) stay out, as the app keeps its phone short. */
+/* A phone: one column. "Shown in" and the last quote stay out, as the app
+   keeps its phone short. Every card stays: the steps above are hidden from
+   screen readers, so this is where they read all of it. */
 @media (max-width: 899px) {
-  .numbersIn > :last-child {
-    margin-top: 28px;
+  [data-steps] .steps {
+    --gap: 75svh;
+  }
+  [data-steps] .stage {
+    padding-top: calc(var(--nav-h, 64px) + 16px);
+    padding-bottom: 16px;
+  }
+  .stageIn {
+    gap: 18px;
+  }
+  .stageBody {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .stepList {
+    display: none;
+  }
+  .stepNow {
+    display: block;
+    margin: 0 0 14px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(246, 231, 216, 0.7);
+  }
+  .stepNow b {
+    font-weight: 400;
+    color: var(--ember);
+  }
+  .deck {
+    flex: 1;
+  }
+  .deck {
+    --max: 1;
+  }
+  .deckCard {
+    align-self: start;
+  }
+  .deckCard > .card {
+    transform-origin: left top;
+  }
+  .deck .dashFacts,
+  .deck .act:nth-child(n + 4) {
+    display: none;
   }
   .dash {
+    padding: 8px;
+    gap: 8px;
     border-radius: 18px;
   }
-  .dashTop {
+  .card.month {
     grid-template-columns: minmax(0, 1fr);
   }
   .dashChart {
@@ -1853,7 +2086,6 @@
   .board {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
-    padding: 8px;
     gap: 8px;
   }
   .board > .card {
@@ -1863,7 +2095,6 @@
   .words ul {
     grid-template-columns: minmax(0, 1fr);
   }
-  .stuck,
   .words li:nth-child(3),
   .sell [data-phone="off"] {
     display: none;

@@ -47,7 +47,9 @@ export default function Nav({ here }: { here?: string }) {
       setScrolled(window.scrollY > 80);
       const y = 40;
       let next: Tone = "poster";
-      for (const el of document.querySelectorAll<HTMLElement>("[data-em-tone]")) {
+      /* Later surfaces paint over earlier ones (the Agent's sheets slide up
+         over the scene before), so the last one under the header decides. */
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>("[data-em-tone]")).reverse()) {
         const r = el.getBoundingClientRect();
         if (r.top <= y && r.bottom > y) {
           next = (el.dataset.emTone as Tone) ?? "poster";

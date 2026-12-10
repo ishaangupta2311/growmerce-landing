@@ -25,7 +25,7 @@ export type PricePlan = {
  * line heads the scene, at a size that leaves the prices to lead. `slate`
  * off leaves out the scene's small label (the rail still names it).
  */
-export default function Price({ id, n, name, plans, title, facts = [], detail = false, slate = true }: { id: string; n: string; name: string; plans: PricePlan[]; title: string; facts?: string[]; detail?: boolean; slate?: boolean }) {
+export default function Price({ id, n, name, plans, title, facts = [], detail = false, slate = true }: { id?: string; n: string; name: string; plans: PricePlan[]; title: string; facts?: string[]; detail?: boolean; slate?: boolean }) {
   return (
     <Play id={id} className={`${t.scene} ${s.price}`}>
       <div className={`${t.wrap} ${s.priceIn}`} data-detail={detail || undefined}>

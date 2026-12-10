@@ -1,13 +1,13 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useReducedMotion } from "../../_components/hooks";
 import { CheckIcon } from "../../_components/icons";
 import { PLUSH, Slate } from "../../_tools/bits";
 import { useScene } from "../../_tools/hooks";
 import Mascot3D from "../../_tools/Mascot3D";
 import { productThumb } from "@/components/proto/catalog";
 import { ASSISTANT, INSTRUCTIONS, LOOKS, NAMES, NUMBERS, OFFER, SCENES, sceneNo } from "./copy";
-import { Way } from "./Visit";
 import { Pill } from "./widget";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
@@ -77,253 +77,438 @@ const BUSY = (() => {
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-/* 05. Cut to the owner's side: the app's Home. The month's summary lands and
-   the chart draws, then what is worth doing, what sells through it, when
-   shoppers come and why, and last, the latest conversations in the
-   shoppers' own words. Every card is there from the start; each fills in on
-   its beat. */
-const NUMBERS_BEATS = [700, 1300, 1300, 1300, 1300] as const;
-export function Numbers() {
-  const { ref, beat, attrs } = useScene(NUMBERS_BEATS, 1200);
-  const sc = SCENES.numbers;
-  const on = (b: number) => (beat >= b ? "" : undefined);
+type On = "" | undefined;
+
+/* The parts of the app's Home, each as a card. `on` lands what is in it. */
+function Month({ on, fill }: { on: On; fill: string }) {
   return (
-    <section ref={ref} id={sc.id} className={`${t.scene} ${t.cut} ${a.numbers}`} data-em-tone="ink" {...attrs}>
-      <div className={`${t.wrap} ${t.sceneIn} ${a.numbersIn}`}>
-        <div className={t.copy}>
-          <Slate n="Cut to">Your side of the counter</Slate>
-          <h2 className={t.h2}>{sc.title}</h2>
+    <div className={`${a.card} ${a.month}`}>
+      <div className={a.dashSum}>
+        <div className={a.dashWho}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`${PLUSH}/e-happy.webp`} alt="" width={900} height={900} loading="lazy" />
+          <p>
+            <b>
+              {ASSISTANT}’s last {NUMBERS.days} days
+            </b>
+            <span className={a.dashLive}>
+              <i aria-hidden />
+              Last conversation 2 min ago
+            </span>
+          </p>
         </div>
-        <div className={t.art}>
-          <div className={a.dash}>
-            <div className={a.dashTop}>
-              <div className={a.dashSum}>
-                <div className={a.dashWho}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${PLUSH}/e-happy.webp`} alt="" width={900} height={900} loading="lazy" />
-                  <p>
-                    <b>
-                      {ASSISTANT}’s last {NUMBERS.days} days
-                    </b>
-                    <span className={a.dashLive}>
-                      <i aria-hidden />
-                      Last conversation 2 min ago
-                    </span>
-                  </p>
-                </div>
-                <p className={a.dashLine} data-on={on(1)}>
-                  {ASSISTANT} talked with shoppers in <b>{NUMBERS.conversations}</b> for <b>{NUMBERS.time}</b> and put <b className={a.dashMoney}>{NUMBERS.value}</b> of products in their carts.
-                </p>
-                <dl className={a.dashFacts} data-on={on(1)}>
-                  {NUMBERS.facts.map(([n, what], i) => (
-                    <div key={what} style={{ "--k": i } as CSSProperties}>
-                      <dt>{n}</dt>
-                      <dd>{what}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-              <div className={a.dashChart} data-on={on(1)}>
-                <p className={a.dashHead}>
-                  <b>Conversations per day</b>
-                  <span className={a.dashUp}>↑ {NUMBERS.change}</span>
-                </p>
-                <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} preserveAspectRatio="none" aria-hidden>
-                  <defs>
-                    <linearGradient id="dash-fill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#fd571e" stopOpacity="0.28" />
-                      <stop offset="1" stopColor="#fd571e" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path className={a.dashBefore} d={BEFORE_LINE} pathLength={1} />
-                  <path className={a.dashArea} d={NOW_AREA} fill="url(#dash-fill)" />
-                  <path className={a.dashNow} d={NOW_LINE} pathLength={1} />
-                </svg>
-                <p className={a.dashLegend}>
-                  <span>
-                    <i />
-                    This period
-                  </span>
-                  <span>
-                    <i data-before />
-                    Previous {NUMBERS.days} days
-                  </span>
-                </p>
-              </div>
+        <p className={a.dashLine} data-on={on}>
+          {ASSISTANT} talked with shoppers in <b>{NUMBERS.conversations}</b> for <b>{NUMBERS.time}</b> and put <b className={a.dashMoney}>{NUMBERS.value}</b> of products in their carts.
+        </p>
+        <dl className={a.dashFacts} data-on={on}>
+          {NUMBERS.facts.map(([n, what], i) => (
+            <div key={what} style={{ "--k": i } as CSSProperties}>
+              <dt>{n}</dt>
+              <dd>{what}</dd>
             </div>
-            <div className={a.board}>
-              <div className={`${a.card} ${a.worth}`}>
-                <p className={a.dashHead}>
-                  <b>Worth doing this week</b>
-                  <span>Ranked by how many chats it came up in</span>
-                </p>
-                <ol>
-                  {NUMBERS.worth.map((w, i) => (
-                    <li key={w.title} className={a.act} data-on={on(2)} style={{ "--k": i } as CSSProperties}>
-                      <span className={a.chip} data-tone={w.tone}>
-                        {w.chip}
-                      </span>
-                      <b>{w.title}</b>
-                      <span className={a.actWhy}>
-                        {w.why}
-                        {w.trend ? <em> · {w.trend}</em> : null}
-                      </span>
-                      <span className={a.actDo}>{w.action}</span>
+          ))}
+        </dl>
+      </div>
+      <div className={a.dashChart} data-on={on}>
+        <p className={a.dashHead}>
+          <b>Conversations per day</b>
+          <span className={a.dashUp}>↑ {NUMBERS.change}</span>
+        </p>
+        <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} preserveAspectRatio="none" aria-hidden>
+          <defs>
+            <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fd571e" stopOpacity="0.28" />
+              <stop offset="1" stopColor="#fd571e" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path className={a.dashBefore} d={BEFORE_LINE} pathLength={1} />
+          <path className={a.dashArea} d={NOW_AREA} fill={`url(#${fill})`} />
+          <path className={a.dashNow} d={NOW_LINE} pathLength={1} />
+        </svg>
+        <p className={a.dashLegend}>
+          <span>
+            <i />
+            This period
+          </span>
+          <span>
+            <i data-before />
+            Previous {NUMBERS.days} days
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Worth({ on }: { on: On }) {
+  return (
+    <div className={`${a.card} ${a.worth}`}>
+      <p className={a.dashHead}>
+        <b>Worth doing this week</b>
+        <span>Ranked by how many chats it came up in</span>
+      </p>
+      <ol>
+        {NUMBERS.worth.map((w, i) => (
+          <li key={w.title} className={a.act} data-on={on} style={{ "--k": i } as CSSProperties}>
+            <span className={a.chip} data-tone={w.tone}>
+              {w.chip}
+            </span>
+            <b>{w.title}</b>
+            <span className={a.actWhy}>
+              {w.why}
+              {w.trend ? <em> · {w.trend}</em> : null}
+            </span>
+            <span className={a.actDo}>{w.action}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Sell({ on }: { on: On }) {
+  return (
+    <div className={`${a.card} ${a.sell}`} data-on={on}>
+      <p className={a.dashHead}>
+        <b>Selling through {ASSISTANT}</b>
+        <span>Most added to cart</span>
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col" data-phone="off">
+              Shown in
+            </th>
+            <th scope="col">Added in</th>
+            <th scope="col">In carts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {NUMBERS.selling.map(({ product: p, shown, added }, i) => {
+            const rate = Math.round((added / shown) * 100);
+            return (
+              <tr key={p.id} style={{ "--k": i, "--rate": `${rate}%` } as CSSProperties}>
+                <td>
+                  <span className={a.prod}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={productThumb(p.id)} alt="" width={256} height={256} loading="lazy" />
+                    <span>
+                      <b>{p.name}</b>
+                      <span>{money(p.price)}</span>
+                    </span>
+                  </span>
+                </td>
+                <td data-phone="off">{shown}</td>
+                <td>
+                  <span className={a.rate}>
+                    {added}
+                    <i aria-hidden>
+                      <i />
+                    </i>
+                    <span>{rate}%</span>
+                  </span>
+                </td>
+                <td className={a.inCarts}>{money(added * p.price)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Stuck({ on }: { on: On }) {
+  return (
+    <div className={`${a.card} ${a.stuck}`} data-on={on}>
+      <p className={a.dashHead}>
+        <b>Shown a lot, never added</b>
+        <span>Worth a look</span>
+      </p>
+      <ul>
+        {NUMBERS.stuck.map(({ product: p, shown }, i) => (
+          <li key={p.id} style={{ "--k": i } as CSSProperties}>
+            <span className={a.prod}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={productThumb(p.id)} alt="" width={256} height={256} loading="lazy" />
+              <span>
+                <b>{p.name}</b>
+                <span>{money(p.price)}</span>
+              </span>
+            </span>
+            <span className={a.stuckN}>
+              <b>{shown}</b> chats
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className={a.hint}>Shown often but never added. Check the price, photos and description.</p>
+    </div>
+  );
+}
+
+function Busy({ on }: { on: On }) {
+  return (
+    <div className={`${a.card} ${a.busy}`} data-on={on}>
+      <div className={a.callout}>
+        <p>
+          <b>{BUSY.part}</b>
+          <span>
+            Busiest {BUSY.window}, most on {BUSY.day}s
+          </span>
+        </p>
+        <p>
+          <b>{BUSY.share}%</b>
+          <span>of conversations start {BUSY.window}</span>
+        </p>
+      </div>
+      <div className={a.heat} role="img" aria-label={`Conversations by weekday and hour: busiest ${BUSY.window}, most on ${BUSY.day}s.`}>
+        {HEAT.map((d, di) => (
+          <div key={di} className={a.heatRow}>
+            <span>{DAYS[di].slice(0, 3)}</span>
+            {d.map((n, h) => (
+              <i key={h} data-l={level(n)} style={{ "--h": h } as CSSProperties} />
+            ))}
+          </div>
+        ))}
+        <div className={`${a.heatRow} ${a.heatHours}`}>
+          <span />
+          {Array.from({ length: 24 }, (_, h) => (
+            <span key={h}>{h % 6 === 0 ? hourShort(h) : ""}</span>
+          ))}
+        </div>
+      </div>
+      <p className={a.heatKey} aria-hidden>
+        Fewer
+        {[0, 1, 2, 3, 4].map((l) => (
+          <i key={l} data-l={l} />
+        ))}
+        More
+      </p>
+    </div>
+  );
+}
+
+function Reasons({ on }: { on: On }) {
+  return (
+    <div className={`${a.card} ${a.reasons}`} data-on={on}>
+      <p className={a.dashHead}>
+        <b>Reasons to chat</b>
+        <span>A conversation can have more than one</span>
+      </p>
+      <ul>
+        {NUMBERS.reasons.map(([what, share], i) => (
+          <li key={what} style={{ "--share": `${share}%`, "--k": i } as CSSProperties}>
+            <span>{what}</span>
+            <i aria-hidden>
+              <i />
+            </i>
+            <span className={a.pct}>{share}%</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Words({ on }: { on: On }) {
+  return (
+    <div className={`${a.card} ${a.words}`} data-on={on}>
+      <p className={a.dashHead}>
+        <b>In shoppers’ own words</b>
+        <span>Latest conversations</span>
+      </p>
+      <ul>
+        {NUMBERS.quotes.map((q, i) => (
+          <li key={q.text} style={{ "--k": i } as CSSProperties}>
+            <blockquote>“{q.text}”</blockquote>
+            <span className={a.voiceMeta}>
+              <span>{q.voice ? "Voice" : "Text"}</span>
+              <span>{q.when}</span>
+              <span className={a.chip} data-tone={q.outcome.tone}>
+                {q.outcome.text}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* The steps: the app's best parts, one to a scroll, then all of it. */
+const STEPS: { name: string; card: (on: On) => ReactNode }[] = [
+  { name: "The last 30 days", card: (on) => <Month on={on} fill="dash-fill-step" /> },
+  { name: "Worth doing this week", card: (on) => <Worth on={on} /> },
+  { name: "Selling through", card: (on) => <Sell on={on} /> },
+  { name: "Shown a lot, never added", card: (on) => <Stuck on={on} /> },
+  { name: "When shoppers talk", card: (on) => <Busy on={on} /> },
+];
+const two = (n: number) => String(n).padStart(2, "0");
+
+/* 05. Cut to the owner's side: the app's Home, a part at a time. The scene
+   pins and each scroll brings on the next of its best parts: the month,
+   what is worth doing, what sells, what is shown but never added, when
+   shoppers come. Then it lets go, and the whole Home scrolls up under it,
+   at a glance. With reduced motion there are no steps, only the Home. */
+export function Numbers() {
+  const { ref, attrs } = useScene<HTMLElement>([]);
+  const reduced = useReducedMotion();
+  const steps = !reduced;
+  const [step, setStep] = useState(0);
+  const [glance, setGlance] = useState(false);
+  const stepsRef = useRef<HTMLDivElement>(null);
+  const glanceRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+
+  /* The step that is on is the one whose marker is across the middle of the screen. */
+  useEffect(() => {
+    const box = stepsRef.current;
+    if (!box) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setStep(Number((e.target as HTMLElement).dataset.step));
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    box.querySelectorAll("[data-step]").forEach((m) => io.observe(m));
+    return () => io.disconnect();
+  }, [steps]);
+
+  /* Each card at the most of its full size that fits the stage's room, so a
+     short window shows it whole. The card's own size is laid out at full
+     size and the scale is only drawn, so this never feeds back into it. */
+  useEffect(() => {
+    const deck = deckRef.current;
+    if (!deck) return;
+    const fit = () => {
+      const max = parseFloat(getComputedStyle(deck).getPropertyValue("--max")) || 1;
+      const room = deck.clientHeight;
+      for (const slot of Array.from(deck.children) as HTMLElement[]) {
+        const card = slot.firstElementChild as HTMLElement | null;
+        if (!card || !card.offsetHeight) continue;
+        slot.style.setProperty("--fit", String(Math.min(max, room / card.offsetHeight)));
+      }
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(deck);
+    for (const slot of Array.from(deck.children)) if (slot.firstElementChild) ro.observe(slot.firstElementChild);
+    return () => ro.disconnect();
+  }, [steps]);
+
+  /* The whole Home lands once it is well on screen. */
+  useEffect(() => {
+    const el = glanceRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setGlance(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -30% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  /* One step per scroll, as on the home page (SnapZone): while the steps
+     are pinned, the browser's own snapping rests the page on each step's
+     marker, however hard the flick. It is on only between the first step
+     and the last; resting on the last counts as past it, so the page runs
+     on freely into the whole Home. Back up from the first, the stop a screen
+     above (.stepOut, a stop only while pinned) takes the page out of the
+     zone. Anywhere above the steps, snapping is light (proximity): it never
+     holds the page and only pulls when a stop is close, but a flick that
+     starts there already has the first step's stop in play, so it comes to
+     rest there rather than past it. Off
+     while a link glides the page. */
+  useEffect(() => {
+    const box = stepsRef.current;
+    if (!box || !steps) return;
+    const root = document.documentElement;
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const r = box.getBoundingClientRect();
+      const glide = root.hasAttribute("data-glide");
+      const pinned = r.top <= 1 && r.bottom > window.innerHeight + 1;
+      const above = r.top > 1;
+      const type = glide ? "" : pinned ? "y mandatory" : above ? "y proximity" : "";
+      /* The stop above is only for leaving: on the way in it would catch the
+         page just inside it and hand it back out, scroll after scroll. */
+      if (box.hasAttribute("data-out") !== pinned) box.toggleAttribute("data-out", pinned);
+      if (root.style.scrollSnapType !== type) root.style.scrollSnapType = type;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+      root.style.scrollSnapType = "";
+    };
+  }, [steps]);
+
+  const sc = SCENES.numbers;
+  const seen = attrs["data-on"] !== undefined;
+  const g: On = glance || !steps ? "" : undefined;
+  return (
+    <section ref={ref} className={`${t.scene} ${t.cut} ${a.numbers}`} data-em-tone="ink" data-steps={steps ? "" : undefined} {...attrs}>
+      <div ref={stepsRef} className={a.steps} style={{ "--n": STEPS.length } as CSSProperties}>
+        {steps ? <span className={a.stepOut} aria-hidden /> : null}
+        {steps ? STEPS.map((_, i) => <span key={i} className={a.stepMark} data-step={i} style={{ "--i": i } as CSSProperties} aria-hidden />) : null}
+        <div className={a.stage}>
+          <div className={`${t.wrap} ${a.stageIn}`}>
+            <div className={t.copy}>
+              <Slate n="Cut to">Your side of the counter</Slate>
+              <h2 className={t.h2}>{sc.title}</h2>
+            </div>
+            {steps ? (
+              <div className={`${t.art} ${a.stageBody}`} aria-hidden>
+                <ol className={a.stepList}>
+                  {STEPS.map((st, i) => (
+                    <li key={st.name} data-now={i === step ? "" : undefined} data-past={i < step ? "" : undefined}>
+                      <b>{two(i + 1)}</b>
+                      {st.name}
                     </li>
                   ))}
                 </ol>
-              </div>
-              <div className={`${a.card} ${a.sell}`} data-on={on(3)}>
-                <p className={a.dashHead}>
-                  <b>Selling through {ASSISTANT}</b>
-                  <span>Most added to cart</span>
+                <p className={a.stepNow}>
+                  <b>{two(step + 1)}</b> / {two(STEPS.length)} · {STEPS[step].name}
                 </p>
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Product</th>
-                      <th scope="col" data-phone="off">
-                        Shown in
-                      </th>
-                      <th scope="col">Added in</th>
-                      <th scope="col">In carts</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {NUMBERS.selling.map(({ product: p, shown, added }, i) => {
-                      const rate = Math.round((added / shown) * 100);
-                      return (
-                        <tr key={p.id} style={{ "--k": i, "--rate": `${rate}%` } as CSSProperties}>
-                          <td>
-                            <span className={a.prod}>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={productThumb(p.id)} alt="" width={256} height={256} loading="lazy" />
-                              <span>
-                                <b>{p.name}</b>
-                                <span>{money(p.price)}</span>
-                              </span>
-                            </span>
-                          </td>
-                          <td data-phone="off">{shown}</td>
-                          <td>
-                            <span className={a.rate}>
-                              {added}
-                              <i aria-hidden>
-                                <i />
-                              </i>
-                              <span>{rate}%</span>
-                            </span>
-                          </td>
-                          <td className={a.inCarts}>{money(added * p.price)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <div className={`${a.card} ${a.stuck}`} data-on={on(3)}>
-                <p className={a.dashHead}>
-                  <b>Shown a lot, never added</b>
-                  <span>Worth a look</span>
-                </p>
-                <ul>
-                  {NUMBERS.stuck.map(({ product: p, shown }, i) => (
-                    <li key={p.id} style={{ "--k": i } as CSSProperties}>
-                      <span className={a.prod}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={productThumb(p.id)} alt="" width={256} height={256} loading="lazy" />
-                        <span>
-                          <b>{p.name}</b>
-                          <span>{money(p.price)}</span>
-                        </span>
-                      </span>
-                      <span className={a.stuckN}>
-                        <b>{shown}</b> chats
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <p className={a.hint}>Shown often but never added. Check the price, photos and description.</p>
-              </div>
-              <div className={`${a.card} ${a.busy}`} data-on={on(4)}>
-                <div className={a.callout}>
-                  <p>
-                    <b>{BUSY.part}</b>
-                    <span>
-                      Busiest {BUSY.window}, most on {BUSY.day}s
-                    </span>
-                  </p>
-                  <p>
-                    <b>{BUSY.share}%</b>
-                    <span>of conversations start {BUSY.window}</span>
-                  </p>
-                </div>
-                <div className={a.heat} role="img" aria-label={`Conversations by weekday and hour: busiest ${BUSY.window}, most on ${BUSY.day}s.`}>
-                  {HEAT.map((d, di) => (
-                    <div key={di} className={a.heatRow}>
-                      <span>{DAYS[di].slice(0, 3)}</span>
-                      {d.map((n, h) => (
-                        <i key={h} data-l={level(n)} style={{ "--h": h } as CSSProperties} />
-                      ))}
+                <div ref={deckRef} className={a.deck}>
+                  {STEPS.map((st, i) => (
+                    <div key={st.name} className={a.deckCard} data-now={i === step ? "" : undefined} data-past={i < step ? "" : undefined}>
+                      {st.card(seen && i <= step ? "" : undefined)}
                     </div>
                   ))}
-                  <div className={`${a.heatRow} ${a.heatHours}`}>
-                    <span />
-                    {Array.from({ length: 24 }, (_, h) => (
-                      <span key={h}>{h % 6 === 0 ? hourShort(h) : ""}</span>
-                    ))}
-                  </div>
                 </div>
-                <p className={a.heatKey} aria-hidden>
-                  Fewer
-                  {[0, 1, 2, 3, 4].map((l) => (
-                    <i key={l} data-l={l} />
-                  ))}
-                  More
-                </p>
               </div>
-              <div className={`${a.card} ${a.reasons}`} data-on={on(4)}>
-                <p className={a.dashHead}>
-                  <b>Reasons to chat</b>
-                  <span>A conversation can have more than one</span>
-                </p>
-                <ul>
-                  {NUMBERS.reasons.map(([what, share], i) => (
-                    <li key={what} style={{ "--share": `${share}%`, "--k": i } as CSSProperties}>
-                      <span>{what}</span>
-                      <i aria-hidden>
-                        <i />
-                      </i>
-                      <span className={a.pct}>{share}%</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className={`${a.card} ${a.words}`} data-on={on(5)}>
-                <p className={a.dashHead}>
-                  <b>In shoppers’ own words</b>
-                  <span>Latest conversations</span>
-                </p>
-                <ul>
-                  {NUMBERS.quotes.map((q, i) => (
-                    <li key={q.text} style={{ "--k": i } as CSSProperties}>
-                      <blockquote>“{q.text}”</blockquote>
-                      <span className={a.voiceMeta}>
-                        <span>{q.voice ? "Voice" : "Text"}</span>
-                        <span>{q.when}</span>
-                        <span className={a.chip} data-tone={q.outcome.tone}>
-                          {q.outcome.text}
-                        </span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            ) : null}
           </div>
         </div>
       </div>
-      <Way k="numbers" />
+      <div ref={glanceRef} className={`${t.wrap} ${a.glance}`}>
+        <Slate n="At a glance">The app’s Home</Slate>
+        <div className={a.dash}>
+          <Month on={g} fill="dash-fill" />
+          <div className={a.board}>
+            <Worth on={g} />
+            <Sell on={g} />
+            <Stuck on={g} />
+            <Busy on={g} />
+            <Reasons on={g} />
+            <Words on={g} />
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -339,7 +524,7 @@ export function Yours() {
   const saved = beat === 5;
   const sc = SCENES.yours;
   return (
-    <section ref={ref} id={sc.id} className={`${t.scene} ${t.sand} ${t.flip} ${a.yours}`} data-em-tone="bone" {...attrs}>
+    <section ref={ref} className={`${t.scene} ${t.sand} ${t.flip} ${a.yours}`} data-em-tone="bone" {...attrs}>
       <div className={`${t.wrap} ${t.sceneIn}`}>
         <div className={t.copy}>
           <Slate n={sceneNo("yours")}>{sc.name}</Slate>
@@ -394,7 +579,6 @@ export function Yours() {
           </div>
         </div>
       </div>
-      <Way k="yours" />
     </section>
   );
 }
