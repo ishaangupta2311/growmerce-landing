@@ -17,8 +17,10 @@ export default function NotFoundBody() {
             <span className={t.sr}>404</span>
             <span aria-hidden>4</span>
             <span className={c.zero} aria-hidden>
+              {/* Lazy, though it's at the top: the not-found boundary rides along
+                  with every page, and an eager image here is preloaded by all of them. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${PLUSH}/e-confused.webp`} alt="" width={900} height={900} />
+              <img src={`${PLUSH}/e-confused.webp`} alt="" width={900} height={900} loading="lazy" />
             </span>
             <span aria-hidden>4</span>
           </p>

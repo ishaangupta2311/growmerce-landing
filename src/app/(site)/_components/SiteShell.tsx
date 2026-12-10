@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
-import SearchLogHydrator from "@/components/proto/SearchLogHydrator";
 import SmoothScroll from "./SmoothScroll";
 import Nav from "./Nav";
 import Footer from "./Footer";
@@ -64,7 +63,6 @@ export default function SiteShell({ here, children }: { here?: string; children:
   return (
     <div className={`${archivo.variable} ${plexMono.variable} ${s.root}`}>
       <style>{SCROLL_RESET + PAGE}</style>
-      <SearchLogHydrator />
       <SmoothScroll />
       <DemoModalProvider>
         <Nav here={here} />

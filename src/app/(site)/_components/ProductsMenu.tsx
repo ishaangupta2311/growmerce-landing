@@ -14,7 +14,7 @@ export function ProductTile({ tool }: { tool: Tool }) {
   return (
     <span className={pm.tile} data-tile={tool.tile} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={tool.art} alt="" width={384} height={384} data-cut={tool.cut} />
+      <img src={tool.art} alt="" width={384} height={384} data-cut={tool.cut} loading="lazy" />
     </span>
   );
 }

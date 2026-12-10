@@ -4,20 +4,23 @@ import { SHARED_OPEN_GRAPH, TITLE_TEMPLATE } from "@/lib/page-metadata";
 import { SITE_ORIGIN } from "@/lib/site-urls";
 import "./globals.css";
 
-// Manrope remains available to the archived /v concepts, which intentionally
-// use a different type system. Every production route uses Bricolage through
-// the shared `font-bricolage` token.
+// The marketing pages set their own type (Archivo and Plex Mono, in SiteShell).
+// These three are for the admin, the affiliate dashboard, /try and the
+// archived prototypes, so they aren't preloaded: a page downloads one only if
+// its text uses it.
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
   display: "swap",
+  preload: false,
 });
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage-loaded",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 const caveat = Caveat({
@@ -25,6 +28,7 @@ const caveat = Caveat({
   subsets: ["latin"],
   weight: ["500", "600"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

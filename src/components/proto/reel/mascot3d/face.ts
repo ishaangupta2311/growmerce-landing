@@ -10,6 +10,18 @@ const CHARCOAL = "#18202A", ORANGE = "#FD571E";
 
 type Ctx = CanvasRenderingContext2D;
 
+/** Each felt piece is drawn at this size about its own centre. The pieces were
+    designed a little big; at 0.8 the face matches the plush photos. */
+const FEATURE = 0.8;
+function at(ctx: Ctx, x: number, y: number, draw: () => void) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(FEATURE, FEATURE);
+  ctx.translate(-x, -y);
+  draw();
+  ctx.restore();
+}
+
 function roundEye(ctx: Ctx, x: number, y: number, open: number, scale = 1, sparkle = false) {
   const rx = 0.218 * scale, ry = Math.max(0.035, 0.268 * scale * open);
   ctx.beginPath();
@@ -68,31 +80,33 @@ export function drawFace(ctx: Ctx, expression: Expression, blink: number, mouth:
   ctx.fillStyle = ctx.strokeStyle = CHARCOAL;
   ctx.lineCap = ctx.lineJoin = "round";
   const open = 1 - blink, ex = 0.415, ey = 0.0;
+  const eye = (x: number, y: number, scale = 1, sparkle = false) => at(ctx, x, y, () => roundEye(ctx, x, y, open, scale, sparkle));
+  const arch = (x: number, y: number) => at(ctx, x, y - 0.02, () => archEye(ctx, x, y));
+  const smiling = (y: number) => at(ctx, 0, y - 0.06, () => smile(ctx, 0, y));
   switch (expression) {
     case "happy":
-      archEye(ctx, -ex, ey + 0.03); archEye(ctx, ex, ey + 0.03);
-      openMouth(ctx, -0.15, 0.185, 0.27, true);
+      arch(-ex, ey + 0.03); arch(ex, ey + 0.03);
+      at(ctx, 0, -0.3, () => openMouth(ctx, -0.15, 0.185, 0.27, true));
       break;
     case "wink":
-      roundEye(ctx, -ex, ey, open); archEye(ctx, ex, ey + 0.02);
-      smile(ctx, 0, -0.17);
+      eye(-ex, ey); arch(ex, ey + 0.02);
+      smiling(-0.17);
       break;
     case "surprised":
-      roundEye(ctx, -ex, ey + 0.02, open, 1.06, true); roundEye(ctx, ex, ey + 0.02, open, 1.06, true);
-      ctx.beginPath(); ctx.ellipse(0, -0.26, 0.062, 0.08, 0, 0, Math.PI * 2); ctx.fill();
+      eye(-ex, ey + 0.02, 1.06, true); eye(ex, ey + 0.02, 1.06, true);
+      at(ctx, 0, -0.26, () => { ctx.beginPath(); ctx.ellipse(0, -0.26, 0.062, 0.08, 0, 0, Math.PI * 2); ctx.fill(); });
       break;
     case "talk":
-      roundEye(ctx, -ex, ey, open); roundEye(ctx, ex, ey, open);
-      if (mouth < 0.12) smile(ctx, 0, -0.17);
-      else openMouth(ctx, -0.16, 0.1 + 0.035 * mouth, 0.07 + 0.2 * mouth, false);
+      eye(-ex, ey); eye(ex, ey);
+      if (mouth < 0.12) smiling(-0.17);
+      else at(ctx, 0, -0.16 - (0.07 + 0.2 * mouth) * 0.5, () => openMouth(ctx, -0.16, 0.1 + 0.035 * mouth, 0.07 + 0.2 * mouth, false));
       break;
     case "thinking":
-      roundEye(ctx, -ex + 0.045, ey + 0.065, open, 0.94); roundEye(ctx, ex + 0.045, ey + 0.065, open, 0.94);
-      ctx.lineWidth = 0.062;
-      ctx.beginPath(); ctx.moveTo(0.02, -0.25); ctx.quadraticCurveTo(0.12, -0.25, 0.2, -0.19); ctx.stroke();
+      eye(-ex + 0.045, ey + 0.065, 0.94); eye(ex + 0.045, ey + 0.065, 0.94);
+      at(ctx, 0.11, -0.22, () => { ctx.lineWidth = 0.062; ctx.beginPath(); ctx.moveTo(0.02, -0.25); ctx.quadraticCurveTo(0.12, -0.25, 0.2, -0.19); ctx.stroke(); });
       break;
     default:
-      roundEye(ctx, -ex, ey, open); roundEye(ctx, ex, ey, open);
-      smile(ctx, 0, -0.17);
+      eye(-ex, ey); eye(ex, ey);
+      smiling(-0.17);
   }
 }
