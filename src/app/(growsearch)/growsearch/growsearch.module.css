@@ -1226,108 +1226,122 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Every feature (Ends.tsx Features): type only, rules between lines    */
+/* Every feature (FeatureReel): a swipeable strip of demo clips         */
 /* ------------------------------------------------------------------ */
 
 .feats {
   --lx: 12%;
   --ly: 18%;
   --la: 0.22;
-  align-content: start;
+  /* One column no wider than the screen: the strip scrolls inside it, it doesn't widen it. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
 }
-.featsHead h2 {
+.featsH {
   max-width: 14em;
-  margin-top: 22px;
-  font-size: clamp(34px, 4.2vw, 64px);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  margin-top: 18px;
 }
-.featCols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(36px, 5vw, 96px);
-  margin-top: clamp(40px, 5vw, 72px);
+.reel {
+  --tile-h: clamp(300px, 50svh, 520px);
+  --edge: max(var(--gutter), (100% - 1312px) / 2);
+  position: relative;
+  margin-top: clamp(28px, 3.6vw, 52px);
 }
-.featSide {
-  display: grid;
-  align-content: start;
-  gap: clamp(36px, 4vw, 56px);
-}
-.featGroupH {
+/* Full bleed, but the first tile lines up with the heading and snaps back there. */
+.reelStrip {
+  display: flex;
+  gap: 20px;
   margin: 0;
-  font-size: clamp(13px, 1vw, 14px);
-  font-family: var(--mono);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--vermilion);
-}
-.featGroupLine {
-  margin: 10px 0 0;
-  max-width: 34ch;
-  font-size: clamp(15px, 1.15vw, 17px);
-  line-height: 1.4;
-  color: var(--tx-2);
-}
-.featList {
+  padding: 0 var(--edge) 4px;
   list-style: none;
-  margin: 18px 0 0;
-  padding: 0;
-  border-top: 1px solid var(--rule);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: none;
 }
-.featList > li {
-  padding: clamp(14px, 1.4vw, 20px) 0;
-  border-bottom: 1px solid var(--rule);
+.reelStrip::-webkit-scrollbar {
+  display: none;
 }
-.featList b {
-  display: block;
-  font-size: clamp(19px, 1.6vw, 24px);
-  font-weight: 600;
-  font-variation-settings: "wdth" 84;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--tx);
-}
-.featList ul {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-  font-size: clamp(13.5px, 1vw, 15px);
-  line-height: 1.4;
-  color: var(--tx-2);
-}
-/* A group that's only lines (the catalogue, the setup): each line plain. */
-.featPlain > li {
-  font-size: clamp(14px, 1.05vw, 16px);
-  line-height: 1.4;
-  color: var(--tx);
-}
-.featList,
-.featGroupLine,
-.featGroupH {
+.reelTile {
+  flex: none;
+  width: calc(var(--tile-h) * 9 / 16);
+  scroll-snap-align: start;
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateX(40px);
   transition:
-    opacity 0.9s var(--ease),
-    transform 0.9s var(--ease);
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
 }
-.feats[data-on] .featList,
-.feats[data-on] .featGroupLine,
-.feats[data-on] .featGroupH {
+.feats[data-on] .reelTile {
   opacity: 1;
   transform: none;
 }
-@media (max-width: 860px) {
-  .featCols {
-    grid-template-columns: minmax(0, 1fr);
+.feats[data-on] .reelTile:nth-child(2) { transition-delay: 0.07s; }
+.feats[data-on] .reelTile:nth-child(3) { transition-delay: 0.14s; }
+.feats[data-on] .reelTile:nth-child(4) { transition-delay: 0.21s; }
+.feats[data-on] .reelTile:nth-child(n + 5) { transition-delay: 0.28s; }
+.reelClip {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--tile-h);
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--sand);
+  box-shadow: var(--lift);
+}
+.reelClip video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reelTitle {
+  margin: 14px 0 0;
+  max-width: 16ch;
+  font-size: clamp(17px, 1.35vw, 21px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.reelNav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  width: min(100% - 2 * var(--gutter), 1312px);
+  margin: 18px auto 0;
+}
+.reelNav button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 18px;
+  color: var(--tx);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.reelNav button:hover {
+  background: var(--tx);
+  color: #fff;
+}
+/* Phones swipe; the arrows are for mice. */
+@media (hover: none) {
+  .reelNav {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .featList,
-  .featGroupLine,
-  .featGroupH {
+  .reelTile {
     opacity: 1;
     transform: none;
     transition: none;

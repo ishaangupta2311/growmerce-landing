@@ -27,8 +27,6 @@ export const FEATURES = {
   id: "features",
   name: "Every feature",
   title: "Everything your search bar should have been doing",
-  feel: { name: "What your shoppers get", line: "They never see the technology. They just stop hitting dead ends." },
-  see: { name: "What you see", line: "The half of Growsearch that shows up in your merchant dashboard." },
 };
 
 export const COST = { id: "price", name: "The price", title: "Try it free for 14 days.", facts: ["No card needed", "No cut of your sales"] };
