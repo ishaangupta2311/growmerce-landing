@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import GrowmerceMark from "@/components/proto/GrowmerceMark";
+import GrowmerceLogo from "@/components/proto/GrowmerceLogo";
 import { useDemoModal } from "./DemoModal";
 import { InstagramIcon, LinkedInIcon } from "./icons";
 import { SOCIALS, TOOLS, href } from "./data";
@@ -34,8 +34,7 @@ export default function Footer() {
       <div className={`${s.wrap} ${s.footIn}`}>
         <div className={s.footBrand}>
           <Link href={reel ? reelHome : href.home} className={s.brand} aria-label="Growmerce home">
-            <GrowmerceMark className={s.brandMark} />
-            Growmerce
+            <GrowmerceLogo className={s.brandMark} />
           </Link>
           <p className={s.footLine}>{reel ? "An AI studio for online stores." : "An ecommerce AI studio. One tool live, more on the bench."}</p>
           <div className={s.social}>

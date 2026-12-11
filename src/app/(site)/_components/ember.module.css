@@ -410,15 +410,14 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  font-size: 19px;
-  letter-spacing: -0.01em;
   color: var(--nav-fg);
 }
+/* The logo is one word, the G mark its first letter (GrowmerceLogo). */
 .brandMark {
-  width: 28px;
-  height: 28px;
+  display: block;
+  height: 25px;
+  width: auto;
+  aspect-ratio: 348.84 / 67;
 }
 .links {
   display: none;
@@ -572,13 +571,8 @@
     gap: 10px;
     padding-inline: 14px;
   }
-  .brand {
-    gap: 7px;
-    font-size: 17px;
-  }
   .brandMark {
-    width: 24px;
-    height: 24px;
+    height: 22px;
   }
   .navEnd {
     gap: 8px;

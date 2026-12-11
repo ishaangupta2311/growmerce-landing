@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import GrowmerceMark from "@/components/proto/GrowmerceMark";
+import GrowmerceLogo from "@/components/proto/GrowmerceLogo";
 import { SHOPIFY_APP_LISTING } from "@/components/proto/actions";
 import { useModal } from "@/components/proto/useModal";
 import { ChevronIcon, CloseIcon } from "./icons";
@@ -82,8 +82,7 @@ export default function Nav({ here }: { here?: string }) {
         <div className={s.navBg} aria-hidden />
         <div className={s.navIn}>
           <Link href={reel ? reelHome : href.home} aria-label="Growmerce home" className={s.brand}>
-            <GrowmerceMark className={s.brandMark} />
-            Growmerce
+            <GrowmerceLogo className={s.brandMark} />
           </Link>
 
           {reel ? (

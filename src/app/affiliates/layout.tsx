@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import Link from "next/link";
 
-import GrowmerceMark from "@/components/proto/GrowmerceMark";
+import GrowmerceLogo from "@/components/proto/GrowmerceLogo";
 import DashboardNav from "@/components/affiliate/DashboardNav";
 import SignOutButton from "@/components/affiliate/forms/SignOutButton";
 import r from "@/components/affiliate/reel/reel.module.css";
@@ -75,8 +75,7 @@ export default function AffiliatesLayout({ children }: { children: React.ReactNo
           <div className={d.barIn}>
             <div className={d.brandRow}>
               <Link href="/" aria-label="Growmerce home" className={d.brand}>
-                <GrowmerceMark className={d.brandMark} />
-                Growmerce
+                <GrowmerceLogo className={d.brandMark} />
               </Link>
               <p className={d.tag}>Affiliates</p>
             </div>

@@ -53,15 +53,13 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
   color: var(--ink);
 }
 .brandMark {
-  width: 28px;
-  height: 28px;
+  display: block;
+  height: 25px;
+  width: auto;
+  aspect-ratio: 348.84 / 67;
 }
 .tag {
   margin: 0;
