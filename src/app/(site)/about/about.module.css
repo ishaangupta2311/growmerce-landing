@@ -1,6 +1,6 @@
 /* Reel Light, the About and contact page. The shared type, slate and page
    tokens are the tool pages' (../_tools/tools.module.css); this file holds
-   only the three scenes. Motion is transform and opacity, started by
+   only this page's scenes. Motion is transform and opacity, started by
    [data-on] (Play) and paused off screen by [data-live="off"]. */
 
 /* The one accent: a single word of a headline in the italic serif. */
@@ -112,61 +112,359 @@
   transform: none;
 }
 
+.small {
+  margin: 16px 0 0;
+  max-width: 46ch;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.5;
+  color: var(--tx-2);
+}
+.heroCopy > :nth-child(4) {
+  --i: 3;
+}
+
+/* A section title set as a slate: a real heading, the slate's weight. */
+.slateH {
+  font-weight: 400;
+}
+
+/* Shared by every scene below the hero: rises in when it reaches the screen. */
+.rise {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.8s var(--ease) calc(var(--k, 0) * 110ms),
+    transform 0.9s var(--ease) calc(var(--k, 0) * 110ms);
+}
+
+/* A plush on a small sun: the story's moments and the mission's three things. */
+.disc {
+  position: relative;
+  display: block;
+  width: clamp(120px, 13vw, 168px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side at 50% 42%, #ff8a3c 0, #fd571e 62%, #f04a14 100%);
+  box-shadow:
+    0 0 0 10px rgba(253, 87, 30, 0.1),
+    0 30px 50px -30px rgba(190, 70, 10, 0.7);
+}
+/* The toy stands up out of its sun, its middle on the sun's middle. */
+.disc img {
+  position: absolute;
+  left: -14%;
+  top: -22%;
+  width: 128%;
+  height: auto;
+  max-width: none;
+}
+
 /* ------------------------------------------------------------------ */
-/* 2. What we hold to                                                  */
+/* 2. Our story                                                        */
 /* ------------------------------------------------------------------ */
 
-.hold {
-  position: relative;
-  min-height: 100svh;
-  display: grid;
-  align-content: center;
-  padding-block: clamp(96px, 8.6vw, 128px) clamp(56px, 5.5vw, 88px);
+.story {
+  padding-block: clamp(96px, 9vw, 140px) clamp(64px, 6vw, 96px);
   background: var(--sand);
 }
-.rows {
+.storyH {
+  margin-top: 20px;
+  max-width: 16em;
+}
+.storyLine {
+  margin: 18px 0 0;
+  max-width: 36ch;
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.4;
+  color: var(--tx-2);
+  text-wrap: balance;
+}
+.moments {
   list-style: none;
-  margin: clamp(20px, 2.4vw, 34px) 0 0;
+  margin: clamp(40px, 5vw, 72px) 0 0;
   padding: 0;
-  border-top: 1px solid var(--rule);
-}
-.row {
   display: grid;
-  grid-template-columns: clamp(44px, 6vw, 96px) minmax(0, 1.25fr) minmax(0, 1fr);
-  align-items: baseline;
-  column-gap: clamp(12px, 2vw, 32px);
-  padding-block: clamp(14px, 2.3svh, 24px);
-  border-bottom: 1px solid var(--rule);
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.7s var(--ease) calc(var(--k) * 90ms),
-    transform 0.8s var(--ease) calc(var(--k) * 90ms);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 64px);
 }
-.hold[data-on] .row {
+.moment {
+  composes: rise;
+}
+.moment p {
+  margin: 22px 0 0;
+  max-width: 24ch;
+  font-size: clamp(19px, 1.6vw, 24px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.story[data-on] .moment,
+.mission[data-on] .pillar,
+.minds[data-on] .founder,
+.team[data-on] .crew li {
   opacity: 1;
   transform: none;
 }
-.rowN {
+.storyEnd {
+  margin: clamp(40px, 5vw, 64px) 0 0;
+  max-width: 44ch;
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.45;
+  color: var(--tx-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. The question, on ink                                             */
+/* ------------------------------------------------------------------ */
+
+.question {
+  padding-block: clamp(112px, 12vw, 180px);
+  background: var(--ink, #141010);
+  color: var(--sand);
+}
+.qLead,
+.qEnd {
+  margin: 0;
   font-family: var(--mono);
   font-size: 13px;
-  letter-spacing: 0.14em;
-  color: var(--deep);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sand-78);
 }
-.rowName {
-  font-size: clamp(24px, 3vw, 44px);
+.qH {
+  margin: 26px 0 30px;
+  max-width: 15em;
+  font-size: clamp(40px, 6vw, 96px);
   font-weight: 600;
   font-variation-settings: "wdth" 84;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: #fff;
+}
+.qH em {
+  color: var(--amber);
+}
+.qH,
+.qEnd {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 1s var(--ease) 0.1s,
+    transform 1s var(--ease) 0.1s;
+}
+.qEnd {
+  transition-delay: 0.5s;
+}
+.question[data-on] .qH,
+.question[data-on] .qEnd {
+  opacity: 1;
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Something different: one tool per problem                        */
+/* ------------------------------------------------------------------ */
+
+.different {
+  padding-block: clamp(96px, 9vw, 140px);
+  background: var(--bone);
+}
+.diffIn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 88px);
+}
+.shelf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 22px);
+}
+.tool {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--tx);
+}
+.tool img {
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.tool:hover img {
+  transform: translateY(-6px) rotate(-3deg);
+}
+.next {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px dashed var(--rule);
+  border-radius: 28px;
+  font-size: 40px;
+  color: var(--tx-3, rgba(42, 11, 18, 0.5));
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Our mission                                                      */
+/* ------------------------------------------------------------------ */
+
+.mission {
+  padding-block: clamp(96px, 9vw, 140px);
+  background: var(--sand);
+}
+.belief {
+  margin: 22px 0 0;
+  font-size: clamp(15px, 1.2vw, 18px);
+  color: var(--tx-2);
+}
+.missionH {
+  margin-top: 12px;
+  max-width: 18em;
+}
+.pillars {
+  list-style: none;
+  margin: clamp(44px, 5vw, 76px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 64px);
+}
+.pillar {
+  composes: rise;
+}
+.pillar h3 {
+  margin: 22px 0 0;
+  font-size: clamp(21px, 1.8vw, 27px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.rowSmall {
-  font-size: clamp(14px, 1.15vw, 17px);
-  line-height: 1.4;
-  letter-spacing: -0.005em;
+.pillar p {
+  margin: 10px 0 0;
+  max-width: 34ch;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.5;
   color: var(--tx-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. The founders                                                     */
+/* ------------------------------------------------------------------ */
+
+.minds {
+  padding-block: clamp(96px, 9vw, 140px);
+  background: var(--bone);
+}
+.founders {
+  list-style: none;
+  margin: clamp(36px, 4vw, 56px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 6vw, 112px);
+}
+.founder {
+  composes: rise;
+}
+.mono {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side at 50% 42%, #ff8a3c 0, #fd571e 62%, #f04a14 100%);
+  font-family: var(--mono);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+.quote {
+  margin: 26px 0 0;
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  color: var(--tx);
+}
+.who {
+  margin: 22px 0 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--deep);
+}
+.who b {
+  font-weight: 500;
+  color: var(--tx);
+}
+.bio {
+  margin: 12px 0 0;
+  max-width: 52ch;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.55;
+  color: var(--tx-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. The team                                                         */
+/* ------------------------------------------------------------------ */
+
+.team {
+  padding-block: clamp(80px, 8vw, 120px);
+  background: var(--sand);
+  overflow: hidden;
+}
+.teamIn {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+}
+.teamLine {
+  margin: 20px 0 0;
+  max-width: 30ch;
+  font-size: clamp(20px, 1.8vw, 28px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
+}
+.crew {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+}
+.crew li {
+  margin-inline: -8%;
+  opacity: 0;
+  transform: translateY(30%);
+  transition:
+    opacity 0.6s var(--ease) calc(var(--k) * 90ms),
+    transform 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--k) * 90ms);
+}
+.crew img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* ------------------------------------------------------------------ */
@@ -222,18 +520,6 @@
 .contactH em {
   color: var(--amber);
 }
-.contactLine {
-  margin: 22px 0 0;
-  max-width: 28ch;
-  font-size: clamp(17px, 1.45vw, 21px);
-  line-height: 1.4;
-  color: var(--sand);
-  text-wrap: balance;
-}
-/* The form's message box, kept short enough for the whole scene to fit a laptop. */
-.contactForm textarea {
-  min-height: 108px;
-}
 
 @media (max-width: 860px) {
   .hero {
@@ -247,16 +533,34 @@
   .heroArt {
     width: min(84vw, 380px);
   }
-  .hold,
   .contact {
     min-height: 0;
   }
-  .row {
-    grid-template-columns: 34px minmax(0, 1fr);
+  .moments,
+  .pillars,
+  .founders,
+  .diffIn,
+  .teamIn {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .rowSmall {
-    grid-column: 2;
-    margin-top: 8px;
+  .moment,
+  .pillar {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: center;
+  }
+  .moment .disc,
+  .pillar .disc {
+    width: 112px;
+    grid-row: span 2;
+  }
+  .moment p,
+  .pillar h3 {
+    margin-top: 0;
+  }
+  .pillar {
+    align-items: start;
   }
   .contactIn {
     grid-template-columns: minmax(0, 1fr);
@@ -268,7 +572,13 @@
   .heroCopy > *,
   .sun,
   .plush,
-  .row,
+  .rise,
+  .moment,
+  .pillar,
+  .founder,
+  .crew li,
+  .qH,
+  .qEnd,
   .contactCopy,
   .contactForm {
     transition: none;

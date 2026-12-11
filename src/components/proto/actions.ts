@@ -82,33 +82,22 @@ export async function startStorePreview(store: string, email: string, source: st
   return { ok: true, previewUrl: to() };
 }
 
-export const CONTACT_TOPICS = [
-  "Growsearch or product questions",
-  "Request a demo",
-  "Existing customer support",
-  "Partnership inquiry",
-  "Something else",
-] as const;
-
+/** The About page's form: the four fields it asks for. */
 export type ContactInput = {
   name: string;
-  /** Required by /api/contact since the lead fields (migrations/0013); optional here for the older prototypes' forms, which do not ask. */
-  company?: string;
   email: string;
-  phone?: string;
-  store?: string;
-  topic: (typeof CONTACT_TOPICS)[number];
-  message: string;
+  phone: string;
+  /** The website, stored as a bare host. */
+  store: string;
   /** Honeypot: leave empty. Render it hidden; bots fill it. */
-  website?: string;
+  hp?: string;
 };
 
 export async function sendContact(input: ContactInput): Promise<{ ok: true } | { ok: false; field?: keyof ContactInput; error: string }> {
   if (!input.name.trim()) return { ok: false, field: "name", error: "Tell us what to call you." };
-  if (!input.company?.trim()) return { ok: false, field: "company", error: "Please enter your company name." };
   if (!EMAIL.test(input.email.trim())) return { ok: false, field: "email", error: "That address looks incomplete. Check it and try again." };
-  if (!isPhone(input.phone ?? "")) return { ok: false, field: "phone", error: "Enter a valid phone number." };
-  if (input.store && !storeHost(input.store)) return { ok: false, field: "store", error: "That doesn't look like a domain. Try something like yourstore.com." };
+  if (!isPhone(input.phone)) return { ok: false, field: "phone", error: "Enter a valid phone number." };
+  if (!storeHost(input.store)) return { ok: false, field: "store", error: "That doesn't look like a website. Try something like yourstore.com." };
   try {
     const res = await fetch("/api/contact", {
       method: "POST",
@@ -122,11 +111,9 @@ export async function sendContact(input: ContactInput): Promise<{ ok: true } | {
     // The server re-checks every field; say which one it refused.
     const fields: Record<string, [keyof ContactInput, string]> = {
       invalid_name: ["name", "Tell us what to call you."],
-      invalid_company: ["company", "Please enter your company name."],
       invalid_email: ["email", "That address looks incomplete. Check it and try again."],
       invalid_phone: ["phone", "Enter a valid phone number."],
-      invalid_store: ["store", "We couldn't use that domain. Check it and try again."],
-      invalid_message: ["message", "A line or two is plenty (under 5,000 characters)."],
+      invalid_store: ["store", "We couldn't use that website. Check it and try again."],
     };
     const f = data.error ? fields[data.error] : undefined;
     if (f) return { ok: false, field: f[0], error: f[1] };

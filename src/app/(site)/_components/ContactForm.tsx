@@ -1,16 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
-import { CONTACT_TOPICS, sendContact, type ContactInput } from "@/components/proto/actions";
+import { sendContact, type ContactInput } from "@/components/proto/actions";
+import { reelHref } from "./reel";
 import s from "./ember.module.css";
 
-/** The contact form in a warm-glass card. Sends to /api/contact, which asks for the same fields as this. */
+const FIELDS = [
+  { k: "name", label: "Name", type: "text", auto: "name" },
+  { k: "email", label: "Business email", type: "email", auto: "email" },
+  { k: "phone", label: "Contact number", type: "tel", auto: "tel" },
+  { k: "store", label: "Website", type: "text", auto: "url", placeholder: "yourstore.com" },
+] as const;
+
+/** The About page's form: name, business email, contact number and website. Sends to /api/contact, which checks the same four. */
 export default function ContactForm() {
   const id = useId();
-  const [v, setV] = useState<ContactInput>({ name: "", company: "", email: "", phone: "", topic: CONTACT_TOPICS[0], message: "", website: "" });
+  const [v, setV] = useState<ContactInput>({ name: "", email: "", phone: "", store: "", hp: "" });
   const [err, setErr] = useState<{ field?: keyof ContactInput; msg: string } | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
-  const set = (k: keyof ContactInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const set = (k: keyof ContactInput) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setV((x) => ({ ...x, [k]: e.target.value }));
     if (err?.field === k) setErr(null);
   };
@@ -19,22 +28,10 @@ export default function ContactForm() {
     return (
       <div className={s.sent} role="status">
         <p className={s.kicker}>● Sent</p>
-        <p className={s.h3}>Thanks, {v.name.split(" ")[0]}.</p>
-        <p className={s.modalP}>Sent. Someone will reply to {v.email}.</p>
+        <p className={s.h3}>Thanks, {v.name.trim().split(" ")[0]}.</p>
+        <p className={s.modalP}>Someone will reply to {v.email.trim()}.</p>
       </div>
     );
-
-  const a11y = (k: keyof ContactInput) => ({
-    "aria-invalid": err?.field === k || undefined,
-    "aria-describedby": err?.field === k ? `${id}-${k}-err` : undefined,
-    className: `${s.input} ${err?.field === k ? s.inputBad : ""}`,
-  });
-  const note = (k: keyof ContactInput) =>
-    err?.field === k ? (
-      <p id={`${id}-${k}-err`} className={s.err}>
-        {err.msg}
-      </p>
-    ) : null;
 
   return (
     <form
@@ -53,64 +50,46 @@ export default function ContactForm() {
       }}
     >
       <div className={s.formRow}>
-        <div className={s.field}>
-          <label htmlFor={`${id}-name`} className={s.label}>
-            Name
-          </label>
-          <input id={`${id}-name`} {...a11y("name")} value={v.name} onChange={set("name")} autoComplete="name" />
-          {note("name")}
-        </div>
-        <div className={s.field}>
-          <label htmlFor={`${id}-company`} className={s.label}>
-            Company name
-          </label>
-          <input id={`${id}-company`} {...a11y("company")} value={v.company} onChange={set("company")} autoComplete="organization" />
-          {note("company")}
-        </div>
-        <div className={s.field}>
-          <label htmlFor={`${id}-email`} className={s.label}>
-            Email
-          </label>
-          <input id={`${id}-email`} {...a11y("email")} type="email" value={v.email} onChange={set("email")} autoComplete="email" />
-          {note("email")}
-        </div>
-        <div className={s.field}>
-          <label htmlFor={`${id}-phone`} className={s.label}>
-            Phone number
-          </label>
-          <input id={`${id}-phone`} {...a11y("phone")} type="tel" inputMode="tel" value={v.phone} onChange={set("phone")} autoComplete="tel" />
-          {note("phone")}
-        </div>
-        <div className={s.field}>
-          <label htmlFor={`${id}-topic`} className={s.label}>
-            About
-          </label>
-          <select id={`${id}-topic`} value={v.topic} onChange={set("topic")} className={s.input}>
-            {CONTACT_TOPICS.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <div className={s.field}>
-        <label htmlFor={`${id}-message`} className={s.label}>
-          Any growth challenge? · optional
-        </label>
-        <textarea id={`${id}-message`} {...a11y("message")} rows={5} maxLength={5000} value={v.message} onChange={set("message")} placeholder="e.g. traffic is up but sales aren't" />
-        {note("message")}
+        {FIELDS.map((f) => (
+          <div key={f.k} className={s.field}>
+            <label htmlFor={`${id}-${f.k}`} className={s.label}>
+              {f.label}
+            </label>
+            <input
+              id={`${id}-${f.k}`}
+              type={f.type}
+              inputMode={f.k === "phone" ? "tel" : f.k === "store" ? "url" : undefined}
+              autoComplete={f.auto}
+              required
+              placeholder={"placeholder" in f ? f.placeholder : undefined}
+              value={v[f.k]}
+              onChange={set(f.k)}
+              aria-invalid={err?.field === f.k || undefined}
+              aria-describedby={err?.field === f.k ? `${id}-${f.k}-err` : undefined}
+              className={`${s.input} ${err?.field === f.k ? s.inputBad : ""}`}
+            />
+            {err?.field === f.k ? (
+              <p id={`${id}-${f.k}-err`} className={s.err}>
+                {err.msg}
+              </p>
+            ) : null}
+          </div>
+        ))}
       </div>
       {/* Honeypot: hidden from people, filled by bots. */}
-      <input tabIndex={-1} autoComplete="off" aria-hidden value={v.website} onChange={set("website")} className={s.honey} name="website" />
+      <input tabIndex={-1} autoComplete="off" aria-hidden value={v.hp} onChange={set("hp")} className={s.honey} name="hp" />
       <div className={s.formEnd}>
         <button type="submit" disabled={state === "sending"} className={s.pill} style={{ opacity: state === "sending" ? 0.7 : 1 }}>
-          {state === "sending" ? "Sending…" : "Send it"}
+          {state === "sending" ? "Sending…" : "Send"}
         </button>
         <p className={s.err} role="alert" style={{ margin: 0 }}>
           {err && !err.field ? err.msg : null}
         </p>
       </div>
+      <p className={s.formNote}>
+        We use the information you provide to respond to your inquiry and communicate with you about your request. Your information is handled in accordance with our{" "}
+        <Link href={reelHref.privacy}>Privacy Policy</Link>.
+      </p>
     </form>
   );
 }

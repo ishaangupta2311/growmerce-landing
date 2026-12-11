@@ -2,12 +2,11 @@ import { tryDb } from "@/lib/db";
 
 export type ContactSubmission = {
   name: string;
-  company: string;
   email: string;
   phone: string;
+  /** The website, as a bare host. */
+  store: string;
   topic: string;
-  /** The optional "any growth challenge" answer. */
-  message: string | null;
 };
 
 export type ContactOutcome = "inserted" | "unavailable";
@@ -17,20 +16,19 @@ export async function recordContactSubmission(
   entry: ContactSubmission,
 ): Promise<ContactOutcome> {
   const name = entry.name.trim().slice(0, 120);
-  const company = entry.company.trim().slice(0, 160);
   const email = entry.email.trim().toLowerCase();
   const phone = entry.phone.trim().slice(0, 24);
   const topic = entry.topic.trim().slice(0, 80);
-  const message = entry.message?.trim().slice(0, 5000) || null;
+  const store = entry.store.trim().slice(0, 253);
 
   return tryDb(
     "contact insert",
     async (sql) => {
       const rows = await sql`
         insert into marketing.contact_submission
-          (name, company, email, phone, topic, message)
+          (name, email, phone, store, topic)
         values
-          (${name}, ${company}, ${email}, ${phone}, ${topic}, ${message})
+          (${name}, ${email}, ${phone}, ${store}, ${topic})
         returning id
       `;
       return rows.length > 0 ? "inserted" : "unavailable";

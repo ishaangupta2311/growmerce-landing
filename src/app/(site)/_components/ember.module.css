@@ -1379,6 +1379,19 @@ select.input {
   align-items: center;
   gap: 16px;
 }
+/* The privacy line under the contact form. */
+.formNote {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--sand-78);
+}
+.formNote a {
+  color: var(--sand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .honey {
   position: absolute;
   left: -9999px;
