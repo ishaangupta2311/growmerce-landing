@@ -20,19 +20,23 @@ export const metadata: Metadata = pageMetadata({
 /* The owner's About Us content (Dec 2026), cut to a few words a screen in
    the site's film language: one idea per scene, a sun, the plush. */
 
+/* Who each toy is shows in what it wears: the shopper a beanie and a
+   phone, the store owner an apron, our team the headset (role/, made
+   from the kit's photos at the owner's request, Dec 2026). */
+
 /* Where the toy's body sits in each photo (the middle of its mass, as a
    share of the photo), so a toy can be centred on a sun however its arms
    and props stick out. Measured from the cutouts' alpha. */
 const BODY: Record<string, [number, number]> = {
   "p-wave": [0.483, 0.499],
-  "p-thumbs-up": [0.479, 0.498],
-  "p-talk": [0.48, 0.496],
-  "p-point-left": [0.471, 0.499],
-  "e-confused": [0.493, 0.495],
-  "e-sleepy": [0.482, 0.509],
-  "e-sorry": [0.477, 0.498],
-  "e-thinking": [0.473, 0.488],
-  "e-wink": [0.482, 0.497],
+  "role/customer-confused": [0.498, 0.523],
+  "role/owner-worried": [0.487, 0.488],
+  "role/owner-overwhelmed": [0.485, 0.48],
+  "role/owner-thumbs-up": [0.505, 0.482],
+  "role/team-thinker": [0.502, 0.504],
+  "role/team-designer": [0.497, 0.511],
+  "role/team-builder": [0.479, 0.51],
+  "role/team-creative": [0.524, 0.51],
 };
 
 /** A plush photo centred on the middle of its square box, the toy `fill` of the box's height. */
@@ -47,9 +51,9 @@ function Toy({ face, fill = 0.74, className = "", lazy = true }: { face: string;
 }
 
 const STUCK = [
-  { face: "e-confused", say: "Can’t find it." },
-  { face: "e-sleepy", say: "Why aren’t they buying?" },
-  { face: "e-sorry", say: "Too many tools." },
+  { face: "role/customer-confused", who: "A shopper", say: "Can’t find it." },
+  { face: "role/owner-worried", who: "A store owner", say: "Why aren’t they buying?" },
+  { face: "role/owner-overwhelmed", who: "A store owner", say: "Too many tools." },
 ] as const;
 
 const MISSION = ["Great technology, for everyone", "Take the hard out of ecommerce", "Room to grow"] as const;
@@ -59,7 +63,7 @@ const FOUNDERS = [
   { name: "Akash Gupta", role: "Co-founder", initials: "AG", quote: "Two decades with ecommerce businesses. We’re here to tackle their problems head-on." },
 ] as const;
 
-const CREW = ["p-wave", "p-talk", "e-thinking", "p-point-left", "e-wink"] as const;
+const CREW = ["role/team-thinker", "role/team-creative", "role/team-designer", "role/team-builder"] as const;
 
 export default function About() {
   return (
@@ -92,7 +96,10 @@ export default function About() {
           <ul className={c.stuck}>
             {STUCK.map((s, i) => (
               <li key={s.face} style={{ "--k": i } as CSSProperties}>
-                <p className={c.say}>{s.say}</p>
+                <p className={c.say}>
+                  <span className={t.sr}>{s.who}: </span>
+                  {s.say}
+                </p>
                 <span className={c.box} aria-hidden>
                   <Toy face={s.face} fill={0.86} />
                 </span>
@@ -158,7 +165,7 @@ export default function About() {
           </div>
           <div className={c.missionArt} aria-hidden>
             <span className={c.lowSun} />
-            <Toy face="p-thumbs-up" fill={0.72} />
+            <Toy face="role/owner-thumbs-up" fill={0.72} />
           </div>
         </div>
       </Play>
