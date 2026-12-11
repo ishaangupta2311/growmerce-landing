@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter, Inter_Tight } from "next/font/google";
-import SearchLogHydrator from "@/components/proto/SearchLogHydrator";
-import SmoothScroll from "./_components/SmoothScroll";
 import Nav from "./_components/Nav";
-import Footer from "./_components/Footer";
 import { DemoModalProvider } from "./_components/DemoModal";
 import styles from "./daylight.module.css";
 
@@ -38,12 +35,9 @@ export const metadata: Metadata = {
 export default function DaylightLayout({ children }: LayoutProps<"/proto/daylight">) {
   return (
     <div className={`${display.variable} ${sans.variable} ${serif.variable} ${styles.root}`}>
-      <SearchLogHydrator />
-      <SmoothScroll />
       <DemoModalProvider>
         <Nav />
         <main>{children}</main>
-        <Footer />
       </DemoModalProvider>
     </div>
   );

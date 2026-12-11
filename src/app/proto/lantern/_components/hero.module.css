@@ -348,22 +348,6 @@
   font-size: 13px;
   font-weight: 400;
 }
-.ic {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.08);
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  flex: none;
-}
-.ic svg {
-  width: 15px;
-  height: 15px;
-  color: var(--ice);
-  opacity: 0.8;
-}
 .stock {
   margin-left: auto;
   font-family: var(--font-ln-mono), ui-monospace, monospace;

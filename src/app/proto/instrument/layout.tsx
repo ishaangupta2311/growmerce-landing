@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
-import SearchLogHydrator from "@/components/proto/SearchLogHydrator";
-import SmoothScroll from "./_components/SmoothScroll";
 import Header from "./_components/Header";
-import Footer from "./_components/Footer";
 import { DemoModalProvider } from "./_components/DemoModal";
 import styles from "./instrument.module.css";
 
@@ -39,12 +36,9 @@ export const metadata: Metadata = {
 export default function InstrumentLayout({ children }: LayoutProps<"/proto/instrument">) {
   return (
     <div className={`${archivo.variable} ${inter.variable} ${mono.variable} ${styles.root}`}>
-      <SearchLogHydrator />
-      <SmoothScroll />
       <DemoModalProvider>
         <Header />
         <main>{children}</main>
-        <Footer />
       </DemoModalProvider>
     </div>
   );

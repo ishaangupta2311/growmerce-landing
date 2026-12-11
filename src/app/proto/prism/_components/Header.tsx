@@ -101,7 +101,7 @@ function Sheet({ pathname, onClose }: { pathname: string; onClose: () => void })
     </Link>
   );
   return (
-    <div ref={ref} data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
       {page("Home", href.home)}
       {page("Growsearch", href.growsearch)}
       <div className={s.sheetLink} style={{ paddingBottom: 6, borderBottom: 0 }} aria-hidden>

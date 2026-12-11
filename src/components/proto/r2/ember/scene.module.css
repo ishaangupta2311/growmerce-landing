@@ -1,4 +1,3 @@
 .tooltip { display:block; white-space:nowrap; font:500 11px/1.4 ui-monospace,monospace; letter-spacing:.04em; color:#f6e7d8; background:#2a0b12d9; border:1px solid #ffb76b77; border-radius:30px; padding:9px 15px; text-transform:uppercase; pointer-events:none; }
 @font-face { font-family:EmberArchivo; src:url('./Archivo-Latin.woff2') format('woff2'); font-style:normal; font-weight:700; font-display:swap; }
 /* Once the first frame is ready, only the canvas word is visible during its fade-in. */
-.wordmark [data-hidden=true] { visibility:hidden; }

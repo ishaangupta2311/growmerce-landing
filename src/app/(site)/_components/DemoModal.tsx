@@ -71,7 +71,7 @@ function Panel({ source, onClose }: { source: string; onClose: () => void }) {
   };
 
   return (
-    <div ref={dialogRef} data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby={`${ids}-title`} className={s.modalBack} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${ids}-title`} className={s.modalBack} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={s.modal}>
         <button type="button" onClick={onClose} aria-label="Close" className={s.modalClose}>
           <CloseIcon />

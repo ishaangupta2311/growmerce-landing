@@ -1,19 +1,10 @@
 /* Round 2, concept 2 "Daylight": white, air, and one sheet of coloured silk.
-   Tokens live on `.root` so nothing leaks into the live site. Everything but
-   Lenis's html rules sits in Tailwind's `components` layer: unlayered CSS beats
-   every utility whatever its specificity (round 1, lesson 2). */
+   Tokens live on `.root` so nothing leaks into the live site. Everything else
+   sits in Tailwind's `components` layer: unlayered CSS beats every utility
+   whatever its specificity (round 1, lesson 2). */
 
-:global(html.lenis),
-:global(html.lenis body) {
-  height: auto;
-}
-:global(html.lenis.lenis-smooth) {
-  scroll-behavior: auto !important;
-}
-/* Without Lenis (touch, reduced motion) the live site's `html { scroll-behavior:
-   smooth }` makes Next's scroll-to-top on navigation animate, so its fallback
-   scrolls the new page's first section under the header instead (y≈57). Native
-   scrolling here is instant, as it is on most sites; Lenis smooths the rest. */
+/* The live site's `html { scroll-behavior: smooth }` makes Next's
+   scroll-to-top on navigation animate; scrolling here is instant. */
 :global(html):has(.root) {
   scroll-behavior: auto;
 }
@@ -116,12 +107,6 @@
     font-weight: 500;
     color: var(--dl-graphite);
   }
-  .caps {
-    font-size: 11.5px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-weight: 500;
-  }
   .lede {
     font-size: 17px;
     line-height: 1.55;
@@ -149,22 +134,6 @@
     max-width: calc(1296px + 2 * var(--dl-gutter));
     margin-inline: auto;
     padding-inline: var(--dl-gutter);
-  }
-  .section {
-    padding-block: 100px;
-  }
-  @media (max-width: 1023px) {
-    .section {
-      padding-block: 80px;
-    }
-  }
-  @media (max-width: 767px) {
-    .section {
-      padding-block: 64px;
-    }
-  }
-  .hairTop {
-    border-top: 1px solid var(--dl-hair);
   }
 
   /* ------------------------------------------------------------------ */
@@ -208,19 +177,6 @@
   }
   .pill:hover svg {
     transform: translateX(3px);
-  }
-  .pillSm {
-    height: 44px;
-    padding: 0 20px;
-    font-size: 13.5px;
-  }
-  .pillLight {
-    background: #fff;
-    color: var(--dl-ink);
-    box-shadow: 0 20px 40px -24px rgba(17, 17, 19, 0.35);
-  }
-  .pillLight:hover {
-    background: #fff;
   }
 
   .outline {
@@ -280,26 +236,6 @@
     color: var(--dl-rose-ink);
     text-decoration-color: var(--dl-rose-ink);
   }
-  .arrowlink {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14.5px;
-    font-weight: 500;
-    color: var(--dl-ink);
-    transition: color 0.2s;
-  }
-  .arrowlink svg {
-    width: 15px;
-    height: 15px;
-    transition: transform 0.4s var(--dl-ease);
-  }
-  .arrowlink:hover {
-    color: var(--dl-rose-ink);
-  }
-  .arrowlink:hover svg {
-    transform: translateX(3px);
-  }
 
   /* ------------------------------------------------------------------ */
   /* Glass                                                               */
@@ -316,19 +252,6 @@
   /* ------------------------------------------------------------------ */
   /* Motion                                                              */
   /* ------------------------------------------------------------------ */
-
-  .reveal {
-    opacity: 0;
-    transform: translateY(22px);
-    transition:
-      opacity 0.9s var(--dl-ease),
-      transform 0.9s var(--dl-ease);
-    transition-delay: var(--dl-delay, 0ms);
-  }
-  .reveal.in {
-    opacity: 1;
-    transform: none;
-  }
   .rise {
     animation: dlRise 0.9s var(--dl-ease) both;
     animation-delay: var(--dl-delay, 0ms);
@@ -355,7 +278,6 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .reveal,
     .rise,
     .fade {
       animation: none;
@@ -579,98 +501,6 @@
   /* Footer                                                              */
   /* ------------------------------------------------------------------ */
 
-  .footer {
-    border-top: 1px solid var(--dl-hair);
-    padding-block: 64px 40px;
-  }
-  .footerGrid {
-    display: grid;
-    grid-template-columns: 1.4fr repeat(4, 1fr);
-    gap: 40px;
-  }
-  @media (max-width: 1023px) {
-    .footerGrid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .footerBrand {
-      grid-column: 1 / -1;
-    }
-  }
-  .footerCol p {
-    font-size: 10.5px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--dl-mute);
-    font-weight: 500;
-  }
-  .footerCol ul {
-    margin-top: 16px;
-    display: grid;
-    gap: 10px;
-  }
-  .footerCol a,
-  .footerCol button,
-  .footerCol span {
-    font-size: 13px;
-    color: var(--dl-graphite);
-    transition: color 0.2s;
-    background: none;
-    border: 0;
-    padding: 0;
-    font-family: inherit;
-    cursor: pointer;
-    text-align: left;
-  }
-  .footerCol a:hover,
-  .footerCol button:hover {
-    color: var(--dl-rose-ink);
-  }
-  .footerCol .soon {
-    color: var(--dl-mute);
-    cursor: default;
-  }
-  .footerCol .soon:hover {
-    color: var(--dl-mute);
-  }
-  .footerCol .soon small {
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-left: 6px;
-  }
-  .footerBottom {
-    margin-top: 56px;
-    padding-top: 24px;
-    border-top: 1px solid var(--dl-hair);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-    font-size: 13px;
-    color: var(--dl-graphite);
-  }
-  .social {
-    display: flex;
-    gap: 6px;
-  }
-  .social a {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    color: var(--dl-ink);
-    transition: background-color 0.2s;
-  }
-  .social a:hover {
-    background: var(--dl-fill);
-  }
-  .social svg {
-    width: 16px;
-    height: 16px;
-  }
-
   /* ------------------------------------------------------------------ */
   /* Modal                                                               */
   /* ------------------------------------------------------------------ */
@@ -733,9 +563,7 @@
     font-weight: 500;
     color: var(--dl-graphite);
   }
-  .input,
-  .select,
-  .textarea {
+  .input {
     margin-top: 8px;
     width: 100%;
     height: 50px;
@@ -750,43 +578,20 @@
     transition: border-color 0.2s, box-shadow 0.2s;
     appearance: none;
   }
-  .textarea {
-    height: auto;
-    padding: 14px 16px;
-    line-height: 1.5;
-    resize: vertical;
-    min-height: 130px;
-  }
-  .input::placeholder,
-  .textarea::placeholder {
+  .input::placeholder {
     color: var(--dl-mute);
   }
-  .input:focus,
-  .select:focus,
-  .textarea:focus {
+  .input:focus {
     border-color: var(--dl-ink);
     box-shadow: 0 0 0 4px rgba(17, 17, 19, 0.06);
   }
-  .input[aria-invalid="true"],
-  .textarea[aria-invalid="true"] {
+  .input[aria-invalid="true"] {
     border-color: var(--dl-rose-ink);
   }
   .err {
     margin-top: 8px;
     font-size: 13px;
     color: var(--dl-rose-ink);
-  }
-  .selectWrap {
-    position: relative;
-  }
-  .selectWrap svg {
-    position: absolute;
-    right: 16px;
-    bottom: 19px;
-    width: 12px;
-    height: 12px;
-    pointer-events: none;
-    color: var(--dl-graphite);
   }
 
   /* ------------------------------------------------------------------ */
@@ -805,10 +610,6 @@
     font-weight: 500;
     white-space: nowrap;
   }
-  .chipOn {
-    background: var(--dl-rose-tint);
-    color: #b8245a;
-  }
   .chipGlass {
     background: rgba(255, 255, 255, 0.8);
     border: 1px solid rgba(0, 0, 0, 0.06);
@@ -817,61 +618,6 @@
   /* ------------------------------------------------------------------ */
   /* FAQ                                                                 */
   /* ------------------------------------------------------------------ */
-
-  .faq {
-    border-top: 1px solid var(--dl-hair);
-  }
-  .faqItem {
-    border-bottom: 1px solid var(--dl-hair);
-  }
-  .faqQ {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 22px 0;
-    text-align: left;
-    font-size: 17px;
-    font-weight: 500;
-    color: var(--dl-ink);
-    background: none;
-    border: 0;
-    font-family: inherit;
-    cursor: pointer;
-    transition: color 0.2s;
-  }
-  .faqQ:hover {
-    color: var(--dl-rose-ink);
-  }
-  .faqQ svg {
-    width: 14px;
-    height: 14px;
-    flex: none;
-    color: var(--dl-mute);
-    transition: transform 0.3s var(--dl-ease);
-  }
-  .faqQ[aria-expanded="true"] svg {
-    transform: rotate(45deg);
-  }
-  .faqA {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.4s var(--dl-ease);
-  }
-  .faqA.open {
-    grid-template-rows: 1fr;
-  }
-  .faqA > div {
-    overflow: hidden;
-  }
-  .faqA p {
-    padding-bottom: 24px;
-    max-width: 60ch;
-    font-size: 15.5px;
-    line-height: 1.6;
-    color: var(--dl-graphite);
-  }
 
   /* ------------------------------------------------------------------ */
   /* Lineup dots                                                         */
@@ -888,17 +634,5 @@
   .dotLive {
     background: var(--dl-rose);
     box-shadow: 0 0 0 3px rgba(255, 111, 145, 0.2);
-  }
-
-  .srOnly {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
   }
 }

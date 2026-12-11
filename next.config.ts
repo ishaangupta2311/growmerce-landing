@@ -123,6 +123,9 @@ const nextConfig: NextConfig = {
       /* Except the mascot showcase, which stayed a prototype. */
       { source: "/proto/ember/reel/mascot", destination: "/proto/mascot", permanent: false },
       { source: "/proto/ember/reel/:path*", destination: "/:path*", permanent: false },
+      /* Prototypes removed in Dec 2026 (the old site, the /v concepts and
+         every page but the heroes): old links land on the heroes page. */
+      ...["/proto/classic", "/proto/classic/:path*", "/v", "/v/:path*", "/proto/r2-lab/:path*", "/proto/wall-lab", "/proto/ember/options", "/proto/:design(instrument|shopfront|daylight|lantern|prism|ember)/:page(about|growsearch|pricing|compare|contact|fit|try)"].map((source) => ({ source, destination: "/proto", permanent: false })),
       ...Object.entries(ALIASES).flatMap(([destination, sources]) =>
         sources.map((source) => ({ source, destination, permanent: false })),
       ),

@@ -178,12 +178,12 @@ export default function DemoStoreButton({
           to portal into. */}
       {open
         ? createPortal(
-            /* data-lenis-prevent: on a page with Lenis smooth scrolling (the
+            /*: on a page with Lenis smooth scrolling (the
                redesign prototypes), Lenis would otherwise turn wheel input
                over the dialog into page scroll, past the overflow lock.
                Inert where there is no Lenis. */
             <div
-              data-lenis-prevent
+             
               className="gate-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-charcoal/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-6"
               onMouseDown={(e) => {
                 if (e.target === e.currentTarget) close();

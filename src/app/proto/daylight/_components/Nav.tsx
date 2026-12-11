@@ -117,7 +117,7 @@ function Sheet({ onClose }: { onClose: () => void }) {
     ref.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
   }, []);
   return (
-    <div ref={ref} data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={`${styles.sheet} ${styles.fade}`}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label="Menu" className={`${styles.sheet} ${styles.fade}`}>
       {[...LINKS].map((l) => (
         <Link key={l.label} href={l.to} className={styles.sheetLink} onClick={onClose}>
           {l.label}

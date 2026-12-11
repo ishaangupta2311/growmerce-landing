@@ -30,56 +30,14 @@
 .emRed {
   color: var(--vermilion);
 }
-
-.h2 {
-  font-size: clamp(40px, 5.3vw, 76px);
-  line-height: 0.96;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-  margin: 22px 0 0;
-}
-.body {
-  font-size: clamp(17px, 1.45vw, 21px);
-  line-height: 1.36;
-  letter-spacing: -0.005em;
-  margin: 26px 0 0;
-  max-width: 27em;
-  opacity: 0.76;
-}
 /* The one line under a SectionHead title. */
-.headLine {
-  font-size: clamp(17px, 1.45vw, 21px);
-  line-height: 1.36;
-  margin: 20px 0 0;
-  color: var(--sand);
-}
 
 /* Text one side, the picture the other. */
-.split {
-  display: grid;
-  gap: 56px;
-  align-items: center;
-}
 @media (min-width: 900px) {
-  .split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 72px;
-  }
-  .splitMeet {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  }
   /* Picture first on wide screens; words first on a phone. */
-  .splitFlip > :first-child {
-    order: 2;
-  }
 }
 
 /* Above the poster's grain layer. */
-.above {
-  position: relative;
-  z-index: 2;
-}
 
 /* ------------------------------------------------------------------ */
 /* Hero                                                                */
@@ -169,434 +127,27 @@
 /* ------------------------------------------------------------------ */
 /* 01 The problem (bone): one query, two search bars                   */
 /* ------------------------------------------------------------------ */
-
-.duo {
-  position: relative;
-  width: min(100%, 540px);
-  margin-inline: auto;
-}
-.oldWrap {
-  width: 84%;
-}
 /* Flat and grey on purpose: the page's only surface with no warmth in it. */
-.oldCard {
-  padding: 18px 18px 6px;
-  border-radius: 20px;
-  background: #ebe5dd;
-  border: 1px solid rgba(20, 16, 16, 0.1);
-  color: rgba(20, 16, 16, 0.62);
-  transform: rotate(-3deg);
-}
-.oldK {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.oldBar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 44px;
-  margin-top: 12px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: #fff;
-  border: 1px solid rgba(20, 16, 16, 0.16);
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(20, 16, 16, 0.78);
-}
-.oldBar svg {
-  width: 17px;
-  height: 17px;
-  flex: none;
-  color: rgba(20, 16, 16, 0.45);
-}
-.oldEmpty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 34px 0 96px;
-}
-.oldEmpty b {
-  font-size: clamp(34px, 4vw, 48px);
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  color: rgba(20, 16, 16, 0.34);
-}
-.oldEmpty span {
-  font-family: var(--mono);
-  font-size: 12px;
-}
-.newWrap {
-  position: relative;
-  width: 88%;
-  margin: -84px 0 0 auto;
-}
-.newCard {
-  padding: 18px;
-  border-radius: 22px;
-  background:
-    radial-gradient(320px 220px at 92% -10%, rgba(255, 122, 51, 0.42), transparent 70%),
-    linear-gradient(160deg, #3d1014 0%, #1c1212 62%);
-  border: 1px solid rgba(255, 236, 216, 0.2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 50px 80px -36px rgba(42, 11, 18, 0.7);
-  color: var(--sand);
-  transform: rotate(1.5deg);
-}
 
 /* ------------------------------------------------------------------ */
 /* 02 Growsearch (ink): three rows drive one phone                     */
 /* ------------------------------------------------------------------ */
-
-.meet {
-  overflow: hidden;
-}
-@media (max-width: 899px) {
-  .splitMeet {
-    gap: 28px;
-  }
-  .meetText {
-    display: contents;
-  }
-  .meetHead {
-    order: 1;
-  }
-  .phoneStage {
-    order: 2;
-  }
-  .tabs {
-    order: 3;
-  }
-  .meetCta {
-    order: 4;
-  }
-}
-.tabs {
-  list-style: none;
-  margin: clamp(32px, 4vw, 52px) 0 0;
-  padding: 0;
-  max-width: 540px;
-  border-bottom: 1px solid var(--ink-line);
-}
-.tab {
-  position: relative;
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: baseline;
-  width: 100%;
-  padding: 19px 0 20px;
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--ink-line);
-  color: var(--smoke);
-  text-align: left;
-  font-size: clamp(19px, 1.9vw, 26px);
-  line-height: 1.15;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  transition: color 0.4s var(--ease);
-}
-.tab:hover {
-  color: var(--sand-78);
-}
-.tabOn,
-.tabOn:hover {
-  color: var(--sand);
-}
-.tabNum {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.01em;
-  color: var(--smoke);
-}
-.tabOn .tabNum {
-  color: var(--ember);
-}
 /* The row's top rule lights up; while the section plays itself it fills
    over the time the row holds the phone. */
-.tabBar {
-  position: absolute;
-  left: 0;
-  top: -1px;
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(90deg, var(--deep), var(--ember));
-  transform-origin: left;
-  transform: scaleX(0);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.tabOn .tabBar {
-  transform: scaleX(1);
-  opacity: 1;
-}
-.tabPlaying .tabBar {
-  animation: v2Fill 4.6s linear both;
-}
-.meetCta {
-  margin-top: 34px;
-}
-.phoneStage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 24px 0;
-}
 /* A plain radial glow where the first home used a screen-blended photo. */
-.glow {
-  position: absolute;
-  inset: -12% -22%;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(255, 122, 51, 0.36), rgba(255, 122, 51, 0.1) 45%, rgba(255, 122, 51, 0) 70%);
-  pointer-events: none;
-}
-.screenSwap {
-  height: 100%;
-  animation: v2Swap 0.55s var(--ease) both;
-}
 
 /* ------------------------------------------------------------------ */
 /* 03 Your side (ink): the searches, and the one you could not answer  */
 /* ------------------------------------------------------------------ */
 
-.own {
-  padding-top: 0;
-}
-.board {
-  position: relative;
-  width: min(100%, 520px);
-  margin-inline: auto;
-  padding-bottom: 96px;
-}
-.boardCard {
-  padding: 20px 20px 26px;
-  border-radius: 22px;
-  background: var(--glass);
-  border: 1px solid var(--glass-line);
-  box-shadow:
-    inset 0 1px 0 var(--glass-hi),
-    0 30px 60px -30px rgba(0, 0, 0, 0.6);
-}
-.boardCard > :first-child {
-  margin-bottom: 18px;
-}
-.noteWrap {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: min(74%, 300px);
-}
-.note {
-  display: grid;
-  gap: 6px;
-  padding: 16px 18px 18px;
-  border-radius: 18px;
-  background: var(--bone);
-  color: var(--ink);
-  box-shadow: 0 30px 50px -22px rgba(0, 0, 0, 0.75);
-  transform: rotate(2.5deg);
-}
-.noteK {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--deep);
-}
-.note b {
-  font-size: 26px;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.noteLine {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: rgba(20, 16, 16, 0.7);
-}
-@media (min-width: 900px) {
-  .noteWrap {
-    right: -22px;
-  }
-}
-
 /* ------------------------------------------------------------------ */
 /* 05 Price (poster)                                                   */
 /* ------------------------------------------------------------------ */
 
-.priceMore {
-  margin-top: 32px;
-}
-
 /* ------------------------------------------------------------------ */
 /* 06 The studio (ink): the shelf and the rules                        */
 /* ------------------------------------------------------------------ */
-
-.shelf {
-  display: grid;
-  gap: 16px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-@media (min-width: 900px) {
-  .shelf {
-    grid-template-columns: 1.3fr 1fr 1fr;
-    gap: 20px;
-  }
-}
-.shelfItem {
-  display: grid;
-}
-.tool {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 22px 24px 26px;
-  border-radius: 26px;
-  background: var(--glass);
-  border: 1px solid var(--ink-line);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  color: var(--sand);
-  overflow: hidden;
-}
-@media (min-width: 900px) {
-  .tool {
-    min-height: 350px;
-  }
-}
 /* The live one wears the poster. */
-.toolLive {
-  background:
-    radial-gradient(460px 320px at 86% 112%, rgba(255, 205, 140, 0.55), transparent 70%),
-    linear-gradient(165deg, #5a1012 0%, #b92e14 52%, #ee6a2c 100%);
-  border-color: rgba(255, 236, 216, 0.3);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 40px 70px -40px rgba(232, 67, 31, 0.6);
-  transition: transform 0.5s var(--ease);
-}
-.toolLive:hover {
-  transform: translateY(-4px);
-}
-.toolLive:active {
-  transform: translateY(-1px) scale(0.995);
-}
-.toolStatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--sand-78);
-}
-.toolStatus i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sand-40);
-}
-.toolStatusLive {
-  color: var(--sand);
-}
-.toolStatusLive i {
-  background: #ffd39b;
-  box-shadow: 0 0 10px #ffd39b;
-}
-.toolIcon {
-  width: 132px;
-  height: 132px;
-  margin: 14px 0 auto -12px;
-  object-fit: contain;
-}
-.toolLive .toolIcon {
-  width: 168px;
-  height: 168px;
-  margin-left: -16px;
-}
-.toolName {
-  margin: 20px 0 0;
-  font-size: clamp(26px, 2.5vw, 36px);
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.toolLine {
-  margin: 10px 0 0;
-  font-size: 16px;
-  line-height: 1.3;
-  color: var(--sand-78);
-}
-.toolLive .toolLine {
-  color: var(--sand);
-}
-.toolGo {
-  position: absolute;
-  right: 20px;
-  top: 18px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--sand);
-  color: var(--plum);
-  transition: transform 0.5s var(--ease);
-}
-.toolGo svg {
-  width: 16px;
-  height: 16px;
-}
-.toolLive:hover .toolGo {
-  transform: translateX(3px);
-}
-
-.rulesWrap {
-  margin-top: clamp(56px, 7vw, 96px);
-}
-.rules {
-  display: grid;
-  list-style: none;
-  margin: 18px 0 0;
-  padding: 0;
-  border-top: 1px solid var(--ink-line);
-}
-@media (min-width: 640px) {
-  .rules {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
-  }
-}
-@media (min-width: 1000px) {
-  .rules {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.rule {
-  padding: 22px 0 6px;
-}
-.ruleNum {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--ember);
-}
-.rule p {
-  margin: 10px 0 0;
-  max-width: 12em;
-  font-size: clamp(19px, 1.7vw, 23px);
-  line-height: 1.18;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
 
 /* ------------------------------------------------------------------ */
 /* Motion                                                              */
@@ -632,14 +183,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .heroSide,
-  .heroCard2,
-  .screenSwap,
-  .tabPlaying .tabBar {
+  .heroCard2 {
     animation: none;
-  }
-  .toolLive,
-  .toolGo,
-  .tab {
-    transition: none;
   }
 }

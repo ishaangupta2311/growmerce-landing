@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { scrollPageTo } from "@/components/proto/scroll";
 import { useMediaQuery, useOnScreen, useReducedMotion } from "../_components/hooks";
 import { REELS } from "./copy";
 import ReelFrame from "./ReelFrame";
@@ -84,8 +83,7 @@ export default function Reels() {
         return;
       }
       const y = el.getBoundingClientRect().top + window.scrollY + i * step();
-      if (document.documentElement.classList.contains("lenis")) scrollPageTo(y);
-      else window.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
+      window.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
     },
     [wide, step, reduced],
   );

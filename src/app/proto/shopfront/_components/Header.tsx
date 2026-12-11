@@ -159,7 +159,7 @@ function Dropdown({ label, items, two }: { label: string; items: NavItem[]; two?
 
 function Sheet({ onClose, onDemo }: { onClose: () => void; onDemo: () => void }) {
   return (
-    <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent>
+    <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Menu">
       <div className="flex h-16 items-center justify-between">
         <Link href={href.home} className="flex items-center gap-2.5 text-[17px] font-semibold text-(--ink)" onClick={onClose}>
           <GrowmerceMark className="size-[26px]" />

@@ -33,7 +33,7 @@ const BENCHMARKS = [
   { figure: "+20%", label: "Higher average order value reported in Loomi early access" },
 ];
 
-/* The old site's compare page (src/app/proto/classic/compare), brought back
+/* The old site's compare page (removed with the old prototypes in Dec 2026), brought back
    as it was on 2026-12-11 at the owner's request, inside the new site's nav
    and footer, to be redesigned from here. */
 export default function ComparePage() {

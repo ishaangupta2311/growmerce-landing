@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
-import SearchLogHydrator from "@/components/proto/SearchLogHydrator";
 import Header from "./_components/Header";
-import Footer from "./_components/Footer";
-import SmoothScroll from "./_components/SmoothScroll";
 import { DemoModalProvider } from "./_components/DemoModal";
 import styles from "./shopfront.module.css";
 
@@ -43,12 +40,9 @@ export const metadata: Metadata = {
 export default function ShopfrontLayout({ children }: { children: ReactNode }) {
   return (
     <div className={`${serif.variable} ${sans.variable} ${mono.variable} ${styles.root}`}>
-      <SearchLogHydrator />
-      <SmoothScroll />
       <DemoModalProvider>
         <Header />
         <main>{children}</main>
-        <Footer />
       </DemoModalProvider>
     </div>
   );

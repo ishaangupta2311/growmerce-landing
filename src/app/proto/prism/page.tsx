@@ -1,19 +1,7 @@
 import { prismArt } from "./_components/assets";
-import Bento from "./_components/Bento";
-import Cta from "./_components/Cta";
 import Hero from "./_components/Hero";
-import PricingTiles from "./_components/PricingTiles";
-import Spotlight from "./_components/Spotlight";
 
-export default function PrismHome() {
-  const art = prismArt();
-  return (
-    <>
-      <Hero poster={art.src["P-02"]} />
-      <Bento art={art.src} />
-      <Spotlight shot={art.src["P-06"]} corners={art.corners["P-06"]} />
-      <PricingTiles compact />
-      <Cta />
-    </>
-  );
+/* Kept for comparison: only this design's hero. The rest of the page was removed in Dec 2026. */
+export default function PrismHero() {
+  return <Hero poster={prismArt().src["P-02"]} />;
 }

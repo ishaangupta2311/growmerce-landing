@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 /* The live site's globals.css sets `html { scroll-behavior: smooth }`. On
-   touch devices (no Lenis) that makes Next's scroll-to-top on navigation an
+   touch devices that makes Next's scroll-to-top on navigation an
    animation, and the new page landed part-way down under a shrinking header.
    Every prototype manages its own smooth scrolling, so turn the native one
    off while any /proto page is mounted; the element unmounts with the layout,

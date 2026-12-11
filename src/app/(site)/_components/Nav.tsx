@@ -163,7 +163,7 @@ function Sheet({ onClose }: { onClose: () => void }) {
     ref.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
   }, []);
   return (
-    <div ref={ref} id="em-sheet" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
+    <div ref={ref} id="em-sheet" role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
       <ul className={s.sheetList}>
         {NAV_ITEMS.slice(0, 2).map((it, i) => (
           <li key={it.href}>
@@ -291,7 +291,7 @@ function ReelSheet({ home, here, onClose }: { home: string; here: string; onClos
     ref.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
   }, []);
   return (
-    <div ref={ref} id="em-sheet" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
+    <div ref={ref} id="em-sheet" role="dialog" aria-modal="true" aria-label="Menu" className={s.sheet}>
       <ul className={s.sheetList}>
         <li>
           <Link href={home} className={s.sheetItem} onClick={onClose} aria-current={isCurrent(here, home) ? "page" : undefined}>

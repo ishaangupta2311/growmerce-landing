@@ -19,10 +19,7 @@ export const SEARCHES = REEL_SCENES.map((sc) => ({ ...sc, id: `scene-${sc.key}` 
 
 export const LEDGER = { id: "scene-log", name: "Your side", title: "You’ll see what they searched.", line: "And what you don’t sell yet." };
 
-/* Every feature, in the old site's words: its features page
-   (src/lib/growsearch-features.ts, title and group lines from
-   proto/classic/growsearch/features) and the pricing page's "All plans
-   include" list (lib/pricing-plans). */
+/* Every feature: the old site's feature rows (src/lib/growsearch-features.ts), shown as clips. */
 export const FEATURES = {
   id: "features",
   name: "Every feature",

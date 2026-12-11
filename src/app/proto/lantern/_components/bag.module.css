@@ -165,9 +165,6 @@
   z-index: 2;
   filter: drop-shadow(0 0 calc(28px * var(--ln-light, 1)) rgba(143, 164, 255, 0.95)) drop-shadow(0 0 calc(60px * var(--ln-light, 1)) rgba(79, 107, 255, 0.6));
 }
-.pulse .gmark {
-  animation: lnGPulse 700ms var(--ease-out);
-}
 @keyframes lnGPulse {
   30% {
     filter: drop-shadow(0 0 40px rgba(255, 255, 255, 1)) drop-shadow(0 0 90px rgba(143, 164, 255, 0.9));
@@ -236,9 +233,6 @@
   transform: translate(-50%, -50%);
   color: #fff;
   filter: drop-shadow(0 0 calc(18px * var(--ln-light, 1)) rgba(143, 164, 255, 0.95)) drop-shadow(0 0 calc(44px * var(--ln-light, 1)) rgba(79, 107, 255, 0.6)) blur(0.2px);
-}
-.pulse .pMark {
-  animation: lnGPulseP 700ms var(--ease-out);
 }
 @keyframes lnGPulseP {
   30% {

@@ -190,7 +190,7 @@ function Sheet({ onClose, current }: { onClose: () => void; current: (to: string
     first.current?.focus();
   }, []);
   return (
-    <div ref={ref} data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" className={`${s.sheet} ln-fade`}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label="Menu" className={`${s.sheet} ln-fade`}>
       <div className="ln-curtain" aria-hidden />
       <div className="ln-curtain ln-curtain-b" aria-hidden />
       <div className={s.sheetTop}>

@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { JetBrains_Mono, Sora } from "next/font/google";
-import SearchLogHydrator from "@/components/proto/SearchLogHydrator";
 import { DemoModalProvider } from "./_components/DemoModal";
-import Footer from "./_components/Footer";
 import Nav from "./_components/Nav";
-import SmoothScroll from "./_components/SmoothScroll";
 import styles from "./lantern.module.css";
 
 /* Sora for everything that reads; JetBrains Mono for the micro labels.
@@ -36,12 +33,9 @@ export const metadata: Metadata = {
 export default function LanternLayout({ children }: { children: ReactNode }) {
   return (
     <div className={`${sora.variable} ${mono.variable} ${styles.root}`}>
-      <SearchLogHydrator />
-      <SmoothScroll />
       <DemoModalProvider>
         <Nav />
         <main>{children}</main>
-        <Footer />
       </DemoModalProvider>
     </div>
   );

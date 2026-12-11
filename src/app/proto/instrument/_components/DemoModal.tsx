@@ -82,7 +82,7 @@ function Panel({ source, onClose }: { source: string; onClose: () => void }) {
   return (
     <div
       ref={dialogRef}
-      data-lenis-prevent
+     
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${ids}-title`}

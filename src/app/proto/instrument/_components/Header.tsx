@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import GrowmerceMark from "@/components/proto/GrowmerceMark";
 import { SHOPIFY_APP_LISTING } from "@/components/proto/actions";
 import { useDemoModal } from "./DemoModal";
-import { lockScroll } from "./SmoothScroll";
+import { lockScroll } from "@/components/proto/scroll";
 import { GROWSEARCH_MENU, RESOURCES_MENU, href, type NavItem } from "./nav";
 
 function Chevron({ open }: { open: boolean }) {
@@ -204,7 +204,7 @@ export default function Header() {
 
       {sheet ? (
         <div
-          data-lenis-prevent
+         
           role="dialog"
           aria-modal="true"
           aria-label="Menu"

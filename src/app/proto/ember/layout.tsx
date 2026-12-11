@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
-import SearchLogHydrator from "@/components/proto/SearchLogHydrator";
-import SmoothScroll from "../../(site)/_components/SmoothScroll";
 import Nav from "../../(site)/_components/Nav";
-import Footer from "../../(site)/_components/Footer";
 import { DemoModalProvider } from "../../(site)/_components/DemoModal";
 import s from "../../(site)/_components/ember.module.css";
 
@@ -34,12 +31,9 @@ export const metadata: Metadata = {
 export default function EmberLayout({ children }: LayoutProps<"/proto/ember">) {
   return (
     <div className={`${archivo.variable} ${plexMono.variable} ${s.root}`}>
-      <SearchLogHydrator />
-      <SmoothScroll />
       <DemoModalProvider>
         <Nav />
         <main>{children}</main>
-        <Footer />
       </DemoModalProvider>
     </div>
   );

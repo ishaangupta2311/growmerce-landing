@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DM_Mono, DM_Sans, Outfit } from "next/font/google";
-import SearchLogHydrator from "@/components/proto/SearchLogHydrator";
 import { DemoModalProvider } from "./_components/DemoModal";
-import Footer from "./_components/Footer";
 import Header from "./_components/Header";
-import SmoothScroll from "./_components/SmoothScroll";
 import s from "./prism.module.css";
 
 /* Outfit for display, DM Sans for body and UI, DM Mono for every label on
@@ -25,12 +22,9 @@ export const metadata: Metadata = {
 export default function PrismLayout({ children }: { children: ReactNode }) {
   return (
     <div className={`${display.variable} ${sans.variable} ${mono.variable} ${s.root}`}>
-      <SearchLogHydrator />
-      <SmoothScroll />
       <DemoModalProvider>
         <Header />
         <main>{children}</main>
-        <Footer />
       </DemoModalProvider>
     </div>
   );

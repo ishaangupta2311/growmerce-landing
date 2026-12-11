@@ -42,7 +42,7 @@ export type TryFormSkin = {
   footNote: string;
 };
 
-/* The old site's dress (src/app/proto/classic/try). */
+/* The old site's dress (its /try page, removed Dec 2026). */
 const CLASSIC: TryFormSkin = {
   label: "font-poppins text-[12px] font-bold tracking-[0.1em] text-charcoal uppercase",
   input:

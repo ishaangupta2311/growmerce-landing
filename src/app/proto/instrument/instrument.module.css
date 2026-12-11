@@ -5,14 +5,6 @@
 /* Everything sits in Tailwind's `components` layer. Unlayered CSS beats every
    layered rule whatever its specificity, so outside a layer `.btn` would
    override `hidden`, `h-[38px]`, `px-4` and every other utility put beside it. */
-/* Lenis's own requirements, for the pages it runs on. */
-:global(html.lenis),
-:global(html.lenis body) {
-  height: auto;
-}
-:global(html.lenis.lenis-smooth) {
-  scroll-behavior: auto !important;
-}
 
 @layer components {
 .root {
