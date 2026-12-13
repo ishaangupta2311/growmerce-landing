@@ -1,5 +1,6 @@
 "use client";
 
+import type { WooSale } from "@/lib/growsearch/woo-sale";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useMediaQuery, useOnScreen, useReducedMotion } from "../_components/hooks";
 import { REELS } from "./copy";
@@ -26,7 +27,7 @@ type Pos = { reel: number; beat: number };
  * own CSS animation, so pausing the bar pauses the film, and an off-screen
  * stage costs nothing.
  */
-export default function Reels() {
+export default function Reels({ woo }: { woo: WooSale["state"] }) {
   const track = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -166,7 +167,7 @@ export default function Reels() {
                 {m.key === "ask" ? <AskReel beat={beat} /> : null}
                 {m.key === "search" ? <SearchReel beat={beat} live={live} still={still} /> : null}
                 {m.key === "owner" ? <OwnerReel beat={beat} /> : null}
-                {m.key === "setup" ? <SetupReel beat={beat} /> : null}
+                {m.key === "setup" ? <SetupReel beat={beat} woo={woo} /> : null}
               </ReelFrame>
             );
           })}

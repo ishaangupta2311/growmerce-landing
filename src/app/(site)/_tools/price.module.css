@@ -151,6 +151,10 @@
   transform: none;
 }
 
+.after {
+  margin-top: 30px;
+}
+
 /* Three plans across a phone: each gets a third, its lines a size smaller. */
 @media (max-width: 599px) {
   .planLine {

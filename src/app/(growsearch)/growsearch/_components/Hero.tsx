@@ -6,7 +6,7 @@ import { search } from "@/components/proto/search-engine";
 import { useDemoSearch } from "@/components/proto/useDemoSearch";
 import { useOnScreen } from "../../../(site)/_components/hooks";
 import { ArrowIcon, SearchIcon } from "../../../(site)/_components/icons";
-import { InstallPill, TextLink, money } from "../../../(site)/_components/ui";
+import { InstallPill, TextLink, WooPill, money } from "../../../(site)/_components/ui";
 import { notes, segments } from "../../../(site)/_components/screen/reel";
 import { Slate } from "../../../(site)/_tools/bits";
 import { COST, HERO, HERO_QUERIES, SEARCHES } from "./copy";
@@ -47,7 +47,8 @@ export default function Hero() {
           <p className={t.lede}>{HERO.line}</p>
           <div className={t.ctas}>
             <InstallPill tone="ink" />
-            <TextLink href={`#${COST.id}`}>From $49 a month</TextLink>
+            <WooPill />
+            <TextLink href={`#${COST.id}`}>From $49 a month on Shopify</TextLink>
           </div>
         </div>
       </div>

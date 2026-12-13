@@ -26,6 +26,6 @@ export const FEATURES = {
   title: "Everything your search bar should have been doing",
 };
 
-export const COST = { id: "price", name: "The price", title: "Try it free for 14 days.", facts: ["No card needed", "No cut of your sales"] };
+export const COST = { id: "price", name: "The price on Shopify", title: "Try it free for 14 days.", facts: ["No card needed", "No cut of your sales"] };
 
 export const END = { title: "Put it on your store." };

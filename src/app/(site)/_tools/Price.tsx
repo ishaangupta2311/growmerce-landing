@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Slate } from "./bits";
 import Play from "./Play";
 import t from "./tools.module.css";
@@ -23,9 +23,10 @@ export type PricePlan = {
  * apart) are set in type alone, no boxes, each plan to one left edge: the
  * allowance first, then what else it gives; and the scene's
  * line heads the scene, at a size that leaves the prices to lead. `slate`
- * off leaves out the scene's small label (the rail still names it).
+ * off leaves out the scene's small label (the rail still names it); `more`
+ * is a last line under it all.
  */
-export default function Price({ id, n, name, plans, title, facts = [], detail = false, slate = true }: { id?: string; n: string; name: string; plans: PricePlan[]; title: string; facts?: string[]; detail?: boolean; slate?: boolean }) {
+export default function Price({ id, n, name, plans, title, facts = [], detail = false, slate = true, more }: { id?: string; n: string; name: string; plans: PricePlan[]; title: string; facts?: string[]; detail?: boolean; slate?: boolean; more?: ReactNode }) {
   return (
     <Play id={id} className={`${t.scene} ${s.price}`}>
       <div className={`${t.wrap} ${s.priceIn}`} data-detail={detail || undefined}>
@@ -71,6 +72,7 @@ export default function Price({ id, n, name, plans, title, facts = [], detail = 
             ))}
           </ul>
         ) : null}
+        {more ? <div className={s.after}>{more}</div> : null}
       </div>
     </Play>
   );

@@ -1,6 +1,6 @@
 # Growsearch for WooCommerce
 
-The merchant entry point is `/woocommerce`. The public pricing page links there when billing and Supabase are configured at build time. The website handles verified email sign-in with the existing Supabase project. Render handles pricing, PayPal API calls, verified webhooks, paid access and connection keys. Shopify billing is separate.
+The public page is `/growsearch/woocommerce`: what the plugin does, its setup and its plans. The account page, where a plan is bought and managed, is `/woocommerce`. The menus, footer, home, Growsearch and pricing pages always link to them, on www only (search.growmerce.ai redirects both there). The website handles verified email sign-in with the existing Supabase project. Render handles pricing, PayPal API calls, verified webhooks, paid access and connection keys. Shopify billing is separate.
 
 ## Deployment configuration
 
@@ -13,7 +13,7 @@ The merchant entry point is `/woocommerce`. The public pricing page links there 
 
 Allow the exact callback `https://www.growmerce.ai/affiliates/auth/callback?next=/woocommerce` in Supabase, using the test origin in sandbox. Enable email signup and the site's existing Send Email hook. The same link supports new and existing merchants. Sign-in happens before approval. An authenticated server action signs the request using the verified user ID. The browser never selects the billing account. PayPal credentials live on Render only.
 
-Rebuild after changing configuration. The marketing link is static. Keep billing disabled while reviewing WooCommerce prices, allowance, tax handling, service terms and privacy disclosures. Use the app repository's `docs/woocommerce-paypal.md` for PayPal provisioning and the end-to-end sandbox check. Check the ZIP against the latest tested app package before each site release. The download link uses the version in `src/lib/growsearch/plugin.json`. From the app repository run `python3 scripts/woocommerce/site-package.py /path/to/website --write` to copy the current release. Commit the manifest and ZIP together. Omit `--write` to compare the release byte for byte.
+Rebuild after changing configuration. The public pages (`/growsearch/woocommerce`, the home page, `/try`) say checkout opens soon while billing is off on a deployment and show the service's plans otherwise. They ask the service every five minutes (`src/lib/growsearch/woo-sale.ts`), so a price change needs no rebuild. Previews and local builds without billing show sample plans and an account at `/woocommerce?sample=signed-out|new|stores|unavailable` (`src/lib/growsearch/woo-sample.ts`); every action refuses to run there, and Vercel production never shows samples. Keep billing disabled while reviewing WooCommerce prices, allowance, tax handling, service terms and privacy disclosures. Use the app repository's `docs/woocommerce-paypal.md` for PayPal provisioning and the end-to-end sandbox check. Check the ZIP against the latest tested app package before each site release. The download link uses the version in `src/lib/growsearch/plugin.json`. From the app repository run `python3 scripts/woocommerce/site-package.py /path/to/website --write` to copy the current release. Commit the manifest and ZIP together. Omit `--write` to compare the release byte for byte.
 
 ## Verification
 

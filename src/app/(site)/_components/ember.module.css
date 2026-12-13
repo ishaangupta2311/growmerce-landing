@@ -239,6 +239,16 @@
     0 18px 34px -14px rgba(0, 0, 0, 0.45),
     0 0 0 6px rgba(232, 67, 31, 0.16);
 }
+/* The WooCommerce pill: paper, so its purple mark keeps its own colour. */
+.pillPaper {
+  composes: pill;
+  background: #fffdfa;
+  color: #2a0b12;
+}
+.pillPaper img {
+  width: 28px;
+  height: 17px;
+}
 .pillGlass {
   composes: pill;
   background: var(--glass);

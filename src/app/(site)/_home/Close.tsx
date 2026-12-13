@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { reelHref } from "../_components/reel";
-import { InstallPill } from "../_components/ui";
+import { InstallPill, WooPill } from "../_components/ui";
 import Shot from "./Shot";
 import a from "./home.module.css";
 
@@ -21,7 +21,8 @@ export default function Close() {
           <Link href={reelHref.agent} className={a.pill}>
             See Growmerce Agent
           </Link>
-          <InstallPill label="Get Growsearch" />
+          <InstallPill label="Growsearch for Shopify" />
+          <WooPill label="Growsearch for WooCommerce" />
         </div>
         <div className={a.endMascot}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,5 +1,6 @@
 "use client";
 
+import type { WooSale } from "@/lib/growsearch/woo-sale";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { productThumb } from "@/components/proto/catalog";
@@ -236,25 +237,25 @@ export function OwnerReel({ beat }: { beat: number }) {
 /* ------------------------------------------------------------------ */
 
 /** The end card: no hiring, no code, and where it runs today. The plush waves, then hops. */
-export function SetupReel({ beat }: { beat: number }) {
+export function SetupReel({ beat, woo }: { beat: number; woo: WooSale["state"] }) {
   return (
     <>
       <div className={r.copy}>
         <h3 id="reel-setup-h" className={r.h}>
           {REEL_COPY.setup.title}
         </h3>
-        <p className={r.line}>{REEL_COPY.setup.line}</p>
+        <p className={r.line}>{REEL_COPY.setup.line[woo]}</p>
       </div>
       <div className={`${r.scene} ${r.setup}`}>
         <ul className={r.plats} aria-label="Platforms">
-          {PLATFORMS.map((p) => (
-            <li key={p.name} data-now={p.when === "Today" ? "" : undefined}>
+          {PLATFORMS.map((p) => ({ ...p, state: p.name === "Shopify" ? "open" : woo })).map((p) => (
+            <li key={p.name} data-now={p.state === "soon" ? undefined : ""}>
               {/* The logo's ink silhouette (not yet) is the logo used as a mask, not a filter. */}
-              <b className={r.platLogo} style={{ "--logo": `url(${p.logo})` } as CSSProperties}>
+              <Link href={p.href} aria-label={`Growsearch for ${p.name}`} className={r.platLogo} style={{ "--logo": `url(${p.logo})` } as CSSProperties}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.logo} alt={p.name} width={p.w} height={p.h} loading="lazy" />
-              </b>
-              <span>{p.when}</span>
+                <img src={p.logo} alt="" width={p.w} height={p.h} loading="lazy" />
+              </Link>
+              {p.state === "unknown" ? null : <span>{p.state === "open" ? "Today" : "Next"}</span>}
             </li>
           ))}
         </ul>

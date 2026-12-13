@@ -44,6 +44,9 @@
   margin-top: 16px;
   font-size: clamp(36px, 4.6vw, 68px);
 }
+.switch {
+  margin-top: clamp(16px, 2.6svh, 26px);
+}
 .cards {
   list-style: none;
   width: min(100%, 1080px);
@@ -395,11 +398,4 @@
   .endIcon {
     transform: rotate(-6deg);
   }
-}
-
-.wooLink {
-  color: #a6320a;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }

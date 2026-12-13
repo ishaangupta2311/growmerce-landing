@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import plugin from "@/lib/growsearch/plugin.json";
 import {
   billing,
@@ -8,8 +7,10 @@ import {
   type Store,
   type Account,
 } from "@/lib/growsearch/woocommerce";
+import { sampleAccount, wooSamples } from "@/lib/growsearch/woo-sample";
 import { currentUser } from "@/lib/supabase/server";
 import { serif } from "../_components/fonts";
+import { reelHref } from "../_components/reel";
 import { cancel, checkout, signOut } from "./actions";
 import { KeyForm, Plans, Submit, RefreshPayment } from "./forms";
 import s from "./billing.module.css";
@@ -135,56 +136,68 @@ function StorePanel({ store, offers }: { store: Store; offers: Account["offers"]
 export default async function WooCommerce({
   searchParams,
 }: {
-  searchParams: Promise<{ notice?: string }>;
+  searchParams: Promise<{ notice?: string; sample?: string }>;
 }) {
-  const { notice } = await searchParams;
-  const user = billingEnabled() ? await currentUser() : null;
-  const merchant = user?.email_confirmed_at && user.email && !user.is_anonymous ? user : null;
-  const account = billingEnabled()
-    ? await billing("account", merchant?.id ?? null).catch(() => null)
-    : null;
+  const { notice, sample: view } = await searchParams;
+  // A preview or local build without billing shows sample data instead.
+  const sample = wooSamples() ? sampleAccount(view) : null;
+  const user = !sample && billingEnabled() ? await currentUser() : null;
+  const verified = user?.email_confirmed_at && user.email && !user.is_anonymous ? user : null;
+  const merchant: { email: string } | null = sample
+    ? sample.email
+      ? { email: sample.email }
+      : null
+    : verified && { email: verified.email! };
+  const account = sample
+    ? sample.account
+    : billingEnabled()
+      ? await billing("account", verified?.id ?? null).catch(() => null)
+      : null;
   return (
-    <div className={`${serif.variable} ${s.page}`}>
-      {!merchant ? (
-        <section className={s.hero} data-em-tone="ink">
-          <div className={s.wrap}>
-            <div className={s.heroGrid}>
-              <div className={s.heroCopy}>
-                <span className={s.eyebrow}>Growsearch for WooCommerce</span>
-                <h1>Search that understands what shoppers mean.</h1>
-                <p className={s.heroLead}>A faster way through your catalogue, built for the questions people actually type.</p>
-                <div className={s.heroMeta}>
-                  <span>WordPress plugin</span><span>AI search + follow-ups</span><span>One store per plan</span>
-                </div>
-              </div>
-              <div className={s.heroVisual}>
-                <div className={s.searchExample}>
-                  <span className={s.searchLabel}>A shopper asks</span>
-                  <p>“linen shirt for a hot afternoon, under $120”</p>
-                  <div className={s.searchResult}>
-                    <Image src="/img/demos/tiles/linen-shirt.webp" alt="Linen shirt product" width={340} height={340} priority />
-                    <div><span>Best match</span><strong>Linen shirt · sky</strong><small>Lightweight · $98</small></div>
-                  </div>
-                </div>
-              </div>
+    <div className={`${serif.variable} ${s.page}`} data-em-tone="bone">
+      <div className={s.wrap}>
+        <header className={s.top}>
+          <Link href={reelHref.woo} className={s.eyebrow}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/logos/woo-bubble.svg" alt="" width={34} height={20} />
+            Growsearch for WooCommerce
+          </Link>
+          <h1>
+            {merchant ? "Your " : account ? "Plans and " : "Your WooCommerce "}
+            <em>{merchant ? "stores" : account ? "sign-in" : "plan"}</em>
+          </h1>
+          {merchant ? (
+            <div className={s.who}>
+              <span>{merchant.email}</span>
+              <form action={signOut}>
+                <button type="submit">Sign out</button>
+              </form>
             </div>
-          </div>
-        </section>
-      ) : (
-        <section className={s.accountHero} data-em-tone="ink">
-          <div className={s.wrap}>
-            <div className={s.accountTop}>
-              <div><span className={s.eyebrow}>Growsearch / WooCommerce</span><h1>WooCommerce.</h1><p className={s.accountLead}>Manage your store, connection, and billing.</p></div>
-              <div className={s.accountIdentity}><span>{merchant.email}</span><form action={signOut}><button type="submit">Sign out</button></form></div>
-            </div>
-          </div>
-        </section>
-      )}
-      <section className={s.content}>
-        <div className={s.wrap}>
-        {account?.mode === "sandbox" && (
-          <p className={s.sandbox} role="status"><strong>Preview billing</strong><span>Test stores only. No real payments.</span></p>
-        )}
+          ) : account ? (
+            <p>Already subscribed? Use the same email below to get back to your stores.</p>
+          ) : null}
+        </header>
+        {sample ? (
+          <p className={s.sandbox} role="status">
+            <strong>Sample data</strong>
+            <span>
+              This preview has no billing, so forms do nothing. Other views:{" "}
+              {(["signed-out", "new", "stores", "unavailable"] as const).map((v, i) => (
+                <span key={v}>
+                  {i ? " · " : ""}
+                  <Link href={`/woocommerce?sample=${v}`} prefetch={false} aria-current={v === sample.view || undefined}>
+                    {v}
+                  </Link>
+                </span>
+              ))}
+            </span>
+          </p>
+        ) : account?.mode === "sandbox" ? (
+          <p className={s.sandbox} role="status">
+            <strong>PayPal sandbox</strong>
+            <span>Test stores only. No real payments.</span>
+          </p>
+        ) : null}
         {notice === "returned" &&
           account?.stores.some(
             (store) =>
@@ -201,7 +214,12 @@ export default async function WooCommerce({
         )}
         {account ? (
           <>
-            {merchant && !account.stores.length ? <div className={s.emptyState}><h2>Connect a WooCommerce store.</h2><p>Choose a plan below to continue to secure billing approval.</p></div> : null}
+            {merchant && !account.stores.length ? (
+              <div className={s.emptyState}>
+                <h2>Connect a WooCommerce store.</h2>
+                <p>Choose a plan below to continue to secure billing approval.</p>
+              </div>
+            ) : null}
             {account.stores.map((store) => (
               <StorePanel key={store.id} store={store} offers={account.offers} />
             ))}
@@ -215,13 +233,39 @@ export default async function WooCommerce({
             )}
           </>
         ) : (
-          <div className={s.unavailable}><div><span className={s.overline}>Checkout</span><h2>Checkout is currently unavailable.</h2><p>Existing subscribers can manage automatic payments in PayPal.</p></div><button className={s.primary} type="button" disabled>Checkout is currently unavailable</button></div>
+          <div className={s.unavailable}>
+            {billingEnabled() || sample ? (
+              <>
+                <h2>We can’t reach billing right now</h2>
+                <p>
+                  Your plan is not affected. Try again in a minute. You can also manage automatic
+                  payments in PayPal.
+                </p>
+                <p className={s.links}>
+                  <Link href="/woocommerce" prefetch={false}>
+                    Try again
+                  </Link>
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>Checkout opens soon</h2>
+                <p>
+                  You can’t buy a WooCommerce plan here yet. If you already pay for one, manage its
+                  automatic payments in PayPal.
+                </p>
+                <p className={s.links}>
+                  <Link href={reelHref.woo}>See what it does</Link>
+                  <Link href={reelHref.contact}>Contact us</Link>
+                </p>
+              </>
+            )}
+          </div>
         )}
         <p className={s.fine}>
           Requires WordPress 6.5+, PHP 7.4+ and WooCommerce 8.2+. <Link href="/help">Get help</Link>
         </p>
-        </div>
-      </section>
       </div>
+    </div>
   );
 }

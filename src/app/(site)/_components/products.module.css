@@ -43,14 +43,56 @@
   padding: 0;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 236px);
+  grid-auto-columns: minmax(0, 252px);
   gap: 6px;
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+}
+/* Which platform: two small doors at the foot of the app. */
+.plats {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0 10px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.plats a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--nav-fg);
+  background: color-mix(in srgb, var(--nav-fg) 7%, transparent);
+  transition: background-color 0.3s;
+}
+.plats a:hover,
+.plats a:focus-visible,
+.plats a[aria-current] {
+  background: color-mix(in srgb, var(--ember) 26%, transparent);
+}
+.plats img {
+  width: auto;
+  height: 14px;
+}
+/* The purple mark is lost on a dark panel: white there. */
+[data-tone="poster"] .plats [data-mark="WooCommerce"],
+[data-tone="ink"] .plats [data-mark="WooCommerce"],
+.sheetPlats [data-mark="WooCommerce"] {
+  filter: brightness(0) invert(1);
 }
 .app {
   display: grid;
+  flex: 1;
   justify-items: start;
   align-content: start;
-  height: 100%;
   padding: 22px 18px 18px;
   border-radius: 20px;
   color: var(--nav-fg);
@@ -173,6 +215,24 @@
   line-height: 1.35;
   color: var(--nav-fg-2);
   text-wrap: balance;
+}
+
+/* Under the app's name, in line with it. */
+.sheetPlats {
+  composes: plats;
+  margin: 0 0 8px;
+  padding: 0 0 0 84px;
+  gap: 8px;
+  --nav-fg: var(--sand);
+}
+.sheetPlats a {
+  height: 44px;
+  padding: 0 14px 0 12px;
+  font-size: 14px;
+  background: rgba(246, 231, 216, 0.14);
+}
+.sheetPlats img {
+  height: 16px;
 }
 
 @keyframes pmIn {

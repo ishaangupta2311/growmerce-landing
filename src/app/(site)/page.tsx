@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { wooSale } from "@/lib/growsearch/woo-sale";
 import { SHARED_OPEN_GRAPH } from "@/lib/page-metadata";
 import { serif } from "./_components/fonts";
 import AgentFilm from "./_home/AgentFilm";
@@ -33,7 +34,11 @@ export const metadata: Metadata = {
    made it, 05 the last frame. */
 const SUN_SCENES = ["sc-title", "sc-agent", "sc-search"] as const;
 
-export default function ReelHome() {
+/* Whether WooCommerce stores can buy yet comes from the billing service. */
+export const revalidate = 300;
+
+export default async function ReelHome() {
+  const woo = (await wooSale()).state;
   return (
     <div className={`${serif.variable} ${a.page}`}>
       <Rail />
@@ -41,8 +46,8 @@ export default function ReelHome() {
       <AgentFilm />
       <SearchFilm />
       <SnapZone />
-      <Reels />
-      <Studio />
+      <Reels woo={woo} />
+      <Studio woo={woo} />
       <Close />
       <SunTravel scenes={SUN_SCENES} />
     </div>

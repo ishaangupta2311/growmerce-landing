@@ -1,0 +1,39 @@
+/* The platform switch (PlatformSwitch.tsx): two links in one track. */
+.switch {
+  display: inline-flex;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(42, 11, 18, 0.07);
+}
+.switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--tx-2);
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.switch a:hover {
+  color: var(--tx);
+}
+.switch a[aria-current] {
+  background: #fffdfa;
+  color: var(--tx);
+  box-shadow: 0 10px 20px -12px rgba(42, 11, 18, 0.4);
+}
+.switch img {
+  width: auto;
+  height: 17px;
+}
+@media (max-width: 400px) {
+  .switch a {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+}

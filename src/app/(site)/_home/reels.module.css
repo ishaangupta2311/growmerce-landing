@@ -1104,8 +1104,12 @@
 .setup {
   overflow: hidden;
 }
+/* Over the frame's tap zones, but only the items take the tap: each opens
+   its platform's page. */
 .plats {
   position: relative;
+  z-index: 3;
+  pointer-events: none;
   display: flex;
   align-items: flex-end;
   gap: 5cqw;
@@ -1114,10 +1118,18 @@
   list-style: none;
 }
 .plats li {
+  position: relative;
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   gap: 1.4cqw;
   opacity: 0.5;
+}
+/* The link reaches past its small logo, over the word under it too. */
+.plats a::after {
+  content: "";
+  position: absolute;
+  inset: -3cqw -2cqw;
 }
 .plats li[data-now] {
   opacity: 1;

@@ -2,7 +2,8 @@ import { CATEGORY_LABEL, PRODUCTS } from "@/components/proto/catalog";
 import { search } from "@/components/proto/search-engine";
 import { FEATURE_ROWS } from "@/lib/growsearch-features";
 import { PLANS } from "@/lib/pricing-plans";
-import { InstallPill } from "../../../(site)/_components/ui";
+import { reelHref } from "../../../(site)/_components/reel";
+import { InstallPill, TextLink, WooPill } from "../../../(site)/_components/ui";
 import { PLUSH, REEL, Sibling, Slate } from "../../../(site)/_tools/bits";
 import Play from "../../../(site)/_tools/Play";
 import Price from "../../../(site)/_tools/Price";
@@ -64,7 +65,7 @@ export function Features() {
 /** The price: the three plans (the live plans, lib/pricing-plans). */
 export function Cost() {
   const plans = PLANS.map((p) => ({ name: p.name, monthly: p.monthly, lines: [p.searches], featured: p.featured }));
-  return <Price id={COST.id} n="07" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} />;
+  return <Price id={COST.id} n="07" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} more={<TextLink href={reelHref.wooPlans}>On WooCommerce? See those plans</TextLink>} />;
 }
 
 /** The last frame: install, then the sibling tool and the way home. */
@@ -78,6 +79,7 @@ export function Close() {
         <h2 className={t.h2}>{END.title}</h2>
         <div className={t.ctas}>
           <InstallPill tone="ink" />
+          <WooPill />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={g.endIcon} src="/r2/ember/E-04gs.webp" alt="" loading="lazy" width={1254} height={1254} />

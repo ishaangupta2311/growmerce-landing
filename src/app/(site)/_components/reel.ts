@@ -17,6 +17,12 @@ export const reelHref = {
   home: at("/"),
   agent: at("/agent"),
   growsearch: ORIGIN ? GROWSEARCH_HOME : "/growsearch",
+  /* Growsearch for WooCommerce: its public page, and the account page where a
+     plan is bought and managed. Both on this host only: the sign-in cookie
+     is the host's (next.config.ts sends search.growmerce.ai's copies here). */
+  woo: at("/growsearch/woocommerce"),
+  wooPlans: at("/growsearch/woocommerce#plans"),
+  wooAccount: at("/woocommerce"),
   about: at("/about"),
   contact: at("/about#contact"),
   pricing: at("/pricing"),
@@ -78,10 +84,23 @@ export function reelLink(to: string): string {
    sheet and the footer all read this list, so a new app is one more row:
    `art` is its 3D mark (a cutout; "plush" for the Agent's toy, "mark" for a
    drawn icon), `tile` the colour of the glass tile it sits on, `line` a
-   sentence the site already says about it. */
+   sentence the site already says about it, `platforms` the page for each
+   platform it comes in, when it comes in more than one. */
 export const REEL_TOOLS = [
-  { key: "agent", name: "Growmerce Agent", line: "The shop assistant shoppers talk to.", art: "/r2/reel/plush/p-front.webp", cut: "plush", tile: "hot", href: reelHref.agent },
-  { key: "search", name: "Growsearch", line: "The search bar that gets what shoppers mean.", art: "/r2/ember/E-04gs-384.webp", cut: "mark", tile: "dusk", href: reelHref.growsearch },
+  { key: "agent", name: "Growmerce Agent", line: "The shop assistant shoppers talk to.", art: "/r2/reel/plush/p-front.webp", cut: "plush", tile: "hot", href: reelHref.agent, platforms: [] },
+  {
+    key: "search",
+    name: "Growsearch",
+    line: "The search bar that gets what shoppers mean.",
+    art: "/r2/ember/E-04gs-384.webp",
+    cut: "mark",
+    tile: "dusk",
+    href: reelHref.growsearch,
+    platforms: [
+      { name: "Shopify", logo: "/img/logos/shopify-bag.svg", w: 15, h: 17, href: reelHref.growsearch },
+      { name: "WooCommerce", logo: "/img/logos/woo-bubble.svg", w: 25, h: 15, href: reelHref.woo },
+    ],
+  },
 ] as const;
 
 /* The nav and footer are shared with the earlier Ember rounds under

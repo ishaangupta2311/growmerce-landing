@@ -11,6 +11,7 @@ export type SitePage = { path: string; label: string };
 export const MARKETING_PAGES: readonly SitePage[] = [
   { path: "/", label: "Home" },
   { path: "/agent", label: "Growmerce Agent" },
+  { path: "/growsearch/woocommerce", label: "Growsearch for WooCommerce" },
   { path: "/about", label: "About" },
   { path: "/pricing", label: "Pricing" },
   { path: "/try", label: "Try it free" },
@@ -27,6 +28,7 @@ export const MARKETING_PAGES: readonly SitePage[] = [
 export const FINDABLE_PAGES: readonly SitePage[] = [
   ...MARKETING_PAGES,
   { path: "/growsearch", label: "Growsearch" },
+  { path: "/woocommerce", label: "Your WooCommerce plan" },
   { path: "/contact", label: "Contact" },
   { path: "/affiliates", label: "Affiliate program" },
   { path: "/affiliates/login", label: "Affiliate sign-in" },

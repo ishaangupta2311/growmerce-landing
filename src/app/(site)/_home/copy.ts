@@ -12,6 +12,7 @@ export const CUTOUT = (name: string) => `/proto/catalog/256/${name}.webp`;
 export const LINKS = {
   agent: reelHref.agent,
   growsearch: reelHref.growsearch,
+  woo: reelHref.woo,
 } as const;
 
 /** The scenes, in running order. `id` is the section's anchor; `name` is the rail's label; `dark` scenes turn the rail light. */
@@ -254,9 +255,13 @@ export const REELS: ReelMeta[] = [
 /** One headline per reel, at most one short line. */
 export const REEL_COPY = {
   ask: { title: "Offers. Orders. Just ask.", link: "Meet the Agent" },
-  search: { title: "Not on the shelf? Here’s the closest.", line: "From $49 a month. 14 days free.", link: "See Growsearch" },
+  search: { title: "Not on the shelf? Here’s the closest.", line: "From $49 a month on Shopify. 14 days free.", link: "See Growsearch" },
   owner: { title: "You read every conversation.", line: "Its name, look and instructions are yours." },
-  setup: { title: "No hiring. No code.", line: "On Shopify today. More stores next." },
+  /* The line follows the WooCommerce checkout (lib/growsearch/woo-sale.ts); when the service can't say, neither do we. */
+  setup: {
+    title: "No hiring. No code.",
+    line: { open: "On Shopify. Growsearch on WooCommerce too.", soon: "On Shopify today. WooCommerce is next.", unknown: "On Shopify today." },
+  },
 } as const;
 
 /** What else a shopper can ask the Agent for, cut by cut (all three are on its App Store listing). */
@@ -272,8 +277,8 @@ export const REEL_QUERIES = ["kava drinks", "linen shirt not white"];
 /** The first lines of the conversations in the owner's inbox: the same things shoppers say elsewhere on this page. */
 export const INBOX = ["Something warm for a rainy commute?", "Do you have this in black?", "Which one is better for running?", "Any offers on today?"];
 
-/** Shopify is live; WooCommerce is next. */
+/** Shopify is live; WooCommerce is once its checkout is open (lib/growsearch/woo-sale.ts). */
 export const PLATFORMS = [
-  { name: "Shopify", logo: "/img/logos/logo-shopify.svg", w: 261, h: 75, when: "Today" },
-  { name: "WooCommerce", logo: "/img/logos/logo-woocommerce.png", w: 777, h: 158, when: "Next" },
+  { name: "Shopify", logo: "/img/logos/logo-shopify.svg", w: 261, h: 75, href: LINKS.growsearch },
+  { name: "WooCommerce", logo: "/img/logos/logo-woocommerce.png", w: 777, h: 158, href: LINKS.woo },
 ] as const;

@@ -18,6 +18,7 @@ const ALIASES: Record<string, string[]> = {
   "/affiliates/signup": ["/signup", "/sign-up", "/register", "/apply"],
   "/pricing": ["/price", "/prices", "/plans"],
   [GROWSEARCH_HOME]: ["/product", "/products", "/solution", "/comparison"],
+  "/growsearch/woocommerce": ["/woo", "/growsearch/woo", "/pricing/woocommerce"],
   "/blog": ["/blogs"],
   "/about#contact": ["/contact", "/contact-us"],
   "/about": ["/about-us"],
@@ -117,6 +118,15 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: true,
       },
+      /* Growsearch for WooCommerce is on the main site only. The account page
+         has to be: a merchant's sign-in is a cookie on that host, so here
+         they would look signed out. Not permanent, like the aliases. */
+      ...["/woocommerce", "/growsearch/woocommerce"].map((source) => ({
+        source,
+        has: [{ type: "host" as const, value: "search.growmerce.ai" }],
+        destination: `${SITE_ORIGIN}${source}`,
+        permanent: false,
+      })),
       /* The new site was built at /proto/ember/reel; links shared while it was
          a prototype land on its page at the real address. */
       { source: "/proto/ember/reel", destination: "/", permanent: false },

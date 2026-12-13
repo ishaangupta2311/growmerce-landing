@@ -42,7 +42,7 @@ const HOME_FAQ: FaqItem[] = [
   },
   {
     q: "What does it cost, and can I try it first?",
-    a: "Plans start at $49/month, and every plan includes a 14-day free trial, no credit card required. Pricing is a simple monthly number you can cancel, with no revenue share and no seat minimums.",
+    a: "On Shopify, plans start at $49/month, and every plan includes a 14-day free trial, no credit card required. Pricing is a simple monthly number you can cancel, with no revenue share and no seat minimums.",
   },
 ];
 
@@ -114,7 +114,7 @@ const SOLUTIONS_FAQ: FaqItem[] = [
 const PRICING_FAQ: FaqItem[] = [
   {
     q: "Is there really a free trial?",
-    a: "Yes. 14 days on every plan, no credit card required. You install Growsearch, point it at your catalogue and watch what your own shoppers search for before you decide anything.",
+    a: "Yes, on Shopify. 14 days on every plan, no credit card required. You install Growsearch, point it at your catalogue and watch what your own shoppers search for before you decide anything.",
   },
   {
     q: "What counts as a search?",
@@ -172,7 +172,7 @@ const FIT_FAQ: FaqItem[] = [
   },
   {
     q: "We are on WooCommerce, not Shopify. Can we use it?",
-    a: "Not yet. Growsearch installs as a Shopify app today and WooCommerce is next on the roadmap, so for now the honest answer for a Woo store is to wait.",
+    a: "Yes. Growsearch for WooCommerce is a WordPress plugin with its own plans, separate from the Shopify app. Its page, growmerce.ai/growsearch/woocommerce, shows how it is set up and whether checkout is open.",
   },
   {
     q: "What if we're not sure and want a second opinion?",

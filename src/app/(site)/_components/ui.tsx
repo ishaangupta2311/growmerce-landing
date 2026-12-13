@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { productThumb, type Product } from "@/components/proto/catalog";
 import { SHOPIFY_APP_LISTING } from "@/components/proto/actions";
 import { ArrowIcon, SearchIcon } from "./icons";
+import { reelHref } from "./reel";
 import s from "./ember.module.css";
 
 /** An editorial metadata label: a bold line over a plain one, in mono. */
@@ -23,6 +24,17 @@ export function InstallPill({ tone = "sand", small = false, className = "", labe
       <img src="/img/logos/shopify-bag.svg" alt="" width={15} height={17} />
       {label}
     </a>
+  );
+}
+
+/** Its twin: the way to Growsearch for WooCommerce, whose page says how to get it. */
+export function WooPill({ small = false, className = "", label = "For WooCommerce", href = reelHref.woo }: { small?: boolean; className?: string; label?: string; href?: string }) {
+  return (
+    <Link href={href} className={`${s.pillPaper} ${small ? s.pillSm : ""} ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/img/logos/woo-bubble.svg" alt="" width={25} height={15} />
+      {label}
+    </Link>
   );
 }
 

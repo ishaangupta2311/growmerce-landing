@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, type CSSProperties } from "react";
 import { pageMetadata } from "@/lib/page-metadata";
 import { PLATFORMS } from "@/components/site/PlatformStrip";
+import { wooSale } from "@/lib/growsearch/woo-sale";
 import TryForm, { type TryFormSkin } from "@/app/try/components/TryForm";
 import { ArrowIcon } from "../_components/icons";
 import { serif } from "../_components/fonts";
@@ -62,7 +63,11 @@ const SKIN: TryFormSkin = {
 /* The free preview, in the reel's daylight: the form on a pane of warm glass
    in front of the studio's sun, then what the job does with a domain. Every
    word is the old page's. */
-export default function ReelTry() {
+/* Whether WooCommerce stores can buy yet comes from the billing service. */
+export const revalidate = 300;
+
+export default async function ReelTry() {
+  const woo = (await wooSale()).state;
   return (
     <div className={`${serif.variable} ${t.page}`}>
       <Play className={c.hero}>
@@ -120,16 +125,17 @@ export default function ReelTry() {
           </ol>
           <div className={c.foot2}>
             <p className={c.note}>The preview is a mock-up. We read your public storefront and nothing else: no app to install, no theme edit, no access to your admin.</p>
-            {/* Only the Shopify app has shipped; the other mark stays as a
-                roadmap and says so in words, not only by being grey. */}
+            {/* WooCommerce says in words, not only by being grey, that it is
+                not for sale until its checkout opens; it is left out while
+                the billing service can't say. */}
             <div className={c.on} role="group" aria-label="Available on these platforms">
               <p className={t.slate}>Available on</p>
               <ul>
-                {PLATFORMS.map((p) => (
-                  <li key={p.name} data-soon={p.live ? undefined : ""}>
+                {PLATFORMS.map((p) => ({ ...p, state: p.name === "WooCommerce" ? woo : "open" })).filter((p) => p.state !== "unknown").map((p) => (
+                  <li key={p.name} data-soon={p.state === "open" ? undefined : ""}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.src} alt={p.name} width={p.w} height={p.h} loading="lazy" />
-                    {p.live ? null : <span>Coming soon</span>}
+                    {p.state === "open" ? null : <span>Coming soon</span>}
                   </li>
                 ))}
               </ul>

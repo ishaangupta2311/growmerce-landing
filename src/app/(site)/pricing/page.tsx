@@ -5,20 +5,20 @@ import { PLAN_BUY_URL } from "@/components/proto/actions";
 import { PRICING_FAQ } from "@/lib/faqs";
 import { PLANS, PLAN_GROUPS } from "@/lib/pricing-plans";
 import { ArrowIcon } from "../_components/icons";
-import { InstallPill } from "../_components/ui";
+import { reelHref } from "../_components/reel";
+import { InstallPill, WooPill } from "../_components/ui";
 import { serif } from "../_components/fonts";
 import { Slate } from "../_tools/bits";
+import PlatformSwitch from "../_tools/PlatformSwitch";
 import Play from "../_tools/Play";
-import { COST, PRICE } from "../../(growsearch)/growsearch/_components/copy";
+import { PRICE } from "../../(growsearch)/growsearch/_components/copy";
 import t from "../_tools/tools.module.css";
 import c from "./pricing.module.css";
-import Link from "next/link";
-import { billingEnabled } from "@/lib/growsearch/woocommerce";
 
 export const metadata: Metadata = pageMetadata({
   title: "Pricing",
   description:
-    "One flat monthly number per store. Every plan carries the whole product, and the tiers only change how much searching your shoppers do.",
+    "Growsearch on Shopify: one flat monthly number per store. Every plan carries the whole product, and the tiers only change how much searching your shoppers do.",
   path: "/pricing",
 });
 
@@ -47,9 +47,7 @@ export default function PricingReel() {
           <h1 className={`${t.h2} ${c.h} ${c.plansH}`}>
             One flat monthly number <em>per store</em>
           </h1>
-          {billingEnabled() && (
-            <p>These plans are for Shopify. <Link className={c.wooLink} href="/woocommerce">View WooCommerce plans and billing →</Link></p>
-          )}
+          <PlatformSwitch on="shopify" className={c.switch} />
           <ul className={c.cards}>
             {PLANS.map((p, i) => (
               <li
@@ -146,9 +144,10 @@ export default function PricingReel() {
 
       <Play className={`${t.end} ${c.end}`}>
         <div className={`${t.wrap} ${t.endIn}`}>
-          <h2 className={t.h2}>{COST.title}</h2>
+          <h2 className={t.h2}>Try it free for 14 days on Shopify.</h2>
           <div className={t.ctas}>
             <InstallPill tone="ink" />
+            <WooPill label="WooCommerce plans" href={reelHref.wooPlans} />
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

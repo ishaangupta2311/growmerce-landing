@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronIcon } from "./icons";
-import { REEL_TOOLS, isCurrent } from "./reel";
+import { REEL_TOOLS, isCurrent, isWithin } from "./reel";
 import s from "./ember.module.css";
 import pm from "./products.module.css";
 
@@ -16,6 +16,24 @@ export function ProductTile({ tool }: { tool: Tool }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={tool.art} alt="" width={384} height={384} data-cut={tool.cut} loading="lazy" />
     </span>
+  );
+}
+
+/** The platforms an app comes in, each its own link. Nothing for an app that comes in one. */
+export function Platforms({ tool, here, className, onClick }: { tool: Tool; here: string; className: string; onClick: () => void }) {
+  if (!tool.platforms.length) return null;
+  return (
+    <ul className={className} aria-label={`${tool.name}, by platform`}>
+      {tool.platforms.map((p) => (
+        <li key={p.name}>
+          <Link href={p.href} aria-label={`${tool.name} for ${p.name}`} aria-current={isCurrent(here, p.href) ? "page" : undefined} onClick={onClick}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.logo} alt="" width={p.w} height={p.h} data-mark={p.name} />
+            {p.name}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -34,7 +52,7 @@ export default function ProductsMenu({ here: pathname }: { here: string }) {
   const timer = useRef<number | undefined>(undefined);
   const hoverOpenedAt = useRef(0);
   const focusFirst = useRef(false);
-  const onTool = REEL_TOOLS.some((t) => isCurrent(pathname, t.href));
+  const onTool = REEL_TOOLS.some((t) => isWithin(pathname, t.href));
 
   // A change of page closes it.
   const [lastPath, setLastPath] = useState(pathname);
@@ -138,12 +156,13 @@ export default function ProductsMenu({ here: pathname }: { here: string }) {
       <div id={id} className={pm.panel} hidden={!open} onKeyDown={onPanelKey}>
         <ul className={pm.apps}>
           {REEL_TOOLS.map((t) => (
-            <li key={t.key}>
+            <li key={t.key} className={pm.cell}>
               <Link href={t.href} className={pm.app} aria-current={isCurrent(pathname, t.href) ? "page" : undefined} onClick={() => setOpen(false)}>
                 <ProductTile tool={t} />
                 <span className={pm.name}>{t.name}</span>
                 <span className={pm.line}>{t.line}</span>
               </Link>
+              <Platforms tool={t} here={pathname} className={pm.plats} onClick={() => setOpen(false)} />
             </li>
           ))}
         </ul>

@@ -62,10 +62,14 @@ export default function Footer() {
             <div>
               <p className={s.footHead}>Tools</p>
               <ul className={s.footList}>
-                {REEL_TOOLS.map((t) => (
-                  <li key={t.key}>
-                    <Link href={t.href} className={s.footLink}>
-                      {t.name}
+                {REEL_TOOLS.flatMap((t) =>
+                  t.platforms.length
+                    ? t.platforms.map((p) => ({ name: `${t.name} for ${p.name}`, href: p.href }))
+                    : [{ name: t.name, href: t.href }],
+                ).map((l) => (
+                  <li key={l.name}>
+                    <Link href={l.href} className={s.footLink}>
+                      {l.name}
                     </Link>
                   </li>
                 ))}
@@ -77,6 +81,11 @@ export default function Footer() {
                 {item("Pricing", reelHref.pricing)}
                 {item("Try it on your store", reelHref.try)}
                 {item("Help centre", reelHref.help)}
+                <li>
+                  <Link href={reelHref.wooAccount} prefetch={false} className={s.footLink}>
+                    WooCommerce account
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
