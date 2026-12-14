@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { CATEGORY_LABEL, PRODUCTS, productThumb, type Category } from "@/components/proto/catalog";
 import { reelHref } from "../_components/reel";
 import { useOnScreen, useReducedMotion } from "../_components/hooks";
@@ -39,6 +39,11 @@ export default function Hero() {
   const gate = useRef<HTMLDivElement>(null);
   const live = useOnScreen(gate, "60px");
   const reduced = useReducedMotion();
+
+  // Load on first approach, then let PlushMascot pause its renderer offscreen.
+  // Remounting on every return rebuilds the WebGL context and all its assets.
+  const [visited, setVisited] = useState(false);
+  if (live && !visited) setVisited(true);
 
   /* One hop per passing shop, and a new face with it. */
   const [hops, setHops] = useState(0);
@@ -88,7 +93,7 @@ export default function Hero() {
           alt="The Growmerce plush, a little white shop wearing a headset, standing in front of a strip of film. Each frame of the film is an online shop; the ones that have passed it are lit."
           greet
           eager
-          on={live}
+          on={visited}
           expression={FACES[hops % FACES.length]}
           action={hops ? "hop" : "idle"}
           actionKey={hops}
@@ -99,7 +104,7 @@ export default function Hero() {
 }
 
 /** The film itself: the shops twice over, so the loop has no seam. */
-function Strip({ lit = false }: { lit?: boolean }) {
+const Strip = memo(function Strip({ lit = false }: { lit?: boolean }) {
   return (
     <ul className={a.strip} data-lit={lit ? "" : undefined}>
       {[...SHOPS, ...SHOPS].map((s, i) => (
@@ -129,4 +134,4 @@ function Strip({ lit = false }: { lit?: boolean }) {
       ))}
     </ul>
   );
-}
+});
