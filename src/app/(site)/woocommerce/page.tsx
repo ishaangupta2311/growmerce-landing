@@ -169,9 +169,15 @@ export default async function WooCommerce({
           {merchant ? (
             <div className={s.who}>
               <span>{merchant.email}</span>
-              <form action={signOut}>
-                <button type="submit">Sign out</button>
-              </form>
+              {sample ? (
+                <Link href="/woocommerce?sample=signed-out" prefetch={false}>
+                  Sign out
+                </Link>
+              ) : (
+                <form action={signOut}>
+                  <button type="submit">Sign out</button>
+                </form>
+              )}
             </div>
           ) : account ? (
             <p>Already subscribed? Use the same email below to get back to your stores.</p>
