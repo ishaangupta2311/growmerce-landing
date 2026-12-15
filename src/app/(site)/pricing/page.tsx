@@ -12,6 +12,8 @@ import Play from "../_tools/Play";
 import { COST, PRICE } from "../../(growsearch)/growsearch/_components/copy";
 import t from "../_tools/tools.module.css";
 import c from "./pricing.module.css";
+import Link from "next/link";
+import { billingEnabled } from "@/lib/growsearch/woocommerce";
 
 export const metadata: Metadata = pageMetadata({
   title: "Pricing",
@@ -45,6 +47,9 @@ export default function PricingReel() {
           <h1 className={`${t.h2} ${c.h} ${c.plansH}`}>
             One flat monthly number <em>per store</em>
           </h1>
+          {billingEnabled() && (
+            <p>These plans are for Shopify. <Link className={c.wooLink} href="/woocommerce">View WooCommerce plans and billing →</Link></p>
+          )}
           <ul className={c.cards}>
             {PLANS.map((p, i) => (
               <li

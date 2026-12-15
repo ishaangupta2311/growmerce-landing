@@ -53,9 +53,11 @@ export async function GET(request: NextRequest) {
        told to say so rather than leaving them staring at a form. The reason
        goes to the log, not to the query string. */
     console.warn(`[affiliate] auth callback failed — ${failed.slice(0, 120)}`);
-    return NextResponse.redirect(new URL("/affiliates/login?expired=1", url.origin));
+    const expired = url.searchParams.get("next") === "/woocommerce"
+      ? "/woocommerce?notice=expired" : "/affiliates/login?expired=1";
+    return NextResponse.redirect(new URL(expired, url.origin));
   }
 
-  const next = safeNext(url.searchParams.get("next"), await landingFor(user));
+  const next = safeNext(url.searchParams.get("next"), "") || await landingFor(user);
   return NextResponse.redirect(new URL(next, url.origin));
 }

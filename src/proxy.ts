@@ -31,8 +31,8 @@ import { refreshSession } from "@/lib/supabase/proxy";
  * sent to its lower-case address. See `lowercased`.
  */
 
-/** The two areas that read a session at all. Mirrors the matcher below. */
-const SESSION_AREAS = ["/affiliates", "/admin"];
+/** The areas that read a session at all. Mirrors the matcher below. */
+const SESSION_AREAS = ["/affiliates", "/admin", "/woocommerce"];
 
 /** Everything under these needs a session; the rest of `/affiliates` is public. */
 const GUARDED = ["/affiliates/dashboard", "/admin"];
@@ -131,7 +131,7 @@ export async function proxy(request: NextRequest) {
   const recased = lowercased(request);
   if (recased) return recased;
 
-  /* Everything past this point is about a session, and only these two areas
+  /* Everything past this point is about a session, and only these areas
      have one. A path that is here for its capitals alone — a file, or one of
      the case-sensitive prefixes — goes on its way without a cookie read. */
   if (!SESSION_AREAS.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
@@ -157,6 +157,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/affiliates/:path*",
+    "/woocommerce",
     "/admin",
     "/admin/:path*",
     "/((?!api/|_next/|uploads/).*[A-Z].*)",

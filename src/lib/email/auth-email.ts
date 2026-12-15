@@ -112,7 +112,9 @@ export function confirmationLink(request: AuthEmailRequest, fallbackNext?: strin
 
 /** Null when the request carries no origin a link could be built on. */
 export function renderAuthEmail(request: AuthEmailRequest): RenderedEmail | null {
-  const copy = COPY[request.action](request);
+  const merchantSignup = request.action === "signup" &&
+    parseUrl(request.redirectTo)?.searchParams.get("next") === "/woocommerce";
+  const copy = COPY[merchantSignup ? "magiclink" : request.action](request);
   const link = confirmationLink(request, copy.next);
   if (!link) return null;
 

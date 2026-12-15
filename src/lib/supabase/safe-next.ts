@@ -9,8 +9,8 @@
  * genuinely signs the person in, and then deposits them on somebody else's
  * site.
  *
- * So it must be a path inside one of the two signed-in areas: the partner
- * dashboard's `/affiliates/…`, or the admin's `/admin` and anything under it.
+ * Approved destinations are the exact WooCommerce account page, the partner
+ * dashboard under `/affiliates/`, and `/admin` or its subpaths.
  * `/admin` is matched exactly or with a following slash, so `/adminer` is not
  * a way in. The leading `//` check is the one that is easy to miss:
  * `//evil.example` is a protocol-relative URL, not a path, and `startsWith("/")`
@@ -32,6 +32,6 @@ export function safeNext(
   if (!raw || raw.startsWith("//")) return fallback;
 
   const allowed =
-    raw.startsWith("/affiliates/") || raw === "/admin" || raw.startsWith("/admin/");
+    raw === "/woocommerce" || raw.startsWith("/affiliates/") || raw === "/admin" || raw.startsWith("/admin/");
   return allowed ? raw : fallback;
 }

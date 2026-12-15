@@ -10,6 +10,15 @@ const CONTACT = "admin@growmerce.ai";
    covers the app, and the demo-store gate collects an address on this site. */
 const SECTIONS: LegalSection[] = [
   {
+    id: "woocommerce",
+    heading: "Growsearch for WooCommerce",
+    body: [
+      "The following Shopify app sections describe Shopify stores. On WooCommerce, the plugin sends public product details, images and store address after you connect. AI search sends shopper queries. Optional follow-up questions include recent messages and product facts. OpenRouter processes embeddings and answers, and Pinecone stores product vectors. The plugin sends no shopper accounts, orders, cart data or payment credentials to Growsearch.",
+      "The full search panel stores recent queries, tips and session state in the browser. Request limits use short-lived network address hashes in WordPress. The service keeps the synced catalogue, connection key hash and monthly usage. Removing the plugin clears local settings. Contact admin@growmerce.ai for remote deletion.",
+      "Supabase handles email sign-in. PayPal handles payment approval and recurring charges. Growmerce receives payment events and stores your account identifier, store address, plan, subscription and payment identifiers, payment dates and status to provide access, manage cancellations and handle reversals.",
+    ],
+  },
+  {
     id: "shopper-data",
     heading: "Data collected from shoppers",
     body: [

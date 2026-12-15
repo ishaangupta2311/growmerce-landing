@@ -26,6 +26,16 @@ const sections = (privacyHref: string): LegalSection[] => [
     ],
   },
   {
+    id: "woocommerce",
+    heading: "Growsearch for WooCommerce",
+    body: [
+      "For WooCommerce, this section explains the service, billing, limits and cancellation in place of the Shopify-specific sections below. The plugin offers local product search. Connecting it enables AI search and optional follow-up questions using your public catalogue. You must be authorised to connect the store and keep its key private.",
+      <>The <Link href="/woocommerce">WooCommerce checkout</Link> shows your price in USD and allowance for one store. There is no free trial for paid WooCommerce plans. PayPal charges when you approve and renews monthly or annually at your chosen interval until cancelled.</>,
+      "Each uncached cloud search or question counts once, including requests where a provider fails. The allowance resets on the first of each calendar month at 00:00 UTC. When it runs out or a paid term ends, local search remains available.",
+      <>Cancel renewal through <Link href="/woocommerce">your Growmerce account</Link> or PayPal. Paid access continues through the current term unless the payment is refunded or reversed. Disconnecting or removing the plugin leaves billing in place. Contact <Mail /> for remote catalogue deletion.</>,
+    ],
+  },
+  {
     id: "service",
     heading: "What the service does",
     body: [
@@ -46,7 +56,7 @@ const sections = (privacyHref: string): LegalSection[] => [
     id: "trial",
     heading: "The free trial",
     body: [
-      "Every plan starts with a 14-day free trial. No card is required to begin it, and we take no revenue share at any point.",
+      "Every Shopify plan starts with a 14-day free trial. No card is required to begin it, and we take no revenue share at any point.",
       "The trial gives you the full plan so the comparison is against your own store’s numbers. If you do not choose a plan by the end of it, the app simply stops serving AI results and your native Shopify search continues as before.",
     ],
   },
