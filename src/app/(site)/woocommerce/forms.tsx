@@ -8,7 +8,12 @@ import { offerForInterval } from "./plan-selection";
 import s from "./billing.module.css";
 
 /* From the service's billing rules: what every plan shares. */
-const FACTS = ["One store per plan", "1 AI request = 1 search or question", "Regular search always stays on"];
+const FACTS = [
+  "One store per plan",
+  "1 AI request = 1 search or question",
+  "Requests reset on the 1st of each month",
+  "Regular search always stays on",
+];
 
 export function Submit({
   children,
@@ -68,7 +73,7 @@ export function Plans({ offers, signedIn }: { offers: Offer[]; signedIn: boolean
               {(o.amount / 100).toLocaleString("en-US")}
             </span>
             <span className={s.per}>a {cycle}</span>
-            <span className={s.limit}>{o.monthlyLimit.toLocaleString("en-US")} AI requests</span>
+            <span className={s.limit}>{o.monthlyLimit.toLocaleString("en-US")} AI requests a month</span>
           </label>
         ))}
       </fieldset>
