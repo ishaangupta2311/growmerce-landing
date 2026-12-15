@@ -7,6 +7,9 @@ import { checkout, connectionKey, signIn } from "./actions";
 import { offerForInterval } from "./plan-selection";
 import s from "./billing.module.css";
 
+/* From the service's billing rules: what every plan shares. */
+const FACTS = ["One store per plan", "1 AI request = 1 search or question", "Regular search always stays on"];
+
 export function Submit({
   children,
   quiet = false,
@@ -65,10 +68,15 @@ export function Plans({ offers, signedIn }: { offers: Offer[]; signedIn: boolean
               {(o.amount / 100).toLocaleString("en-US")}
             </span>
             <span className={s.per}>a {cycle}</span>
-            <span className={s.limit}>{o.monthlyLimit.toLocaleString("en-US")} AI requests a month</span>
+            <span className={s.limit}>{o.monthlyLimit.toLocaleString("en-US")} AI requests</span>
           </label>
         ))}
       </fieldset>
+      <ul className={s.facts}>
+        {FACTS.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
       {signedIn ? (
         <form className={s.ask} action={checkout}>
           <input type="hidden" name="plan" value={offer.code} />
@@ -87,7 +95,7 @@ export function Plans({ offers, signedIn }: { offers: Offer[]; signedIn: boolean
           </div>
           <p id="charge" className={s.small} aria-live="polite">
             PayPal charges USD ${(offer.amount / 100).toLocaleString("en-US")} when you approve, then every{" "}
-            {cycle} until you cancel. Use the Site Address from WordPress → Settings → General.
+            {cycle} until you cancel.
           </p>
         </form>
       ) : (
@@ -110,9 +118,9 @@ export function Plans({ offers, signedIn }: { offers: Offer[]; signedIn: boolean
           </p>
         </form>
       )}
-      <p className={s.tiny}>
-        One store per plan · one AI request is one search or question · the count restarts on the 1st ·{" "}
-        <a href="/terms#woocommerce">Terms</a> · <a href="/privacy#woocommerce">Privacy</a>
+      <p className={s.legal}>
+        <a href="/terms#woocommerce">Terms</a>
+        <a href="/privacy#woocommerce">Privacy</a>
       </p>
     </section>
   );

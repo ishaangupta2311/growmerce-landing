@@ -43,14 +43,22 @@ function StorePanel({ store, offers }: { store: Store; offers: Account["offers"]
   const date = paidUntil
     ? new Date(paidUntil).toLocaleString("en-US", { dateStyle: "medium", timeZone: "UTC" })
     : null;
-  const state = active ? "Active" : store.resume ? "Checkout saved" : date ? "Ended" : "Not paid";
+  const state = active
+    ? store.connected
+      ? "Live"
+      : "Not connected yet"
+    : store.resume
+      ? "Checkout saved"
+      : date
+        ? "Ended"
+        : "Not paid";
   return (
     <li className={s.store}>
       <div className={s.storeTop}>
-        <h2>{siteUrl.replace(/^https?:\/\//, "")}</h2>
-        <span className={s.state} data-on={active || undefined}>
+        <span className={s.state} data-on={(active && store.connected) || undefined}>
           {state}
         </span>
+        <h2>{siteUrl.replace(/^https?:\/\//, "")}</h2>
       </div>
       {active ? (
         <div className={s.use}>
@@ -62,10 +70,10 @@ function StorePanel({ store, offers }: { store: Store; offers: Account["offers"]
         </div>
       ) : null}
       <p className={s.meta}>
-        {plan?.name ?? store.plan} · USD ${(store.amount / 100).toLocaleString("en-US")} a{" "}
-        {store.plan.endsWith("yearly") ? "year" : "month"} · PayPal {status.toLowerCase().replaceAll("_", " ")}
+        {plan?.name ?? store.plan} · ${(store.amount / 100).toLocaleString("en-US")} a{" "}
+        {store.plan.endsWith("yearly") ? "year" : "month"}
         {date ? ` · ${active ? "paid until" : "ended"} ${date}` : ""}
-        {active ? ` · ${store.connected ? "WordPress connected" : "WordPress not connected yet"}` : ""}
+        {status === "ACTIVE" ? "" : ` · PayPal ${status.toLowerCase().replaceAll("_", " ")}`}
       </p>
       {store.resume ? (
         <form action={checkout}>
@@ -257,12 +265,9 @@ export default async function WooCommerce({
               </div>
             </>
           )}
-          <p className={s.tiny}>
-            Needs WordPress 6.5+, PHP 7.4+ and WooCommerce 8.2+ · <Link href="/help">Get help</Link>
-          </p>
           {sample ? (
             <nav className={s.samples} aria-label="Sample views">
-              <span>Sample data · forms do nothing</span>
+              <span>Preview samples, forms do nothing:</span>
               {SAMPLE_VIEWS.map((v) => (
                 <Link
                   key={v}
