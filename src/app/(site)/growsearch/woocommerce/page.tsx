@@ -10,7 +10,6 @@ import { ArrowIcon, SearchIcon } from "../../_components/icons";
 import { reelHref } from "../../_components/reel";
 import { TextLink, money } from "../../_components/ui";
 import { PLUSH, PillLink, Slate } from "../../_tools/bits";
-import PlatformSwitch from "../../_tools/PlatformSwitch";
 import Play from "../../_tools/Play";
 import t from "../../_tools/tools.module.css";
 import c from "./woo.module.css";
@@ -37,16 +36,13 @@ const STEPS = [
   { title: "Paste your key", line: "Your catalogue syncs by itself." },
 ];
 
-/* From the plugin's guide and the service's billing rules. */
-const FACTS = ["One store per plan", "Monthly or yearly with PayPal", "Cancel any time", "Regular search always stays on"];
-
-/** The way in: the plans when they can be bought, a person to ask while they can't. `said`: the title beside it already says so. */
-function Way({ state, said = false }: { state: WooSale["state"]; said?: boolean }) {
+/** The way in: the plans when they can be bought, a person to ask while they can't. */
+function Way({ state }: { state: WooSale["state"] }) {
   if (state === "soon")
     return (
       <>
         <PillLink href={reelHref.contact}>Contact us</PillLink>
-        {said ? null : <p className={c.soon}>Checkout opens soon</p>}
+        <p className={c.soon}>Checkout opens soon</p>
       </>
     );
   return (
@@ -58,8 +54,7 @@ function Way({ state, said = false }: { state: WooSale["state"]; said?: boolean 
 }
 
 export default async function GrowsearchWoo() {
-  const { state, offers } = await wooSale();
-  const monthly = offers.filter((o) => o.interval === "monthly");
+  const { state } = await wooSale();
   return (
     <div className={`${serif.variable} ${t.page}`}>
       {/* What it is */}
@@ -73,7 +68,6 @@ export default async function GrowsearchWoo() {
           <p className={c.line}>Search that gets what shoppers mean.</p>
           <div className={c.ctas}>
             <Way state={state} />
-            {monthly.length ? <TextLink href="#plans">See the price</TextLink> : null}
           </div>
         </div>
         <div className={c.stand} aria-hidden>
@@ -141,50 +135,6 @@ export default async function GrowsearchWoo() {
             ))}
           </ol>
           <p className={c.needs}>Needs WordPress 6.5+, PHP 7.4+ and WooCommerce 8.2+.</p>
-        </div>
-      </Play>
-
-      {/* The plans */}
-      <Play id="plans" className={c.plans}>
-        <div className={`${t.wrap} ${c.plansIn}`}>
-          <PlatformSwitch on="woo" />
-          <h2 className={`${t.h2} ${c.h} ${c.plansH}`}>
-            {state === "soon" ? (
-              <>
-                WooCommerce plans open <em>soon</em>
-              </>
-            ) : (
-              <>
-                One flat number <em>per store</em>
-              </>
-            )}
-          </h2>
-          {monthly.length ? (
-            <ul className={c.offers}>
-              {monthly.map((o, i) => (
-                <li key={o.code} style={{ "--k": i } as CSSProperties}>
-                  <span className={c.plan}>{o.name}</span>
-                  <span className={c.fig}>
-                    <sup>$</sup>
-                    {o.amount / 100}
-                  </span>
-                  <span className={c.per}>a month</span>
-                  <span className={c.limit}>{o.monthlyLimit.toLocaleString("en-US")} AI requests</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <ul className={c.facts}>
-            {FACTS.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
-          <div className={c.ctas}>
-            <Way state={state} said />
-          </div>
-          <p className={c.small}>
-            An AI request is one search or one question. The count restarts on the 1st of each month. There is no free trial: PayPal charges you when you approve.
-          </p>
         </div>
       </Play>
 

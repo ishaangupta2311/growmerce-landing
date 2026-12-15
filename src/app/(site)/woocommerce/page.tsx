@@ -7,10 +7,11 @@ import {
   type Store,
   type Account,
 } from "@/lib/growsearch/woocommerce";
-import { sampleAccount, wooSamples } from "@/lib/growsearch/woo-sample";
+import { SAMPLE_VIEWS, sampleAccount, wooSamples, type SampleView } from "@/lib/growsearch/woo-sample";
 import { currentUser } from "@/lib/supabase/server";
 import { serif } from "../_components/fonts";
 import { reelHref } from "../_components/reel";
+import t from "../_tools/tools.module.css";
 import { cancel, checkout, signOut } from "./actions";
 import { KeyForm, Plans, Submit, RefreshPayment } from "./forms";
 import s from "./billing.module.css";
@@ -34,104 +35,107 @@ const notices: Record<string, string> = {
     "We couldn’t confirm cancellation. Check automatic payments in PayPal before trying again.",
 };
 
+/** One store: its address, how much it searched this month, and the way to
+    connect WordPress. */
 function StorePanel({ store, offers }: { store: Store; offers: Account["offers"] }) {
   const { siteUrl, id, paidUntil, active, status } = store;
   const plan = offers.find((o) => o.code === store.plan);
   const date = paidUntil
-    ? new Date(paidUntil).toLocaleString("en-US", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "UTC",
-      })
+    ? new Date(paidUntil).toLocaleString("en-US", { dateStyle: "medium", timeZone: "UTC" })
     : null;
+  const state = active ? "Active" : store.resume ? "Checkout saved" : date ? "Ended" : "Not paid";
   return (
-    <article className={s.storePanel}>
-      <div className={s.head}>
-        <div>
-          <p className={s.overline}>Store</p>
-          <h2>{siteUrl}</h2>
-        </div>
-        <span className={s.badge}>
-          {active
-            ? "Access active"
-            : store.resume
-              ? "Checkout saved"
-              : date
-                ? "Access ended"
-                : "No paid access"}
+    <li className={s.store}>
+      <div className={s.storeTop}>
+        <h2>{siteUrl.replace(/^https?:\/\//, "")}</h2>
+        <span className={s.state} data-on={active || undefined}>
+          {state}
         </span>
       </div>
-      <p>
-        {plan?.name ?? store.plan} · USD ${store.amount / 100} per{" "}
-        {store.plan.endsWith("yearly") ? "year" : "month"} · PayPal{" "}
-        {status.toLowerCase().replaceAll("_", " ")}
+      {active ? (
+        <div className={s.use}>
+          <p>
+            <b>{store.used.toLocaleString("en-US")}</b>
+            <span>of {store.monthlyLimit.toLocaleString("en-US")} AI requests this month</span>
+          </p>
+          <meter max={store.monthlyLimit} value={store.used} aria-label="Monthly usage" />
+        </div>
+      ) : null}
+      <p className={s.meta}>
+        {plan?.name ?? store.plan} · USD ${(store.amount / 100).toLocaleString("en-US")} a{" "}
+        {store.plan.endsWith("yearly") ? "year" : "month"} · PayPal {status.toLowerCase().replaceAll("_", " ")}
+        {date ? ` · ${active ? "paid until" : "ended"} ${date}` : ""}
+        {active ? ` · ${store.connected ? "WordPress connected" : "WordPress not connected yet"}` : ""}
       </p>
-      {date && (
-        <p>
-          Paid access {active ? "until" : "ended on"} {date} UTC
-        </p>
-      )}
       {store.resume ? (
         <form action={checkout}>
           <input type="hidden" name="siteUrl" value={siteUrl} />
           <input type="hidden" name="plan" value={store.plan} />
-          <Submit>Resume PayPal checkout →</Submit>
+          <Submit>Finish PayPal checkout</Submit>
         </form>
       ) : null}
+      {status === "SUSPENDED" && (
+        <p className={s.meta}>Check your payment method and subscription in PayPal to resume billing.</p>
+      )}
       {active ? (
-        <>
-          <div className={s.usage}>
-            <strong>
-              {store.used.toLocaleString("en-US")} of {store.monthlyLimit.toLocaleString("en-US")} AI
-              requests this month
-            </strong>
-            <meter max={store.monthlyLimit} value={store.used} aria-label="Monthly usage" />
-            <small>
-              {store.connected ? "WordPress connected" : "Waiting for a WordPress connection"}
-            </small>
-          </div>
-          <details open={!store.issued}>
-            <summary>Connect WordPress</summary>
-            <ol>
-              <li>
+        <details className={s.more} open={!store.issued}>
+          <summary>{store.issued ? "Connect WordPress again" : "Connect WordPress"}</summary>
+          <ol className={s.steps}>
+            <li>
+              <span className={s.num} aria-hidden>
+                1
+              </span>
+              <h3>Add the plugin</h3>
+              <p>
                 <a download href={`/downloads/growsearch-${plugin.version}.zip`}>
                   Download Growsearch {plugin.version}
                 </a>
-                . In WordPress, go to Plugins → Add New Plugin → Upload Plugin. Install and activate the
-                ZIP.
-              </li>
-              <li>
-                Open WooCommerce → Growsearch → Settings. Use <code>{serviceOrigin()}</code> as the service URL and
-                paste your key below into WordPress.
-              </li>
-              <li>
-                Review data sharing, choose Connect Growsearch and wait for catalog sync. Enable theme
-                integration or add the Growsearch block.
-              </li>
-            </ol>
-            <KeyForm store={store} />
-          </details>
-        </>
+                , then upload it in WordPress → Plugins → Add New Plugin.
+              </p>
+            </li>
+            <li>
+              <span className={s.num} aria-hidden>
+                2
+              </span>
+              <h3>Get your key</h3>
+              <KeyForm store={store} />
+            </li>
+            <li>
+              <span className={s.num} aria-hidden>
+                3
+              </span>
+              <h3>Paste it in WordPress</h3>
+              <p>
+                WooCommerce → Growsearch → Settings, with <code>{serviceOrigin()}</code> as the service
+                URL. Then Connect Growsearch.
+              </p>
+            </li>
+          </ol>
+        </details>
       ) : null}
       {store.cancelable && (
-        <details>
+        <details className={s.more}>
           <summary>Stop automatic renewal</summary>
-          <form action={cancel}>
+          <form className={s.stop} action={cancel}>
             <input type="hidden" name="id" value={id} />
-            <label>
-              <input type="checkbox" name="confirm" value="yes" required /> Cancel this subscription in
-              PayPal. My paid term will finish as scheduled.
+            <label className={s.check}>
+              <input type="checkbox" name="confirm" value="yes" required />
+              <span>Cancel this subscription in PayPal. My paid term will finish as scheduled.</span>
             </label>
-            <Submit>Cancel subscription</Submit>
+            <Submit quiet>Cancel subscription</Submit>
           </form>
         </details>
       )}
-      {status === "SUSPENDED" && (
-        <p>Check your payment method and subscription in PayPal to resume billing.</p>
-      )}
-    </article>
+    </li>
   );
 }
+
+const SAMPLE_LABEL: Record<SampleView, string> = {
+  "signed-out": "Signed out",
+  new: "New account",
+  stores: "Stores",
+  unavailable: "Billing down",
+};
 
 export default async function WooCommerce({
   searchParams,
@@ -153,19 +157,37 @@ export default async function WooCommerce({
     : billingEnabled()
       ? await billing("account", verified?.id ?? null).catch(() => null)
       : null;
+  const reachable = billingEnabled() || !!sample;
+  const stores = account?.stores ?? [];
+  const title = !account ? (
+    reachable ? (
+      <>
+        Try again in a <em>minute</em>
+      </>
+    ) : (
+      <>
+        Checkout opens <em>soon</em>
+      </>
+    )
+  ) : stores.length ? (
+    <>
+      Your <em>stores</em>
+    </>
+  ) : (
+    <>
+      Pick a <em>plan</em>
+    </>
+  );
   return (
-    <div className={`${serif.variable} ${s.page}`} data-em-tone="bone">
-      <div className={s.wrap}>
-        <header className={s.top}>
-          <Link href={reelHref.woo} className={s.eyebrow}>
+    <div className={`${serif.variable} ${t.page} ${s.page}`} data-em-tone="bone">
+      <section className={s.stage}>
+        <div className={`${t.wrap} ${s.in}`}>
+          <Link href={reelHref.woo} className={s.mark}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/img/logos/woo-bubble.svg" alt="" width={34} height={20} />
             Growsearch for WooCommerce
           </Link>
-          <h1>
-            {merchant ? "Your " : account ? "Plans and " : "Your WooCommerce "}
-            <em>{merchant ? "stores" : account ? "sign-in" : "plan"}</em>
-          </h1>
+          <h1 className={`${t.h1} ${s.h}`}>{title}</h1>
           {merchant ? (
             <div className={s.who}>
               <span>{merchant.email}</span>
@@ -179,99 +201,82 @@ export default async function WooCommerce({
                 </form>
               )}
             </div>
-          ) : account ? (
-            <p>Already subscribed? Use the same email below to get back to your stores.</p>
           ) : null}
-        </header>
-        {sample ? (
-          <p className={s.sandbox} role="status">
-            <strong>Sample data</strong>
-            <span>
-              This preview has no billing, so forms do nothing. Other views:{" "}
-              {(["signed-out", "new", "stores", "unavailable"] as const).map((v, i) => (
-                <span key={v}>
-                  {i ? " · " : ""}
-                  <Link href={`/woocommerce?sample=${v}`} prefetch={false} aria-current={v === sample.view || undefined}>
-                    {v}
-                  </Link>
-                </span>
-              ))}
-            </span>
-          </p>
-        ) : account?.mode === "sandbox" ? (
-          <p className={s.sandbox} role="status">
-            <strong>PayPal sandbox</strong>
-            <span>Test stores only. No real payments.</span>
-          </p>
-        ) : null}
-        {notice === "returned" &&
-          account?.stores.some(
-            (store) =>
-              !store.paidUntil &&
-              (store.resume || store.status === "ACTIVE" || store.status === "APPROVED"),
-          ) && <RefreshPayment />}
-        {typeof notice === "string" && Object.hasOwn(notices, notice) && (
-          <p className={s.note} role="status">
-            {notices[notice]}{" "}
-            <Link href="/woocommerce" prefetch={false}>
-              Refresh status
-            </Link>
-          </p>
-        )}
-        {account ? (
-          <>
-            {merchant && !account.stores.length ? (
-              <div className={s.emptyState}>
-                <h2>Connect a WooCommerce store.</h2>
-                <p>Choose a plan below to continue to secure billing approval.</p>
-              </div>
-            ) : null}
-            {account.stores.map((store) => (
-              <StorePanel key={store.id} store={store} offers={account.offers} />
-            ))}
-            {account.stores.length ? (
-              <details className={s.extra}>
-                <summary>Add a store or restart an expired plan</summary>
-                <Plans offers={account.offers} signedIn />
-              </details>
+          {account?.mode === "sandbox" && !sample ? (
+            <p className={s.notice} role="status">
+              PayPal sandbox · test stores only, no real payments
+            </p>
+          ) : null}
+          {notice === "returned" &&
+            account?.stores.some(
+              (store) =>
+                !store.paidUntil &&
+                (store.resume || store.status === "ACTIVE" || store.status === "APPROVED"),
+            ) && <RefreshPayment />}
+          {typeof notice === "string" && Object.hasOwn(notices, notice) && (
+            <p className={s.notice} role="status">
+              {notices[notice]}{" "}
+              <Link href="/woocommerce" prefetch={false}>
+                Refresh
+              </Link>
+            </p>
+          )}
+          {account ? (
+            stores.length ? (
+              <>
+                <ul className={s.stores}>
+                  {stores.map((store) => (
+                    <StorePanel key={store.id} store={store} offers={account.offers} />
+                  ))}
+                </ul>
+                <details className={`${s.more} ${s.add}`}>
+                  <summary>Add a store or restart a plan</summary>
+                  <Plans offers={account.offers} signedIn />
+                </details>
+              </>
             ) : (
               <Plans offers={account.offers} signedIn={!!merchant} />
-            )}
-          </>
-        ) : (
-          <div className={s.unavailable}>
-            {billingEnabled() || sample ? (
-              <>
-                <h2>We can’t reach billing right now</h2>
-                <p>
-                  Your plan is not affected. Try again in a minute. You can also manage automatic
-                  payments in PayPal.
-                </p>
-                <p className={s.links}>
-                  <Link href="/woocommerce" prefetch={false}>
-                    Try again
-                  </Link>
-                </p>
-              </>
-            ) : (
-              <>
-                <h2>Checkout opens soon</h2>
-                <p>
-                  You can’t buy a WooCommerce plan here yet. If you already pay for one, manage its
-                  automatic payments in PayPal.
-                </p>
-                <p className={s.links}>
-                  <Link href={reelHref.woo}>See what it does</Link>
-                  <Link href={reelHref.contact}>Contact us</Link>
-                </p>
-              </>
-            )}
-          </div>
-        )}
-        <p className={s.fine}>
-          Requires WordPress 6.5+, PHP 7.4+ and WooCommerce 8.2+. <Link href="/help">Get help</Link>
-        </p>
-      </div>
+            )
+          ) : reachable ? (
+            <>
+              <p className={s.line}>We can’t reach billing. Your plan isn’t affected.</p>
+              <div className={s.ctas}>
+                <Link href="/woocommerce" prefetch={false} className={t.cta}>
+                  Try again
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className={s.line}>Already paying? Manage it in PayPal.</p>
+              <div className={s.ctas}>
+                <Link href={reelHref.contact} className={t.cta}>
+                  Contact us
+                </Link>
+                <Link href={reelHref.woo}>See what it does</Link>
+              </div>
+            </>
+          )}
+          <p className={s.tiny}>
+            Needs WordPress 6.5+, PHP 7.4+ and WooCommerce 8.2+ · <Link href="/help">Get help</Link>
+          </p>
+          {sample ? (
+            <nav className={s.samples} aria-label="Sample views">
+              <span>Sample data · forms do nothing</span>
+              {SAMPLE_VIEWS.map((v) => (
+                <Link
+                  key={v}
+                  href={`/woocommerce?sample=${v}`}
+                  prefetch={false}
+                  aria-current={v === sample.view ? "page" : undefined}
+                >
+                  {SAMPLE_LABEL[v]}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+        </div>
+      </section>
     </div>
   );
 }

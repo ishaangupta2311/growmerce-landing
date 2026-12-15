@@ -7,120 +7,113 @@ import { checkout, connectionKey, signIn } from "./actions";
 import { offerForInterval } from "./plan-selection";
 import s from "./billing.module.css";
 
-export function Submit({ children }: { children: React.ReactNode }) {
+export function Submit({
+  children,
+  quiet = false,
+}: {
+  children: React.ReactNode;
+  /** A small text button, for second actions such as stopping renewal. */
+  quiet?: boolean;
+}) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={s.primary} disabled={pending}>
+    <button type="submit" className={quiet ? s.quiet : s.primary} disabled={pending}>
       {pending ? "Please wait…" : children}
     </button>
   );
 }
 
+/** The plans as big prices, then one field and one button. Signed out, the
+    field is the email that signs in; signed in, the store that PayPal bills. */
 export function Plans({ offers, signedIn }: { offers: Offer[]; signedIn: boolean }) {
   const [interval, setIntervalChoice] = useState(offers[0].interval);
   const [selected, setSelected] = useState(offers[0].name);
   const choices = offers.filter((o) => o.interval === interval);
   const offer = offerForInterval(offers, interval, selected);
   const cycle = interval === "monthly" ? "month" : "year";
+  const intervals = (["monthly", "yearly"] as const).filter((i) => offers.some((o) => o.interval === i));
   return (
-    <section className={s.checkout} aria-labelledby="plans">
-      <div className={s.head}>
-        <div><span className={s.overline}>Plans & checkout</span><h2 id="plans">Choose a plan</h2></div>
+    <section className={s.plans} aria-label="Plans">
+      {intervals.length > 1 ? (
         <div className={s.toggle} aria-label="Billing interval" role="group">
-          {(["monthly", "yearly"] as const)
-            .filter((i) => offers.some((o) => o.interval === i))
-            .map((i) => (
-              <button
-                key={i}
-                type="button"
-                aria-pressed={interval === i}
-                onClick={() => setIntervalChoice(i)}
-              >
-                {i === "monthly" ? "Monthly" : "Yearly"}
-              </button>
-            ))}
-        </div>
-      </div>
-      <div className={s.planColumn}>
-        <fieldset className={s.options} aria-label="WooCommerce plans">
-          {choices.map((o) => (
-            <label key={o.code}>
-              <input
-                type="radio"
-                name="offer"
-                value={o.code}
-                checked={o.name === offer.name}
-                onChange={() => setSelected(o.name)}
-              />
-              <span>
-                <strong>{o.name}</strong>
-                <small>{o.monthlyLimit.toLocaleString("en-US")} AI requests per month</small>
-              </span>
-              <span className={s.price}>
-                ${o.amount / 100}
-                <small>per {cycle}</small>
-              </span>
-            </label>
+          {intervals.map((i) => (
+            <button
+              key={i}
+              type="button"
+              aria-pressed={interval === i}
+              onClick={() => setIntervalChoice(i)}
+            >
+              {i === "monthly" ? "Monthly" : "Yearly"}
+            </button>
           ))}
-        </fieldset>
-        <p className={s.fine}>
-          One store per plan. Each AI search or follow-up question uses one request. The allowance resets
-          on the first of every month at 00:00 UTC. Local search stays available.
-        </p>
-      </div>
-      <div className={s.checkoutColumn}>
-        <aside className={s.summary} aria-live="polite">
-          <p className={s.overline}>Order total</p>
-          <div className={s.summaryLine}><strong>{offer.name}</strong><strong>${offer.amount / 100}<small> / {cycle}</small></strong></div>
-          <p>{offer.monthlyLimit.toLocaleString("en-US")} AI requests per month</p>
-        </aside>
-        {signedIn ? (
-          <form className={s.formArea} action={checkout}>
-            <label className={s.field}>
-              WordPress site address
-              <input
-                name="siteUrl"
-                type="url"
-                required
-                maxLength={500}
-                placeholder="https://yourstore.com"
-                autoComplete="url"
-              />
-              <small>
-                Use the exact HTTPS Site Address from Settings → General, including any subdirectory.
-              </small>
-            </label>
-            <input type="hidden" name="plan" value={offer.code} />
-            <p className={s.charge} aria-live="polite">
-              PayPal charges <strong>USD ${offer.amount / 100}</strong> when you approve, then every{" "}
-              {cycle} until you cancel. You can stop renewal here or in PayPal.
-            </p>
-            <Submit>Continue to PayPal →</Submit>
-          </form>
-        ) : (
-          <form className={s.formArea} action={signIn}>
-            <label className={s.field}>
-              Work email
-              <input
-                type="email"
-                autoComplete="email"
-                name="email"
-                maxLength={254}
-                required
-                placeholder="you@yourstore.com"
-              />
-            </label>
-            <Submit>Email me a sign-in link →</Submit>
-            <p className={s.fine}>
-              No charge until you approve. You can select a final plan, pay with PayPal, or manage an existing store after signing in.
-            </p>
-          </form>
-        )}
-        <p className={`${s.fine} ${s.terms}`}>
-          Review our <a href="/terms#woocommerce">terms</a> and{" "}
-          <a href="/privacy#woocommerce">privacy policy</a> before subscribing.
-        </p>
-      </div>
+        </div>
+      ) : null}
+      <fieldset className={s.offers}>
+        <legend className={s.sr}>WooCommerce plans</legend>
+        {choices.map((o) => (
+          <label key={o.code}>
+            <input
+              type="radio"
+              name="offer"
+              value={o.code}
+              checked={o.name === offer.name}
+              onChange={() => setSelected(o.name)}
+            />
+            <span className={s.name}>{o.name}</span>
+            <span className={s.fig}>
+              <sup>$</sup>
+              {(o.amount / 100).toLocaleString("en-US")}
+            </span>
+            <span className={s.per}>a {cycle}</span>
+            <span className={s.limit}>{o.monthlyLimit.toLocaleString("en-US")} AI requests a month</span>
+          </label>
+        ))}
+      </fieldset>
+      {signedIn ? (
+        <form className={s.ask} action={checkout}>
+          <input type="hidden" name="plan" value={offer.code} />
+          <div className={s.row}>
+            <input
+              name="siteUrl"
+              type="url"
+              required
+              maxLength={500}
+              placeholder="https://yourstore.com"
+              autoComplete="url"
+              aria-label="WordPress site address"
+              aria-describedby="charge"
+            />
+            <Submit>Continue to PayPal</Submit>
+          </div>
+          <p id="charge" className={s.small} aria-live="polite">
+            PayPal charges USD ${(offer.amount / 100).toLocaleString("en-US")} when you approve, then every{" "}
+            {cycle} until you cancel. Use the Site Address from WordPress → Settings → General.
+          </p>
+        </form>
+      ) : (
+        <form className={s.ask} action={signIn}>
+          <div className={s.row}>
+            <input
+              type="email"
+              autoComplete="email"
+              name="email"
+              maxLength={254}
+              required
+              placeholder="you@yourstore.com"
+              aria-label="Work email"
+              aria-describedby="signin"
+            />
+            <Submit>Email me a sign-in link</Submit>
+          </div>
+          <p id="signin" className={s.small}>
+            No charge until you approve in PayPal. Already subscribed? Use the same email.
+          </p>
+        </form>
+      )}
+      <p className={s.tiny}>
+        One store per plan · one AI request is one search or question · the count restarts on the 1st ·{" "}
+        <a href="/terms#woocommerce">Terms</a> · <a href="/privacy#woocommerce">Privacy</a>
+      </p>
     </section>
   );
 }
@@ -131,41 +124,53 @@ export function KeyForm({ store }: { store: Store }) {
   if (state.key) {
     const key = state.key;
     return (
-      <div className="ph-no-capture" data-private>
-        <label className={s.field}>
-          Private connection key
-          <input readOnly value={key} autoComplete="off" onFocus={(e) => e.target.select()} />
-        </label>
-        <button
-          className={s.primary}
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(key);
-              setCopied(true);
-            } catch {
-              setCopied(false);
-              window.prompt("Copy your private key", key);
-            }
-          }}
-        >
-          {copied ? "Copied" : "Copy key"}
-        </button>
-        <p role="status">Save it now. You can only see this key once.</p>
+      <div className={`ph-no-capture ${s.key}`} data-private>
+        <div className={s.row}>
+          <input
+            readOnly
+            value={key}
+            autoComplete="off"
+            aria-label="Private connection key"
+            onFocus={(e) => e.target.select()}
+          />
+          <button
+            type="button"
+            className={s.primary}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(key);
+                setCopied(true);
+              } catch {
+                setCopied(false);
+                window.prompt("Copy your private key", key);
+              }
+            }}
+          >
+            {copied ? "Copied" : "Copy key"}
+          </button>
+        </div>
+        <p className={s.small} role="status">
+          Save it now. You can only see this key once.
+        </p>
       </div>
     );
   }
   return (
-    <form action={action}>
+    <form className={s.key} action={action}>
       <input type="hidden" name="id" value={store.id} />
       <input type="hidden" name="version" value={store.version} />
       {store.issued && (
-        <label>
-          <input type="checkbox" name="replace" value="yes" required /> I’ve disconnected the old key in
-          WordPress. Invalidate it now. I’ll reconnect in WordPress.
+        <label className={s.check}>
+          <input type="checkbox" name="replace" value="yes" required />
+          <span>I’ve disconnected the old key in WordPress. Invalidate it now.</span>
         </label>
       )}
-      <Submit>{store.issued ? "Replace key" : "Get connection key"}</Submit>
-      {state.error && <p role="alert">{state.error}</p>}
+      <Submit>{store.issued ? "Replace key" : "Get your key"}</Submit>
+      {state.error && (
+        <p className={s.small} role="alert">
+          {state.error}
+        </p>
+      )}
     </form>
   );
 }

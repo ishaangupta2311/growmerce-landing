@@ -4,12 +4,12 @@ import type { CSSProperties } from "react";
 import { PLAN_BUY_URL } from "@/components/proto/actions";
 import { PRICING_FAQ } from "@/lib/faqs";
 import { PLANS, PLAN_GROUPS } from "@/lib/pricing-plans";
+import Link from "next/link";
 import { ArrowIcon } from "../_components/icons";
 import { reelHref } from "../_components/reel";
 import { InstallPill, WooPill } from "../_components/ui";
 import { serif } from "../_components/fonts";
 import { Slate } from "../_tools/bits";
-import PlatformSwitch from "../_tools/PlatformSwitch";
 import Play from "../_tools/Play";
 import { PRICE } from "../../(growsearch)/growsearch/_components/copy";
 import t from "../_tools/tools.module.css";
@@ -47,7 +47,15 @@ export default function PricingReel() {
           <h1 className={`${t.h2} ${c.h} ${c.plansH}`}>
             One flat monthly number <em>per store</em>
           </h1>
-          <PlatformSwitch on="shopify" className={c.switch} />
+          {/* The plans below are Shopify's. A WooCommerce store is sent on to its own. */}
+          <Link href={reelHref.wooAccount} prefetch={false} className={c.woo}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/logos/woo-bubble.svg" alt="" width={34} height={20} />
+            <span>
+              On WooCommerce? <b>Your plans are here</b>
+            </span>
+            <ArrowIcon />
+          </Link>
           <ul className={c.cards}>
             {PLANS.map((p, i) => (
               <li
@@ -147,7 +155,7 @@ export default function PricingReel() {
           <h2 className={t.h2}>Try it free for 14 days on Shopify.</h2>
           <div className={t.ctas}>
             <InstallPill tone="ink" />
-            <WooPill label="WooCommerce plans" href={reelHref.wooPlans} />
+            <WooPill label="WooCommerce plans" href={reelHref.wooAccount} />
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

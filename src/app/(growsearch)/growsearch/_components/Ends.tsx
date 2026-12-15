@@ -65,7 +65,7 @@ export function Features() {
 /** The price: the three plans (the live plans, lib/pricing-plans). */
 export function Cost() {
   const plans = PLANS.map((p) => ({ name: p.name, monthly: p.monthly, lines: [p.searches], featured: p.featured }));
-  return <Price id={COST.id} n="07" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} more={<TextLink href={reelHref.wooPlans}>On WooCommerce? See those plans</TextLink>} />;
+  return <Price id={COST.id} n="07" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} more={<TextLink href={reelHref.wooAccount}>On WooCommerce? See those plans</TextLink>} />;
 }
 
 /** The last frame: install, then the sibling tool and the way home. */

@@ -21,7 +21,6 @@ export const reelHref = {
      plan is bought and managed. Both on this host only: the sign-in cookie
      is the host's (next.config.ts sends search.growmerce.ai's copies here). */
   woo: at("/growsearch/woocommerce"),
-  wooPlans: at("/growsearch/woocommerce#plans"),
   wooAccount: at("/woocommerce"),
   about: at("/about"),
   contact: at("/about#contact"),
