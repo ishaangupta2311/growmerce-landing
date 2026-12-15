@@ -107,7 +107,7 @@ function StorePanel({ store, offers }: { store: Store; offers: Account["offers"]
               <h3>Paste it in WordPress</h3>
               <p>
                 WooCommerce → Growsearch → Settings, with <code>{serviceOrigin()}</code> as the service
-                URL. Then Connect Growsearch.
+                URL. Connect Growsearch, then turn on theme integration or add the Growsearch block.
               </p>
             </li>
           </ol>

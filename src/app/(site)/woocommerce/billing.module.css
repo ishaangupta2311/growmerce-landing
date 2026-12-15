@@ -3,6 +3,7 @@
    No boxes: rules and type do the grouping. */
 .page {
   min-height: 100svh;
+  overflow-wrap: anywhere;
 }
 .stage {
   min-height: max(100svh, 640px);
@@ -11,6 +12,7 @@
 }
 .in {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   text-align: center;
 }
@@ -308,7 +310,8 @@
   font-variation-settings: "wdth" 78;
   line-height: 0.84;
   letter-spacing: -0.05em;
-  color: rgba(42, 11, 18, 0.22);
+  /* Still readable (3:1 on bone) while waiting. */
+  color: rgba(42, 11, 18, 0.5);
   transition: color 0.35s;
 }
 .fig sup {
@@ -317,7 +320,7 @@
   line-height: 1;
 }
 .offers label:hover .fig {
-  color: rgba(42, 11, 18, 0.4);
+  color: rgba(42, 11, 18, 0.68);
 }
 .offers label:has(:checked) .fig {
   color: var(--vermilion);
@@ -538,9 +541,21 @@
   display: grid;
   justify-items: start;
   gap: 10px;
+  min-width: 0;
 }
+/* The key and its copy button share a narrow step: they wrap, never spill. */
 .key .row {
-  max-width: 100%;
+  flex-wrap: wrap;
+  min-width: 0;
+  border-radius: 26px;
+}
+.key .row input {
+  flex: 1 1 120px;
+  width: 120px;
+  height: 46px;
+}
+.key .row .primary {
+  flex: 1 0 auto;
 }
 .key .row input {
   font: 13px var(--font-em-mono), monospace;
@@ -651,6 +666,12 @@
   }
   .steps li > :not(.num) {
     grid-column: 2;
+  }
+  /* Stacked here, so the key field takes the full width at its own height. */
+  .key .row input {
+    flex: none;
+    width: 100%;
+    height: 52px;
   }
 }
 
