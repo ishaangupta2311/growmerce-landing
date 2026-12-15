@@ -1,5 +1,7 @@
 /* Line icons for the lineup, the glass controls and the UI cards. */
 
+import { useId } from "react";
+
 type P = { className?: string };
 
 export function SearchIcon({ className }: P) {
@@ -83,12 +85,24 @@ export function LinkedInIcon({ className }: P) {
   );
 }
 
+/* Drawn in Instagram's own gradient (yellow at the bottom left through
+   orange and pink to purple at the top right). */
 export function InstagramIcon({ className }: P) {
+  const id = `ig${useId().replace(/:/g, "")}`;
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke={`url(#${id})`} strokeWidth="1.8" aria-hidden>
+      <defs>
+        <radialGradient id={id} cx="3" cy="22" r="26" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFD600" />
+          <stop offset="0.3" stopColor="#FF7A00" />
+          <stop offset="0.55" stopColor="#FF0069" />
+          <stop offset="0.78" stopColor="#D300C5" />
+          <stop offset="1" stopColor="#7638FA" />
+        </radialGradient>
+      </defs>
       <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
       <circle cx="12" cy="12" r="3.8" />
-      <circle cx="17" cy="7" r="1" fill="currentColor" stroke="none" />
+      <circle cx="17" cy="7" r="1" fill={`url(#${id})`} stroke="none" />
     </svg>
   );
 }
