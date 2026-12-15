@@ -177,20 +177,21 @@ function Scene({ expression, action, actionKey, lookAtPointer, turn, active, lig
   }, [active, advance]);
 
   /* Where the pointer is, measured from the middle of the canvas: -1..1. */
-  const pointer = useRef({ x: 0, y: 0 });
+  const pointer = useRef({ x: 0, y: 0, clientX: 0, clientY: 0, pending: false });
   useEffect(() => {
-    if (!lookAtPointer) { pointer.current.x = pointer.current.y = 0; return; }
+    const p = pointer.current;
+    const leave = () => { p.x = p.y = 0; p.pending = false; };
+    if (!active || !lookAtPointer) { leave(); return; }
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
-      const r = gl.domElement.getBoundingClientRect();
-      pointer.current.x = MathUtils.clamp((e.clientX - (r.left + r.width / 2)) / (window.innerWidth * 0.5), -1, 1);
-      pointer.current.y = MathUtils.clamp((e.clientY - (r.top + r.height * 0.45)) / (window.innerHeight * 0.5), -1, 1);
+      p.clientX = e.clientX;
+      p.clientY = e.clientY;
+      p.pending = true;
     };
-    const leave = () => { pointer.current.x = pointer.current.y = 0; };
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     return () => { window.removeEventListener("pointermove", move); document.documentElement.removeEventListener("pointerleave", leave); };
-  }, [gl, lookAtPointer]);
+  }, [active, lookAtPointer]);
 
   const waveShoulder = useRef<Group>(null);
   const root = useRef<Group>(null), head = useRef<Group>(null), waveArm = useRef<Group>(null), otherArm = useRef<Group>(null), shadow = useRef<Mesh>(null);
@@ -268,8 +269,16 @@ function Scene({ expression, action, actionKey, lookAtPointer, turn, active, lig
     const breathe = Math.sin(t * 1.9) * 0.009;
     const pop = Math.sin(s.pop * Math.PI) * 0.05;
     const sy = 1 + breathe - squash + pop, sxz = 1 - breathe * 0.6 + squash * 0.7 - pop * 0.5;
-    s.yaw = MathUtils.damp(s.yaw, pointer.current.x, 4.5, dt);
-    s.pitch = MathUtils.damp(s.pitch, pointer.current.y, 4.5, dt);
+    // Sample the latest move once per drawn frame, even with high-polling mice.
+    const p = pointer.current;
+    if (p.pending) {
+      const r = gl.domElement.getBoundingClientRect();
+      p.x = MathUtils.clamp((p.clientX - (r.left + r.width / 2)) / (window.innerWidth * 0.5), -1, 1);
+      p.y = MathUtils.clamp((p.clientY - (r.top + r.height * 0.45)) / (window.innerHeight * 0.5), -1, 1);
+      p.pending = false;
+    }
+    s.yaw = MathUtils.damp(s.yaw, p.x, 4.5, dt);
+    s.pitch = MathUtils.damp(s.pitch, p.y, 4.5, dt);
     const thinking = shown === "thinking" ? 1 : 0;
     if (root.current) {
       root.current.position.y = hopY;
@@ -351,7 +360,8 @@ function Scene({ expression, action, actionKey, lookAtPointer, turn, active, lig
 }
 
 export default function PlushCanvas(props: PlushCanvasProps) {
-  return <Canvas frameloop="never" shadows dpr={[1, props.light ? 2 : 1.75]}
+  // Pointer tracking measures its own bounds. Only resize needs to reframe the camera.
+  return <Canvas resize={{ scroll: false }} frameloop="never" shadows dpr={[1, props.light ? 2 : 1.75]}
     camera={{ fov: 24, near: 0.5, far: 60, position: [0, 2.4, 10] }}
     gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
     style={{ pointerEvents: "none" }}
