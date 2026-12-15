@@ -77,9 +77,10 @@ export function ChevronIcon({ className }: P) {
   );
 }
 
+/* LinkedIn's own blue. */
 export function LinkedInIcon({ className }: P) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+    <svg viewBox="0 0 24 24" className={className} fill="#0A66C2" aria-hidden>
       <path d="M6.5 8.5H3.6V20h2.9V8.5ZM5 4a1.7 1.7 0 1 0 0 3.4A1.7 1.7 0 0 0 5 4Zm15 9.2c0-3-1.6-4.9-4.3-4.9-1.6 0-2.7.9-3.2 1.7V8.5H9.6V20h2.9v-6.2c0-1.6.6-2.6 2-2.6 1.3 0 1.7 1 1.7 2.6V20H20v-6.8Z" />
     </svg>
   );
