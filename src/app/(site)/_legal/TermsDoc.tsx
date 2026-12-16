@@ -57,7 +57,7 @@ const sections = (privacyHref: string): LegalSection[] => [
     heading: "The free trial",
     body: [
       "On Shopify, the Compass plan starts with a 7-day free trial and the Atlas plan with a 14-day free trial. The Beacon plan has no free trial. We take no revenue share at any point.",
-      "The trial gives you the full plan so the comparison is against your own store’s numbers. If you do not choose a plan by the end of it, the app simply stops serving AI results and your native Shopify search continues as before.",
+      "The trial gives you the full plan so the comparison is against your own store’s numbers. You approve the plan in Shopify when the trial starts, and Shopify begins billing it when the trial ends. To avoid being charged, cancel the plan or uninstall the app before then; your native Shopify search continues as before.",
     ],
   },
   {
