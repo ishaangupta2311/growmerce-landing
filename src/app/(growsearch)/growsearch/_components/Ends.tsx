@@ -2,11 +2,11 @@ import { CATEGORY_LABEL, PRODUCTS } from "@/components/proto/catalog";
 import { search } from "@/components/proto/search-engine";
 import { FEATURE_ROWS } from "@/lib/growsearch-features";
 import { PLANS } from "@/lib/pricing-plans";
-import { reelHref } from "../../../(site)/_components/reel";
-import { InstallPill, TextLink, WooPill } from "../../../(site)/_components/ui";
+import { InstallPill, WooPill } from "../../../(site)/_components/ui";
 import { PLUSH, REEL, Sibling, Slate } from "../../../(site)/_tools/bits";
 import Play from "../../../(site)/_tools/Play";
 import Price from "../../../(site)/_tools/Price";
+import { planChoices } from "../../../(site)/_tools/plan-choices";
 import Analytics from "./Analytics";
 import FeatureReel from "./FeatureReel";
 import { COST, END, FEATURES, HERO_QUERIES, LEDGER, SEARCHES } from "./copy";
@@ -62,10 +62,11 @@ export function Features() {
   );
 }
 
-/** The price: the three plans (the live plans, lib/pricing-plans). */
-export function Cost() {
-  const plans = PLANS.map((p) => ({ name: p.name, monthly: p.monthly, lines: [p.searches], featured: p.featured }));
-  return <Price id={COST.id} n="07" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} more={<TextLink href={reelHref.wooAccount}>On WooCommerce? See those plans</TextLink>} />;
+/** The price: the three plans (the live plans, lib/pricing-plans), each with a button that asks where the store is. */
+export async function Cost() {
+  const choices = await planChoices();
+  const plans = PLANS.map((p, i) => ({ name: p.name, monthly: p.monthly, lines: [], featured: p.featured, choice: choices[i] }));
+  return <Price id={COST.id} n="07" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} />;
 }
 
 /** The last frame: install, then the sibling tool and the way home. */

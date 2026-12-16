@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { CSSProperties } from "react";
-import { PLAN_BUY_URL } from "@/components/proto/actions";
 import { PRICING_FAQ } from "@/lib/faqs";
 import { PLANS, PLAN_GROUPS } from "@/lib/pricing-plans";
-import Link from "next/link";
-import { ArrowIcon } from "../_components/icons";
-import { reelHref } from "../_components/reel";
 import { InstallPill, WooPill } from "../_components/ui";
 import { serif } from "../_components/fonts";
 import { Slate } from "../_tools/bits";
+import ChoosePlan, { Allowance } from "../_tools/ChoosePlan";
+import { planChoices } from "../_tools/plan-choices";
 import Play from "../_tools/Play";
 import { PRICE } from "../../(growsearch)/growsearch/_components/copy";
 import t from "../_tools/tools.module.css";
@@ -18,7 +16,7 @@ import c from "./pricing.module.css";
 export const metadata: Metadata = pageMetadata({
   title: "Pricing",
   description:
-    "Growsearch on Shopify: one flat monthly number per store. Every plan carries the whole product, and the tiers only change how much searching your shoppers do.",
+    "Growsearch on Shopify and WooCommerce: one flat monthly number per store. Pick a plan, then where your store is.",
   path: "/pricing",
 });
 
@@ -33,10 +31,13 @@ const GLYPHS: Record<string, string> = {
     "M12 3v4m0 10v4M3 12h4m10 0h4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
 };
 
-/* Growsearch's price, in the reel's daylight. The plans are the live
-   page's own (lib/pricing-plans), the trial facts are the ones the
-   Growsearch page shows, and the questions are the live pricing FAQ. */
-export default function PricingReel() {
+/* Growsearch's price, in the reel's daylight. One price on both platforms:
+   a plan is picked first, then where the store is (ChoosePlan), and each
+   card says what a month allows on each. The plans are the live page's own
+   (lib/pricing-plans), the facts are the ones the Growsearch page shows,
+   and the questions are the live pricing FAQ. */
+export default async function PricingReel() {
+  const choices = await planChoices();
   return (
     <div className={`${serif.variable} ${t.page}`}>
       <Play className={c.plans}>
@@ -47,15 +48,6 @@ export default function PricingReel() {
           <h1 className={`${t.h2} ${c.h} ${c.plansH}`}>
             One flat monthly number <em>per store</em>
           </h1>
-          {/* The plans below are Shopify's. A WooCommerce store is sent on to its own. */}
-          <Link href={reelHref.wooAccount} prefetch={false} className={c.woo}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/img/logos/woo-bubble.svg" alt="" width={34} height={20} />
-            <span>
-              On WooCommerce? <b>Your plans are here</b>
-            </span>
-            <ArrowIcon />
-          </Link>
           <ul className={c.cards}>
             {PLANS.map((p, i) => (
               <li
@@ -81,21 +73,14 @@ export default function PricingReel() {
                   or ${p.yearly.toLocaleString("en-US")} / year and save{" "}
                   {p.savePct}%
                 </p>
-                <p className={c.searches}>{p.searches}</p>
-                <a
-                  className={c.buy}
-                  href={PLAN_BUY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Buy {p.name}
-                  <ArrowIcon />
-                </a>
+                <Allowance plan={choices[i]} className={c.searches} />
+                <ChoosePlan plan={choices[i]} className={c.buy} />
               </li>
             ))}
           </ul>
           <ul className={c.facts}>
-            {PRICE.facts.map((f) => (
+            {/* The trial is Shopify's: its answer in ChoosePlan says so. */}
+            {PRICE.facts.filter((f) => f === "No cut of your sales").map((f) => (
               <li key={f}>{f}</li>
             ))}
           </ul>
@@ -155,7 +140,7 @@ export default function PricingReel() {
           <h2 className={t.h2}>Try it free for 14 days on Shopify.</h2>
           <div className={t.ctas}>
             <InstallPill tone="ink" />
-            <WooPill label="WooCommerce plans" href={reelHref.wooAccount} />
+            <WooPill />
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

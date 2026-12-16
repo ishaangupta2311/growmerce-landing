@@ -148,9 +148,10 @@ const SAMPLE_LABEL: Record<SampleView, string> = {
 export default async function WooCommerce({
   searchParams,
 }: {
-  searchParams: Promise<{ notice?: string; sample?: string }>;
+  searchParams: Promise<{ notice?: string; sample?: string; plan?: string }>;
 }) {
-  const { notice, sample: view } = await searchParams;
+  // `plan`: the plan picked on /pricing or the Growsearch page, picked here too.
+  const { notice, sample: view, plan } = await searchParams;
   // A preview or local build without billing shows sample data instead.
   const sample = wooSamples() ? sampleAccount(view) : null;
   const user = !sample && billingEnabled() ? await currentUser() : null;
@@ -237,13 +238,13 @@ export default async function WooCommerce({
                     <StorePanel key={store.id} store={store} offers={account.offers} />
                   ))}
                 </ul>
-                <details className={`${s.more} ${s.add}`}>
+                <details className={`${s.more} ${s.add}`} open={!!plan}>
                   <summary>Add a store or restart a plan</summary>
-                  <Plans offers={account.offers} signedIn />
+                  <Plans offers={account.offers} signedIn initial={plan} />
                 </details>
               </>
             ) : (
-              <Plans offers={account.offers} signedIn={!!merchant} />
+              <Plans offers={account.offers} signedIn={!!merchant} initial={plan} />
             )
           ) : reachable ? (
             <>

@@ -26,6 +26,7 @@ export const FEATURES = {
   title: "Everything your search bar should have been doing",
 };
 
-export const COST = { id: "price", name: "The price on Shopify", title: "Try it free for 14 days.", facts: ["No card needed", "No cut of your sales"] };
+/* One price on Shopify and WooCommerce: a plan is picked first, then where the store is. The trial is Shopify's, so it is told on Shopify's answer. */
+export const COST = { id: "price", name: "The price", title: "One flat monthly number per store.", facts: ["No cut of your sales"] };
 
 export const END = { title: "Put it on your store." };

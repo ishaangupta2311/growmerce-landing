@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Slate } from "./bits";
+import ChoosePlan, { type PlanChoice } from "./ChoosePlan";
 import Play from "./Play";
 import t from "./tools.module.css";
 import s from "./price.module.css";
@@ -10,6 +11,8 @@ export type PricePlan = {
   /** What the plan gives, each a line under its number; with `detail`, the first (its allowance) is set darker. */
   lines: string[];
   featured?: boolean;
+  /** Sold on more than one platform: the plan gets a button that asks which (ChoosePlan). */
+  choice?: PlanChoice;
 };
 
 /**
@@ -59,6 +62,7 @@ export default function Price({ id, n, name, plans, title, facts = [], detail = 
                   </span>
                 ))
               )}
+              {p.choice ? <ChoosePlan plan={p.choice} label="Choose" className={s.choose} /> : null}
             </li>
           ))}
         </ul>

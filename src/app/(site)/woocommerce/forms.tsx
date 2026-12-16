@@ -33,9 +33,10 @@ export function Submit({
 
 /** The plans as big prices, then one field and one button. Signed out, the
     field is the email that signs in; signed in, the store that PayPal bills. */
-export function Plans({ offers, signedIn }: { offers: Offer[]; signedIn: boolean }) {
+export function Plans({ offers, signedIn, initial }: { offers: Offer[]; signedIn: boolean; initial?: string }) {
   const [interval, setIntervalChoice] = useState(offers[0].interval);
-  const [selected, setSelected] = useState(offers[0].name);
+  /* `initial`: a plan's name, picked before the merchant got here. */
+  const [selected, setSelected] = useState(offers.some((o) => o.name === initial) ? initial! : offers[0].name);
   const choices = offers.filter((o) => o.interval === interval);
   const offer = offerForInterval(offers, interval, selected);
   const cycle = interval === "monthly" ? "month" : "year";

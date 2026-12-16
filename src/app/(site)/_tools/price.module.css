@@ -154,6 +154,49 @@
 .after {
   margin-top: 30px;
 }
+/* A plan's button: it asks where the store is (ChoosePlan). */
+.choose {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  margin-top: clamp(8px, 1.4vw, 16px);
+  padding: 0 22px;
+  border: 1.5px solid var(--tx);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tx);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    transform 0.5s var(--ease);
+}
+.choose svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.5s var(--ease);
+}
+.choose:hover,
+.plan:has(.planName i) .choose {
+  background: var(--tx);
+  color: var(--bone);
+}
+.choose:hover {
+  transform: translateY(-1px);
+}
+.choose:hover svg {
+  transform: translateX(3px);
+}
+@media (max-width: 599px) {
+  .choose {
+    gap: 6px;
+    padding: 0 14px;
+  }
+}
 
 /* Three plans across a phone: each gets a third, its lines a size smaller. */
 @media (max-width: 599px) {
