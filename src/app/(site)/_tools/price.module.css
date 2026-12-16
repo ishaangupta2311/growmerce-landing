@@ -84,7 +84,7 @@
 }
 .planLine {
   max-width: 18ch;
-  font-size: clamp(12px, 1.1vw, 15px);
+  font-size: clamp(15px, 1.15vw, 17px);
   line-height: 1.3;
   color: var(--tx-2);
   text-wrap: balance;
@@ -198,10 +198,11 @@
   }
 }
 
-/* Three plans across a phone: each gets a third, its lines a size smaller. */
+/* Three plans across a phone: each gets a third, its line wrapping to fit. */
 @media (max-width: 599px) {
   .planLine {
-    font-size: 11.5px;
+    max-width: none;
+    font-size: 15px;
   }
 }
 

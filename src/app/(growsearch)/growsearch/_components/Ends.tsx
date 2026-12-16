@@ -6,7 +6,6 @@ import { InstallPill, WooPill } from "../../../(site)/_components/ui";
 import { PLUSH, REEL, Sibling, Slate } from "../../../(site)/_tools/bits";
 import Play from "../../../(site)/_tools/Play";
 import Price from "../../../(site)/_tools/Price";
-import { planChoices } from "../../../(site)/_tools/plan-choices";
 import Analytics from "./Analytics";
 import FeatureReel from "./FeatureReel";
 import { COST, END, FEATURES, HERO_QUERIES, LEDGER, SEARCHES } from "./copy";
@@ -63,9 +62,8 @@ export function Features() {
 }
 
 /** The price: the three plans (the live plans, lib/pricing-plans), each with a button that asks where the store is. */
-export async function Cost() {
-  const choices = await planChoices();
-  const plans = PLANS.map((p, i) => ({ name: p.name, monthly: p.monthly, lines: [], featured: p.featured, choice: choices[i] }));
+export function Cost() {
+  const plans = PLANS.map((p) => ({ name: p.name, monthly: p.monthly, lines: [p.searches], featured: p.featured, choice: p }));
   return <Price id={COST.id} n="07" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} />;
 }
 

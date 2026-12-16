@@ -156,6 +156,9 @@
   margin: clamp(12px, 2svh, 20px) 0 0;
   padding-top: clamp(12px, 2svh, 18px);
   border-top: 1px solid var(--rule);
+  font-size: clamp(15px, 1.3vw, 18px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .card[data-top] .searches {
   border-top-color: rgba(42, 11, 18, 0.25);

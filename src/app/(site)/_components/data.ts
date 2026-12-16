@@ -49,9 +49,9 @@ export type Plan = { name: string; monthly: number; yearly: number; save: number
 
 /* The live site's plans (src/components/site/PricingPlans.tsx), unchanged. */
 export const PLANS: Plan[] = [
-  { name: "Beacon", monthly: 49, yearly: 499, save: 15, searches: "5,000 searches / mo", fit: "A store finding its feet." },
-  { name: "Compass", monthly: 99, yearly: 1099, save: 7, searches: "20,000 searches / mo", fit: "Where most stores land.", featured: true },
-  { name: "Atlas", monthly: 199, yearly: 2199, save: 8, searches: "Unlimited searches", fit: "Big catalogues, busy bars." },
+  { name: "Beacon", monthly: 49, yearly: 499, save: 15, searches: "1,000 searches / mo", fit: "A store finding its feet." },
+  { name: "Compass", monthly: 99, yearly: 1099, save: 7, searches: "3,000 searches / mo", fit: "Where most stores land.", featured: true },
+  { name: "Atlas", monthly: 199, yearly: 2199, save: 8, searches: "5,000 searches / mo", fit: "Big catalogues, busy bars." },
 ];
 
 export const INCLUDED = [

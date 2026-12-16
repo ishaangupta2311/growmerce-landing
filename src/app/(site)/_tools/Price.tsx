@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Slate } from "./bits";
-import ChoosePlan, { type PlanChoice } from "./ChoosePlan";
+import type { Plan } from "@/lib/pricing-plans";
+import ChoosePlan from "./ChoosePlan";
 import Play from "./Play";
 import t from "./tools.module.css";
 import s from "./price.module.css";
@@ -12,7 +13,7 @@ export type PricePlan = {
   lines: string[];
   featured?: boolean;
   /** Sold on more than one platform: the plan gets a button that asks which (ChoosePlan). */
-  choice?: PlanChoice;
+  choice?: Plan;
 };
 
 /**

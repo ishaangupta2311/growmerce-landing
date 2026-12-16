@@ -11,25 +11,30 @@ export type Plan = {
   yearly: number;
   savePct: number;
   searches: string;
+  /** Days of free trial on Shopify, when the listing gives the plan one. WooCommerce has none. */
+  trial?: number;
   featured?: boolean;
 };
 
-/* Names, prices and allowances as they are on the App Store listing, where the
-   Buy buttons land: a card must not be called something the listing isn't. */
+/* Names, prices, allowances and trials as they are on the App Store listing
+   (checked 16 December 2026), where the Shopify buttons land: a card must not
+   say something the listing doesn't. WooCommerce sells the same plans with the
+   same allowances, through its own checkout. */
 export const PLANS: Plan[] = [
   {
     name: "Beacon",
     monthly: 49,
     yearly: 499,
     savePct: 15,
-    searches: "Up to 5,000 searches per month",
+    searches: "Up to 1,000 searches per month",
   },
   {
     name: "Compass",
     monthly: 99,
     yearly: 1099,
     savePct: 7,
-    searches: "Up to 20,000 searches per month",
+    searches: "Up to 3,000 searches per month",
+    trial: 7,
     featured: true,
   },
   {
@@ -37,7 +42,8 @@ export const PLANS: Plan[] = [
     monthly: 199,
     yearly: 2199,
     savePct: 8,
-    searches: "Unlimited searches per month",
+    searches: "Up to 5,000 searches per month",
+    trial: 14,
   },
 ];
 

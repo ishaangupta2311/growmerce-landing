@@ -6,8 +6,7 @@ import { PLANS, PLAN_GROUPS } from "@/lib/pricing-plans";
 import { InstallPill, WooPill } from "../_components/ui";
 import { serif } from "../_components/fonts";
 import { Slate } from "../_tools/bits";
-import ChoosePlan, { Allowance } from "../_tools/ChoosePlan";
-import { planChoices } from "../_tools/plan-choices";
+import ChoosePlan from "../_tools/ChoosePlan";
 import Play from "../_tools/Play";
 import { PRICE } from "../../(growsearch)/growsearch/_components/copy";
 import t from "../_tools/tools.module.css";
@@ -32,12 +31,10 @@ const GLYPHS: Record<string, string> = {
 };
 
 /* Growsearch's price, in the reel's daylight. One price on both platforms:
-   a plan is picked first, then where the store is (ChoosePlan), and each
-   card says what a month allows on each. The plans are the live page's own
+   a plan is picked first, then where the store is (ChoosePlan). The plans are the live page's own
    (lib/pricing-plans), the facts are the ones the Growsearch page shows,
    and the questions are the live pricing FAQ. */
-export default async function PricingReel() {
-  const choices = await planChoices();
+export default function PricingReel() {
   return (
     <div className={`${serif.variable} ${t.page}`}>
       <Play className={c.plans}>
@@ -73,8 +70,8 @@ export default async function PricingReel() {
                   or ${p.yearly.toLocaleString("en-US")} / year and save{" "}
                   {p.savePct}%
                 </p>
-                <Allowance plan={choices[i]} className={c.searches} />
-                <ChoosePlan plan={choices[i]} className={c.buy} />
+                <p className={c.searches}>{p.searches}</p>
+                <ChoosePlan plan={p} className={c.buy} />
               </li>
             ))}
           </ul>
