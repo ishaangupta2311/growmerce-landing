@@ -7,6 +7,9 @@ import { checkout, connectionKey, signIn } from "./actions";
 import { offerForInterval } from "./plan-selection";
 import s from "./billing.module.css";
 
+/* Where this browser keeps the plan last picked here. */
+const PICK = "growsearch-woo-plan";
+
 /* From the service's billing rules: what every plan shares. */
 const FACTS = [
   "One store per plan",
@@ -37,6 +40,20 @@ export function Plans({ offers, signedIn, initial }: { offers: Offer[]; signedIn
   const [interval, setIntervalChoice] = useState(offers[0].interval);
   /* `initial`: a plan's name, picked before the merchant got here. */
   const [selected, setSelected] = useState(offers.some((o) => o.name === initial) ? initial! : offers[0].name);
+  /* The pick is kept in this browser, so it is still picked when the
+     sign-in link brings the merchant back to /woocommerce without it. */
+  useEffect(() => {
+    if (initial) return;
+    const [name, saved] = (localStorage.getItem(PICK) ?? "").split("|");
+    const offer = offers.find((o) => o.name === name && o.interval === saved);
+    if (!offer) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the browser's copy is only known after hydration
+    setSelected(offer.name);
+    setIntervalChoice(offer.interval);
+  }, [initial, offers]);
+  useEffect(() => {
+    localStorage.setItem(PICK, `${selected}|${interval}`);
+  }, [selected, interval]);
   const choices = offers.filter((o) => o.interval === interval);
   const offer = offerForInterval(offers, interval, selected);
   const cycle = interval === "monthly" ? "month" : "year";

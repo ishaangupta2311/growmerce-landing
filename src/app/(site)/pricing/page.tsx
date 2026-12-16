@@ -90,7 +90,7 @@ export default async function PricingReel() {
       <Play className={c.more}>
         <div className={`${t.wrap} ${c.moreIn}`}>
           <div className={c.incl}>
-            <h2 className={`${t.h2} ${c.moreH}`}>All plans include:</h2>
+            <h2 className={`${t.h2} ${c.moreH}`}>All plans on Shopify include:</h2>
             <ul className={c.groups}>
               {PLAN_GROUPS.map((g, i) => (
                 <li
