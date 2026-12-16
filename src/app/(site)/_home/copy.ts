@@ -155,7 +155,7 @@ export const SEARCH_FILM = {
   headline: ["It’s on the shelf. Search can’t", "see", "it."],
   cta: "See how Growsearch fixes it",
   /** The live Growsearch page's own headline (growmerce.ai/growsearch), word for word: [before, the accent word, after], and its second half. */
-  payoff: { line: ["Storefront search that ", "never", " dead-ends"], sub: "and analytics that prove what search sells.", note: "From $49 a month. 14 days free." },
+  payoff: { line: ["Storefront search that ", "never", " dead-ends"], sub: "and analytics that prove what search sells.", note: "From $49 a month." },
   zero: "0 results",
   problems: [
     { title: "The search box doesn’t belong", accent: "belong" },
@@ -255,7 +255,7 @@ export const REELS: ReelMeta[] = [
 /** One headline per reel, at most one short line. */
 export const REEL_COPY = {
   ask: { title: "Offers. Orders. Just ask.", link: "Meet the Agent" },
-  search: { title: "Not on the shelf? Here’s the closest.", line: "From $49 a month on Shopify. 14 days free.", link: "See Growsearch" },
+  search: { title: "Not on the shelf? Here’s the closest.", line: "From $49 a month.", link: "See Growsearch" },
   owner: { title: "You read every conversation.", line: "Its name, look and instructions are yours." },
   /* The line follows the WooCommerce checkout (lib/growsearch/woo-sale.ts); when the service can't say, neither do we. */
   setup: {

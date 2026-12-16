@@ -56,7 +56,7 @@ const sections = (privacyHref: string): LegalSection[] => [
     id: "trial",
     heading: "The free trial",
     body: [
-      "Every Shopify plan starts with a 14-day free trial. No card is required to begin it, and we take no revenue share at any point.",
+      "On Shopify, the Compass plan starts with a 7-day free trial and the Atlas plan with a 14-day free trial. The Beacon plan has no free trial. We take no revenue share at any point.",
       "The trial gives you the full plan so the comparison is against your own store’s numbers. If you do not choose a plan by the end of it, the app simply stops serving AI results and your native Shopify search continues as before.",
     ],
   },
@@ -196,7 +196,7 @@ export default function TermsDoc({
         </>
       }
       updatedLabel="Effective"
-      updated="August 25, 2026"
+      updated="December 16, 2026"
       intro={
         <>
           These are the terms you agree to when you install and use a Growmerce

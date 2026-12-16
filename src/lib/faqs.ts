@@ -42,7 +42,7 @@ const HOME_FAQ: FaqItem[] = [
   },
   {
     q: "What does it cost, and can I try it first?",
-    a: "On Shopify, plans start at $49/month, and every plan includes a 14-day free trial, no credit card required. Pricing is a simple monthly number you can cancel, with no revenue share and no seat minimums.",
+    a: "Plans start at $49/month on Shopify and WooCommerce. On Shopify, Compass comes with a 7-day free trial and Atlas with a 14-day one; Beacon has none. Pricing is a simple monthly number you can cancel, with no revenue share and no seat minimums.",
   },
 ];
 
@@ -103,7 +103,7 @@ const SOLUTIONS_FAQ: FaqItem[] = [
   },
   {
     q: "How quickly would we see whether it helped?",
-    a: "Within the trial. Zero-result rate and search-attributed checkouts are visible from day one, so the comparison is against your own store's numbers rather than a case study.",
+    a: "Within days. Zero-result rate and search-attributed checkouts are visible from day one, so the comparison is against your own store's numbers rather than a case study.",
   },
   {
     q: "What about stores with huge or messy catalogues?",
@@ -114,7 +114,7 @@ const SOLUTIONS_FAQ: FaqItem[] = [
 const PRICING_FAQ: FaqItem[] = [
   {
     q: "Is there really a free trial?",
-    a: "Yes, on Shopify. 14 days on every plan, no credit card required. You install Growsearch, point it at your catalogue and watch what your own shoppers search for before you decide anything.",
+    a: "Yes, on Shopify: 7 days on Compass and 14 days on Atlas. Beacon has none. You install Growsearch, point it at your catalogue and watch what your own shoppers search for before you decide anything.",
   },
   {
     q: "What counts as a search?",
@@ -180,7 +180,7 @@ const FIT_FAQ: FaqItem[] = [
   },
   {
     q: "If we are a fit, how do we find out for certain?",
-    a: "Run the 14-day trial on your own catalogue. Zero-result rate and search-attributed checkouts show up from day one, so the answer comes from your own store's numbers rather than from us.",
+    a: "Run a free trial on your own catalogue: 7 days on Compass or 14 on Atlas, on Shopify. Zero-result rate and search-attributed checkouts show up from day one, so the answer comes from your own store's numbers rather than from us.",
   },
 ];
 
@@ -199,7 +199,7 @@ const COMPARE_FAQ: FaqItem[] = [
   },
   {
     q: "Can I compare Growsearch against my current search?",
-    a: "Yes. The 14-day trial lets you test Growsearch on your own catalog and compare performance using metrics such as zero-result rate and search-attributed checkouts. That gives you a store-specific comparison rather than relying on generic benchmarks.",
+    a: "Yes. A free trial on Shopify, 7 days on Compass or 14 on Atlas, lets you test Growsearch on your own catalog and compare performance using metrics such as zero-result rate and search-attributed checkouts. That gives you a store-specific comparison rather than relying on generic benchmarks.",
   },
   {
     q: "What if my product catalog is messy?",

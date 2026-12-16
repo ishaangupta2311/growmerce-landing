@@ -40,7 +40,7 @@ export function renderWelcomeEmail(input: {
       input.code ? `Your code is ${formatCode(input.code)}` : "Your code is on your dashboard",
       `${them} installs Growsearch from the Shopify App Store`,
       "They enter your code on the plan page",
-      "They start the free trial and switch search on",
+      "They pick a plan and switch search on",
       "The store then shows up on your dashboard",
     ],
     cta: "Watch the 90-second video",

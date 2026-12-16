@@ -84,7 +84,7 @@ export const GROWSEARCH_FAQ: Faq[] = [
 export const PRICING_FAQ: Faq[] = [
   {
     q: "Is there really a free trial?",
-    a: "Yes. 14 days on every plan, no card. Install it, point it at your catalogue and watch what your shoppers search for before deciding.",
+    a: "On Shopify, yes: 7 days on Compass and 14 days on Atlas. Beacon has none. Install it, point it at your catalogue and watch what your shoppers search for before deciding.",
   },
   {
     q: "What counts as a search?",

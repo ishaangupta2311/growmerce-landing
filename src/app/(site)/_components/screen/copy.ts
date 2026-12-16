@@ -39,12 +39,12 @@ export const PLATFORMS = [
 export const SETUP = ["Install it from the Shopify App Store", "It matches your store’s look", "Go live. No developer needed."];
 
 /** src/lib/faqs.ts "What does it cost, and can I try it first?" and src/components/site/PricingPlans.tsx. */
-export const PRICE = { from: 49, facts: ["14 days free", "No card needed", "No cut of your sales"] };
+export const PRICE = { from: 49, facts: ["No cut of your sales"] };
 
 /** Shortened from HOME_FAQ in src/lib/faqs.ts. */
 export const QUESTIONS = [
   { q: "Does it replace my store’s search bar?", a: "Yes. Shoppers use the same search box as always. Your theme, checkout and products stay exactly as they are." },
   { q: "How long does set-up take?", a: "A few minutes. Install it from the Shopify App Store and it matches your store’s look. No developer needed." },
   { q: "How do I know it’s working?", a: "It shows you which searches ended in a sale, so you can judge it by your own numbers." },
-  { q: "What does it cost?", a: "Plans start at $49 a month. Every plan has a 14-day free trial with no card, and we never take a cut of your sales." },
+  { q: "What does it cost?", a: "Plans start at $49 a month. On Shopify, Compass comes with a 7-day free trial and Atlas with a 14-day one, and we never take a cut of your sales." },
 ];

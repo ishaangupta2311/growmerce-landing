@@ -8,7 +8,7 @@ import { serif } from "../_components/fonts";
 import { Slate } from "../_tools/bits";
 import ChoosePlan from "../_tools/ChoosePlan";
 import Play from "../_tools/Play";
-import { PRICE } from "../../(growsearch)/growsearch/_components/copy";
+import { END, PRICE } from "../../(growsearch)/growsearch/_components/copy";
 import t from "../_tools/tools.module.css";
 import c from "./pricing.module.css";
 
@@ -32,7 +32,7 @@ const GLYPHS: Record<string, string> = {
 
 /* Growsearch's price, in the reel's daylight. One price on both platforms:
    a plan is picked first, then where the store is (ChoosePlan). The plans are the live page's own
-   (lib/pricing-plans), the facts are the ones the Growsearch page shows,
+   (lib/pricing-plans), the facts and the last line are the Growsearch page's,
    and the questions are the live pricing FAQ. */
 export default function PricingReel() {
   return (
@@ -76,8 +76,7 @@ export default function PricingReel() {
             ))}
           </ul>
           <ul className={c.facts}>
-            {/* The trial is Shopify's: its answer in ChoosePlan says so. */}
-            {PRICE.facts.filter((f) => f === "No cut of your sales").map((f) => (
+            {PRICE.facts.map((f) => (
               <li key={f}>{f}</li>
             ))}
           </ul>
@@ -134,7 +133,7 @@ export default function PricingReel() {
 
       <Play className={`${t.end} ${c.end}`}>
         <div className={`${t.wrap} ${t.endIn}`}>
-          <h2 className={t.h2}>Try it free for 14 days on Shopify.</h2>
+          <h2 className={t.h2}>{END.title}</h2>
           <div className={t.ctas}>
             <InstallPill tone="ink" />
             <WooPill />
