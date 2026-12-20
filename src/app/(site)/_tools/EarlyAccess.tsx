@@ -5,25 +5,30 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useModal } from "@/components/proto/useModal";
 import { normaliseStoreInput } from "@/lib/store-domain";
-import { ArrowIcon, CloseIcon } from "../../_components/icons";
-import s from "../../_components/ember.module.css";
-import t from "../../_tools/tools.module.css";
-import a from "../agent.module.css";
+import { ArrowIcon, CloseIcon } from "../_components/icons";
+import s from "../_components/ember.module.css";
+import t from "./tools.module.css";
+import a from "./early-access.module.css";
 
 /* Character-for-character the check in /api/waitlist (and InstallWaitlist), so
    a typo is answered by our sentence rather than a 400. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Recorded on the `marketing.waitlist` row, so these signups can be told apart from Growsearch installs. */
-const SOURCE = "agent-early-access";
+type Asks = {
+  /** The tool's name, over the form. */
+  tool: string;
+  /** Recorded on the `marketing.waitlist` row, so each tool's signups can be told apart. */
+  source: string;
+  /** A tool for a store asks which one. Otherwise the row's storefront is the domain of their email. */
+  store?: boolean;
+};
 
 /**
- * "Get early access" at the end of the Agent page: the dark pill, and the form
- * it opens. The form is the install waitlist's (store, email, optional name;
+ * "Get early access" on a tool's page: the dark pill, and the form it opens. The form is the install waitlist's (store, email, optional name;
  * same checks, same messages, same /api/waitlist row) in the site's own modal,
  * the one the demo-store button opens.
  */
-export default function EarlyAccess({ children }: { children: React.ReactNode }) {
+export default function EarlyAccess({ children, ...asks }: Asks & { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   /* The modal has to sit in the site's shell, which holds the type and colour
      tokens: inside the section it would be trapped under the footer by the
@@ -45,12 +50,12 @@ export default function EarlyAccess({ children }: { children: React.ReactNode })
         {children}
         <ArrowIcon />
       </button>
-      {open && host ? createPortal(<Panel onClose={() => setOpen(false)} />, host) : null}
+      {open && host ? createPortal(<Panel {...asks} onClose={() => setOpen(false)} />, host) : null}
     </>
   );
 }
 
-function Panel({ onClose }: { onClose: () => void }) {
+function Panel({ tool, source, store: asksStore = false, onClose }: Asks & { onClose: () => void }) {
   const ids = useId();
   const [step, setStep] = useState<"form" | "done">("form");
   const [store, setStore] = useState("");
@@ -70,18 +75,18 @@ function Panel({ onClose }: { onClose: () => void }) {
   useModal(dialogRef, onClose);
 
   useEffect(() => {
-    if (step === "form") storeRef.current?.focus();
+    if (step === "form") (storeRef.current ?? emailRef.current)?.focus();
     else doneRef.current?.focus();
   }, [step]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const target = normaliseStoreInput(store);
     const address = email.trim();
+    const target = normaliseStoreInput(asksStore ? store : (address.split("@")[1] ?? ""));
 
     // Both checks before either report, so two mistakes are named at once.
-    const badStore = target ? null : "That doesn't look like a store address yet. Try yourstore.com.";
-    const badEmail = EMAIL.test(address) ? null : "That address looks incomplete. Check it and try again.";
+    const badStore = target || !asksStore ? null : "That doesn't look like a store address yet. Try yourstore.com.";
+    const badEmail = EMAIL.test(address) && (target || asksStore) ? null : "That address looks incomplete. Check it and try again.";
     setStoreError(badStore);
     setEmailError(badEmail);
     if (badStore || badEmail) {
@@ -95,7 +100,7 @@ function Panel({ onClose }: { onClose: () => void }) {
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: address, store: target, name: name.trim() || undefined, source: SOURCE }),
+        body: JSON.stringify({ email: address, store: target, name: name.trim() || undefined, source }),
       });
       if (!res.ok) {
         setSending(false);
@@ -112,7 +117,7 @@ function Panel({ onClose }: { onClose: () => void }) {
       return;
     }
     setSending(false);
-    setSaved(target);
+    setSaved(asksStore ? target : address);
     setStep("done");
   };
 
@@ -124,13 +129,13 @@ function Panel({ onClose }: { onClose: () => void }) {
         </button>
         {step === "form" ? (
           <>
-            <p className={s.kicker}>Growmerce Agent</p>
+            <p className={s.kicker}>{tool}</p>
             <h2 id={`${ids}-title`} className={s.modalH}>
               Get early access.
             </h2>
-            <p className={s.modalP}>Tell us which store it&apos;s for.</p>
+            <p className={s.modalP}>{asksStore ? "Tell us which store it's for." : "We'll write to you when your team can come in."}</p>
             <form onSubmit={submit} noValidate className={a.eaForm}>
-              <div className={s.field}>
+              {asksStore ? <div className={s.field}>
                 <label htmlFor={`${ids}-store`} className={s.label}>
                   Your store
                 </label>
@@ -159,7 +164,7 @@ function Panel({ onClose }: { onClose: () => void }) {
                     {storeError}
                   </p>
                 ) : null}
-              </div>
+              </div> : null}
               <div className={s.field}>
                 <label htmlFor={`${ids}-email`} className={s.label}>
                   Your email
@@ -171,7 +176,7 @@ function Panel({ onClose }: { onClose: () => void }) {
                   type="email"
                   inputMode="email"
                   autoComplete="email"
-                  placeholder="you@yourstore.com"
+                  placeholder={asksStore ? "you@yourstore.com" : "you@yourcompany.com"}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);

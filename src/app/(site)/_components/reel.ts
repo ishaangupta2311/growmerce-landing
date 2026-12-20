@@ -1,4 +1,4 @@
-import { GROWSEARCH_HOME, GROWWORK_HOME } from "@/lib/site-urls";
+import { GROWSEARCH_HOME } from "@/lib/site-urls";
 import { BASE } from "./data";
 
 /* The site's addresses (round 4, "Reel Light": docs/redesign/reel-light-brief.md).
@@ -22,8 +22,7 @@ export const reelHref = {
      is the host's (next.config.ts sends search.growmerce.ai's copies here). */
   woo: at("/growsearch/woocommerce"),
   wooAccount: at("/woocommerce"),
-  /* Grow Work is an app on its own host, on previews too. */
-  growwork: GROWWORK_HOME,
+  growwork: at("/growwork"),
   about: at("/about"),
   contact: at("/about#contact"),
   pricing: at("/pricing"),
@@ -86,9 +85,11 @@ export function reelLink(to: string): string {
    `art` is its 3D mark (a cutout; "plush" for the Agent's toy, "mark" for a
    drawn icon), `tile` the colour of the glass tile it sits on, `line` a
    sentence the site already says about it, `platforms` the page for each
-   platform it comes in, when it comes in more than one. */
+   platform it comes in, when it comes in more than one, and `status` what to
+   know first about one that isn't open to everyone yet. `stage` is the
+   ground its art stands on in the Products panel. */
 export const REEL_TOOLS = [
-  { key: "agent", name: "Growmerce Agent", line: "The shop assistant shoppers talk to.", art: "/r2/reel/plush/p-front.webp", cut: "plush", tile: "hot", href: reelHref.agent, platforms: [] },
+  { key: "agent", name: "Growmerce Agent", line: "The shop assistant shoppers talk to.", art: "/r2/reel/plush/p-front.webp", cut: "plush", tile: "hot", stage: "peach", href: reelHref.agent, platforms: [], status: "Early access" },
   {
     key: "search",
     name: "Growsearch",
@@ -96,13 +97,15 @@ export const REEL_TOOLS = [
     art: "/r2/ember/E-04gs-384.webp",
     cut: "mark",
     tile: "dusk",
+    stage: "dusk",
+    status: null,
     href: reelHref.growsearch,
     platforms: [
       { name: "Shopify", logo: "/img/logos/shopify-bag.svg", w: 15, h: 17, href: reelHref.growsearch },
       { name: "WooCommerce", logo: "/img/logos/woo-bubble.svg", w: 25, h: 15, href: reelHref.woo },
     ],
   },
-  { key: "work", name: "Grow Work", line: "Tasks, projects and goals for your team. In early access.", art: "/img/logos/growwork-mark.webp", cut: "mark", tile: "hot", href: reelHref.growwork, platforms: [] },
+  { key: "work", name: "Grow Work", line: "Tasks, projects and goals for your team.", art: "/img/logos/growwork-mark.webp", cut: "mark", tile: "hot", stage: "hot", href: reelHref.growwork, platforms: [], status: "Early access" },
 ] as const;
 
 /* The nav and footer are shared with the earlier Ember rounds under

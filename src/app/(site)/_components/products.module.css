@@ -1,29 +1,34 @@
-/* The reel header's Products panel: every app side by side, each a 3D mark
-   on its glass tile, its name, its status and one line. It reads the nav's
-   own colours (--nav-fg and friends, set per surface by data-tone), so it is
-   a light sheet over a light scene and a dark one over a dark scene. Motion
-   is transform and opacity only. */
+/* The reel header's Products panel: every app side by side, each a card: its
+   art on its own ground, its name, one line, and at the foot of every card
+   the same row (the platforms it comes in, or its status), so no card looks
+   emptier than the next. It hangs from the middle of the header, not from the
+   word that opens it, and reads the nav's own colours (--nav-fg and friends,
+   set per surface by data-tone), so it is a light sheet over a light scene
+   and a dark one over a dark scene. Motion is transform and opacity only. */
 
+/* Not positioned: the panel is placed against the header itself. */
 .wrap {
-  position: relative;
+  display: contents;
 }
 .panel {
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% - 8px);
   left: 50%;
-  width: max-content;
-  max-width: min(1040px, 100vw - 2 * var(--gutter));
-  padding: 10px;
-  border-radius: 28px;
-  background: var(--nav-panel);
+  width: min(940px, 100vw - 2 * var(--gutter));
+  padding: 12px;
+  border-radius: 30px;
+  background: #fffaf4;
   border: 1px solid var(--nav-line);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 40px 80px -34px rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 30px 60px -30px rgba(42, 11, 18, 0.38);
   color: var(--nav-fg);
   transform: translateX(-50%);
   animation: pmIn 0.34s var(--ease) both;
+}
+[data-tone="poster"] .panel {
+  background: #34101a;
+}
+[data-tone="ink"] .panel {
+  background: #1c1616;
 }
 .panel[hidden] {
   display: none;
@@ -34,36 +39,115 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -14px;
-  height: 14px;
+  top: -18px;
+  height: 18px;
 }
 .apps {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 252px);
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 .cell {
+  position: relative;
+}
+.app {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  /* The foot: room for the row of platforms, which are links of their own. */
+  padding-bottom: 54px;
+  border-radius: 20px;
+  color: var(--nav-fg);
 }
-/* Which platform: two small doors at the foot of the app. */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 158px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.stage[data-ground="peach"] {
+  background: radial-gradient(70% 90% at 50% 100%, #ffb26b, #ffd9ae 60%, #ffe9d0);
+}
+.stage[data-ground="dusk"] {
+  background: radial-gradient(80% 110% at 50% 100%, #a8372f, #5c1715);
+}
+.stage[data-ground="hot"] {
+  background: radial-gradient(80% 110% at 50% 0%, #ff9450, #fd571e 60%, #ee480f);
+}
+.stage img {
+  display: block;
+  max-width: none;
+  transition: transform 0.6s var(--ease);
+}
+.stage [data-cut="plush"] {
+  width: 176px;
+  height: 176px;
+  transform: translateY(10px);
+}
+.stage [data-cut="mark"] {
+  width: 150px;
+  height: 150px;
+}
+.app:hover .stage img,
+.app:focus-visible .stage img {
+  transform: scale(1.07);
+}
+.app:hover .stage [data-cut="plush"],
+.app:focus-visible .stage [data-cut="plush"] {
+  transform: translateY(4px) scale(1.05);
+}
+.name {
+  margin: 18px 10px 0;
+  font-size: 22px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.app:hover .name,
+.app[aria-current] .name {
+  color: var(--vermilion);
+}
+[data-tone="poster"] .app:hover .name,
+[data-tone="ink"] .app:hover .name,
+[data-tone="poster"] .app[aria-current] .name,
+[data-tone="ink"] .app[aria-current] .name {
+  color: var(--amber);
+}
+.line {
+  text-wrap: balance;
+  margin: 9px 10px 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--nav-fg-2);
+}
+
+/* The foot of every card, in the same place: which platform, two small doors… */
 .plats {
   list-style: none;
-  margin: 2px 0 0;
-  padding: 0 10px 10px;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
+}
+.cell .plats {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
 }
 .plats a {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 34px;
+  height: 32px;
   padding: 0 11px 0 9px;
   border-radius: 999px;
   font-size: 13px;
@@ -88,48 +172,27 @@
 .sheetPlats [data-mark="WooCommerce"] {
   filter: brightness(0) invert(1);
 }
-.app {
-  display: grid;
-  flex: 1;
-  justify-items: start;
-  align-content: start;
-  padding: 22px 18px 18px;
-  border-radius: 20px;
-  color: var(--nav-fg);
-  position: relative;
-  isolation: isolate;
-}
-/* The hover wash is a layer that fades in, so only opacity animates. */
-.app::before {
-  content: "";
+/* …or its status: not a door, so no fill. */
+.status {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--ember) 14%, transparent);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.app:hover::before,
-.app:focus-visible::before,
-.app[aria-current]::before {
-  opacity: 1;
-}
-.name {
-  margin-top: 20px;
-  font-size: 21px;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  font-size: 13px;
   font-weight: 600;
-  font-variation-settings: "wdth" 84;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-.line {
-  margin-top: 10px;
-  font-size: 13.5px;
-  line-height: 1.35;
+  letter-spacing: -0.005em;
   color: var(--nav-fg-2);
-  text-wrap: balance;
+}
+.status::before,
+.sheetStatus::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ember);
 }
 
 /* The tile: the home's tool tile at a fifth of the size. Tilted, with two
@@ -174,11 +237,6 @@
     -6px 6px 0 0 #561512,
     -16px 22px 26px -12px rgba(60, 10, 8, 0.7);
 }
-.app:hover .tile,
-.app:focus-visible .tile {
-  transform: rotate(-2deg) translateY(-2px);
-}
-
 /* The phone sheet's Products group. */
 .sheetApps {
   list-style: none;
@@ -202,11 +260,24 @@
   border-radius: 16px;
 }
 .sheetName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
   align-self: end;
   font-size: 22px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
+}
+.sheetStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--nav-fg-2);
 }
 .sheetLine {
   align-self: start;
@@ -246,7 +317,7 @@
     animation: none;
   }
   .tile,
-  .app::before {
+  .stage img {
     transition: none;
   }
 }

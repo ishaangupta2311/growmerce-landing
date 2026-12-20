@@ -8,7 +8,7 @@ import { SHOPIFY_APP_LISTING } from "@/components/proto/actions";
 import { useModal } from "@/components/proto/useModal";
 import { ChevronIcon, CloseIcon } from "./icons";
 import { NAV_ITEMS, TOOLS, href } from "./data";
-import ProductsMenu, { Platforms, ProductTile } from "./ProductsMenu";
+import ProductsMenu, { Platforms, ProductTile, Status } from "./ProductsMenu";
 import { REEL_NAV, REEL_TOOLS, isCurrent, isReel, isWithin, reelHref } from "./reel";
 import pm from "./products.module.css";
 import s from "./ember.module.css";
@@ -308,7 +308,10 @@ function ReelSheet({ home, here, onClose }: { home: string; here: string; onClos
               <li key={t.key}>
                 <Link href={t.href} className={pm.sheetApp} onClick={onClose} aria-current={isCurrent(here, t.href) ? "page" : undefined}>
                   <ProductTile tool={t} />
-                  <span className={pm.sheetName}>{t.name}</span>
+                  <span className={pm.sheetName}>
+                    {t.name}
+                    <Status tool={t} className={pm.sheetStatus} />
+                  </span>
                   <span className={pm.sheetLine}>{t.line}</span>
                 </Link>
                 <Platforms tool={t} here={here} className={pm.sheetPlats} onClick={onClose} />

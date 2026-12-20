@@ -1,7 +1,7 @@
 import { IMG } from "../../_components/assets";
 import { PLUSH, REEL, Sibling, Slate } from "../../_tools/bits";
 import Play from "../../_tools/Play";
-import EarlyAccess from "./EarlyAccess";
+import EarlyAccess from "../../_tools/EarlyAccess";
 import { END } from "./copy";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
@@ -16,7 +16,7 @@ export default function Close() {
         </Slate>
         <h2 className={t.h2}>{END.title}</h2>
         <div className={t.ctas}>
-          <EarlyAccess>{END.cta}</EarlyAccess>
+          <EarlyAccess tool="Growmerce Agent" source="agent-early-access" store>{END.cta}</EarlyAccess>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={a.endPlush} src={`${PLUSH}/close/closeup-happy.webp`} alt="" loading="lazy" width={720} height={1280} />
