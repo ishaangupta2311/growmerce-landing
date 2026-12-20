@@ -13,15 +13,6 @@ export const CTA = "Get early access";
 
 export const HERO = { line: "Free project management for teams of up to 15.", more: "See how it works" };
 
-export type SceneKey = "views" | "goals" | "price";
-export const SCENES: Record<SceneKey, { id: string; name: string; line?: string; dark?: boolean }> = {
-  views: { id: "scene-views", name: "The project", line: "Pick the one that suits you. The work stays the same." },
-  goals: { id: "scene-goals", name: "The goal", line: "Give a goal its key results, and see how far along it is.", dark: true },
-  price: { id: "price", name: "The price", line: "Then $99 a month for every 50 more. Every feature included." },
-};
-export const ORDER: SceneKey[] = ["views", "goals", "price"];
-export const sceneNo = (k: SceneKey) => String(ORDER.indexOf(k) + 1).padStart(2, "0");
-
 /** The crew: the plush team, one of them on every task. */
 export type Who = "thinker" | "creative" | "designer" | "builder";
 export const CREW: Who[] = ["thinker", "creative", "designer", "builder"];
@@ -58,10 +49,10 @@ export const GOAL = {
     { title: "Store pages rewritten", now: 9, of: 20 },
   ],
 };
-export const goalPct = () => Math.round((GOAL.results.reduce((sum, r) => sum + r.now / r.of, 0) / GOAL.results.length) * 100);
+export function goalPct(values: number[]) {
+  const total = GOAL.results.reduce((sum, r, i) => sum + values[i] / r.of, 0);
+  return Math.round((total / GOAL.results.length) * 100);
+}
 
 export const PLAN = { free: 15, pack: 50, price: 99, most: 215 };
-/** What a team of `people` pays a month, in dollars. */
 export const priceFor = (people: number) => Math.max(0, Math.ceil((people - PLAN.free) / PLAN.pack)) * PLAN.price;
-
-export const SIBLING = "The shop assistant shoppers talk to.";
