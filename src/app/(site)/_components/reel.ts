@@ -1,4 +1,4 @@
-import { GROWSEARCH_HOME } from "@/lib/site-urls";
+import { GROWSEARCH_HOME, GROWWORK_HOME } from "@/lib/site-urls";
 import { BASE } from "./data";
 
 /* The site's addresses (round 4, "Reel Light": docs/redesign/reel-light-brief.md).
@@ -22,6 +22,8 @@ export const reelHref = {
      is the host's (next.config.ts sends search.growmerce.ai's copies here). */
   woo: at("/growsearch/woocommerce"),
   wooAccount: at("/woocommerce"),
+  /* Grow Work is an app on its own host, on previews too. */
+  growwork: GROWWORK_HOME,
   about: at("/about"),
   contact: at("/about#contact"),
   pricing: at("/pricing"),
@@ -100,6 +102,7 @@ export const REEL_TOOLS = [
       { name: "WooCommerce", logo: "/img/logos/woo-bubble.svg", w: 25, h: 15, href: reelHref.woo },
     ],
   },
+  { key: "work", name: "Grow Work", line: "Tasks, projects and goals for your team. In early access.", art: "/img/logos/growwork-mark.webp", cut: "mark", tile: "hot", href: reelHref.growwork, platforms: [] },
 ] as const;
 
 /* The nav and footer are shared with the earlier Ember rounds under

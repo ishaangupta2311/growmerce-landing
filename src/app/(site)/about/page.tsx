@@ -65,6 +65,9 @@ const FOUNDERS = [
 
 const CREW = ["role/team-thinker", "role/team-creative", "role/team-designer", "role/team-builder"] as const;
 
+/** The shelf runs in the order the tools were built: "Starting with search". */
+const SHELF = (["search", "agent", "work"] as const).map((key) => REEL_TOOLS.find((t) => t.key === key)!);
+
 export default function About() {
   return (
     <div className={`${serif.variable} ${t.page}`}>
@@ -130,7 +133,7 @@ export default function About() {
         </div>
         <div className={c.stage}>
           <ul className={c.shelf}>
-            {[...REEL_TOOLS].reverse().map((tool) => (
+            {SHELF.map((tool) => (
               <li key={tool.key}>
                 <Link href={tool.href} className={c.tool}>
                   <ProductTile tool={tool} />
