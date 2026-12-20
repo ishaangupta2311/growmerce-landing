@@ -565,9 +565,14 @@ h1.title {
     gap: 14px;
     font-size: 13px;
   }
-  .tool > span:last-child,
-  .next > span:last-child {
+  .tool > span:last-child {
     padding: 5px 10px;
+    white-space: normal;
+    text-align: center;
+  }
+  /* Three tools fill a phone's width; the empty slot is only decoration. */
+  .shelf .next {
+    display: none;
   }
   .missionIn,
   .founders,

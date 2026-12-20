@@ -9,6 +9,11 @@
 export const SITE_ORIGIN = "https://www.growmerce.ai";
 export const GROWMERCE_HOME = `${SITE_ORIGIN}/`;
 export const GROWSEARCH_HOME = "https://search.growmerce.ai/";
+/**
+ * Grow Work, the team workspace: an app of its own, with its own home page, in early access. Moves to
+ * https://growwork.growmerce.ai/ once that address has its DNS record.
+ */
+export const GROWWORK_HOME = "https://growwork.vercel.app/";
 export const GROWSEARCH_FEATURES = "https://search.growmerce.ai/features";
 
 /**
