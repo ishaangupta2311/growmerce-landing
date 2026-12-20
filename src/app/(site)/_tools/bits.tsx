@@ -70,7 +70,6 @@ export function Sibling({ to, name, line, art }: { to: string; name: string; lin
       <Link href={to} className={t.sibCard}>
         <span className={t.sibArt}>{art}</span>
         <span className={t.sibText}>
-          <span className={t.sibK}>Also from Growmerce</span>
           <span className={t.sibName}>{name}</span>
           <span className={t.sibLine}>{line}</span>
         </span>
