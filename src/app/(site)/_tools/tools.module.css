@@ -565,7 +565,6 @@
   justify-content: space-between;
   gap: 20px 28px;
   padding-block: 22px 26px;
-  border-top: 1px solid var(--rule);
 }
 .sibCard {
   display: flex;
@@ -605,13 +604,6 @@
   display: grid;
   gap: 3px;
   min-width: 0;
-}
-.sibK {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--tx-3);
 }
 .sibName {
   display: flex;

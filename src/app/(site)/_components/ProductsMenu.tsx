@@ -19,7 +19,7 @@ export function ProductTile({ tool }: { tool: Tool }) {
   );
 }
 
-/** An app's art on its own ground, filling the top of its card in the panel. */
+/** An app's art on a small tile of its own colour, at the top of its card in the panel. */
 function Stage({ tool }: { tool: Tool }) {
   return (
     <span className={pm.stage} data-ground={tool.stage} aria-hidden>

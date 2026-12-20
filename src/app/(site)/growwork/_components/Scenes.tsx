@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { Slate } from "../../_tools/bits";
 import { useScene } from "../../_tools/hooks";
-import { GOAL, PLAN, SCENES, VIEWS, goalPct, priceFor, sceneNo, type View } from "./copy";
+import { GOAL, PLAN, SCENES, STEPS, VIEWS, goalPct, priceFor, sceneNo, type View } from "./copy";
 import Project from "./Project";
 import t from "../../_tools/tools.module.css";
 import p from "../../_tools/price.module.css";
@@ -94,11 +94,13 @@ export function Goals() {
   );
 }
 
-/** The price: say how many you are, and it says what you pay. */
+/** The price: the slider stops at each size where the price goes up, and says what that size pays. */
 export function TeamPrice() {
   const { ref, attrs } = useScene([]);
-  const [people, setPeople] = useState(8);
+  const [step, setStep] = useState(0);
+  const people = STEPS[step];
   const price = priceFor(people);
+  const last = STEPS.length - 1;
   return (
     <section ref={ref} className={`${t.scene} ${g.price}`} data-em-tone="bone" {...attrs}>
       <div className={`${t.wrap} ${g.priceIn}`}>
@@ -117,13 +119,29 @@ export function TeamPrice() {
               "Free"
             )}
           </span>
-          <span className={g.per}>{price ? "a month" : `for up to ${PLAN.free} people`}</span>
+          <span className={g.per}>{price ? "a month" : "No card needed"}</span>
         </output>
-        <label className={g.size} style={{ "--at": (people - 1) / (PLAN.most - 1) } as CSSProperties}>
+        <label className={g.size} style={{ "--at": step / last } as CSSProperties}>
           <span>
-            A team of <b>{people}</b>
+            Up to <b>{people}</b> people
           </span>
-          <input id="team-size" type="range" min={1} max={PLAN.most} value={people} onChange={(e) => setPeople(Number(e.target.value))} />
+          <input
+            id="team-size"
+            type="range"
+            min={0}
+            max={last}
+            step={1}
+            value={step}
+            aria-valuetext={`Up to ${people} people: ${price ? `$${price} a month` : "free"}`}
+            onChange={(e) => setStep(Number(e.target.value))}
+          />
+          <span className={g.stops} aria-hidden>
+            {STEPS.map((n, i) => (
+              <i key={n} data-on={i <= step ? "" : undefined}>
+                {n}
+              </i>
+            ))}
+          </span>
         </label>
       </div>
     </section>

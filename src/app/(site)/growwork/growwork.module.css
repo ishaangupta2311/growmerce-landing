@@ -736,6 +736,28 @@
   background: radial-gradient(circle at 50% 50%, var(--vermilion) 0 6px, #fffdfa 6.5px);
   box-shadow: 0 0 0 1px rgba(42, 11, 18, 0.08), 0 8px 18px -6px rgba(42, 11, 18, 0.45);
 }
+/* Under the slider, the size at each stop, under the thumb's centre there. */
+.stops {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -6px;
+  padding-inline: 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--tx-3);
+}
+.stops i {
+  width: 0;
+  display: flex;
+  justify-content: center;
+  font-style: normal;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.stops i[data-on] {
+  color: var(--tx);
+}
 .size input::-moz-range-thumb {
   width: 36px;
   height: 36px;

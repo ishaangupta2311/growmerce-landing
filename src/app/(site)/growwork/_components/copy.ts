@@ -60,7 +60,9 @@ export const GOAL = {
 };
 export const goalPct = () => Math.round((GOAL.results.reduce((sum, r) => sum + r.now / r.of, 0) / GOAL.results.length) * 100);
 
-export const PLAN = { free: 15, pack: 50, price: 99, most: 215 };
+export const PLAN = { free: 15, pack: 50, price: 99, packs: 4 };
+/** Where the price slider stops: the most people each price covers (15 free, then 65, 115…). */
+export const STEPS = Array.from({ length: PLAN.packs + 1 }, (_, i) => PLAN.free + i * PLAN.pack);
 /** What a team of `people` pays a month, in dollars. */
 export const priceFor = (people: number) => Math.max(0, Math.ceil((people - PLAN.free) / PLAN.pack)) * PLAN.price;
 
