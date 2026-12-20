@@ -19,6 +19,21 @@ export function ProductTile({ tool }: { tool: Tool }) {
   );
 }
 
+/** An app's art on its own ground, filling the top of its card in the panel. */
+function Stage({ tool }: { tool: Tool }) {
+  return (
+    <span className={pm.stage} data-ground={tool.stage} aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={tool.art} alt="" width={384} height={384} data-cut={tool.cut} loading="lazy" />
+    </span>
+  );
+}
+
+/** What to know first about an app that isn't open to everyone yet. */
+export function Status({ tool, className }: { tool: Tool; className: string }) {
+  return tool.status ? <span className={className}>{tool.status}</span> : null;
+}
+
 /** The platforms an app comes in, each its own link. Nothing for an app that comes in one. */
 export function Platforms({ tool, here, className, onClick }: { tool: Tool; here: string; className: string; onClick: () => void }) {
   if (!tool.platforms.length) return null;
@@ -158,9 +173,10 @@ export default function ProductsMenu({ here: pathname }: { here: string }) {
           {REEL_TOOLS.map((t) => (
             <li key={t.key} className={pm.cell}>
               <Link href={t.href} className={pm.app} aria-current={isCurrent(pathname, t.href) ? "page" : undefined} onClick={() => setOpen(false)}>
-                <ProductTile tool={t} />
+                <Stage tool={t} />
                 <span className={pm.name}>{t.name}</span>
                 <span className={pm.line}>{t.line}</span>
+                <Status tool={t} className={pm.status} />
               </Link>
               <Platforms tool={t} here={pathname} className={pm.plats} onClick={() => setOpen(false)} />
             </li>

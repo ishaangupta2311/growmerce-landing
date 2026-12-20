@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { GROWSEARCH_HOME, GROWWORK_HOME, SITE_ORIGIN } from "./src/lib/site-urls";
+import { GROWSEARCH_HOME, SITE_ORIGIN } from "./src/lib/site-urls";
 
 /**
  * Addresses people type from memory that are not where the page is: the
@@ -19,7 +19,7 @@ const ALIASES: Record<string, string[]> = {
   "/pricing": ["/price", "/prices", "/plans"],
   [GROWSEARCH_HOME]: ["/product", "/products", "/solution", "/comparison"],
   "/growsearch/woocommerce": ["/woo", "/growsearch/woo", "/pricing/woocommerce"],
-  [GROWWORK_HOME]: ["/growwork", "/grow-work"],
+  "/growwork": ["/grow-work", "/growork"],
   "/blog": ["/blogs"],
   "/about#contact": ["/contact", "/contact-us"],
   "/about": ["/about-us"],

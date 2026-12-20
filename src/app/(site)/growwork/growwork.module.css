@@ -1,0 +1,903 @@
+/* Grow Work. The page's frame (slates, scenes, sheets, type) is in
+   ../_tools/tools.module.css; this file is the picture inside each scene: the
+   app's window with one project in it, the crew, the goal and the price.
+   The window is drawn in em from its own width, so it is one picture at any
+   size; on a phone it is a narrower window, not a smaller one. Motion is
+   transform and opacity only. */
+
+.hero,
+.views,
+.goals,
+.price,
+.end {
+  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* The one accent word in a headline is the italic serif. */
+.accent em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+}
+
+/* ------------------------------------------------------------------ */
+/* The title card                                                      */
+/* ------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffaf4 0%, var(--bone) 45%, var(--sand) 100%);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: var(--grain-img);
+  background-size: 220px 220px;
+  opacity: 0.6;
+}
+.heroIn {
+  width: min(100% - 2 * var(--gutter), 1312px);
+  margin-inline: auto;
+  padding-top: calc(var(--nav-h) + 28px);
+}
+.heroCopy {
+  position: relative;
+  z-index: 4;
+}
+.heroCopy > * {
+  animation: gwRise 1s var(--ease) both;
+}
+.heroCopy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.heroCopy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.heroCopy > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.h1 {
+  margin: 24px 0 0;
+  max-width: 7.6em;
+  font-size: clamp(46px, 6.2vw, 98px);
+  font-weight: 600;
+  line-height: 0.93;
+  letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 84;
+  text-wrap: balance;
+  color: var(--tx);
+}
+.h1 em {
+  color: var(--vermilion);
+}
+.lede {
+  margin: 22px 0 0;
+  max-width: 26ch;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--tx-2);
+  text-wrap: balance;
+}
+.heroCtas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  margin-top: 34px;
+}
+.more {
+  padding-block: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--tx);
+  text-decoration: underline;
+  text-decoration-color: rgba(42, 11, 18, 0.25);
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.3s;
+}
+.more:hover {
+  text-decoration-color: currentColor;
+}
+
+.shot {
+  position: relative;
+  z-index: 1;
+  margin-top: 44px;
+}
+.sun {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 92%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #fff1dc 0%, #ffd29c 34%, #ffab63 72%, #ff8f47 100%);
+  box-shadow:
+    0 0 120px 30px rgba(255, 171, 99, 0.45),
+    0 0 0 28px rgba(255, 183, 107, 0.12),
+    0 0 0 72px rgba(255, 183, 107, 0.07);
+  transform: translate(-50%, -50%);
+  animation: gwFade 1.4s var(--ease) both;
+}
+.board {
+  position: relative;
+  animation: gwBoard 1.2s var(--ease) 0.1s both;
+}
+.crew {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+/* The kit's square leaves a seventh of air on every side; the crew stands closer than that. */
+.crew img {
+  display: block;
+  width: 30%;
+  height: auto;
+  margin-inline: -3.2%;
+  flex: none;
+  filter: drop-shadow(0 18px 16px rgba(90, 20, 12, 0.28));
+}
+/* Room for three cards in a column, and no more: the crew stands right under them. */
+.shot .stage {
+  height: 28em;
+}
+.shot .crew {
+  margin-top: -13%;
+  margin-bottom: -3%;
+}
+.shot .crew img {
+  animation: gwHop 0.9s var(--spring) both;
+}
+.shot .crew img:nth-child(1) {
+  animation-delay: 0.45s;
+}
+.shot .crew img:nth-child(2) {
+  animation-delay: 0.55s;
+}
+.shot .crew img:nth-child(3) {
+  animation-delay: 0.65s;
+}
+.shot .crew img:nth-child(4) {
+  animation-delay: 0.75s;
+}
+
+/* ------------------------------------------------------------------ */
+/* The window                                                          */
+/* ------------------------------------------------------------------ */
+
+.win {
+  --cols: 52;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #fffdfa;
+  font-family: var(--ui);
+  color: #2a0b12;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(42, 11, 18, 0.07),
+    0 40px 64px -40px rgba(122, 21, 18, 0.5),
+    0 8px 20px -12px rgba(42, 11, 18, 0.16);
+}
+.bar,
+.stage {
+  font-size: calc(100cqw / var(--cols));
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  height: 4.2em;
+  padding: 0 1.6em;
+  border-bottom: 1px solid rgba(42, 11, 18, 0.08);
+}
+.bar b {
+  font-size: 1.35em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.barMark {
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 0.6em;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ff9450, #fd571e);
+}
+.barMark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.barCrew {
+  display: flex;
+  margin-left: auto;
+}
+.barCrew .face + .face {
+  margin-left: -0.45em;
+}
+.barCrew .face {
+  box-shadow: 0 0 0 0.16em #fffdfa;
+}
+/* One of the crew, close up. */
+.face {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #ffd9ae;
+}
+.face[data-who="creative"] {
+  background: #ffc2a1;
+}
+.face[data-who="designer"] {
+  background: #f3c9c2;
+}
+.face[data-who="builder"] {
+  background: #e9d3bb;
+}
+.face img {
+  position: absolute;
+  left: -38%;
+  top: -54%;
+  width: 188%;
+  max-width: none;
+  height: auto;
+}
+
+/* The stage: every view's ground, and over it the tasks. */
+.stage {
+  --pad: 1.6em;
+  --w: 48.8em;
+  /* One column of the board, one day of the week, one working day of the timeline. */
+  --bcol: 15.4em;
+  --bgap: 1.3em;
+  --dcol: calc(var(--w) / 5);
+  --tday: calc(var(--w) / 20);
+  position: relative;
+  height: 31em;
+  padding: var(--pad);
+  background: #fff9f2;
+}
+.grid {
+  position: absolute;
+  inset: var(--pad);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.win[data-view="Board"] [data-for="Board"],
+.win[data-view="Calendar"] [data-for="Calendar"],
+.win[data-view="Timeline"] [data-for="Timeline"] {
+  opacity: 1;
+  transition: opacity 0.6s 0.15s;
+}
+.grid[data-for="Board"] {
+  display: grid;
+  grid-template-columns: repeat(3, var(--bcol));
+  gap: var(--bgap);
+}
+.col {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  height: 2em;
+  font-size: 1.1em;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+.col i {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: #d9c4b4;
+}
+.col i[data-col="1"] {
+  background: #ff9a4d;
+}
+.col i[data-col="2"] {
+  background: #2f9e6a;
+}
+.col small {
+  font-size: 0.9em;
+  font-weight: 500;
+  color: rgba(42, 11, 18, 0.5);
+}
+.grid[data-for="Calendar"] {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: 2em repeat(4, 6.45em);
+}
+.dayName,
+.week {
+  font-weight: 600;
+  color: rgba(42, 11, 18, 0.55);
+}
+.dayName {
+  padding-left: 0.6em;
+}
+.day {
+  padding: 0.5em 0.6em;
+  border: solid rgba(42, 11, 18, 0.09);
+  border-width: 1px 0 0 1px;
+  font-size: 0.95em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(42, 11, 18, 0.55);
+}
+.grid[data-for="Timeline"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.week {
+  padding-left: 0.6em;
+  border-left: 1px solid rgba(42, 11, 18, 0.1);
+}
+
+.tasks {
+  position: absolute;
+  left: var(--pad);
+  top: var(--pad);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Where a task stands is a transform, and only that moves; its size and what it shows change at once. */
+.task {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  border-radius: 0.9em;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(42, 11, 18, 0.08),
+    0 0.5em 1em -0.6em rgba(42, 11, 18, 0.25);
+  transition: transform 0.8s var(--ease) calc(var(--i) * 35ms);
+}
+.taskName {
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  border: 0.13em solid #d9c4b4;
+  color: transparent;
+}
+.tick svg {
+  width: 0.9em;
+  height: 0.9em;
+  stroke-width: 3.4;
+}
+.task[data-col="1"] .tick {
+  border-color: #ff9a4d;
+}
+.task[data-col="2"] .tick {
+  border-color: #2f9e6a;
+  background: #2f9e6a;
+  color: #fff;
+}
+.status {
+  padding: 0.3em 0.8em;
+  border-radius: 99px;
+  background: #f3e8de;
+  font-weight: 600;
+}
+.task[data-col="1"] .status {
+  background: #ffe2c7;
+  color: #8a3a05;
+}
+.task[data-col="2"] .status {
+  background: #d8f0e3;
+  color: #14613d;
+}
+.due {
+  font-variant-numeric: tabular-nums;
+  color: rgba(42, 11, 18, 0.6);
+}
+
+/* As a list */
+.win[data-view="List"] .task {
+  width: var(--w);
+  height: 4.1em;
+  padding: 0 1.2em;
+  transform: translate3d(0, calc(var(--i) * 4.72em), 0);
+}
+.win[data-view="List"] .status {
+  margin-left: auto;
+}
+.win[data-view="List"] .due {
+  width: 4.4em;
+  text-align: right;
+}
+
+/* As a board */
+.win[data-view="Board"] .task {
+  flex-wrap: wrap;
+  align-content: space-between;
+  width: var(--bcol);
+  height: 7.2em;
+  padding: 1.1em 1.1em 1em;
+  transform: translate3d(calc(var(--col) * (var(--bcol) + var(--bgap))), calc(2.9em + var(--row) * 8em), 0);
+}
+.win[data-view="Board"] .status {
+  display: none;
+}
+.win[data-view="Board"] .taskName {
+  flex: 1 1 60%;
+}
+.win[data-view="Board"] .due {
+  margin-right: auto;
+}
+
+/* On a calendar, on the day it is due */
+.win[data-view="Calendar"] .task {
+  width: calc(var(--dcol) - 0.9em);
+  height: 2.9em;
+  padding: 0 0.7em;
+  border-radius: 0.7em;
+  background: #ffe2c7;
+  box-shadow: none;
+  transform: translate3d(calc(var(--day) * var(--dcol) + 0.5em), calc(2em + var(--week) * 6.45em + 2.9em), 0);
+}
+.win[data-view="Calendar"] .task[data-col="2"] {
+  background: #d8f0e3;
+}
+.win[data-view="Calendar"] .task[data-col="0"] {
+  background: #f3e8de;
+}
+.win[data-view="Calendar"] .taskName {
+  font-size: 1.05em;
+}
+.win[data-view="Calendar"] :is(.tick, .status, .due, .face) {
+  display: none;
+}
+.win[data-view="Calendar"] .barCrew .face,
+.win[data-view="Timeline"] .barCrew .face {
+  display: block;
+}
+
+/* On a timeline, from its first day to its last, its name beside it */
+.win[data-view="Timeline"] .task {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 0;
+  width: calc(var(--len) * var(--tday));
+  height: 3em;
+  padding: 0 0.5em;
+  border-radius: 99px;
+  background: #ffb26b;
+  box-shadow: none;
+  transform: translate3d(calc(var(--from) * var(--tday)), calc(2.6em + var(--i) * 4.2em), 0);
+}
+.win[data-view="Timeline"] .task[data-col="2"] {
+  background: #8fd1b0;
+}
+.win[data-view="Timeline"] .task[data-col="0"] {
+  background: #ecdccd;
+}
+.win[data-view="Timeline"] :is(.tick, .status, .due) {
+  display: none;
+}
+.win[data-view="Timeline"] .taskName {
+  position: absolute;
+  left: 100%;
+  margin-left: 0.7em;
+}
+
+/* ------------------------------------------------------------------ */
+/* The views                                                           */
+/* ------------------------------------------------------------------ */
+
+.views {
+  --lx: 78%;
+  --la: 0.42;
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 30px;
+}
+.picks button {
+  height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid rgba(42, 11, 18, 0.16);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--tx);
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+.picks button:hover {
+  border-color: var(--tx);
+}
+.picks button[aria-pressed="true"] {
+  background: var(--tx);
+  border-color: var(--tx);
+  color: var(--bone);
+}
+
+/* ------------------------------------------------------------------ */
+/* The goal                                                            */
+/* ------------------------------------------------------------------ */
+
+.goals {
+  --lx: 30%;
+}
+.goal {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 3.6vw, 56px);
+}
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ring svg {
+  display: block;
+  width: 100%;
+  transform: rotate(-90deg);
+}
+.ring circle {
+  fill: none;
+  stroke: rgba(246, 231, 216, 0.12);
+  stroke-width: 15;
+}
+.ring circle + circle {
+  stroke: var(--ember);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 1.6s var(--ease) 0.2s;
+}
+.goal[data-go] .ring circle + circle {
+  stroke-dashoffset: calc(100 - var(--pct));
+}
+.ringNum {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  font-size: clamp(64px, 8vw, 124px);
+  font-weight: 700;
+  font-variation-settings: "wdth" 78;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+.ringNum sup {
+  margin: 0.06em 0 0 0.08em;
+  font-size: 0.4em;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--amber);
+}
+.goalTop {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 28px;
+  color: var(--tx-2);
+  font-size: 15px;
+}
+.goalTop b {
+  font-size: clamp(22px, 1.9vw, 28px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+}
+.results {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.results li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 16px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.results li > :nth-child(2) {
+  color: var(--tx-2);
+}
+.results li > :nth-child(2) b {
+  color: var(--tx);
+}
+.results i {
+  position: relative;
+  flex: 0 0 100%;
+  height: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(246, 231, 216, 0.12);
+}
+.results i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--vermilion), var(--amber));
+  transform: translateX(-101%);
+  transition: transform 1.3s var(--ease) calc(0.2s + var(--k) * 140ms);
+}
+.goal[data-go] .results i::after {
+  transform: translateX(calc((var(--at) - 1) * 100%));
+}
+
+/* ------------------------------------------------------------------ */
+/* The price                                                           */
+/* ------------------------------------------------------------------ */
+
+.price {
+  --lx: 50%;
+  --ly: 60%;
+  --la: 0.42;
+}
+.priceIn {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.priceIn .line,
+.priceIn p {
+  max-width: none;
+  text-wrap: balance;
+}
+.sum {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: clamp(40px, 5vw, 76px);
+}
+.per {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-2);
+}
+.size {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 560px);
+  margin-top: clamp(28px, 3vw, 44px);
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  color: var(--tx);
+  font-variant-numeric: tabular-nums;
+}
+.size input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  border-radius: 99px;
+  background: none;
+  cursor: grab;
+}
+.size input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--vermilion), var(--ember)) 0 0 / calc(18px + (100% - 36px) * var(--at)) 100% no-repeat rgba(42, 11, 18, 0.12);
+}
+.size input::-moz-range-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--vermilion), var(--ember)) 0 0 / calc(18px + (100% - 36px) * var(--at)) 100% no-repeat rgba(42, 11, 18, 0.12);
+}
+.size input:active {
+  cursor: grabbing;
+}
+.size input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -14px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--vermilion) 0 6px, #fffdfa 6.5px);
+  box-shadow: 0 0 0 1px rgba(42, 11, 18, 0.08), 0 8px 18px -6px rgba(42, 11, 18, 0.45);
+}
+.size input::-moz-range-thumb {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--vermilion) 0 6px, #fffdfa 6.5px);
+  box-shadow: 0 0 0 1px rgba(42, 11, 18, 0.08), 0 8px 18px -6px rgba(42, 11, 18, 0.45);
+}
+
+/* ------------------------------------------------------------------ */
+/* The last frame                                                      */
+/* ------------------------------------------------------------------ */
+
+.end .crew {
+  width: min(100%, 860px);
+  margin-top: clamp(4px, 1vw, 16px);
+  margin-bottom: -2%;
+  transform: translateY(45%);
+  transition: transform 1.3s var(--spring) 0.2s;
+}
+.end[data-on] .crew {
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Screens                                                             */
+/* ------------------------------------------------------------------ */
+
+@media (min-width: 900px) {
+  .heroIn {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(24px, 3vw, 48px);
+    min-height: max(100svh, 680px);
+    padding-top: var(--nav-h);
+  }
+  .shot {
+    align-self: end;
+    margin: 0 -4% 0 0;
+  }
+  .board {
+    transform: rotate(-2deg);
+  }
+}
+@media (max-width: 899px) {
+  .win {
+    --cols: 30;
+    border-radius: 18px;
+  }
+  .bar {
+    padding: 0 1.2em;
+  }
+  .stage {
+    --pad: 1.2em;
+    --w: 27.6em;
+    --bcol: 8.8em;
+    --bgap: 0.6em;
+  }
+  .win .taskName {
+    font-size: 1.1em;
+  }
+  .win[data-view="Timeline"] .taskName {
+    margin-left: 0.5em;
+    font-size: 1em;
+  }
+  .win[data-view="List"] .status {
+    display: none;
+  }
+  .win[data-view="List"] .due {
+    margin-left: auto;
+  }
+  .win[data-view="Board"] .task {
+    height: 7.6em;
+    padding: 0.9em 0.8em 0.8em;
+    gap: 0.4em;
+    transform: translate3d(calc(var(--col) * (var(--bcol) + var(--bgap))), calc(2.9em + var(--row) * 8.2em), 0);
+  }
+  .win[data-view="Board"] .taskName {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+  .win[data-view="Board"] .tick {
+    display: none;
+  }
+  .dayName,
+  .day {
+    padding-left: 0.4em;
+  }
+  .win[data-view="Calendar"] .task {
+    width: calc(var(--dcol) - 0.4em);
+    height: 3.2em;
+    padding: 0 0.4em;
+    transform: translate3d(calc(var(--day) * var(--dcol) + 0.2em), calc(2em + var(--week) * 6.45em + 2.5em), 0);
+  }
+  .win[data-view="Calendar"] .taskName {
+    font-size: 0.84em;
+    white-space: normal;
+  }
+  .picks {
+    gap: 6px;
+  }
+  .picks button {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .shot .crew {
+    width: 118%;
+    margin: -12% 0 -3% -9%;
+  }
+  .goal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ring {
+    width: min(68%, 260px);
+    margin-inline: auto;
+  }
+  .end .crew {
+    width: 112%;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes gwRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes gwFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gwBoard {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+@keyframes gwHop {
+  from {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroCopy > *,
+  .sun,
+  .board,
+  .shot .crew img {
+    animation: none;
+  }
+  .grid,
+  .win[data-view] [data-for],
+  .task,
+  .ring circle + circle,
+  .results i::after,
+  .end .crew {
+    transition: none;
+  }
+}
