@@ -14,7 +14,7 @@
   position: absolute;
   top: calc(100% - 8px);
   left: 50%;
-  width: min(860px, 100vw - 2 * var(--gutter));
+  width: min(1120px, 100vw - 2 * var(--gutter));
   padding: 10px;
   border-radius: 30px;
   background: #fffaf4;
@@ -47,7 +47,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 .cell {
@@ -89,6 +89,17 @@
 }
 .stage[data-ground="hot"] {
   background: radial-gradient(80% 110% at 50% 0%, #ff9450, #fd571e 60%, #ee480f);
+}
+.stage[data-ground="plum"],
+.tile[data-tile="plum"] {
+  background: linear-gradient(140deg, #5c1a29, #2a0b12);
+}
+.tile[data-tile="plum"] {
+  box-shadow:
+    inset 0 0 0 1px #ffffff59,
+    -3px 3px #491522,
+    -6px 6px var(--plum),
+    -16px 22px 26px -12px #23071199;
 }
 .stage img {
   display: block;
@@ -317,6 +328,18 @@
   height: 16px;
 }
 
+/* Keep both platform links on one line at the desktop breakpoint. */
+@media (max-width: 1179px) {
+  .cell .plats {
+    gap: 4px;
+    left: 8px;
+  }
+  .cell .plats a {
+    padding: 0 7px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
 @keyframes pmIn {
   from {
     opacity: 0;
