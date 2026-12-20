@@ -1,5 +1,5 @@
 /* The reel header's Products panel: every app side by side, each a card: its
-   art on its own ground, its name, one line, and at the foot of every card
+   art on a small tile of its own colour, its name, one line, and at the foot of every card
    the same row (the platforms it comes in, or its status), so no card looks
    emptier than the next. It hangs from the middle of the header, not from the
    word that opens it, and reads the nav's own colours (--nav-fg and friends,
@@ -14,8 +14,8 @@
   position: absolute;
   top: calc(100% - 8px);
   left: 50%;
-  width: min(940px, 100vw - 2 * var(--gutter));
-  padding: 12px;
+  width: min(860px, 100vw - 2 * var(--gutter));
+  padding: 10px;
   border-radius: 30px;
   background: #fffaf4;
   border: 1px solid var(--nav-line);
@@ -56,19 +56,30 @@
 .app {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   height: 100%;
   /* The foot: room for the row of platforms, which are links of their own. */
-  padding-bottom: 54px;
+  padding: 14px 14px 58px;
   border-radius: 20px;
   color: var(--nav-fg);
+  transition: background-color 0.3s;
 }
+.app:hover,
+.app:focus-visible,
+.app[aria-current] {
+  background: color-mix(in srgb, var(--nav-fg) 5%, transparent);
+}
+/* The art, small: a tile of its own colour, the toy or mark centred on it. */
 .stage {
   position: relative;
   display: grid;
   place-items: center;
-  height: 158px;
-  border-radius: 20px;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 .stage[data-ground="peach"] {
   background: radial-gradient(70% 90% at 50% 100%, #ffb26b, #ffd9ae 60%, #ffe9d0);
@@ -84,25 +95,25 @@
   max-width: none;
   transition: transform 0.6s var(--ease);
 }
+/* Each image's subject sits at its middle (measured). An image bigger than its
+   grid cell would be pinned to the cell's top-left, so equal negative margins
+   bring it back to the cell's size, and it centres. */
 .stage [data-cut="plush"] {
-  width: 176px;
-  height: 176px;
-  transform: translateY(10px);
+  width: 70px;
+  height: 70px;
+  margin: -7px;
 }
 .stage [data-cut="mark"] {
-  width: 150px;
-  height: 150px;
+  width: 58px;
+  height: 58px;
+  margin: -1px;
 }
 .app:hover .stage img,
 .app:focus-visible .stage img {
-  transform: scale(1.07);
-}
-.app:hover .stage [data-cut="plush"],
-.app:focus-visible .stage [data-cut="plush"] {
-  transform: translateY(4px) scale(1.05);
+  transform: scale(1.08);
 }
 .name {
-  margin: 18px 10px 0;
+  margin: 16px 0 0;
   font-size: 22px;
   font-weight: 600;
   font-variation-settings: "wdth" 84;
@@ -123,7 +134,7 @@
 }
 .line {
   text-wrap: balance;
-  margin: 9px 10px 0;
+  margin: 7px 0 0;
   font-size: 14px;
   line-height: 1.35;
   color: var(--nav-fg-2);
@@ -140,8 +151,8 @@
 }
 .cell .plats {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
+  left: 14px;
+  bottom: 14px;
 }
 .plats a {
   display: inline-flex;
@@ -175,8 +186,8 @@
 /* …or its status: not a door, so no fill. */
 .status {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
+  left: 14px;
+  bottom: 14px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
