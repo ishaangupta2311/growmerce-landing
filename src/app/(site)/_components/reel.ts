@@ -23,6 +23,7 @@ export const reelHref = {
   woo: at("/growsearch/woocommerce"),
   wooAccount: at("/woocommerce"),
   growwork: at("/growwork"),
+  growmailer: at("/growmailer"),
   about: at("/about"),
   contact: at("/about#contact"),
   pricing: at("/pricing"),
@@ -80,6 +81,8 @@ export function reelLink(to: string): string {
   }
 }
 
+export const MAILER_MARK = "/img/logos/growmailer-mark.webp";
+
 /* The apps, in the order they are shown. The nav's Products panel, the phone
    sheet and the footer all read this list, so a new app is one more row:
    `art` is its 3D mark (a cutout; "plush" for the Agent's toy, "mark" for a
@@ -106,6 +109,7 @@ export const REEL_TOOLS = [
     ],
   },
   { key: "work", name: "Grow Work", line: "Tasks, projects and goals for your team.", art: "/img/logos/growwork-mark.webp", cut: "mark", tile: "hot", stage: "hot", href: reelHref.growwork, platforms: [], status: "Early access" },
+  { key: "mail", name: "GrowMailer", line: "Send newsletters and email campaigns to your list.", art: MAILER_MARK, cut: "mark", tile: "plum", stage: "plum", href: reelHref.growmailer, platforms: [], status: "Early access" },
 ] as const;
 
 /* The nav and footer are shared with the earlier Ember rounds under

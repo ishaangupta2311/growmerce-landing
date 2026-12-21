@@ -13,6 +13,7 @@ export const MARKETING_PAGES: readonly SitePage[] = [
   { path: "/agent", label: "Growmerce Agent" },
   { path: "/growsearch/woocommerce", label: "Growsearch for WooCommerce" },
   { path: "/growwork", label: "Grow Work" },
+  { path: "/growmailer", label: "GrowMailer" },
   { path: "/about", label: "About" },
   { path: "/pricing", label: "Pricing" },
   { path: "/try", label: "Try it free" },

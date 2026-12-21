@@ -20,6 +20,7 @@ const ALIASES: Record<string, string[]> = {
   [GROWSEARCH_HOME]: ["/product", "/products", "/solution", "/comparison"],
   "/growsearch/woocommerce": ["/woo", "/growsearch/woo", "/pricing/woocommerce"],
   "/growwork": ["/grow-work", "/growork"],
+  "/growmailer": ["/grow-mailer", "/mailer"],
   "/blog": ["/blogs"],
   "/about#contact": ["/contact", "/contact-us"],
   "/about": ["/about-us"],

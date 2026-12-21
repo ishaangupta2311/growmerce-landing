@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="430" viewBox="0 0 600 430">
+  <defs>
+    <pattern id="print" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle r="1" cx="1" cy="1" fill="#502128" opacity=".16"/>
+    </pattern>
+  </defs>
+  <path fill="#ffc177" d="M0 0h600v430H0z"/>
+  <circle fill="#fff9cb" cx="222" cy="150" r="120"/>
+  <path fill="#ba4d28" d="M0 77 62 98l53 82 39 20 52 60H0m600-125-48 22-28 57-108 40-59 35h243"/>
+  <path fill="#4e2839" d="M0 127q55 20 78 105l90 24 15 21H0"/>
+  <path fill="#6e9391" d="M0 255h600v175H0"/>
+  <path fill="#f7d590" d="m158 256 146 3-102 10 107 6-81 7 43 6-136 10 69-19-87-1 71-11Z"/>
+  <path fill="#28575d" d="m0 318 181-15-75 26 381-22-208 36 199 1-386 67 354-30v49H0"/>
+  <path fill="#fff3ce" d="m315 270 53-98-1 95zm62-78 41 70-40 3z"/>
+  <path fill="#852731" d="m309 279 114-6-29 17-66 1"/>
+  <path fill="#c03b1f" d="m600 194-62 58-42 14-28 62-41 19-52 83h225zM0 273l58 31 58 72 35 54H0"/>
+  <path fill="#4a1831" d="m600 250-52 52-22 40-55 20-57 68h186zM0 311l40 33 24 38 38 48H0"/>
+  <path d="M302 69q21-4 33 13 11-19 33-20m-8 42q16-2 22 8 8-14 24-14" stroke="#4a1831" stroke-width="5" fill="none"/>
+  <path fill="url(#print)" d="M0 0h600v430H0z"/>
+</svg>
