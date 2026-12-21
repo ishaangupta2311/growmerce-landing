@@ -81,7 +81,7 @@ export function reelLink(to: string): string {
   }
 }
 
-export const MAILER_MARK = "/img/logos/growmailer-mark.webp";
+export const MAILER_MARK = "/img/logos/growmailer-stack.webp";
 
 /* The apps, in the order they are shown. The nav's Products panel, the phone
    sheet and the footer all read this list, so a new app is one more row:
