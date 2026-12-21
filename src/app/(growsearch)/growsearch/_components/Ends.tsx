@@ -3,7 +3,7 @@ import { search } from "@/components/proto/search-engine";
 import { FEATURE_ROWS } from "@/lib/growsearch-features";
 import { PLANS } from "@/lib/pricing-plans";
 import { InstallPill, WooPill } from "../../../(site)/_components/ui";
-import { PLUSH, REEL, Sibling, Slate } from "../../../(site)/_tools/bits";
+import { Slate } from "../../../(site)/_tools/bits";
 import Play from "../../../(site)/_tools/Play";
 import Price from "../../../(site)/_tools/Price";
 import Analytics from "./Analytics";
@@ -67,7 +67,7 @@ export function Cost() {
   return <Price id={COST.id} n="07" name={COST.name} plans={plans} title={COST.title} facts={COST.facts} />;
 }
 
-/** The last frame: install, then the sibling tool and the way home. */
+/** The last frame: install, then the footer. */
 export function Close() {
   return (
     <Play className={`${t.end} ${g.end}`}>
@@ -82,17 +82,6 @@ export function Close() {
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={g.endIcon} src="/r2/ember/E-04gs.webp" alt="" loading="lazy" width={1254} height={1254} />
-      </div>
-      <div className={t.wrap}>
-        <Sibling
-          to={REEL.agent}
-          name="Growmerce Agent"
-          line="The shop assistant shoppers talk to."
-          art={
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className={g.sibPlush} src={`${PLUSH}/e-happy.webp`} alt="" loading="lazy" width={900} height={900} />
-          }
-        />
       </div>
     </Play>
   );
