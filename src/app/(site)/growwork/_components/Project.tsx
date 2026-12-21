@@ -1,103 +1,216 @@
+"use client";
+
 import { useState, type CSSProperties } from "react";
-import { RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { CheckIcon } from "../../_components/icons";
-import { PLUSH } from "../../_tools/bits";
-import { COLS, CREW, PROJECT, TASKS, type Col, type View, type Who } from "./copy";
+import { PEOPLE, PRIORITY, SECTIONS, STATUS, STATUSES, TASKS, TODAY, type Status, type Task, type Who } from "./copy";
 import g from "../growwork.module.css";
 
-/** One of the crew, in a circle: who a task is on. */
-function Face({ who }: { who: Who }) {
+/** The project's tasks, and the one thing the page lets you do to them: tick one off, or back on. */
+export function useProject() {
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const tasks = TASKS.map((t): Task => {
+    const flipped = done[t.key];
+    if (flipped === undefined) return t;
+    return { ...t, status: flipped ? "done" : t.status === "done" ? "todo" : t.status };
+  });
+  const toggle = (key: string) => {
+    const now = tasks.find((t) => t.key === key)!.status === "done";
+    setDone((prev) => ({ ...prev, [key]: !now }));
+  };
+  return { tasks, toggle, count: tasks.filter((t) => t.status === "done").length };
+}
+export type ProjectState = ReturnType<typeof useProject>;
+
+/** Who a task is on: their initial, in their colour. */
+export function Avatar({ who }: { who: Who }) {
   return (
-    <span className={g.face} data-who={who} aria-hidden>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${PLUSH}/role/team-${who}.webp`} alt="" width={900} height={900} loading="lazy" />
+    <span className={g.avatar} data-who={who} aria-hidden>
+      {PEOPLE[who][0]}
     </span>
+  );
+}
+
+const date = (day: number) => `Mar ${day}`;
+
+function Due({ task }: { task: Task }) {
+  const tone = task.status === "done" ? "past" : task.due < TODAY ? "late" : undefined;
+  return (
+    <span className={g.due} data-tone={tone}>
+      {date(task.due)}
+    </span>
+  );
+}
+
+function Flag({ task }: { task: Task }) {
+  return (
+    <span className={g.flag} data-priority={task.priority}>
+      <i />
+      {PRIORITY[task.priority]}
+    </span>
+  );
+}
+
+export function TaskList({ tasks, toggle }: ProjectState) {
+  return (
+    <div className={g.list}>
+      <div className={`${g.row} ${g.heads}`} aria-hidden>
+        <span>Task name</span>
+        <span>Assignee</span>
+        <span>Due date</span>
+        <span>Priority</span>
+      </div>
+      {SECTIONS.map((section) => {
+        const rows = tasks.filter((t) => t.section === section);
+        return (
+          <div key={section} className={g.group}>
+            <p className={g.groupName}>
+              <ChevronDown size={14} aria-hidden />
+              {section}
+              <small>{rows.length}</small>
+            </p>
+            {rows.map((t) => {
+              const done = t.status === "done";
+              return (
+                <div key={t.key} className={g.row} data-done={done ? "" : undefined}>
+                  <span className={g.name}>
+                    <button type="button" role="checkbox" aria-checked={done} aria-label={`${t.title}: done`} className={g.check} onClick={() => toggle(t.key)}>
+                      <CheckIcon />
+                    </button>
+                    <span>{t.title}</span>
+                    {t.status === "doing" || t.status === "review" ? (
+                      <em className={g.state} data-status={t.status}>
+                        {STATUS[t.status]}
+                      </em>
+                    ) : null}
+                  </span>
+                  <span className={g.person}>
+                    <Avatar who={t.who} />
+                    <span>{PEOPLE[t.who]}</span>
+                  </span>
+                  <Due task={t} />
+                  <Flag task={t} />
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Board({ tasks }: ProjectState) {
+  return (
+    <div className={g.board}>
+      {STATUSES.map((status: Status) => {
+        const cards = tasks.filter((t) => t.status === status);
+        return (
+          <div key={status} className={g.col}>
+            <p className={g.colName}>
+              <i data-status={status} />
+              {STATUS[status]}
+              <small>{cards.length}</small>
+            </p>
+            {cards.map((t) => (
+              <div key={t.key} className={g.card}>
+                <p>{t.title}</p>
+                <div>
+                  <Flag task={t} />
+                  <Due task={t} />
+                  <Avatar who={t.who} />
+                </div>
+              </div>
+            ))}
+            <p className={g.add} aria-hidden>
+              <Plus size={14} />
+              Add task
+            </p>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const WEEKS = [1, 8, 15, 22];
-/** A weekday of the month as a working day, counted from 0 (the month starts on a Monday). */
-const workday = (day: number) => Math.floor((day - 1) / 7) * 5 + ((day - 1) % 7);
 
-/** Tasks retain their identity, focus and status when the view changes. */
-export default function Project({ view }: { view: View }) {
-  const [columns, setColumns] = useState(() => TASKS.map((t) => t.col));
-  const counts = COLS.map((_, i) => columns.filter((c) => c === i).length);
+export function Calendar({ tasks }: ProjectState) {
   return (
-    <div className={g.win} data-view={view}>
-      <div className={g.bar}>
-        <b>{PROJECT}</b>
-        <span className={g.count} aria-live="polite">{counts[2]} / {TASKS.length} done</span>
-        <button type="button" aria-label="Reset project" title="Reset project" onClick={() => setColumns(TASKS.map((t) => t.col))}>
-          <RotateCcw size={16} aria-hidden />
-        </button>
-        <span className={g.barCrew} aria-hidden>
-          {CREW.map((w) => (
-            <Face key={w} who={w} />
-          ))}
+    <div className={g.cal}>
+      <div className={g.calBar}>
+        <b>March</b>
+        <span>2027</span>
+        <span className={g.calNav} aria-hidden>
+          <i>Today</i>
+          <ChevronLeft size={16} />
+          <ChevronRight size={16} />
         </span>
       </div>
-      <div className={g.stage} style={{ "--rows": Math.max(...counts) } as CSSProperties}>
-        <div className={g.grid} data-for="Board" aria-hidden>
-          {COLS.map((name, i) => (
-            <span key={name} className={g.col}>
-              <i data-col={i} />
-              {name}
-              <small>{counts[i]}</small>
-            </span>
-          ))}
-        </div>
-        <div className={g.grid} data-for="Calendar" aria-hidden>
-          {DAYS.map((d) => (
-            <span key={d} className={g.dayName}>
-              {d}
-            </span>
-          ))}
-          {WEEKS.flatMap((w) =>
-            DAYS.map((d, i) => (
-              <span key={w + i} className={g.day}>
-                {w + i}
-              </span>
-            )),
-          )}
-        </div>
-        <div className={g.grid} data-for="Timeline" aria-hidden>
-          {WEEKS.map((w) => (
-            <span key={w} className={g.week}>
-              Mar {w}
-            </span>
-          ))}
-        </div>
-        <div className={g.tasks}>
-          {TASKS.map((t, i) => {
-            const col = columns[i];
-            const next = ((col + 1) % COLS.length) as Col;
-            const at = {
-              "--i": i,
-              "--col": col,
-              "--row": columns.slice(0, i).filter((c) => c === col).length,
-              "--week": Math.floor((t.due - 1) / 7),
-              "--day": (t.due - 1) % 7,
-              "--from": workday(t.from),
-              "--len": workday(t.due) - workday(t.from) + 1,
-            } as CSSProperties;
+      <div className={g.calGrid}>
+        {DAYS.map((d) => (
+          <span key={d} className={g.dayName}>
+            {d}
+          </span>
+        ))}
+        {WEEKS.flatMap((week) =>
+          DAYS.map((_, i) => {
+            const day = week + i;
             return (
-              <button type="button" key={t.key} className={g.task} style={at} data-col={col}
-                aria-label={`${t.title}, Mar ${t.due}, ${COLS[col]}. Move to ${COLS[next]}`}
-                title={`Move to ${COLS[next]}`}
-                onClick={() => setColumns((prev) => prev.map((c, k) => i === k ? next : c))}>
-                <span className={g.tick} aria-hidden>
-                  <CheckIcon />
-                </span>
-                <span className={g.taskName}>{t.title}</span>
-                <span className={g.status}>{COLS[col]}</span>
-                <span className={g.due}>Mar {t.due}</span>
-                <Face who={t.who} />
-              </button>
+              <div key={day} className={g.day}>
+                <b data-today={day === TODAY ? "" : undefined}>{day}</b>
+                {tasks
+                  .filter((t) => t.due === day)
+                  .map((t) => (
+                    <span key={t.key} className={g.chip} data-status={t.status}>
+                      {t.title}
+                    </span>
+                  ))}
+              </div>
             );
-          })}
+          }),
+        )}
+      </div>
+    </div>
+  );
+}
+
+const SPAN = 28;
+
+export function Timeline({ tasks }: ProjectState) {
+  return (
+    <div className={g.time} style={{ "--today": (TODAY - 0.5) / SPAN } as CSSProperties}>
+      <div className={`${g.timeRow} ${g.weeks}`} aria-hidden>
+        <span>March 2027</span>
+        <div>
+          {WEEKS.map((w) => (
+            <span key={w}>{date(w)}</span>
+          ))}
         </div>
+      </div>
+      <div className={g.timeBody}>
+        <span className={g.now} aria-hidden>
+          <i>Today</i>
+        </span>
+        {SECTIONS.map((section) => (
+          <div key={section}>
+            <p className={g.timeGroup}>{section}</p>
+            {tasks
+              .filter((t) => t.section === section)
+              .map((t) => (
+                <div key={t.key} className={g.timeRow}>
+                  <span>{t.title}</span>
+                  <div>
+                    <span className={g.bar} data-status={t.status} title={`${date(t.from)} to ${date(t.due)}`}
+                      style={{ "--from": (t.from - 1) / SPAN, "--len": (t.due - t.from + 1) / SPAN } as CSSProperties}>
+                      <Avatar who={t.who} />
+                    </span>
+                  </div>
+                </div>
+              ))}
+          </div>
+        ))}
       </div>
     </div>
   );
