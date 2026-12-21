@@ -21,7 +21,13 @@ const notes = z
   .max(500, "too many notes");
 
 /** The drawn pictures the app's email layout has (app/announcement-email.js there). */
-export const ANNOUNCEMENT_VISUALS = ["blog-answer", "placements"] as const;
+export const ANNOUNCEMENT_VISUALS = [
+  "blog-answer",
+  "placements",
+  "matched-on",
+  "product-page",
+  "better-deal",
+] as const;
 
 const line = (max: number, name: string) =>
   z.string().trim().max(max, `${name} must be ${max} characters or fewer`).default("");
