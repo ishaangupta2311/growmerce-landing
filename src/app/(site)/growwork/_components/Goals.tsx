@@ -2,8 +2,8 @@
 
 import { useState, type CSSProperties } from "react";
 import { ChevronDown, FolderKanban } from "lucide-react";
-import { GOAL, PEOPLE, PROJECT, goalPct, pct } from "./copy";
-import { Avatar } from "./Project";
+import { GOAL, PEOPLE, PROJECT, TASKS, goalPct, pct } from "./copy";
+import { Avatar, useProject } from "./Project";
 import g from "../growwork.module.css";
 
 const number = (n: number) => n.toLocaleString("en-US");
@@ -12,6 +12,7 @@ const number = (n: number) => n.toLocaleString("en-US");
 export default function Goals() {
   const [values, setValues] = useState(() => GOAL.results.map((r) => r.now));
   const total = goalPct(values);
+  const { count } = useProject();
   return (
     <section className={g.section} id="goals" data-em-tone="bone">
       <div className={`${g.wrap} ${g.split} ${g.even}`}>
@@ -65,6 +66,9 @@ export default function Goals() {
             <p className={g.linked}>
               <FolderKanban size={14} aria-hidden />
               {PROJECT}
+              <small>
+                {count} of {TASKS.length} tasks done
+              </small>
             </p>
           </div>
         </div>

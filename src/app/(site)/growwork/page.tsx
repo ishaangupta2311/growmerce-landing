@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
-import { PLUSH, REEL, Sibling } from "../_tools/bits";
 import EarlyAccess from "../_tools/EarlyAccess";
 import { BarChart3, Briefcase, Globe, LayoutTemplate, ListChecks, MessageSquare } from "lucide-react";
-import { CTA, MORE, SCATTERED, SIBLING, SOURCE, TOOL } from "./_components/copy";
+import { CTA, MORE, SOURCE, TOOL } from "./_components/copy";
 import Day from "./_components/Day";
 import Goals from "./_components/Goals";
 import Hero from "./_components/Hero";
 import Price from "./_components/Price";
-import Views from "./_components/Views";
+import { ProjectProvider } from "./_components/Project";
+import Scattered from "./_components/Scattered";
 import g from "./growwork.module.css";
 import t from "../_tools/tools.module.css";
 
@@ -22,27 +22,16 @@ export const metadata: Metadata = pageMetadata({
 
 const MORE_ICON = { subtasks: ListChecks, comments: MessageSquare, templates: LayoutTemplate, portfolios: Briefcase, reports: BarChart3, guests: Globe };
 
-/* Grow Work's front door: what it is, the app itself drawn in HTML, the
-   problem it answers, the four views of a project, one person's day, a goal,
+/* Grow Work's front door: what it is, the app itself drawn in HTML and
+   working (one project, shared by every picture of it down the page), the
+   problem it answers, one person's day, a goal,
    the rest of the app in a line each, the price, and the way in. */
 export default function GrowWork() {
   return (
     <div className={`${t.page} ${g.work}`}>
+      <ProjectProvider>
       <Hero />
-      <section className={g.section} data-em-tone="bone">
-        <div className={`${g.wrap} ${g.why}`}>
-          <h2>{SCATTERED.title}</h2>
-          <div>
-            <ul>
-              {SCATTERED.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <p>{SCATTERED.answer}</p>
-          </div>
-        </div>
-      </section>
-      <Views />
+      <Scattered />
       <Day />
       <Goals />
       <section className={g.section} id="more" data-em-tone="bone">
@@ -70,19 +59,9 @@ export default function GrowWork() {
           <h2>Bring your team in early.</h2>
           <p className={g.line}>Leave your email. We’ll write when your team can come in.</p>
           <EarlyAccess tool={TOOL} source={SOURCE}>{CTA}</EarlyAccess>
-          <div className={g.next}>
-            <Sibling
-            to={REEL.agent}
-            name="Growmerce Agent"
-            line={SIBLING}
-            art={
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={`${PLUSH}/p-front.webp`} alt="" loading="lazy" width={900} height={900} />
-            }
-            />
-          </div>
         </div>
       </section>
+      </ProjectProvider>
     </div>
   );
 }

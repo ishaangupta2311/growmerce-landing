@@ -54,7 +54,7 @@ export const VIEWS = ["List", "Board", "Calendar", "Timeline"] as const;
 export type View = (typeof VIEWS)[number];
 export const VIEW_LINE: Record<View, string> = {
   List: "Every task with its owner, due date and priority.",
-  Board: "Tasks move across the columns as they get done.",
+  Board: "Drag a task across the columns as it gets done.",
   Calendar: "What is due, day by day.",
   Timeline: "How long each task runs, and what overlaps.",
 };
@@ -80,20 +80,22 @@ export const PLAN = { free: 15, pack: 50, price: 99, packs: 4 };
 /** Where the price slider stops: the most people each price covers (15 free, then 65, 115…). */
 export const STEPS = Array.from({ length: PLAN.packs + 1 }, (_, i) => PLAN.free + i * PLAN.pack);
 
-export const SIBLING = "The shop assistant shoppers talk to.";
-
-/** The problem, said once before the product answers it. */
-export const SCATTERED = {
-  title: "Work slips when it is scattered.",
-  items: ["The plan is in a doc nobody opens.", "The dates are in one person’s spreadsheet.", "The decisions are buried in chat."],
-  answer: "Grow Work keeps the tasks, the dates and the talk in one place.",
-};
+/** The problem and the answer, in one headline: the first half while the scraps lie about, the second once they are filed. */
+export const SCATTERED = { before: "Work slips when it is scattered.", after: "So put it in one place." };
+/** Five scraps of the launch, each of which is really one of the project's tasks. */
+export const SCRAPS: { task: string; kind: "note" | "chat" | "cells" | "mail" | "scrawl"; from?: string; text: string }[] = [
+  { task: "photos", kind: "note", text: "Photos by the 9th!! ask Jo" },
+  { task: "homepage", kind: "cells", from: "launch_plan_v4_FINAL.xlsx", text: "homepage · Lena · 17/3 · WIP?" },
+  { task: "checkout", kind: "chat", from: "Arjun, in chat", text: "is anyone fixing checkout on mobile?" },
+  { task: "email", kind: "mail", from: "Re: Re: Fwd: launch email", text: "see attached, final copy (I think)" },
+  { task: "live", kind: "scrawl", text: "GO LIVE the 23rd??" },
+];
 
 /** My Tasks (the app's own sections) and Inbox (its own kinds of update), as Maya sees them. */
-export const MINE: { section: string; tasks: { title: string; project: string; due: string; tone?: "today" }[] }[] = [
-  { section: "Recently assigned", tasks: [{ title: "Go live", project: PROJECT, due: "Mar 23" }, { title: "Pick the new suppliers", project: "Sourcing", due: "Mar 26" }] },
+export const MINE: { section: string; tasks: { key?: string; title: string; project: string; due: string; tone?: "today" }[] }[] = [
+  { section: "Recently assigned", tasks: [{ key: "live", title: "Go live", project: PROJECT, due: "Mar 23" }, { title: "Pick the new suppliers", project: "Sourcing", due: "Mar 26" }] },
   { section: "In progress", tasks: [{ title: "Plan the spring shoot", project: "Brand", due: "Today", tone: "today" }] },
-  { section: "In review", tasks: [{ title: "Rewrite product pages", project: PROJECT, due: "Mar 18" }] },
+  { section: "In review", tasks: [{ key: "pages", title: "Rewrite product pages", project: PROJECT, due: "Mar 18" }] },
 ];
 export const INBOX: { who: Who; kind: string; did: string; what: string; when: string; unread?: boolean }[] = [
   { who: "arjun", kind: "Assigned", did: "assigned you", what: "Go live", when: "9:12", unread: true },

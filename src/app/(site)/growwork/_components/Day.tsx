@@ -1,10 +1,14 @@
+"use client";
+
 import { CircleCheckBig, Inbox } from "lucide-react";
+import { CheckIcon } from "../../_components/icons";
 import { INBOX, MINE, PEOPLE } from "./copy";
-import { Avatar } from "./Project";
+import { Avatar, useProject } from "./Project";
 import g from "../growwork.module.css";
 
-/** One person's day: what is theirs (My Tasks) and what changed (Inbox). */
+/** One person's day: what is theirs (My Tasks) and what changed (Inbox). Her launch tasks are the hero's. */
 export default function Day() {
+  const { tasks, toggle } = useProject();
   return (
     <section className={g.section} id="day" data-em-tone="bone">
       <div className={`${g.wrap} ${g.split} ${g.flip}`}>
@@ -13,30 +17,39 @@ export default function Day() {
           <h2>Everyone knows what’s theirs.</h2>
           <p className={g.line}>My Tasks lists everything assigned to you, across every project. Inbox tells you what changed.</p>
         </div>
-        <div className={g.dayUi} aria-hidden>
+        <div className={g.dayUi}>
           <div className={g.goal}>
             <p className={g.cardBar}>
-              <CircleCheckBig size={16} />
+              <CircleCheckBig size={16} aria-hidden />
               <b>My Tasks</b>
             </p>
-            {MINE.map(({ section, tasks }) => (
+            {MINE.map(({ section, tasks: rows }) => (
               <div key={section}>
                 <p className={g.groupName}>
                   {section}
-                  <small>{tasks.length}</small>
+                  <small>{rows.length}</small>
                 </p>
-                {tasks.map((t) => (
-                  <p key={t.title} className={g.mine}>
-                    <i />
-                    <span>{t.title}</span>
-                    <em>{t.project}</em>
-                    <span className={g.due} data-tone={t.tone}>{t.due}</span>
-                  </p>
-                ))}
+                {rows.map((t) => {
+                  const done = t.key ? tasks.find((x) => x.key === t.key)!.status === "done" : false;
+                  return (
+                    <p key={t.title} className={g.mine} data-done={done ? "" : undefined}>
+                      {t.key ? (
+                        <button type="button" role="checkbox" aria-checked={done} aria-label={`${t.title}: done`} className={g.check} onClick={() => toggle(t.key!)}>
+                          <CheckIcon />
+                        </button>
+                      ) : (
+                        <i aria-hidden />
+                      )}
+                      <span>{t.title}</span>
+                      <em>{t.project}</em>
+                      <span className={g.due} data-tone={done ? "past" : t.tone}>{t.due}</span>
+                    </p>
+                  );
+                })}
               </div>
             ))}
           </div>
-          <div className={g.goal}>
+          <div className={g.goal} aria-hidden>
             <p className={g.cardBar}>
               <Inbox size={16} />
               <b>Inbox</b>
