@@ -96,8 +96,11 @@ export const PRICING_FAQ: Faq[] = [
   },
 ];
 
-/* The live footer's X icon is still a "#" placeholder, so it is left out here. */
+/* YouTube and Reddit are "#" placeholders until the accounts' links are in.
+   The live footer's X icon is still a "#" placeholder, so it is left out here. */
 export const SOCIALS = [
   { name: "LinkedIn", href: "https://www.linkedin.com/company/growmerce-ai/" },
   { name: "Instagram", href: "https://www.instagram.com/growmerce.ai/" },
+  { name: "YouTube", href: "#" },
+  { name: "Reddit", href: "#" },
 ] as const;
