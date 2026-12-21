@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
 import { serif } from "../_components/fonts";
 import Hero, { Access } from "./Hero";
-import Editor from "./Editor";
-import { Audience, Subjects } from "./Campaign";
+import Build from "./Build";
+import Cart from "./Cart";
+import { Asked, Rest } from "./Sections";
 import t from "../_tools/tools.module.css";
 import m from "./mailer.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "GrowMailer for email campaigns and newsletters",
-  description: "Build your subscriber list, design newsletters with a drag-and-drop editor, automate welcome emails and track campaign results. Get early access to GrowMailer.",
+  title: "GrowMailer: email marketing for online stores",
+  description: "Email marketing for your online store: a drag-and-drop editor with templates, ready-made automations, signup forms and popups, segments, A/B tests and reports. Get early access to GrowMailer.",
   path: "/growmailer",
   image: {
     url: "/og/growmailer.jpg",
@@ -23,11 +24,13 @@ export default function GrowMailer() {
   return (
     <div className={`${t.page} ${serif.variable} ${m.mailer}`}>
       <Hero />
-      <Editor />
-      <Audience />
-      <Subjects />
+      <Build />
+      <Cart />
+      <Rest />
+      <Asked />
       <section className={m.close} data-em-tone="bone">
-        <h2>Start your own <em>list.</em></h2>
+        <p className={m.eyebrow}>GrowMailer <span>Early access</span></p>
+        <h2>Be one of the first <em>to send.</em></h2>
         <Access />
       </section>
     </div>
