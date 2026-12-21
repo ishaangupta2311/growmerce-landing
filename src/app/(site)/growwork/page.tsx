@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
 import { PLUSH, REEL, Sibling } from "../_tools/bits";
 import EarlyAccess from "../_tools/EarlyAccess";
-import { CTA, SIBLING, SOURCE, TOOL } from "./_components/copy";
+import { BarChart3, Briefcase, Globe, LayoutTemplate, ListChecks, MessageSquare } from "lucide-react";
+import { CTA, MORE, SCATTERED, SIBLING, SOURCE, TOOL } from "./_components/copy";
+import Day from "./_components/Day";
 import Goals from "./_components/Goals";
 import Hero from "./_components/Hero";
 import Price from "./_components/Price";
@@ -18,14 +20,49 @@ export const metadata: Metadata = pageMetadata({
   image: { url: "/og/growwork.jpg", width: 1200, height: 630, alt: "Grow Work: everyone knows what’s next. Four plush teammates in front of a project board." },
 });
 
-/* Grow Work's front door: what it is, the app itself drawn in HTML, the four
-   views of a project, a goal, the price, and the way in. */
+const MORE_ICON = { subtasks: ListChecks, comments: MessageSquare, templates: LayoutTemplate, portfolios: Briefcase, reports: BarChart3, guests: Globe };
+
+/* Grow Work's front door: what it is, the app itself drawn in HTML, the
+   problem it answers, the four views of a project, one person's day, a goal,
+   the rest of the app in a line each, the price, and the way in. */
 export default function GrowWork() {
   return (
     <div className={`${t.page} ${g.work}`}>
       <Hero />
+      <section className={g.section} data-em-tone="bone">
+        <div className={`${g.wrap} ${g.why}`}>
+          <h2>{SCATTERED.title}</h2>
+          <div>
+            <ul>
+              {SCATTERED.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p>{SCATTERED.answer}</p>
+          </div>
+        </div>
+      </section>
       <Views />
+      <Day />
       <Goals />
+      <section className={g.section} id="more" data-em-tone="bone">
+        <div className={g.wrap}>
+          <p className={g.eyebrow}>Also in the app</p>
+          <h2>The rest of the kit.</h2>
+          <ul className={g.kit}>
+            {MORE.map(({ key, name, line }) => {
+              const Icon = MORE_ICON[key];
+              return (
+                <li key={key}>
+                  <Icon size={18} aria-hidden />
+                  <b>{name}</b>
+                  <span>{line}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
       <Price />
       <section className={g.close} data-em-tone="bone">
         <div className={g.wrap}>

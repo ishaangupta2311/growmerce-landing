@@ -14,11 +14,11 @@ export default function Goals() {
   const total = goalPct(values);
   return (
     <section className={g.section} id="goals" data-em-tone="bone">
-      <div className={`${g.wrap} ${g.split} ${g.flip}`}>
+      <div className={`${g.wrap} ${g.split} ${g.even}`}>
         <div className={g.say}>
           <p className={g.eyebrow}>Goals</p>
-          <h2>Goals that show their progress.</h2>
-          <p className={g.line}>Give a goal a few key results. Its progress is their average.</p>
+          <h2>Tie the work to the goal.</h2>
+          <p className={g.line}>Give a goal key results and link the projects behind it. Its progress is the average of its key results.</p>
         </div>
         <div className={g.goal}>
           <div className={g.goalHead}>

@@ -81,3 +81,33 @@ export const PLAN = { free: 15, pack: 50, price: 99, packs: 4 };
 export const STEPS = Array.from({ length: PLAN.packs + 1 }, (_, i) => PLAN.free + i * PLAN.pack);
 
 export const SIBLING = "The shop assistant shoppers talk to.";
+
+/** The problem, said once before the product answers it. */
+export const SCATTERED = {
+  title: "Work slips when it is scattered.",
+  items: ["The plan is in a doc nobody opens.", "The dates are in one person’s spreadsheet.", "The decisions are buried in chat."],
+  answer: "Grow Work keeps the tasks, the dates and the talk in one place.",
+};
+
+/** My Tasks (the app's own sections) and Inbox (its own kinds of update), as Maya sees them. */
+export const MINE: { section: string; tasks: { title: string; project: string; due: string; tone?: "today" }[] }[] = [
+  { section: "Recently assigned", tasks: [{ title: "Go live", project: PROJECT, due: "Mar 23" }, { title: "Pick the new suppliers", project: "Sourcing", due: "Mar 26" }] },
+  { section: "In progress", tasks: [{ title: "Plan the spring shoot", project: "Brand", due: "Today", tone: "today" }] },
+  { section: "In review", tasks: [{ title: "Rewrite product pages", project: PROJECT, due: "Mar 18" }] },
+];
+export const INBOX: { who: Who; kind: string; did: string; what: string; when: string; unread?: boolean }[] = [
+  { who: "arjun", kind: "Assigned", did: "assigned you", what: "Go live", when: "9:12", unread: true },
+  { who: "lena", kind: "Mention", did: "mentioned you on", what: "New homepage", when: "8:40", unread: true },
+  { who: "jo", kind: "Comment", did: "commented on", what: "Launch email", when: "Yesterday" },
+  { who: "arjun", kind: "Status update", did: "posted an update on", what: PROJECT, when: "Yesterday" },
+];
+
+/** The rest of the app, a line each (the app's own sidebar and task drawer). */
+export const MORE = [
+  { key: "subtasks", name: "Subtasks", line: "Break a big task into smaller ones." },
+  { key: "comments", name: "Comments", line: "Talk about the work on the task itself." },
+  { key: "templates", name: "Templates", line: "Start a project with its sections and tasks already in." },
+  { key: "portfolios", name: "Portfolios", line: "Group related projects and see how each is doing." },
+  { key: "reports", name: "Reports", line: "Workload and project health, by team and by date." },
+  { key: "guests", name: "Guests", line: "Invite a client. They see only their own projects." },
+] as const;

@@ -548,6 +548,202 @@
   order: 2;
 }
 
+.even {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+/* The problem -------------------------------------------------------- */
+
+.why {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: 28px clamp(40px, 5vw, 80px);
+}
+.work .why h2 {
+  margin-top: 0;
+}
+.why ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+.why li {
+  padding-block: 18px;
+  border-bottom: 1px solid var(--hair);
+  font-size: clamp(18px, 1.7vw, 23px);
+  letter-spacing: -0.02em;
+  color: var(--ink-2);
+}
+.why p {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 22px 0 0;
+  font-size: clamp(18px, 1.7vw, 23px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.why p::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--orange);
+  transform: translateY(-2px);
+}
+
+/* A day -------------------------------------------------------------- */
+
+.dayUi {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.dayUi > :last-child {
+  margin-top: 44px;
+}
+.cardBar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+}
+.cardBar svg {
+  color: var(--a-primary);
+}
+.cardBar b {
+  font-weight: 650;
+}
+.cardBar small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--a-muted);
+}
+.dayUi .groupName {
+  gap: 8px;
+  height: 34px;
+  padding-inline: 16px;
+  font-size: 12.5px;
+}
+.mine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 16px;
+  border-top: 1px solid #f3ece6;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.mine i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid rgba(113, 105, 99, 0.5);
+  border-radius: 50%;
+}
+.mine > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mine em {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--a-soft);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 550;
+  color: var(--a-muted);
+}
+.due[data-tone="today"] {
+  font-weight: 600;
+  color: #d9480f;
+}
+.note {
+  position: relative;
+  display: flex;
+  gap: 11px;
+  padding: 13px 30px 13px 16px;
+  border-top: 1px solid #f3ece6;
+}
+.note .avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 11.5px;
+}
+.note p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #4a423c;
+}
+.note b {
+  font-weight: 600;
+  color: var(--a-ink);
+}
+.note small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--a-muted);
+}
+.note[data-unread]::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--a-primary);
+}
+
+/* The rest ----------------------------------------------------------- */
+
+.kit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(28px, 4vw, 64px);
+  margin: clamp(32px, 4vw, 52px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kit li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: center;
+  padding-block: 22px;
+  border-top: 1px solid var(--hair);
+}
+.kit svg {
+  color: var(--orange);
+}
+.kit b {
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+.kit span {
+  grid-column: 2;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
 /* Views -------------------------------------------------------------- */
 
 .picks {
@@ -993,6 +1189,15 @@
   font-size: 13.5px;
   font-weight: 550;
 }
+.result > span:first-child {
+  grid-area: 1 / 1;
+}
+.result input {
+  grid-area: 2 / 1;
+}
+.resultPct {
+  grid-area: 2 / 2;
+}
 .value {
   grid-area: 1 / 1 / 2 / -1;
   justify-self: end;
@@ -1199,8 +1404,13 @@
 
 @media (max-width: 1023px) {
   .split,
-  .flip {
+  .flip,
+  .even,
+  .why {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .kit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .flip .say {
     order: 0;
@@ -1352,6 +1562,13 @@
   }
   .bar .avatar {
     display: none;
+  }
+  .dayUi,
+  .kit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dayUi > :last-child {
+    margin-top: 0;
   }
   .goalHead {
     padding: 16px;
