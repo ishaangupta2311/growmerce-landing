@@ -122,6 +122,9 @@ test("an email's picture must be one the layout has", () => {
     email: { ...draft.email, announcement: { ...draft.email.announcement, sections: [{ visual }] } },
   });
   assert.equal(draftSchema.safeParse(email("placements")).success, true);
+  for (const visual of ["matched-on", "product-page", "better-deal"]) {
+    assert.equal(draftSchema.safeParse(email(visual)).success, true, visual);
+  }
   assert.equal(draftSchema.safeParse(email("video")).success, false);
 });
 test("an empty section is refused, as the app refuses it", () => {

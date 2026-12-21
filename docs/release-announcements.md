@@ -206,7 +206,10 @@ Answers `{ id, postId, adminUrl }`.
   designed layout and escapes it (`app/announcement-email.js` in `smart-search`).
   `action` is the Action needed card, whose button opens Growsearch in the
   merchant's own Shopify admin; `null` leaves the card out. `visual` is one of
-  the pictures the layout draws. `{{shop_name}}` becomes the store's name.
+  the pictures the layout draws, listed in `ANNOUNCEMENT_VISUALS`
+  (`src/lib/announcements/contract.ts`) the same as in the app, with a label
+  for the admin page in `AnnouncementForm.tsx`. A new picture goes into the
+  app first, since the app draws the preview and the email. `{{shop_name}}` becomes the store's name.
 - The admin page shows the email as the app renders it, through the app's
   `preview-campaign` operation, with a field for each part. The layout and
   pictures can't be edited there.
