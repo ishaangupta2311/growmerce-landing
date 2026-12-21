@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import GrowmerceLogo from "@/components/proto/GrowmerceLogo";
 import { useDemoModal } from "./DemoModal";
-import { InstagramIcon, LinkedInIcon } from "./icons";
+import { InstagramIcon, LinkedInIcon, RedditIcon, YouTubeIcon } from "./icons";
 import { SOCIALS, TOOLS, href } from "./data";
 import { REEL_TOOLS, isReel, reelHref } from "./reel";
 import s from "./ember.module.css";
 
-const ICONS = { LinkedIn: LinkedInIcon, Instagram: InstagramIcon } as const;
+const ICONS = { LinkedIn: LinkedInIcon, Instagram: InstagramIcon, YouTube: YouTubeIcon, Reddit: RedditIcon } as const;
 
 export default function Footer() {
   const { open } = useDemoModal();
@@ -40,8 +40,14 @@ export default function Footer() {
           <div className={s.social}>
             {SOCIALS.map((so) => {
               const Icon = ICONS[so.name];
+              const placeholder = so.href === "#";
               return (
-                <a key={so.name} href={so.href} aria-label={so.name} target="_blank" rel="noopener noreferrer">
+                <a
+                  key={so.name}
+                  href={so.href}
+                  aria-label={so.name}
+                  {...(placeholder ? { onClick: (e: React.MouseEvent) => e.preventDefault() } : { target: "_blank", rel: "noopener noreferrer" })}
+                >
                   <Icon />
                 </a>
               );
