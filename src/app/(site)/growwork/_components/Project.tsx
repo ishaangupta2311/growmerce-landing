@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
+import { RotateCcw } from "lucide-react";
 import { CheckIcon } from "../../_components/icons";
 import { PLUSH } from "../../_tools/bits";
 import { COLS, CREW, PROJECT, TASKS, type Col, type View, type Who } from "./copy";
@@ -19,45 +20,31 @@ const WEEKS = [1, 8, 15, 22];
 /** A weekday of the month as a working day, counted from 0 (the month starts on a Monday). */
 const workday = (day: number) => Math.floor((day - 1) / 7) * 5 + ((day - 1) % 7);
 
-/**
- * The project, in the app's window: the same six tasks whichever way you look
- * at them. Every task is one element that stays mounted, and each view only
- * says where it stands (growwork.module.css, [data-view]), so changing the
- * view walks the tasks from their rows to their columns to their days. Where
- * a task stands is worked out in CSS from a few numbers set here: its place
- * in the list, its column and place in it, its week and day, its first day
- * and how many it takes.
- *
- * `moved` puts a task in another column (the hero's board at work).
- */
-export default function Project({ view, moved = {}, className = "" }: { view: View; moved?: Partial<Record<string, Col>>; className?: string }) {
-  const colOf = (key: string, col: Col) => moved[key] ?? col;
-  const rowOf = (key: string, col: Col) => {
-    /* A card that has just moved goes on top of its new column. */
-    const inCol = TASKS.filter((t) => colOf(t.key, t.col) === col).sort((a, b) => Number(moved[b.key] !== undefined) - Number(moved[a.key] !== undefined));
-    return inCol.findIndex((t) => t.key === key);
-  };
+/** Tasks retain their identity, focus and status when the view changes. */
+export default function Project({ view }: { view: View }) {
+  const [columns, setColumns] = useState(() => TASKS.map((t) => t.col));
+  const counts = COLS.map((_, i) => columns.filter((c) => c === i).length);
   return (
-    <div className={`${g.win} ${className}`} data-view={view}>
+    <div className={g.win} data-view={view}>
       <div className={g.bar}>
-        <span className={g.barMark} aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/img/logos/growwork-mark.webp" alt="" width={384} height={384} />
-        </span>
         <b>{PROJECT}</b>
+        <span className={g.count} aria-live="polite">{counts[2]} / {TASKS.length} done</span>
+        <button type="button" aria-label="Reset project" title="Reset project" onClick={() => setColumns(TASKS.map((t) => t.col))}>
+          <RotateCcw size={16} aria-hidden />
+        </button>
         <span className={g.barCrew} aria-hidden>
           {CREW.map((w) => (
             <Face key={w} who={w} />
           ))}
         </span>
       </div>
-      <div className={g.stage}>
+      <div className={g.stage} style={{ "--rows": Math.max(...counts) } as CSSProperties}>
         <div className={g.grid} data-for="Board" aria-hidden>
           {COLS.map((name, i) => (
             <span key={name} className={g.col}>
               <i data-col={i} />
               {name}
-              <small>{TASKS.filter((t) => colOf(t.key, t.col) === i).length}</small>
+              <small>{counts[i]}</small>
             </span>
           ))}
         </div>
@@ -82,20 +69,24 @@ export default function Project({ view, moved = {}, className = "" }: { view: Vi
             </span>
           ))}
         </div>
-        <ul className={g.tasks}>
+        <div className={g.tasks}>
           {TASKS.map((t, i) => {
-            const col = colOf(t.key, t.col);
+            const col = columns[i];
+            const next = ((col + 1) % COLS.length) as Col;
             const at = {
               "--i": i,
               "--col": col,
-              "--row": rowOf(t.key, col),
+              "--row": columns.slice(0, i).filter((c) => c === col).length,
               "--week": Math.floor((t.due - 1) / 7),
               "--day": (t.due - 1) % 7,
               "--from": workday(t.from),
               "--len": workday(t.due) - workday(t.from) + 1,
             } as CSSProperties;
             return (
-              <li key={t.key} className={g.task} style={at} data-col={col}>
+              <button type="button" key={t.key} className={g.task} style={at} data-col={col}
+                aria-label={`${t.title}, Mar ${t.due}, ${COLS[col]}. Move to ${COLS[next]}`}
+                title={`Move to ${COLS[next]}`}
+                onClick={() => setColumns((prev) => prev.map((c, k) => i === k ? next : c))}>
                 <span className={g.tick} aria-hidden>
                   <CheckIcon />
                 </span>
@@ -103,10 +94,10 @@ export default function Project({ view, moved = {}, className = "" }: { view: Vi
                 <span className={g.status}>{COLS[col]}</span>
                 <span className={g.due}>Mar {t.due}</span>
                 <Face who={t.who} />
-              </li>
+              </button>
             );
           })}
-        </ul>
+        </div>
       </div>
     </div>
   );
