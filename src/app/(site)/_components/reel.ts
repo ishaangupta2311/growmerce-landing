@@ -109,7 +109,7 @@ export const REEL_TOOLS = [
     ],
   },
   { key: "work", name: "Grow Work", line: "Tasks, projects and goals for your team.", art: "/img/logos/growwork-mark.webp", cut: "mark", tile: "hot", stage: "hot", href: reelHref.growwork, platforms: [], status: "Early access" },
-  { key: "mail", name: "GrowMailer", line: "Send newsletters and email campaigns to your list.", art: MAILER_MARK, cut: "mark", tile: "plum", stage: "plum", href: reelHref.growmailer, platforms: [], status: "Early access" },
+  { key: "mail", name: "GrowMailer", line: "Email and SMS marketing for your store.", art: MAILER_MARK, cut: "mark", tile: "plum", stage: "plum", href: reelHref.growmailer, platforms: [], status: "Early access" },
 ] as const;
 
 /* The nav and footer are shared with the earlier Ember rounds under
