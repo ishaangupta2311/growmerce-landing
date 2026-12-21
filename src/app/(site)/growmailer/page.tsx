@@ -4,13 +4,13 @@ import { serif } from "../_components/fonts";
 import { REEL_TOOLS } from "../_components/reel";
 import { Sibling } from "../_tools/bits";
 import Hero, { Access } from "./Hero";
-import Features from "./Features";
+import { Channels, Inside, Overview, Ready } from "./Sections";
 import t from "../_tools/tools.module.css";
 import m from "./mailer.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "GrowMailer for email campaigns and newsletters",
-  description: "Design emails with a drag-and-drop editor and templates, set up automations, run A/B tests, read campaign reports and organise subscribers into lists and segments. Get early access to GrowMailer.",
+  title: "GrowMailer: email and SMS marketing for online stores",
+  description: "Email campaigns, SMS and web push for your online store, with ready-made automations, signup forms and popups, segments, A/B tests and reports. Get early access to GrowMailer.",
   path: "/growmailer",
   image: {
     url: "/og/growmailer.jpg",
@@ -26,9 +26,12 @@ export default function GrowMailer() {
   return (
     <div className={`${t.page} ${serif.variable} ${m.mailer}`}>
       <Hero />
-      <Features />
+      <Overview />
+      <Channels />
+      <Ready />
+      <Inside />
       <section className={m.close} data-em-tone="bone">
-        <p className={m.index}>GrowMailer <span>Early access</span></p>
+        <p className={m.eyebrow}>GrowMailer <span>Early access</span></p>
         <h2>Be one of the first <em>to send.</em></h2>
         <Access />
         <div className={m.next}>

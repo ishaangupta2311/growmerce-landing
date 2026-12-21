@@ -1,10 +1,19 @@
-/** One made-up newsletter fills every piece of sample UI on the page. */
-export const ISSUE = {
-  name: "Sunday Detours",
-  subject: "A walk through the olive groves",
-  title: "The old road through the olive groves",
-  story: "Take the long way home. This Sunday we’re walking the old road, with a stop for lunch at the top.",
-  button: "See the route",
-  art: "/r2/mailer/sunday.svg",
-  coast: "/r2/mailer/coast.svg",
+import { productThumb } from "@/components/proto/catalog";
+
+/** The site's demo store and four things from its catalogue fill every piece of sample UI on the page. */
+export const STORE = {
+  name: "Kiln & Kettle",
+  site: "kilnandkettle.shop",
+  campaign: "The winter edit",
+  subject: "The winter edit is here",
+  subjectB: "New knitwear, just landed",
+  story: "Warm things for short days. New knitwear, just in.",
+  button: "Shop the edit",
 };
+
+export const PICKS = [
+  { name: "Chunky Knit Sweater", price: "$74", img: productThumb("chunky-sweater-cream") },
+  { name: "Merino Beanie", price: "$24", img: productThumb("merino-beanie-rust") },
+  { name: "Merino Scarf", price: "$38", img: productThumb("merino-scarf-grey") },
+];
+export const COAT = productThumb("wool-coat-camel");
