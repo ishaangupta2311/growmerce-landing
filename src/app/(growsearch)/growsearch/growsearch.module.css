@@ -937,10 +937,6 @@
 .end[data-on] .endIcon {
   transform: rotate(-6deg);
 }
-.sibPlush {
-  background: var(--brand);
-  transform: scale(1.42);
-}
 
 /* ------------------------------------------------------------------ */
 /* Small screens                                                       */

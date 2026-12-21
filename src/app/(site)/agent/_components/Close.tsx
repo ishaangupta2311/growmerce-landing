@@ -1,12 +1,11 @@
-import { IMG } from "../../_components/assets";
-import { PLUSH, REEL, Sibling, Slate } from "../../_tools/bits";
+import { PLUSH, Slate } from "../../_tools/bits";
 import Play from "../../_tools/Play";
 import EarlyAccess from "../../_tools/EarlyAccess";
 import { END } from "./copy";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
 
-/** The last frame: the ask, the plush rising into shot, then the sibling tool and the way home. */
+/** The last frame: the ask, the plush rising into shot, then the footer. */
 export default function Close() {
   return (
     <Play className={`${t.end} ${a.end}`}>
@@ -20,17 +19,6 @@ export default function Close() {
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={a.endPlush} src={`${PLUSH}/close/closeup-happy.webp`} alt="" loading="lazy" width={720} height={1280} />
-      </div>
-      <div className={t.wrap}>
-        <Sibling
-          to={REEL.growsearch}
-          name="Growsearch"
-          line="The search bar that gets what shoppers mean."
-          art={
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={IMG.icons.search} alt="" loading="lazy" width={384} height={384} />
-          }
-        />
       </div>
     </Play>
   );

@@ -11,6 +11,9 @@ import type { AnnouncementContent } from "@/lib/announcements/contract";
 const PICTURES: Record<string, string> = {
   "blog-answer": "A shopper's question answered from a blog post",
   placements: "Search opening from the right, from the left and full screen",
+  "matched-on": "A search with the \"Matched on\" row above its results",
+  "product-page": "Search on a product page, with ideas and similar products",
+  "better-deal": "\"Which pack is the better deal?\" answered with the price per item",
 };
 
 /**
