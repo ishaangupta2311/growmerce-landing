@@ -2,10 +2,11 @@
 
 import { useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronRight, Send } from "lucide-react";
-import { MAILER_MARK } from "../_components/reel";
 import EarlyAccess from "../_tools/EarlyAccess";
 import { PRODUCTS, STORE, SUBJECTS } from "./sample";
 import m from "./mailer.module.css";
+
+const MAILER_MARK = "/img/logos/growmailer-stack.webp";
 
 export function Access() {
   return <EarlyAccess tool="GrowMailer" source="growmailer-early-access">Get early access</EarlyAccess>;
