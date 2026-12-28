@@ -14,7 +14,7 @@
   position: absolute;
   top: calc(100% - 8px);
   left: 50%;
-  width: min(1120px, 100vw - 2 * var(--gutter));
+  width: min(860px, 100vw - 2 * var(--gutter));
   padding: 10px;
   border-radius: 30px;
   background: #fffaf4;
@@ -47,7 +47,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 .cell {
