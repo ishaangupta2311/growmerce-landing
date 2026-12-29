@@ -87,6 +87,36 @@ function hasSupabaseSessionCookie(request: NextRequest): boolean {
     .some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
 }
 
+/**
+ * Public pages that look different to a signed-in visitor. The page itself is
+ * cached, one copy for everyone, and never reads the session; whoever needs
+ * their own is rewritten to the uncached route beside it, and the address in
+ * the browser stays the public one. No personal content can reach the shared
+ * copy, because the route that makes it has none.
+ */
+const LIVE: Record<string, string> = {
+  "/affiliates": "/affiliates/live",
+  "/woocommerce": "/woocommerce/live",
+};
+
+/** Where this request's live version is, or null when the path has none. */
+function livePath(request: NextRequest): URL | null {
+  const live = LIVE[request.nextUrl.pathname];
+  if (!live) return null;
+  const url = request.nextUrl.clone();
+  url.pathname = live;
+  return url;
+}
+
+/** The live routes are not addresses of their own: a direct visit goes to the public one. */
+function publicPath(request: NextRequest): NextResponse | null {
+  const entry = Object.entries(LIVE).find(([, live]) => live === request.nextUrl.pathname);
+  if (!entry) return null;
+  const url = request.nextUrl.clone();
+  url.pathname = entry[0];
+  return NextResponse.redirect(url);
+}
+
 function toLogin(request: NextRequest, pathname: string) {
   const login = new URL("/affiliates/login", request.nextUrl.origin);
   /* Only the path, never the full URL: `next` is echoed into a link on the
@@ -104,7 +134,7 @@ function toLogin(request: NextRequest, pathname: string) {
  * With a cookie present, `refreshSession` verifies it and, if the access token
  * has expired, rotates it and carries the new pair into both the render and
  * the response. That runs for every matched path, not only the guarded ones,
- * because the public programme page and the application form read the session
+ * because the live programme page and the application form read the session
  * too, and a rotation that happens during one of those renders is exactly the
  * kind that used to be lost.
  *
@@ -123,9 +153,12 @@ export async function proxy(request: NextRequest) {
   /* POSTs are let through untouched. They are Server Action calls, which check
      the session themselves and answer with a redirect the client router
      understands; a 307 from here would replay the POST against the login page
-     instead. */
+     instead. The one thing they need is the right page: an action can answer
+     with a fresh render of the page it was called from, and for somebody
+     signed in that must not be the shared signed-out copy. */
   if (request.method !== "GET" && request.method !== "HEAD") {
-    return NextResponse.next();
+    const live = hasSupabaseSessionCookie(request) ? livePath(request) : null;
+    return live ? NextResponse.rewrite(live) : NextResponse.next();
   }
 
   const recased = lowercased(request);
@@ -138,15 +171,26 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  const direct = publicPath(request);
+  if (direct) return direct;
+
   const guarded = isGuarded(pathname);
+  const live = livePath(request);
+  /* /woocommerce reads its query string (a notice, a picked plan), which the
+     cached copy cannot see. /affiliates has nothing to read there. */
+  const queried = pathname === "/woocommerce" && request.nextUrl.search !== "";
 
   if (!hasSupabaseSessionCookie(request)) {
-    return guarded ? toLogin(request, pathname) : NextResponse.next();
+    if (guarded) return toLogin(request, pathname);
+    return live && queried ? NextResponse.rewrite(live) : NextResponse.next();
   }
 
   const session = await refreshSession(request);
   if (guarded && !session.signedIn) {
     return session.apply(toLogin(request, pathname));
+  }
+  if (live && (session.signedIn || queried)) {
+    return session.apply(NextResponse.rewrite(live, { request }));
   }
   return session.apply(NextResponse.next({ request }));
 }
@@ -157,7 +201,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/affiliates/:path*",
-    "/woocommerce",
+    "/woocommerce/:path*",
     "/admin",
     "/admin/:path*",
     "/((?!api/|_next/|uploads/).*[A-Z].*)",

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { listLivePosts } from "@/lib/blog/public";
+import { listLivePosts, refreshForNextPost } from "@/lib/blog/public";
 import { BLOG_CARD } from "@/lib/blog/share";
 import { SHARED_OPEN_GRAPH } from "@/lib/page-metadata";
 import BlogIndex from "../../_blog/BlogIndex";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 /* Empty: no pages are built ahead of time, each is rendered on its first
    visit and then cached like /blog. */
@@ -39,7 +39,7 @@ export default async function BlogPaged({ params }: PageProps<"/blog/page/[page]
   /* /blog/page/1 never reaches here — next.config.ts redirects it to /blog. */
   if (page === null || page < 2) notFound();
 
-  const { items, pageCount } = await listLivePosts(page);
+  const [{ items, pageCount }] = await Promise.all([listLivePosts(page), refreshForNextPost()]);
   if (page > pageCount) notFound();
 
   return <BlogIndex posts={items} page={page} pageCount={pageCount} />;

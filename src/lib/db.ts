@@ -20,6 +20,7 @@
  */
 
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { refreshWithin } from "./refresh-within";
 import postgres, { type Options, type ReservedSql, type Sql } from "postgres";
 
 /* postgres.js honours `max_pipeline` at runtime but leaves it out of its
@@ -143,8 +144,8 @@ export async function tryDb<T>(operation: string, work: (sql: Sql) => Promise<T>
  * a database that is asleep at deploy time must still produce a deploy. Next
  * sets `NEXT_PHASE` to `PHASE_PRODUCTION_BUILD` in the build process before it
  * starts the workers that prerender, and does not set it when serving, so only
- * the build gets the fallback. That copy is replaced by the first
- * regeneration that finds the database awake.
+ * the build gets the fallback. That copy asks to be refreshed within a minute
+ * rather than on the page's own timer, so it is soon replaced.
  *
  * A missing `DATABASE_URL` is still a fallback, not a throw: that is the
  * supported no-database mode, not a failure.
@@ -168,6 +169,7 @@ export async function tryDbOrThrowWhenServing<T>(
       throw new Error(line);
     }
     console.warn(`${line}; building without it`);
+    await refreshWithin(60);
     return fallback;
   }
 }

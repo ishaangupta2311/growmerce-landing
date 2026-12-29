@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Sql } from "postgres";
 import { db, tryDbOrThrowWhenServing } from "@/lib/db";
+import { refreshWithin } from "@/lib/refresh-within";
 import { htmlToText, sanitizeContent } from "./sanitize";
 import type { ArticleCard, ArticleData, TwitterCard } from "./types";
 
@@ -12,7 +13,7 @@ import type { ArticleCard, ArticleData, TwitterCard } from "./types";
  * "Live" is one rule, applied here and in the sitemap: published or
  * scheduled, and the publish moment has passed. A scheduled post therefore
  * goes live on time without a cron job — the next render after its moment
- * includes it, and the pages revalidate every minute.
+ * includes it, and `refreshForNextPost` has the pages render again then.
  *
  * Every read here is cached by ISR (the blog pages, /about, the sitemap), so
  * none of them uses `tryDb`'s "a failure is an empty result" fallback: the
@@ -32,6 +33,29 @@ import type { ArticleCard, ArticleData, TwitterCard } from "./types";
 export const BLOG_PAGE_SIZE = 9;
 
 const live = (sql: Sql) => sql`p.status in ('published', 'scheduled') and p.published_at <= now()`;
+
+/**
+ * Called by every cached blog page: has it refresh when the next scheduled
+ * post is due, if that is sooner than its hourly timer. Scheduling, moving or
+ * unscheduling a post drops the cached pages (`revalidateBlog`), so they always
+ * hold the current date. The database's clock decides, as it does for `live`.
+ */
+export async function refreshForNextPost(): Promise<void> {
+  const seconds = await tryDbOrThrowWhenServing(
+    "blog next scheduled",
+    async (sql) => {
+      const [row] = await sql<{ seconds: number | null }[]>`
+        select extract(epoch from min(p.published_at) - now())::float8 as seconds
+        from blog.post p
+        where p.status in ('published', 'scheduled') and p.published_at > now()
+      `;
+      return row?.seconds ?? null;
+    },
+    null,
+  );
+  /* Later than an hour needs nothing: the hourly refresh asks again. */
+  if (seconds !== null && seconds < 3600) await refreshWithin(seconds);
+}
 
 type CardRow = {
   id: string;

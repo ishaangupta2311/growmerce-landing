@@ -87,7 +87,7 @@ media and admin profiles.
 | Mutations | Server Actions in `src/app/admin/_actions/`; the blog's are wrapped in `adminAction()` (auth first) and validated with zod (`src/lib/blog/validation.ts`) |
 | Post HTML | Tiptap editor → sanitised against an allowlist on save and again on render (`src/lib/blog/sanitize.ts`) |
 | Media | Re-encoded to WebP (max 2400px, EXIF stripped) by sharp, stored in `blog.media`, served immutably from `/uploads/<id>/<name>` |
-| Publishing | A post is live when it is published or scheduled and its publish time has passed — one rule for `/blog`, `/blog/[slug]` and the sitemap. Pages revalidate every minute and on every save, so scheduled posts go live without a cron job |
+| Publishing | A post is live when it is published or scheduled and its publish time has passed — one rule for `/blog`, `/blog/[slug]` and the sitemap. Pages refresh hourly, on every save, and when the next scheduled post is due, so scheduled posts go live without a cron job. A save made from a local copy of the admin refreshes only that copy; the live site then catches up within the hour |
 | Previews | Saved posts at `/admin/blog/[id]/preview`; unsaved editor state is snapshotted to `blog.post_preview` and rendered at `/admin/blog/preview/[token]`. Both use the public article template |
 
 ## Placeholders to replace
