@@ -7,9 +7,10 @@ import { PAGES, type Change } from "./changes";
 import s from "./review.module.css";
 
 /**
- * The review layer, on the preview only: a dashed outline round every text
- * that changed, a card with its before and after under the pointer (or a
- * tap), and a bar to step through them all. It reads the page and never
+ * The review layer, on the preview only: the page looks as it
+ * will, until the pointer rests on a text that changed (or a tap): then a
+ * dashed outline round it and a card with its before and after. A bar steps
+ * through them all, and its list can outline every one at once. It reads the page and never
  * edits it: a text is found by its words (changes.ts), and what is found
  * gets a `data-rev` attribute, nothing else.
  */
@@ -30,6 +31,7 @@ const shown = (el: Element) => el.checkVisibility({ opacityProperty: true, visib
 /** Puts an element back as the page had it. */
 const unmark = (el: Element) => {
   el.removeAttribute("data-rev");
+  el.removeAttribute("data-rev-on");
   el.removeAttribute("data-rev-alt");
   if (el instanceof HTMLElement) el.style.removeProperty("--rev-size");
 };
@@ -91,19 +93,28 @@ function Layer({ path }: { path: string }) {
   const page = useMemo(() => PAGES.find((p) => p.path === path), [path]);
   const [on, setOn] = useState(true);
   const [list, setList] = useState(false);
+  /** Every change outlined, not only the one whose card is open. */
+  const [all, setAll] = useState(false);
   const [card, setCard] = useState<{ i: number; box: DOMRect } | null>(null);
   const [at, setAt] = useState(-1);
   const [tried, setTried] = useState<Record<number, string>>({});
   const marks = useRef(new Map<Element, number>());
   const layer = useRef<HTMLDivElement>(null);
   const leave = useRef(0);
+  const rest = useRef<{ i: number; timer: number } | null>(null);
   const hop = useRef(0);
 
   /** Which card is open, for the tap handler. */
   const open = useRef<number | null>(null);
   useEffect(() => {
     open.current = card?.i ?? null;
+    for (const [el, i] of marks.current) el.toggleAttribute("data-rev-on", i === card?.i);
   }, [card]);
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-rev-all", all);
+    return () => document.documentElement.removeAttribute("data-rev-all");
+  }, [all]);
 
   /* What is on the page, looked up again whenever the page has changed. */
   const scan = useCallback(() => {
@@ -175,6 +186,10 @@ function Layer({ path }: { path: string }) {
   useEffect(() => {
     if (!page || !on) return;
     let raf = 0;
+    const still = () => {
+      window.clearTimeout(rest.current?.timer);
+      rest.current = null;
+    };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || raf) return;
       const { clientX: x, clientY: y, target } = e;
@@ -183,14 +198,22 @@ function Layer({ path }: { path: string }) {
         if (layer.current?.contains(target as Node)) {
           window.clearTimeout(leave.current);
           leave.current = 0;
+          still();
           return;
         }
         const hit = under(x, y);
+        if (rest.current && rest.current.i !== hit?.i) still();
         if (hit) {
           window.clearTimeout(leave.current);
           leave.current = 0;
           /* A whole section is a big target: its card stays where it opened. */
-          setCard((c) => (c?.i === hit.i ? c : { i: hit.i, box: hit.area > 160000 ? new DOMRect(x, y, 1, 1) : hit.box }));
+          if (open.current === hit.i || rest.current) return;
+          /* Only once the pointer rests there: passing over the page opens nothing. */
+          const timer = window.setTimeout(() => {
+            rest.current = null;
+            setCard({ i: hit.i, box: hit.area > 160000 ? new DOMRect(x, y, 1, 1) : hit.box });
+          }, 220);
+          rest.current = { i: hit.i, timer };
         } else if (!leave.current) {
           leave.current = window.setTimeout(() => {
             leave.current = 0;
@@ -217,6 +240,7 @@ function Layer({ path }: { path: string }) {
       }
     };
     const scroll = () => {
+      still();
       if (!hop.current) setCard(null);
     };
     window.addEventListener("pointermove", move, { passive: true });
@@ -225,6 +249,7 @@ function Layer({ path }: { path: string }) {
     window.addEventListener("scroll", scroll, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      still();
       window.clearTimeout(leave.current);
       leave.current = 0;
       window.removeEventListener("pointermove", move);
@@ -327,6 +352,9 @@ function Layer({ path }: { path: string }) {
           <a className={s.livePage} href={page.live} target="_blank" rel="noreferrer">
             Open the live {page.name} page ↗
           </a>
+          <button type="button" className={s.all} aria-pressed={all} onClick={() => setAll((v) => !v)}>
+            {all ? "Stop outlining every change" : "Outline every change"}
+          </button>
           <ol>
             {page.changes.map((x, i) => {
               const kind = kindOf(x);
@@ -377,7 +405,7 @@ function Layer({ path }: { path: string }) {
           }}
           aria-pressed={!on}
         >
-          {on ? "Hide marks" : "Show marks"}
+          {on ? "Turn off" : "Turn on"}
         </button>
       </nav>
     </div>

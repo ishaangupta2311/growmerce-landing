@@ -22,10 +22,11 @@
   outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
-:global([data-rev]) {
+/* Nothing shows on the page itself but the text whose card is open, unless every change is asked for. */
+:global([data-rev-on]),
+:global([data-rev-all] [data-rev]) {
   outline: 2px dashed #3b82f6;
   outline-offset: 4px;
-  border-radius: 3px;
 }
 :global([data-rev="new"]) {
   outline-color: #16a34a;
@@ -228,6 +229,13 @@
 }
 .panel .livePage {
   color: #1d4ed8;
+}
+.panel .all {
+  justify-self: start;
+  align-self: start;
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: #eef1f5;
 }
 .panel ol {
   flex: 1;
