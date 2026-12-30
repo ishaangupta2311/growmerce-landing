@@ -211,7 +211,7 @@ function Layer({ path }: { path: string }) {
           /* Only once the pointer rests there: passing over the page opens nothing. */
           const timer = window.setTimeout(() => {
             rest.current = null;
-            setCard({ i: hit.i, box: hit.area > 160000 ? new DOMRect(x, y, 1, 1) : hit.box });
+            setCard({ i: hit.i, box: hit.area > 320000 ? new DOMRect(x, y, 1, 1) : hit.box });
           }, 220);
           rest.current = { i: hit.i, timer };
         } else if (!leave.current) {
@@ -229,10 +229,10 @@ function Layer({ path }: { path: string }) {
       if (!touched || !e.isTrusted || layer.current?.contains(e.target as Node)) return;
       const hit = under(e.clientX, e.clientY);
       if (!hit) return setCard(null);
-      if (hit.area > 160000 && (e.target as Element).closest("a, button, summary, input")) return;
+      if (hit.area > 320000 && (e.target as Element).closest("a, button, summary, input")) return;
       setCard((c) => {
         if (c?.i === hit.i) return null;
-        return { i: hit.i, box: hit.area > 160000 ? new DOMRect(e.clientX, e.clientY, 1, 1) : hit.box };
+        return { i: hit.i, box: hit.area > 320000 ? new DOMRect(e.clientX, e.clientY, 1, 1) : hit.box };
       });
       if (open.current !== hit.i && (e.target as Element).closest("a, button, summary")) {
         e.preventDefault();
@@ -296,7 +296,7 @@ function Layer({ path }: { path: string }) {
           if (now && box && !c.at && tries === 0 && (box.top < 70 || box.top > window.innerHeight - 120)) place(now, c.sel ? "start" : "center");
           if (now && box && shown(now) && (tries > 0 || (box.top >= 0 && box.top < window.innerHeight))) {
             const b = now.getBoundingClientRect();
-            setCard({ i, box: b.width * b.height > 160000 ? new DOMRect(b.left + 40, Math.max(90, b.top + 40), 1, 1) : b });
+            setCard({ i, box: b.width * b.height > 320000 ? new DOMRect(b.left + 40, Math.max(90, b.top + 40), 1, 1) : b });
             hop.current = window.setTimeout(() => (hop.current = 0), 200);
           } else if (tries++ < 7) hop.current = window.setTimeout(settle, 350);
           else hop.current = 0;
