@@ -19,7 +19,7 @@ export const LINKS = {
 export const SCENES: readonly { id: string; name: string; dark?: boolean }[] = [
   { id: "sc-title", name: "Title" },
   { id: "sc-agent", name: "Why buyers leave" },
-  { id: "sc-search", name: "Search can’t see", dark: true },
+  { id: "sc-search", name: "Growsearch", dark: true },
   { id: "sc-reels", name: "In action" },
   { id: "sc-studio", name: "The AI staff" },
   { id: "sc-stores", name: "Testimonials" },
@@ -157,42 +157,43 @@ export const AGENT_SCENES = {
  */
 export const SEARCH_FILM = {
   name: "Growsearch",
-  headline: ["It’s on the shelf. Search can’t", "see", "it."],
-  cta: "See how Growsearch fixes it",
-  /** The end card: [before, the accent word, after], what Growmerce brings, and what that does. */
-  payoff: {
-    line: ["Turn Your Searches Into ", "Sales", ""],
-    sub: "Growmerce brings AI-powered shopping assistance and intelligent product search to your store.",
-    does: ["Understands shopper intent", "Recovers lost searches", "Product discovery is the revenue driver", "Corrects typos and reads synonyms", "Turns your visitors into buyers"],
-  },
-  zero: "0 results",
-  problems: [
-    { title: "The search box doesn’t belong", accent: "belong" },
-    { title: "It doesn’t get how people type", accent: "type" },
-    { title: "You can’t just say what you want", accent: "say" },
-    { title: "No “Add to cart” in the results", accent: "results" },
-    { title: "It never read your blog", accent: "blog" },
-    { title: "The owner can’t see any of it", accent: "see" },
+  /** [before, the accent word, after]: over every feature, and large on the end card with `sub` under it. */
+  line: ["Turn Your Searches Into ", "Sales", ""],
+  sub: "Growmerce brings AI-powered shopping assistance and intelligent product search to your store.",
+  cta: "Try Growsearch",
+  features: [
+    { title: "Understands shopper intent", accent: "intent" },
+    { title: "Recovers lost searches", accent: "lost" },
+    { title: "Product discovery is the revenue driver", accent: "revenue" },
+    { title: "Corrects typos and reads synonyms", accent: "typos" },
+    { title: "Turns your visitors into buyers", accent: "buyers" },
   ],
-  /** 1: a theme's stock search box, in nobody's colours. */
-  stock: { placeholder: "Search site…" },
-  /** 2, 3 and 5: a typo, a sentence and a word only the blog uses, each with the thing it should have found. */
-  typo: { q: "cofee gear under $50", find: { cut: "coffee-beans-ethiopia", name: "Ethiopia Beans · $16" } },
-  sentence: { q: "waterproof jacket for hiking under $100", find: { cut: "rain-jacket-yellow", name: "Rain Jacket · $89" } },
-  blog: { q: "coffee set for beginners", find: { cut: "pour-over-set", name: "Pour-Over Set · $42" } },
-  /** 4: results, with nothing to do but open each one. */
+  /** 1, 2 and 4: a sentence, a search with no exact match and a typo, each with the thing Growsearch finds. */
+  intent: { q: "waterproof jacket for hiking under $100", tag: "1 result", find: { cut: "rain-jacket-yellow", name: "Rain Jacket · $89" } },
+  lost: { q: "coffee set for beginners", tag: "Next best match", find: { cut: "pour-over-set", name: "Pour-Over Set · $42" } },
+  typo: { q: "cofee gear under $50", tag: "1 result", find: { cut: "coffee-beans-ethiopia", name: "Ethiopia Beans · $16" } },
+  /** 3: what search brought in. The figures are the example store's on the Growsearch page's own dashboard. */
+  sales: {
+    placeholder: "Search…",
+    title: "Example store",
+    span: "Last 30 days",
+    rows: [
+      ["Searches", "777"],
+      ["Click-through rate", "42.2%"],
+      ["Add-to-cart rate", "12%"],
+    ],
+  },
+  /** 5: results that go straight in the cart. */
   results: {
     q: "mug, beans, tumbler",
     count: "3 results",
-    link: "View product",
+    add: "Add to cart",
     items: [
       { cut: "mug-sage", name: "Stoneware Mug" },
       { cut: "coffee-beans-ethiopia", name: "Ethiopia Beans" },
       { cut: "travel-tumbler-black", name: "Travel Tumbler" },
     ],
   },
-  /** 6: the owner's search analytics, empty. The rows are what the live Growsearch page says its analytics show. */
-  admin: { placeholder: "Search…", title: "Search analytics", rows: ["Top searches", "Zero-result rate", "Search-attributed revenue"], none: "No data" },
   /** The shelf, in order. The three finds sit where the lens can reach them on a laptop (ten across) and on a phone (the first twenty, five across). */
   shelf: [
     "linen-shirt-sky",

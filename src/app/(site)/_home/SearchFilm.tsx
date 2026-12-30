@@ -11,20 +11,19 @@ import Sun from "./Sun";
 import p from "./problems.module.css";
 
 const ID = "sc-search";
-const N = F.problems.length;
-const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), F.payoff.line.join("")];
+const N = F.features.length;
+const LABELS = [...F.features.map((f, i) => `Feature ${i + 1}: ${f.title}`), F.line.join("")];
 
-/* Where the lens is at each problem: over the product the search should
-   have found (problems 2, 3 and 5), and otherwise on a tile the overlay
-   leaves clear, never the one it was on the step before, so every step of
-   the scroll moves it. A spot is a tile's column and row on the shelf,
-   which is ten across on a laptop and five (of the first twenty) on a phone. */
+/* Where the lens is at each feature: over the product the search found
+   (features 1, 2 and 4), and otherwise on a tile the overlay leaves clear,
+   never the one it was on the step before, so every step of the scroll moves
+   it. A spot is a tile's column and row on the shelf, which is ten across on
+   a laptop and five (of the first twenty) on a phone. */
 type Spot = readonly [number, number];
-const FINDS = [undefined, F.typo.find, F.sentence.find, undefined, F.blog.find, undefined] as const;
+const FINDS = [F.intent.find, F.lost.find, undefined, F.typo.find, undefined] as const;
 const IDLE: Record<number, { laptop: Spot; phone: Spot }> = {
-  0: { laptop: [1, 2], phone: [4, 3] },
-  3: { laptop: [9, 2], phone: [4, 3] },
-  5: { laptop: [1, 1], phone: [1, 3] },
+  2: { laptop: [9, 2], phone: [1, 3] },
+  4: { laptop: [1, 1], phone: [4, 3] },
 };
 const tile = (cut: string, across: number): Spot => {
   const i = (F.shelf as readonly string[]).indexOf(cut);
@@ -56,15 +55,13 @@ function Tile({ cut }: { cut: string }) {
   );
 }
 
-function Bar({ q, tag, plain, long, placeholder }: { q?: string; tag?: string; plain?: boolean; long?: boolean; placeholder?: string }) {
+function Bar({ q, tag, long, placeholder }: { q?: string; tag?: string; long?: boolean; placeholder?: string }) {
   return (
     <div className={p.bar} data-long={on(!!long)}>
       <SearchIcon />
       <span data-ph={on(!q)}>{q ?? placeholder}</span>
       {tag ? (
-        <b className={p.tag} data-plain={on(!!plain)}>
-          {tag}
-        </b>
+        <b className={p.tag}>{tag}</b>
       ) : null}
     </div>
   );
@@ -73,19 +70,18 @@ function Bar({ q, tag, plain, long, placeholder }: { q?: string; tag?: string; p
 const SHELF = F.shelf.map((cut) => <Tile key={cut} cut={cut} />);
 
 /**
- * Scene 02: Growsearch, by way of six things an ordinary store search gets
- * wrong. One scene throughout: a search bar, the store's shelf in the dark,
- * and a lens. The scene is pinned and scrolling steps through the problems:
- * each changes what is typed and what comes back, and where the product was
- * there all along, the lens goes and finds it. The seventh step is the end:
- * the lights come on, and the link to Growsearch's own page.
+ * Scene 02: Growsearch, by way of the five things it does. One scene
+ * throughout: a search bar, the store's shelf at dusk, and a lens. The scene
+ * is pinned and scrolling steps through the features: each changes what is
+ * typed and what comes back, the lens goes to what was found, and the shelf
+ * lights up a little more (--k). The last step is the end: the lights are
+ * on, and the link to Growsearch's own page.
  */
 export default function SearchFilm() {
   const { ref, step: k } = useStep<HTMLElement>();
   const live = useOnScreen(ref, "-25% 0px -25% 0px");
   const end = k === N;
-  const [before, accent, after] = F.headline;
-  const [endBefore, endAccent, endAfter] = F.payoff.line;
+  const [before, accent, after] = F.line;
   return (
     <section ref={ref} id={ID} className={p.search} style={{ "--steps": N + 1 } as CSSProperties} data-em-tone="ink">
       <Marks id={ID} count={N + 1} />
@@ -102,44 +98,38 @@ export default function SearchFilm() {
           <div className={p.top} data-sun-with="2">
             <Identity name={F.name} icon={IMG.icons.search} cutout as="p" />
             <p className={`${p.head} ${p.fade}`} aria-hidden={end || undefined}>
-              {before} <em>{accent}</em> {after}
+              {before}
+              <em>{accent}</em>
+              {after}
             </p>
-            <Count step={k} count={N} />
+            <Count step={k} count={N} word="Feature" />
             <ol className={p.now}>
-              {F.problems.map((pr, i) => (
-                <li key={pr.title} data-on={on(i === k)} aria-hidden={i !== k || undefined}>
-                  <Problem i={i} title={pr.title} accent={pr.accent} />
+              {F.features.map((f, i) => (
+                <li key={f.title} data-on={on(i === k)} aria-hidden={i !== k || undefined}>
+                  <Problem i={i} title={f.title} accent={f.accent} />
                 </li>
               ))}
             </ol>
 
             <div className={p.bars} aria-hidden>
               <div data-on={on(k === 0)}>
-                <div className={p.stock}>
-                  {F.stock.placeholder}
-                  <b>
-                    <SearchIcon />
-                  </b>
-                </div>
+                <Bar q={F.intent.q} tag={F.intent.tag} long />
               </div>
               <div data-on={on(k === 1)}>
-                <Bar q={F.typo.q} tag={F.zero} />
+                <Bar q={F.lost.q} tag={F.lost.tag} />
               </div>
               <div data-on={on(k === 2)}>
-                <Bar q={F.sentence.q} tag={F.zero} long />
+                <Bar placeholder={F.sales.placeholder} />
               </div>
               <div data-on={on(k === 3)}>
-                <Bar q={F.results.q} tag={F.results.count} plain />
+                <Bar q={F.typo.q} tag={F.typo.tag} />
               </div>
               <div data-on={on(k === 4)}>
-                <Bar q={F.blog.q} tag={F.zero} />
-              </div>
-              <div data-on={on(k === 5)}>
-                <Bar placeholder={F.admin.placeholder} />
+                <Bar q={F.results.q} tag={F.results.count} />
               </div>
             </div>
 
-            <div className={p.shelf} style={lensAt(Math.min(k, N - 1))} aria-hidden>
+            <div className={p.shelf} style={{ ...lensAt(Math.min(k, N - 1)), "--k": k } as CSSProperties} aria-hidden>
               <div className={p.grid}>{SHELF}</div>
               <div className={p.lens}>
                 <div className={p.win}>
@@ -155,21 +145,24 @@ export default function SearchFilm() {
                   ) : null,
                 )}
               </div>
-              <div className={`${p.ov} ${p.rs}`} data-on={on(k === 3)}>
+              <div className={`${p.ov} ${p.rs}`} data-on={on(k === 4)}>
                 {F.results.items.map((it) => (
                   <div key={it.cut}>
                     <Tile cut={it.cut} />
                     <p>{it.name}</p>
-                    <u>{F.results.link}</u>
+                    <b className={p.add}>{F.results.add}</b>
                   </div>
                 ))}
               </div>
-              <div className={`${p.ov} ${p.adm}`} data-on={on(k === 5)}>
-                <b>{F.admin.title}</b>
-                {F.admin.rows.map((row) => (
-                  <div key={row}>
-                    {row}
-                    <span>{F.admin.none}</span>
+              <div className={`${p.ov} ${p.adm}`} data-on={on(k === 2)}>
+                <b>
+                  {F.sales.title}
+                  <small>{F.sales.span}</small>
+                </b>
+                {F.sales.rows.map(([name, value]) => (
+                  <div key={name}>
+                    {name}
+                    <span>{value}</span>
                   </div>
                 ))}
               </div>
@@ -178,16 +171,11 @@ export default function SearchFilm() {
 
           <div aria-hidden={!end}>
             <h2 className={p.endLine}>
-              {endBefore}
-              <em>{endAccent}</em>
-              {endAfter}
+              {before}
+              <em>{accent}</em>
+              {after}
             </h2>
-            <p className={p.endSub}>{F.payoff.sub}</p>
-            <ul className={p.endDoes} data-does="">
-              {F.payoff.does.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
+            <p className={p.endSub}>{F.sub}</p>
             <div className={p.endCta}>
               <Link href={LINKS.growsearch} className={p.cta} tabIndex={end ? undefined : -1}>
                 {F.cta}
