@@ -100,7 +100,7 @@ export default function SearchFilm() {
           <Sun where="search" />
           {/* The words, the search bar and the shelf land as the sun does (data-sun-with: see sun.module.css). */}
           <div className={p.top} data-sun-with="2">
-            <Identity name={F.name} icon={IMG.icons.search} cutout />
+            <Identity name={F.name} icon={IMG.icons.search} cutout as="p" />
             <p className={`${p.head} ${p.fade}`} aria-hidden={end || undefined}>
               {before} <em>{accent}</em> {after}
             </p>
@@ -177,19 +177,23 @@ export default function SearchFilm() {
           </div>
 
           <div aria-hidden={!end}>
-            <p className={p.endLine}>
+            <h2 className={p.endLine}>
               {endBefore}
               <em>{endAccent}</em>
               {endAfter}
-            </p>
+            </h2>
             <p className={p.endSub}>{F.payoff.sub}</p>
+            <ul className={p.endDoes} data-does="">
+              {F.payoff.does.map((d) => (
+                <li key={d}>{d}</li>
+              ))}
+            </ul>
             <div className={p.endCta}>
               <Link href={LINKS.growsearch} className={p.cta} tabIndex={end ? undefined : -1}>
                 {F.cta}
                 <ArrowIcon />
               </Link>
             </div>
-            <p className={p.endNote}>{F.payoff.note}</p>
           </div>
 
           <div className={p.foot} data-sun-with="2">

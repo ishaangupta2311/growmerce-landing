@@ -2643,3 +2643,111 @@ section.numbers[data-steps] {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* The steps' heading and words                                        */
+/* ------------------------------------------------------------------ */
+
+.how {
+  padding: clamp(72px, 12vh, 128px) 0 32px;
+  background: var(--bone);
+  text-align: center;
+}
+.how h2 {
+  max-width: 12em;
+  margin-inline: auto;
+}
+.stepNo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 20px;
+  border-radius: 50%;
+  background: #fd571e;
+  color: #180a05;
+  font-size: 20px;
+  font-weight: 700;
+}
+.stepH {
+  font-size: clamp(52px, 5.6vw, 88px);
+}
+.stepSub {
+  margin: 18px 0 0;
+  max-width: 20ch;
+  font-size: clamp(20px, 1.8vw, 27px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--tx);
+}
+.stepSub + p {
+  margin-top: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 06 · One conversation, two languages                                */
+/* ------------------------------------------------------------------ */
+
+.tongueArt {
+  display: grid;
+  place-items: center;
+}
+.tongueCard {
+  width: min(100%, 520px);
+}
+.langs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.langs span {
+  padding: 7px 14px;
+  border-radius: 99px;
+  color: #5b6472;
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background-color 0.4s,
+    color 0.4s;
+}
+.langs span[data-on] {
+  background: #fd571e;
+  color: #180a05;
+}
+/* Every turn has its place from the start, so the card never grows. */
+.turnIn {
+  margin-top: 10px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.45s,
+    transform 0.6s var(--ease);
+}
+.turnIn[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.addon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  padding: 8px 18px 8px 8px;
+  border-radius: 16px;
+  background: #f3f4f6;
+}
+.addon img {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+.addon span {
+  display: grid;
+  font-size: 15px;
+  line-height: 1.35;
+}

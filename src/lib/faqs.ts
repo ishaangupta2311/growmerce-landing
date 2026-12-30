@@ -10,6 +10,74 @@ export type FaqItem = { q: string; a: string };
  * below is the only thing that decides where it appears.
  */
 
+/* The home page's questions, from the owner's content document (Dec 2026). */
+const GROWMERCE_FAQ: FaqItem[] = [
+  {
+    q: "What is Growmerce, and how does its AI staff work?",
+    a: "Growmerce builds AI-powered assistants for ecommerce stores. Growmerce Agent helps shoppers through conversations, while Growsearch handles product discovery. Both are designed to handle routine shopping tasks without any kind of manual attention.",
+  },
+  {
+    q: "What is Growsearch, and how does its AI-powered ecommerce search work?",
+    a: "Growsearch is an AI-powered ecommerce search tool that understands natural-language queries, recognizes shopper intent, and matches searches with relevant catalog products instead of relying solely on exact keyword matches.",
+  },
+  {
+    q: "Can Growmerce Agent help customers without a human salesperson?",
+    a: "Yes. Growmerce Agent can answer supported shopping questions, suggest products, compare options, and assist with cart additions through voice or chat. Merchants still control its instructions and can review interactions when necessary.",
+  },
+  {
+    q: "Do I need to hire someone to manage Growmerce?",
+    a: "No dedicated employee is required just to operate Growmerce's routine shopping features. Merchants configure the tools and maintain their store information, while the products handle supported customer interactions automatically.",
+  },
+  {
+    q: "How is Growsearch different from traditional ecommerce search?",
+    a: "Traditional keyword-based search relies heavily on product names and matching terms. Growsearch uses semantic search technology to interpret meaning, recognize product attributes, and identify relevant results even when shoppers use different wording.",
+  },
+  {
+    q: "Can Growsearch help identify missed sales opportunities?",
+    a: "Growsearch provides ecommerce search analytics covering popular queries, product clicks, add-to-cart activity, and zero-result searches. These insights help merchants identify product discovery gaps and assess opportunities to improve their search experience.",
+  },
+  {
+    q: "Does installing Growsearch require coding or a developer?",
+    a: "Growsearch is designed for installation through Shopify without a full website rebuild. Merchants can connect their product catalog and configure the search experience through the app and Shopify theme settings.",
+  },
+  {
+    q: "How much does Growsearch cost?",
+    a: "Growsearch plans start at $49 per month, less than a day's pay for a part-time hire, for an assistant that never logs off.",
+  },
+];
+
+/* The Grow Work page's questions, from the owner's Grow Work document (Dec 2026). */
+const GROWWORK_FAQ: FaqItem[] = [
+  {
+    q: "What Is Grow Work?",
+    a: "Grow Work is project management software that helps teams organize tasks, plan projects, track deadlines, and monitor progress in one place.",
+  },
+  {
+    q: "Is Grow Work Free?",
+    a: "Grow Work is free for up to 15 people. For larger teams, each additional group of up to 50 people costs $99 per month.",
+  },
+  {
+    q: "Can I Manage Multiple Projects In Grow Work?",
+    a: "Yes. You can manage different projects and use portfolios to group related projects and track progress.",
+  },
+  {
+    q: "Does Grow Work Include A Project Calendar?",
+    a: "Yes. Grow Work includes Calendar, List, Board, and Timeline views, so you can plan deadlines and see your work in the format that suits your team.",
+  },
+  {
+    q: "Can I Track Project Status And Team Goals?",
+    a: "Yes. Grow Work lets you check project status, set measurable goals, monitor key results, and view completion percentages.",
+  },
+  {
+    q: "Can I Invite Clients To Grow Work?",
+    a: "Yes. You can invite guests to specific projects without giving them access to the rest of your team's work.",
+  },
+  {
+    q: "How Can I Get Access To Grow Work?",
+    a: "Join the early-access list with your email. You'll be notified when Grow Work is ready for your team.",
+  },
+];
+
 /* Figma repeats a placeholder "What is GrowSearch?"; these are the real ones. */
 const HOME_FAQ: FaqItem[] = [
   {
@@ -221,6 +289,14 @@ const COMPARE_FAQ: FaqItem[] = [
  */
 export const HELP_TOPICS = [
   {
+    id: "growmerce",
+    title: "Growmerce",
+    blurb: "What Growmerce builds, how its AI staff works, and what it takes to run.",
+    href: "/",
+    hrefLabel: "Home",
+    items: GROWMERCE_FAQ,
+  },
+  {
     id: "start",
     title: "Getting started",
     blurb: "What Growsearch is, what it costs, and what happens after you install it.",
@@ -277,6 +353,14 @@ export const HELP_TOPICS = [
     items: PRICING_FAQ,
   },
   {
+    id: "growwork",
+    title: "Grow Work",
+    blurb: "Project management for teams: what it does, what it costs, and how to get in.",
+    href: "/growwork",
+    hrefLabel: "Grow Work",
+    items: GROWWORK_FAQ,
+  },
+  {
     id: "company",
     title: "About Growmerce",
     blurb: "Who builds this, why there is one product, and how to reach us.",
@@ -287,6 +371,8 @@ export const HELP_TOPICS = [
 ] as const;
 
 export {
+  GROWMERCE_FAQ,
+  GROWWORK_FAQ,
   HOME_FAQ,
   GROWSEARCH_FAQ,
   FEATURES_FAQ,

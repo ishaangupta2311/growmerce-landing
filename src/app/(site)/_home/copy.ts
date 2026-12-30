@@ -1,7 +1,7 @@
-/* Every word on the home page. Facts come from docs/redesign/reel-light-brief.md
-   (the company, the Agent listing, Growsearch). Search results and the
-   products in the Agent's chat are never written here: they come from the
-   demo engine at render. */
+/* Every word on the home page. The words are the owner's content document
+   (Dec 2026), with the names spelled as the logo and the App Store have them:
+   Growmerce, Growsearch. Search results are never written here: they come
+   from the demo engine at render. */
 
 import { reelHref } from "../_components/reel";
 
@@ -18,17 +18,22 @@ export const LINKS = {
 /** The scenes, in running order. `id` is the section's anchor; `name` is the rail's label; `dark` scenes turn the rail light. */
 export const SCENES: readonly { id: string; name: string; dark?: boolean }[] = [
   { id: "sc-title", name: "Title" },
-  { id: "sc-agent", name: "No one to ask" },
+  { id: "sc-agent", name: "Why buyers leave" },
   { id: "sc-search", name: "Search can’t see", dark: true },
-  { id: "sc-reels", name: "Showreel" },
-  { id: "sc-studio", name: "Made by" },
-  { id: "sc-end", name: "Cut" },
+  { id: "sc-reels", name: "In action" },
+  { id: "sc-studio", name: "The AI staff" },
+  { id: "sc-stores", name: "Testimonials" },
+  { id: "sc-faq", name: "Questions" },
+  { id: "sc-end", name: "Get started" },
 ];
 
 /** The title card: who Growmerce is, above the headline, and what its tools are for, below it. */
 export const HERO = {
-  slate: "Growmerce · The AI studio for online stores",
-  line: "Tools that help shoppers find it and buy it. No hiring. No code.",
+  slate: "Growmerce: Smarter AI For E-Commerce Stores",
+  line: "AI tools that help shoppers find what they’re looking for and help stores boost sales.",
+  more: "It answers shoppers, finds products, and helps them check out, with no one on your team running it.",
+  meet: "Meet Your AI Staff",
+  see: "See It In Action",
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -56,18 +61,18 @@ export const HERO = {
  */
 export const AGENT_FILM = {
   name: "Growmerce Agent",
-  headline: ["Five ways a shopper gets", "stuck.", ""],
+  headline: ["Here’s Why Your Store", "Loses Buyers", ""],
   cta: "See how Growmerce Agent fixes it",
   /** Where the carousel lands after the fifth problem. */
-  payoff: { line: "Someone to ask." },
+  payoff: { line: ["Another hire won’t fix this.", "Neither will another tool someone has to manage."] },
   dir: "/r2/reel/films/agent",
   /** `accent` is the word of the title set in the italic serif. */
   problems: [
-    { title: "Too many results", accent: "results", from: 1.7, to: 10.472, cut: [0, 8.7] },
-    { title: "Filters fail", accent: "fail", from: 10.472, to: 23.53, cut: [4.5, 13] },
-    { title: "Choosing is exhausting", accent: "exhausting", from: 23.53, to: 59.424, cut: [3.3, 11.9] },
-    { title: "The store doesn’t speak your language", accent: "language", from: 59.424, to: 76.783, cut: [5.6, 16.6] },
-    { title: "No one to ask", accent: "ask", from: 76.783, to: 82.769, cut: [0, 5.9] },
+    { title: "Shoppers scroll through endless options and give up", accent: "give up", from: 1.7, to: 10.472, cut: [0, 8.7] },
+    { title: "Filters make the right product harder to find", accent: "harder to find", from: 10.472, to: 23.53, cut: [4.5, 13] },
+    { title: "Similar products leave shoppers unsure what to pick", accent: "unsure", from: 23.53, to: 59.424, cut: [3.3, 11.9] },
+    { title: "Your store doesn’t speak their language", accent: "language", from: 59.424, to: 76.783, cut: [5.6, 16.6] },
+    { title: "Shoppers need help, but there’s no one to ask", accent: "no one to ask", from: 76.783, to: 82.769, cut: [0, 5.9] },
   ],
   lines: [
     { at: 2.25, dur: 4.03, text: ["Search Amazon for earbuds, and you get over fifty thousand results."] },
@@ -154,8 +159,12 @@ export const SEARCH_FILM = {
   name: "Growsearch",
   headline: ["It’s on the shelf. Search can’t", "see", "it."],
   cta: "See how Growsearch fixes it",
-  /** The live Growsearch page's own headline (growmerce.ai/growsearch), word for word: [before, the accent word, after], and its second half. */
-  payoff: { line: ["Storefront search that ", "never", " dead-ends"], sub: "and analytics that prove what search sells.", note: "From $49 a month." },
+  /** The end card: [before, the accent word, after], what Growmerce brings, and what that does. */
+  payoff: {
+    line: ["Turn Your Searches Into ", "Sales", ""],
+    sub: "Growmerce brings AI-powered shopping assistance and intelligent product search to your store.",
+    does: ["Understands shopper intent", "Recovers lost searches", "Product discovery is the revenue driver", "Corrects typos and reads synonyms", "Turns your visitors into buyers"],
+  },
   zero: "0 results",
   problems: [
     { title: "The search box doesn’t belong", accent: "belong" },
@@ -219,6 +228,42 @@ export const SEARCH_FILM = {
   ],
 } as const;
 
+/**
+ * Scene 05: three stores, their number from Growsearch's own dashboard, and
+ * what each says. Names, figures and quotes are the owner's document's
+ * (Dec 2026), word for word.
+ */
+export const STORES = {
+  slate: "Testimonials",
+  cta: "Explore Case Studies",
+  list: [
+    {
+      name: "Mitra9",
+      number: "7.3%",
+      what: "Add-to-Cart Rate",
+      from: "96 searches tracked, with 7 leading to add-to-cart actions.",
+      quote: "We can now see what customers are searching for, which products they're clicking, and where we're missing opportunities. Having that information in one dashboard gives us a much clearer view of how shoppers interact with our store.",
+      face: "role/owner-thumbs-up",
+    },
+    {
+      name: "Kratomade",
+      number: "6.4%",
+      what: "Add-to-Cart Rate",
+      from: "376 searches tracked, with 24 leading to add-to-cart actions.",
+      quote: "What matters to us is knowing what shoppers actually look for. We can see which searches lead to product clicks and cart additions, but also where customers aren't finding what they want. That helps us identify what deserves attention.",
+      face: "p-thumbs-up",
+    },
+    {
+      name: "Vibes Beverages",
+      number: "20%",
+      what: "No-Result Search Rate",
+      from: "25 searches tracked, highlighting queries that returned no matching results.",
+      quote: "It's useful to see the searches that aren't working, not just the ones that are. We can identify what shoppers are looking for and spot gaps in our product discovery experience that we might otherwise miss.",
+      face: "role/team-thinker",
+    },
+  ],
+} as const;
+
 /* ------------------------------------------------------------------ */
 /* Scene 03, the showreel: four short vertical reels                   */
 /* ------------------------------------------------------------------ */
@@ -241,41 +286,73 @@ export type ReelMeta = {
   poster: number;
 };
 
-/* The showreel is the studio's work, which the two problem scenes before it
-   held back: what else the Agent does when asked, what Growsearch does
-   when the shop does not sell the thing, what the owner keeps, and what it
-   takes to set up. */
+/* The showreel shows the tools at work, one reel each: the Agent answering
+   and acting on its own, Growsearch reading imperfect searches, the owner's
+   control over both, and setting it up. */
 export const REELS: ReelMeta[] = [
-  { key: "ask", name: "Growmerce Agent", rail: "Agent", skin: "orange", beats: [3800, 3800, 3800], poster: 2 },
-  { key: "search", name: "Growsearch", rail: "Growsearch", skin: "sand", beats: [5600, 5600], poster: 0 },
-  { key: "owner", name: "Growmerce", status: "For the owner", rail: "For you", skin: "bone", beats: [4200, 4600], poster: 1 },
-  { key: "setup", name: "Growmerce", status: "The studio", rail: "Setup", skin: "gold", beats: [3600, 3600], poster: 0 },
+  { key: "ask", name: "Growmerce Agent", rail: "Growmerce Agent", skin: "orange", beats: [4800, 4800, 4800, 4800], poster: 3 },
+  { key: "search", name: "Growsearch", rail: "Growsearch", skin: "sand", beats: [5600, 5200, 5200, 5200], poster: 0 },
+  { key: "owner", name: "Growmerce", status: "For the owner", rail: "Your Control", skin: "bone", beats: [3800, 5200, 5200, 4800], poster: 3 },
+  { key: "setup", name: "Growmerce", status: "Installing", rail: "Easy Setup", skin: "gold", beats: [3800, 5200, 4600], poster: 2 },
 ];
 
-/** One headline per reel, at most one short line. */
-export const REEL_COPY = {
-  ask: { title: "Offers. Orders. Just ask.", link: "Meet the Agent" },
-  search: { title: "Not on the shelf? Here’s the closest.", line: "From $49 a month.", link: "See Growsearch" },
-  owner: { title: "You read every conversation.", line: "Its name, look and instructions are yours." },
-  /* The line follows the WooCommerce checkout (lib/growsearch/woo-sale.ts); when the service can't say, neither do we. */
-  setup: {
-    title: "No hiring. No code.",
-    line: { open: "On Shopify. Growsearch on WooCommerce too.", soon: "On Shopify today. WooCommerce is next.", unknown: "On Shopify today." },
+/** The words beside a reel, from the owner's document, and the caption under each cut ("on-screen highlights"). */
+export const REEL_COPY: Record<ReelKey, { title: string; lines: string[]; list?: boolean; cta: string; href: string; caps: string[] }> = {
+  ask: {
+    title: "Your Store’s AI Assistant",
+    lines: ["Shoppers ask. Agent answers.", "From product questions to offers and order information, Growmerce Agent helps customers through voice or chat.", "All through natural conversations."],
+    cta: "Meet Growmerce Agent",
+    href: LINKS.agent,
+    caps: ["Answers shopper questions", "Shares current offers", "Helps with order inquiries and more", "Assists with product choices and cart additions"],
   },
-} as const;
+  search: {
+    title: "AI-Powered E-\u2060Commerce Search",
+    lines: ["AI-powered e-commerce search to understand shopper intent", "Suggests relevant products"],
+    cta: "Explore Growsearch",
+    href: LINKS.growsearch,
+    caps: ["Understands natural-language searches", "Corrects typos and recognizes synonyms", "Finds relevant product matches", "Suggests alternatives when available"],
+  },
+  owner: {
+    title: "Your Store, Your Rules",
+    lines: ["Set your instructions once. Agent follows them in every conversation.", "Check in when you want."],
+    cta: "Explore Your Controls",
+    href: `${LINKS.agent}#scene-yours`,
+    caps: ["Customize appearance", "Set assistant instructions", "Let Agent answer routine questions", "Review shopper conversations"],
+  },
+  setup: {
+    title: "No Developer Required",
+    lines: ["Bring Growmerce tools to your e-commerce store", "No-code setup", "Get started on your existing storefront"],
+    list: true,
+    cta: "Get Started",
+    href: LINKS.growsearch,
+    caps: ["Built for E-commerce", "No-code Shopify setup", "Runs without a dedicated team"],
+  },
+};
 
-/** What else a shopper can ask the Agent for, cut by cut (all three are on its App Store listing). */
+/** The tag on the Agent's reel. */
+export const REEL_TAG = "No merchant typing replies.";
+
+/** The Agent's reel: what a shopper asks, what it answers, and what it does. The jacket is the demo catalogue's. */
+export const REEL_JACKET = { id: "shell-jacket-navy", name: "Insulated Shell Jacket", price: 129 } as const;
 export const ASKS = [
-  { said: "Any offers on today?", does: "Shares your current offers" },
-  { said: "Where’s my order?", does: "Looks up their order", note: "Signed-in customers" },
-  { said: "Take me to the returns page.", does: "Opens the page" },
+  { said: "Is this jacket OK in the rain?", answer: "Yes. It has light insulation under a waterproof shell." },
+  { said: "Any offers on today?", answer: "Free shipping on orders over $100. Here’s the code." },
+  { said: "Where’s my order?", answer: "It’s on its way. Here’s the latest." },
+  { said: "Great, add the jacket to my cart.", answer: "Done. It’s in your cart." },
 ] as const;
 
-/** What the Growsearch reel types: a thing the shop doesn't sell, then a "not". */
-export const REEL_QUERIES = ["kava drinks", "linen shirt not white"];
+/** What the Growsearch reel types, one search to a cut. */
+export const REEL_QUERIES = ["something warm for a rainy commute", "cofee gear under $50", "skincare under $20", "kava drinks"];
+
+/** What the owner tells the assistant, once; the next cut is the Agent keeping to it. */
+export const REEL_RULE = "Keep answers short. Mention free shipping over $100.";
+export const REEL_RULE_CHAT = { said: "Does the rain jacket pack small?", answer: "Yes, it packs into its own pocket. Shipping is free over $100." } as const;
 
 /** The first lines of the conversations in the owner's inbox: the same things shoppers say elsewhere on this page. */
-export const INBOX = ["Something warm for a rainy commute?", "Do you have this in black?", "Which one is better for running?", "Any offers on today?"];
+export const INBOX = ["Does the rain jacket pack small?", "Do you have this in black?", "Which one is better for running?", "Any offers on today?"];
+
+/** Setting Growsearch up on Shopify, step by step. */
+export const REEL_STEPS = ["Install from the Shopify App Store", "Connect your product catalog", "Turn it on in your theme"] as const;
 
 /** Shopify is live; WooCommerce is once its checkout is open (lib/growsearch/woo-sale.ts). */
 export const PLATFORMS = [

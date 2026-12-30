@@ -16,16 +16,6 @@
   color: var(--vermilion);
 }
 
-/* Words that must not break at their hyphens. */
-.keep {
-  white-space: nowrap;
-}
-
-/* A section title set as a slate: a real heading, the slate's weight. */
-.slateH {
-  font-weight: 400;
-}
-
 /* ------------------------------------------------------------------ */
 /* A scene: a screen tall, the words centred at the top                */
 /* ------------------------------------------------------------------ */
@@ -55,7 +45,7 @@
 .top > :nth-child(2) {
   --i: 1;
 }
-.top > :nth-child(3) {
+.top > :nth-child(n + 3) {
   --i: 2;
 }
 .scene[data-on] .top > * {
@@ -76,6 +66,74 @@ h1.title {
   line-height: 1.4;
   color: var(--tx-2);
   text-wrap: balance;
+}
+
+.line.wide {
+  max-width: 62ch;
+}
+.line + .line {
+  margin-top: 12px;
+}
+.strong {
+  font-weight: 600;
+  color: var(--tx);
+}
+
+/* A scene in two halves: the words, and the plush on the low sun. */
+.split {
+  grid-template-rows: auto;
+  align-content: center;
+  padding-bottom: clamp(48px, 8svh, 96px);
+}
+.splitIn {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(40px, 5vw, 88px);
+}
+.words {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease);
+}
+.scene[data-on] .words {
+  opacity: 1;
+  transform: none;
+}
+.lead,
+.p {
+  margin: 16px 0 0;
+  max-width: 58ch;
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: var(--tx-2);
+}
+.lead {
+  margin-top: 24px;
+  max-width: 44ch;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tx);
+}
+.art {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 52svh, 460px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 1.2s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+.scene[data-on] .art {
+  opacity: 1;
+  transform: none;
 }
 
 /* The toy, placed by <Toy> (left, top and width inline) in a square box. */
@@ -138,26 +196,6 @@ h1.title {
 .hero {
   background: linear-gradient(180deg, var(--bone) 0%, var(--bone) 55%, var(--sand) 100%);
 }
-/* The low sun, whole, with the plush on its middle. */
-.heroStage {
-  position: relative;
-  align-self: center;
-  justify-self: center;
-  width: min(72vw, 40svh, 420px);
-  aspect-ratio: 1;
-  margin-block: clamp(36px, 6svh, 64px);
-  container-type: inline-size;
-  opacity: 0;
-  transform: translateY(12%);
-  transition:
-    opacity 1s var(--ease) 0.2s,
-    transform 1.4s cubic-bezier(0.34, 1.3, 0.64, 1) 0.2s;
-}
-.hero[data-on] .heroStage {
-  opacity: 1;
-  transform: none;
-}
-
 /* ------------------------------------------------------------------ */
 /* 2. Our story: three toys stuck, standing on the horizon             */
 /* ------------------------------------------------------------------ */
@@ -195,19 +233,19 @@ h1.title {
 .stuck li:not(:nth-child(2)) {
   translate: 0 4.2vw;
 }
-/* What each one would say: the site's speech chip. */
+/* What is going wrong for each. */
 .say {
-  position: relative;
   margin: 0;
-  padding: 10px 16px;
-  border-radius: 18px 18px 18px 6px;
+  max-width: 17em;
+  padding: 14px 18px;
+  border-radius: 20px 20px 20px 6px;
   background: var(--tx);
-  font-size: clamp(13px, 1.2vw, 17px);
+  font-size: clamp(16px, 1.25vw, 18px);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.3;
   text-align: center;
+  text-wrap: balance;
   color: #fff;
-  box-shadow: 0 14px 24px -14px rgba(42, 11, 18, 0.6);
 }
 .box {
   position: relative;
@@ -229,16 +267,16 @@ h1.title {
 }
 .qLead {
   margin: 0;
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  max-width: 34ch;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.4;
+  text-wrap: balance;
   color: var(--sand-78);
 }
 .qH {
   margin: 22px 0 0;
-  max-width: 13em;
-  font-size: clamp(40px, 6.2vw, 100px);
+  max-width: 14em;
+  font-size: clamp(38px, 5.6vw, 88px);
   font-weight: 600;
   font-variation-settings: "wdth" 84;
   line-height: 0.96;
@@ -322,67 +360,51 @@ h1.title {
 /* ------------------------------------------------------------------ */
 
 .mission {
-  grid-template-rows: auto;
-  align-content: center;
-  padding-bottom: clamp(48px, 8svh, 96px);
   background: var(--sand);
 }
-.missionIn {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  align-items: center;
-  gap: clamp(32px, 5vw, 88px);
-}
-.missionH {
-  margin-top: 18px;
-  max-width: 12em;
-}
 .pillars {
+  grid-column: 1 / -1;
   list-style: none;
-  margin: clamp(28px, 4svh, 44px) 0 0;
+  margin: 0;
   padding: 0;
-  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3.4vw, 56px);
 }
 .pillars li {
-  display: flex;
-  align-items: baseline;
-  gap: 18px;
-  padding-block: clamp(12px, 2svh, 18px);
-  border-bottom: 1px solid var(--rule);
-  font-size: clamp(20px, 2vw, 30px);
-  font-weight: 600;
-  font-variation-settings: "wdth" 84;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  padding-top: 22px;
+  border-top: 2px solid var(--vermilion);
   opacity: 0;
   transform: translateY(16px);
   transition:
     opacity 0.7s var(--ease) calc(0.2s + var(--k) * 100ms),
     transform 0.8s var(--ease) calc(0.2s + var(--k) * 100ms);
 }
-.pillars li > span {
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  color: var(--deep);
-}
-.missionArt {
-  position: relative;
-  justify-self: center;
-  width: min(100%, 52svh, 460px);
-  aspect-ratio: 1;
-  container-type: inline-size;
-  opacity: 0;
-  transform: scale(0.9);
-  transition:
-    opacity 0.9s var(--ease),
-    transform 1.2s cubic-bezier(0.34, 1.3, 0.64, 1);
-}
-.mission[data-on] .missionArt,
-.mission[data-on] .pillars li {
+.scene[data-on] .pillars li {
   opacity: 1;
   transform: none;
+}
+.pillars li > span {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--deep);
+}
+.pillars h3 {
+  margin: 8px 0 0;
+  font-size: clamp(22px, 1.9vw, 28px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.pillars p {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--tx-2);
+}
+.headed {
+  background: linear-gradient(180deg, var(--bone), var(--sand) 60%, var(--bone));
 }
 
 /* ------------------------------------------------------------------ */
@@ -428,36 +450,50 @@ h1.title {
   letter-spacing: 0.06em;
   color: #fff;
 }
-.quote {
-  margin: 22px 0 0;
-  max-width: 22em;
-  font-size: clamp(24px, 2.4vw, 36px);
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.who h3 {
+  margin: 0;
+  font-size: clamp(22px, 1.8vw, 27px);
   font-weight: 600;
   font-variation-settings: "wdth" 84;
   line-height: 1.1;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-  color: var(--tx);
+  letter-spacing: -0.02em;
 }
-.who {
-  margin: 18px 0 0;
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.who p {
+  margin: 4px 0 0;
+  font-size: 16px;
   color: var(--deep);
 }
-.who b {
-  font-weight: 500;
+.quote {
+  margin: 24px 0 26px;
+  font-size: clamp(22px, 1.9vw, 29px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
   color: var(--tx);
 }
 .team {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(16px, 3vw, 40px);
-  margin-top: clamp(40px, 7svh, 80px);
-  padding-top: clamp(20px, 3svh, 32px);
+  gap: clamp(28px, 5vw, 80px);
+  margin-top: clamp(48px, 8svh, 88px);
+  padding-top: clamp(32px, 5svh, 56px);
   border-top: 1px solid var(--rule);
+}
+.teamH {
+  margin: 0;
+  font-size: clamp(28px, 2.7vw, 42px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 1;
+  letter-spacing: -0.025em;
 }
 /* Each of the team with the thing they work with, big enough to see. */
 .crew {
@@ -478,18 +514,8 @@ h1.title {
   min-width: 0;
   aspect-ratio: 1;
 }
-.teamLine {
-  margin: 0;
-  font-size: clamp(18px, 1.6vw, 24px);
-  font-weight: 600;
-  font-variation-settings: "wdth" 84;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-
 /* ------------------------------------------------------------------ */
-/* 7. Contact: the last warm frame                                     */
+/* 8. Contact: the last warm frame                                     */
 /* ------------------------------------------------------------------ */
 
 .contactGround {
@@ -529,11 +555,15 @@ h1.title {
   opacity: 1;
   transform: none;
 }
-.onWarm {
+.contactP {
+  margin: 22px 0 0;
+  max-width: 36ch;
+  font-size: 18px;
+  line-height: 1.5;
   color: var(--sand-78);
 }
 .contactH {
-  margin-top: 20px;
+  margin-top: 0;
   font-size: clamp(38px, 4.8vw, 76px);
   line-height: 0.95;
   color: #fff;
@@ -546,15 +576,29 @@ h1.title {
   .scene {
     min-height: max(100svh, 600px);
   }
+  /* One under another: the toy, and what went wrong beside it. */
   .stuck {
-    gap: 8px;
+    --sink: 90px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-bottom: 28px;
   }
-  .say {
-    padding: 8px 10px;
-    font-size: 12.5px;
+  .stuck li {
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: 14px;
+  }
+  .stuck li:not(:nth-child(2)) {
+    translate: none;
   }
   .box {
-    width: min(100%, 30svh);
+    order: -1;
+    width: 112px;
+  }
+  .say {
+    text-align: left;
+    border-radius: 6px 20px 20px 20px;
   }
   .shelf {
     --ts: clamp(56px, 16vw, 72px);
@@ -563,7 +607,7 @@ h1.title {
   .tool,
   .next {
     gap: 14px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .tool > span:last-child {
     padding: 5px 10px;
@@ -574,17 +618,18 @@ h1.title {
   .shelf .next {
     display: none;
   }
-  .missionIn,
+  .splitIn,
+  .pillars,
   .founders,
+  .team,
   .contactIn {
     grid-template-columns: minmax(0, 1fr);
   }
-  .missionArt {
-    width: min(70vw, 320px);
+  .splitIn {
+    gap: 56px;
   }
-  .team {
-    flex-direction: column;
-    align-items: start;
+  .art {
+    width: min(66vw, 300px);
   }
   .contact {
     min-height: 0;
@@ -598,11 +643,11 @@ h1.title {
   .top > *,
   .stuck::before,
   .shelf::before,
-  .heroStage,
+  .words,
   .stuck li,
   .shelf li,
   .pillars li,
-  .missionArt,
+  .art,
   .founders li,
   .team,
   .contactCopy,

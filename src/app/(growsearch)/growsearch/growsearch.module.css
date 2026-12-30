@@ -1343,3 +1343,26 @@
     transition: none;
   }
 }
+
+/* The other platforms, under the install buttons. */
+.also {
+  margin: 18px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--tx-2);
+}
+/* A search's bold line, under its name. */
+.sceneSub {
+  margin: 16px 0 0;
+  font-size: clamp(19px, 1.6vw, 24px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--tx);
+}
+.sceneCopy .sceneSub + p {
+  margin-top: 12px;
+}
+.sceneCopy .sceneSub ~ p + p {
+  margin-top: 10px;
+}

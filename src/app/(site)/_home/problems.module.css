@@ -735,8 +735,8 @@
 /* "With <tool>" and the one line, where the headline was. */
 .endLine,
 .endSub,
-.endCta,
-.endNote {
+.endDoes,
+.endCta {
   position: absolute;
   left: 0;
   right: 0;
@@ -769,25 +769,49 @@
   display: flex;
   justify-content: center;
 }
-.endNote {
-  text-align: center;
-  font-size: calc(16 * var(--u));
-  font-weight: 600;
-  opacity: 0;
+/* 01's end is two sentences, a line each. */
+.agent .endLine {
+  font-size: calc(48 * var(--u));
+}
+.endLine span {
+  display: block;
+}
+/* What it does, in one row under the line. */
+.endDoes {
+  top: calc(304 * var(--u));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(4 * var(--u)) calc(26 * var(--u));
+  padding: 0;
+  list-style: none;
+  font-size: calc(16.5 * var(--u));
+  font-weight: 560;
+  line-height: 1.35;
+}
+.endDoes li {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+}
+.endDoes li::before {
+  content: "";
+  flex: none;
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  border-radius: 50%;
+  background: var(--accent);
 }
 [data-end] .endLine,
 [data-end] .endSub,
-[data-end] .endCta,
-[data-end] .endNote {
+[data-end] .endDoes,
+[data-end] .endCta {
   opacity: 1;
   transform: none;
   transition-delay: 0.45s;
 }
 [data-end] .endCta {
   pointer-events: auto;
-}
-[data-end] .endNote {
-  opacity: 0.8;
 }
 
 /* A product cutout on its tile. */
@@ -1666,10 +1690,7 @@
 }
 /* The end card: the lights come on and the whole shelf is there. */
 .search .endCta {
-  top: calc(318 * var(--u));
-}
-.endNote {
-  top: calc(386 * var(--u));
+  top: calc(346 * var(--u));
 }
 .shelf > .grid {
   transition: opacity 0.9s;
@@ -1870,6 +1891,11 @@
     line-height: calc(40 * var(--u));
     white-space: normal;
   }
+  /* 01's are whole sentences. */
+  .agent .now h3 {
+    font-size: calc(27 * var(--u));
+    line-height: calc(28 * var(--u));
+  }
   .now h3 b {
     display: flex;
     margin-top: 0.12em;
@@ -1904,6 +1930,13 @@
     top: calc(196 * var(--u));
     font-size: calc(42 * var(--u));
   }
+  .agent .endLine {
+    left: calc(16 * var(--u));
+    right: calc(16 * var(--u));
+    top: calc(184 * var(--u));
+    font-size: calc(26 * var(--u));
+    text-wrap: balance;
+  }
   .search .endLine {
     top: calc(166 * var(--u));
     left: calc(16 * var(--u));
@@ -1912,8 +1945,24 @@
     text-wrap: balance;
   }
   .endSub {
-    top: calc(246 * var(--u));
+    left: calc(20 * var(--u));
+    right: calc(20 * var(--u));
+    top: calc(240 * var(--u));
+    font-size: calc(14.5 * var(--u));
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .endDoes {
+    left: calc(12 * var(--u));
+    right: calc(12 * var(--u));
+    top: calc(288 * var(--u));
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
     font-size: calc(15 * var(--u));
+  }
+  .endDoes li {
+    gap: calc(5 * var(--u));
   }
 
   /* 01: the card that faces you is the only one there. */
@@ -2101,11 +2150,11 @@
     width: calc(498 * var(--p));
   }
   .search .endCta {
-    top: calc(280 * var(--u));
+    top: calc(404 * var(--u));
   }
-  .endNote {
-    top: calc(336 * var(--u));
-    font-size: calc(14 * var(--u));
+  /* The end card says more than a problem does: the shelf makes room for it. */
+  [data-end] .shelf {
+    transform: translateY(calc(92 * var(--u)));
   }
 }
 

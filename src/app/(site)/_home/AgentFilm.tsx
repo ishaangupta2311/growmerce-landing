@@ -9,18 +9,14 @@ import p from "./problems.module.css";
 
 const ID = "sc-agent";
 const N = F.problems.length;
-const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), F.payoff.line];
+const LABELS = [...F.problems.map((pr, i) => `Problem ${i + 1}: ${pr.title}`), F.payoff.line.join(" ")];
 
 /**
  * Scene 01: Growmerce Agent, by way of the five problems it is for:
- *   1  Too many results
- *   2  Filters fail
- *   3  Choosing is exhausting
- *   4  The store doesn't speak your language
- *   5  No one to ask
+ * endless options, filters, look-alikes, language, no one to ask.
  * The scene is pinned and scrolling steps through them, a carousel turning
- * one place each time; the sixth step is the end: someone to ask, and the
- * link to the Agent's own page, where it answers.
+ * one place each time; the sixth step is the end: what won't fix it, and the
+ * link to the Agent's own page, which does.
  */
 export default function AgentFilm() {
   const { ref, step } = useStep<HTMLElement>();
@@ -40,11 +36,11 @@ export default function AgentFilm() {
           <Sun where="agent" />
           {/* The words land as the sun does (data-sun-with: see sun.module.css). */}
           <div className={p.top} data-sun-with="1">
-            <Identity name={F.name} icon="/r2/reel/plush/p-front.webp" cutout="plush" />
-            <p className={`${p.head} ${p.fade}`} aria-hidden={step === N || undefined}>
+            <Identity name={F.name} icon="/r2/reel/plush/p-front.webp" cutout="plush" as="p" />
+            <h2 className={`${p.head} ${p.fade}`} aria-hidden={step === N || undefined}>
               {before} <em>{accent}</em>
               {after}
-            </p>
+            </h2>
             <Count step={step} count={N} />
             <ol className={p.now}>
               {F.problems.map((pr, i) => (

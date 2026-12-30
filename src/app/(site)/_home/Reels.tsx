@@ -3,7 +3,9 @@
 import type { WooSale } from "@/lib/growsearch/woo-sale";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useMediaQuery, useOnScreen, useReducedMotion } from "../_components/hooks";
-import { REELS } from "./copy";
+import Link from "next/link";
+import { ArrowIcon } from "../_components/icons";
+import { REELS, REEL_COPY } from "./copy";
 import ReelFrame from "./ReelFrame";
 import { AskReel, OwnerReel, SearchReel, SetupReel } from "./reelScenes";
 import r from "./reels.module.css";
@@ -13,10 +15,11 @@ const WIDE = "(min-width: 900px)";
 type Pos = { reel: number; beat: number };
 
 /**
- * Scene 03, the showreel. Four short vertical videos about the rest of the
- * studio's work: what else the Agent does when asked, what Growsearch does
- * when the shop doesn't sell the thing, what the owner keeps, and what it
- * takes to set up.
+ * Scene 03, the showreel. Four short vertical videos of the tools at work:
+ * the Agent answering and acting, Growsearch reading imperfect searches, the
+ * owner's instructions being followed, and the setup. The words about the reel
+ * in the spotlight stand beside the row (under it on a phone), so inside a
+ * frame there is only the demo and a one-line caption per cut.
  *
  * On a laptop they stand in a row on a sunlit stage and the page's own scroll
  * moves the spotlight along the row (the stage is sticky; nothing is
@@ -140,7 +143,7 @@ export default function Reels({ woo }: { woo: WooSale["state"] }) {
               <span>The showreel</span>
             </p>
             <h2 id="sc-reels-h" className={r.title}>
-              What you get, in <em>four</em> short reels.
+              See Growmerce <em>In Action</em>
             </h2>
           </div>
           <nav className={r.tabs} aria-label="Reels">
@@ -156,6 +159,32 @@ export default function Reels({ woo }: { woo: WooSale["state"] }) {
             </ol>
           </nav>
         </header>
+
+        {/* All four are in the page, in one place; the spotlight picks which one shows. */}
+        <div className={r.tells}>
+          {REELS.map((m, i) => {
+            const t = REEL_COPY[m.key];
+            const live = i === pos.reel;
+            return (
+              <div key={m.key} className={r.tell} data-on={live ? "" : undefined} aria-hidden={!live || undefined}>
+                <h3 id={`reel-${m.key}-h`}>{t.title}</h3>
+                {t.list ? (
+                  <ul>
+                    {t.lines.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  t.lines.map((x) => <p key={x}>{x}</p>)
+                )}
+                <Link href={t.href} className={r.go}>
+                  {t.cta}
+                  <ArrowIcon />
+                </Link>
+              </div>
+            );
+          })}
+        </div>
 
         <div ref={row} className={r.row} style={{ "--a": pos.reel } as CSSProperties}>
           {REELS.map((m, i) => {

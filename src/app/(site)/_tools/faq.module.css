@@ -1,0 +1,131 @@
+/* A page's questions (Faq.tsx). The rows are the help centre's: a rule, a
+   question, a plus that turns into a cross. */
+.faq {
+  --q-ink: #2a0b12;
+  --q-rule: rgba(42, 11, 18, 0.14);
+  position: relative;
+  padding-block: clamp(80px, 9vw, 136px);
+  background: var(--bone);
+  color: var(--q-ink);
+}
+.in {
+  width: min(100% - 2 * var(--gutter), 1312px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: 32px clamp(32px, 5vw, 88px);
+  align-items: start;
+}
+.head {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+}
+.faq .h {
+  margin: 20px 0 0;
+  font-size: clamp(38px, 4.4vw, 68px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 84;
+  line-height: 0.97;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.h em {
+  font-family: var(--font-v2-serif), "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+  color: var(--vermilion);
+}
+.list {
+  border-top: 1px solid var(--q-rule);
+}
+.q {
+  border-bottom: 1px solid var(--q-rule);
+}
+.q summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: clamp(16px, 1.5vw, 22px);
+  list-style: none;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.q summary::-webkit-details-marker {
+  display: none;
+}
+.q summary:hover {
+  color: var(--deep);
+}
+.q h3 {
+  margin: 0;
+  font-size: clamp(17px, 1.45vw, 20px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.q summary i {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  transition:
+    transform 0.4s var(--ease),
+    background-color 0.3s;
+}
+.q summary i::before,
+.q summary i::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--deep);
+  transition: background-color 0.3s;
+}
+.q summary i::after {
+  transform: rotate(90deg);
+}
+.q[open] summary i {
+  transform: rotate(45deg);
+  background: var(--q-ink);
+}
+.q[open] summary i::before,
+.q[open] summary i::after {
+  background: var(--bone);
+}
+.q p {
+  margin: 0;
+  padding: 0 50px 22px 0;
+  max-width: 64ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: rgba(42, 11, 18, 0.78);
+  text-wrap: pretty;
+}
+@media (max-width: 860px) {
+  .in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .head {
+    position: static;
+  }
+  .q p {
+    padding-right: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q summary,
+  .q summary i {
+    transition: none;
+  }
+}

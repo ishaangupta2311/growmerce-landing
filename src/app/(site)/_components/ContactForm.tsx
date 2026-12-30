@@ -8,8 +8,8 @@ import s from "./ember.module.css";
 
 const FIELDS = [
   { k: "name", label: "Name", type: "text", auto: "name" },
-  { k: "email", label: "Business email", type: "email", auto: "email" },
-  { k: "phone", label: "Contact number", type: "tel", auto: "tel" },
+  { k: "email", label: "Business Email", type: "email", auto: "email" },
+  { k: "phone", label: "Contact Number", type: "tel", auto: "tel" },
   { k: "store", label: "Website", type: "text", auto: "url", placeholder: "yourstore.com" },
 ] as const;
 
@@ -80,14 +80,14 @@ export default function ContactForm() {
       <input tabIndex={-1} autoComplete="off" aria-hidden value={v.hp} onChange={set("hp")} className={s.honey} name="hp" />
       <div className={s.formEnd}>
         <button type="submit" disabled={state === "sending"} className={s.pill} style={{ opacity: state === "sending" ? 0.7 : 1 }}>
-          {state === "sending" ? "Sending…" : "Send"}
+          {state === "sending" ? "Sending…" : "Send Inquiry"}
         </button>
         <p className={s.err} role="alert" style={{ margin: 0 }}>
           {err && !err.field ? err.msg : null}
         </p>
       </div>
       <p className={s.formNote}>
-        We use the information you provide to respond to your inquiry and communicate with you about your request. Your information is handled in accordance with our{" "}
+        We use the information you provide to respond to your inquiry and communicate with you about your request. Learn more in our{" "}
         <Link href={reelHref.privacy}>Privacy Policy</Link>.
       </p>
     </form>

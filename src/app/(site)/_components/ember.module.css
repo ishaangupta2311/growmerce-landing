@@ -1387,7 +1387,7 @@ select.input {
 .formNote {
   margin: 0;
   max-width: 62ch;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.45;
   color: var(--sand-78);
 }

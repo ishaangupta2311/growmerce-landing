@@ -7,7 +7,7 @@ import { PLUSH, Slate } from "../../_tools/bits";
 import { useScene } from "../../_tools/hooks";
 import Mascot3D from "../../_tools/Mascot3D";
 import { productThumb } from "@/components/proto/catalog";
-import { ASSISTANT, INSTRUCTIONS, LOOKS, NAMES, NUMBERS, OFFER, SCENES, sceneNo } from "./copy";
+import { ASSISTANT, DASHBOARD, INSTRUCTIONS, LOOKS, NAMES, NUMBERS, OFFER, SCENES, sceneNo } from "./copy";
 import { Pill } from "./widget";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
@@ -339,11 +339,11 @@ function Words({ on }: { on: On }) {
 
 /* The steps: the app's best parts, one to a scroll, then all of it. */
 const STEPS: { name: string; card: (on: On) => ReactNode }[] = [
-  { name: "The last 30 days", card: (on) => <Month on={on} fill="dash-fill-step" /> },
-  { name: "Worth doing this week", card: (on) => <Worth on={on} /> },
-  { name: "Selling through", card: (on) => <Sell on={on} /> },
-  { name: "Shown a lot, never added", card: (on) => <Stuck on={on} /> },
-  { name: "When shoppers talk", card: (on) => <Busy on={on} /> },
+  { name: DASHBOARD[0], card: (on) => <Month on={on} fill="dash-fill-step" /> },
+  { name: DASHBOARD[1], card: (on) => <Worth on={on} /> },
+  { name: DASHBOARD[2], card: (on) => <Sell on={on} /> },
+  { name: DASHBOARD[3], card: (on) => <Stuck on={on} /> },
+  { name: DASHBOARD[4], card: (on) => <Busy on={on} /> },
 ];
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -469,6 +469,7 @@ export function Numbers() {
             <div className={t.copy}>
               <Slate n="Cut to">Your side of the counter</Slate>
               <h2 className={t.h2}>{sc.title}</h2>
+              <p className={t.line}>{sc.line}</p>
             </div>
             {steps ? (
               <div className={`${t.art} ${a.stageBody}`} aria-hidden>
@@ -513,7 +514,7 @@ export function Numbers() {
   );
 }
 
-/* 06. A name is typed, the look changes twice, the instructions are typed; it rests on saved. */
+/* 07. A name is typed, the look changes twice, the instructions are typed; it rests on saved. */
 const YOURS = [700, 1500, 1200, 1200, 2400] as const;
 export function Yours() {
   const { ref, beat, loop, attrs } = useScene(YOURS);
@@ -529,6 +530,7 @@ export function Yours() {
         <div className={t.copy}>
           <Slate n={sceneNo("yours")}>{sc.name}</Slate>
           <h2 className={t.h2}>{sc.title}</h2>
+          <p className={t.line}>{sc.line}</p>
         </div>
         <div className={t.art}>
           <div className={a.yoursArt}>

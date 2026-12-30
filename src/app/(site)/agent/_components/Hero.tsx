@@ -29,7 +29,7 @@ export default function Hero() {
             Growmerce Agent
           </Slate>
           <h1 className={a.heroH1}>
-            Every shop needs <em>someone</em> at the counter.
+            Your Store’s AI <em>Shopping Assistant</em>
           </h1>
           <p className={a.heroLede}>{HERO.line}</p>
           <div className={a.heroCtas}>

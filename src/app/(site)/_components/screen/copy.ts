@@ -8,17 +8,43 @@ export const HERO_QUERIES = ["skincare under $20", "runing shoes under $100", "w
 export type SceneKey = "typo" | "not" | "plain" | "gap";
 
 /**
- * The four searches the page is built on. Each is a thing Growsearch is said
- * to do on the live site: src/components/site/Growsearch.tsx (typos, meaning),
- * src/components/site/AiSection.tsx ("linen shirt but not white", "something
- * warm for a rainy commute", price read from the sentence) and src/lib/faqs.ts
- * (HOME_FAQ 2: what happens when you don't stock it).
+ * The four searches the Growsearch page is built on. `query` is what the
+ * scene's bar types; the words are the owner's content document's (Dec 2026):
+ * the feature's name, its bold line, then the explanation.
  */
-export const SCENES: { key: SceneKey; slate: string; query: string; title: string; line: string }[] = [
-  { key: "typo", slate: "The typo", query: "cofee gear under $50", title: "Spelled wrong. Found anyway.", line: "The spelling got fixed and the budget was kept." },
-  { key: "not", slate: "The “not that one”", query: "linen shirt not white", title: "Not white means not white.", line: "Five linen shirts on the shelf. Four make the cut." },
-  { key: "plain", slate: "The plain-words ask", query: "something warm for a rainy commute", title: "They say it their way.", line: "No product names and no filters. Just what they need." },
-  { key: "gap", slate: "The thing you don’t sell", query: "kava drinks", title: "Never an empty page.", line: "You don’t sell kava, so they see the closest thing you do." },
+export const SCENES: { key: SceneKey; query: string; name: string; title: string; sub: string; lines: string[] }[] = [
+  {
+    key: "typo",
+    query: "cofee gear under $50",
+    name: "Typos",
+    title: "Typo-Tolerant Search",
+    sub: "Nobody spell-checks a search bar",
+    lines: ["Someone types ‘moisturizr’ or ‘blutooth speker’ and still lands on the right product.", "Understands misspelled queries and finds relevant products"],
+  },
+  {
+    key: "not",
+    query: "linen shirt not white",
+    name: "Exclusions",
+    title: "Understands Exclusions",
+    sub: "Knows what to show or leave out",
+    lines: ["Shoppers type ‘sugar-free’ or ‘no caffeine’ and Growsearch leaves those products out, the way a good salesperson would.", "Understands exclusions while filtering out irrelevant options"],
+  },
+  {
+    key: "plain",
+    query: "something warm for a rainy commute",
+    name: "Natural language",
+    title: "Natural Language Search",
+    sub: "Search the way you actually speak",
+    lines: ["Try ‘a gift for my dad who likes hiking, under $50’.", "Just describe what you need, and Growsearch finds relevant matches."],
+  },
+  {
+    key: "gap",
+    query: "kava drinks",
+    name: "Zero results",
+    title: "Zero-Result Search Recovery",
+    sub: "Out of stock doesn’t mean out of options",
+    lines: ["It saves the sale your store would have lost, and nobody has to set up redirects by hand", "Get suggestions for relevant product alternatives"],
+  },
 ];
 
 /** src/components/site/nav-links.ts PRODUCTS: one has a page (live), two do not yet. */

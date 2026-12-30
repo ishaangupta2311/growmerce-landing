@@ -32,16 +32,17 @@ const two = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Who the scene is about, top left: the tool's own mark on a tile of glass,
- * and its name. `cutout` says the mark is a cutout, not a square icon.
+ * and its name. `cutout` says the mark is a cutout, not a square icon. `as`
+ * is "p" where the scene's own line is its heading.
  */
-export function Identity({ name, icon, cutout }: { name: string; icon: string; cutout?: boolean | "plush" }) {
+export function Identity({ name, icon, cutout, as: Name = "h2" }: { name: string; icon: string; cutout?: boolean | "plush"; as?: "h2" | "p" }) {
   return (
     <div className={p.id}>
       <span className={p.idArt} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={p.idIcon} src={icon} alt="" width={384} height={384} loading="lazy" data-cutout={cutout === "plush" ? "plush" : cutout ? "" : undefined} />
       </span>
-      <h2 className={p.tool}>{name}</h2>
+      <Name className={p.tool}>{name}</Name>
     </div>
   );
 }

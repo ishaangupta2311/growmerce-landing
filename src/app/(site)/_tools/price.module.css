@@ -317,3 +317,14 @@
     transform: none;
   }
 }
+
+/* One line under a heading that leads the scene. */
+.sub {
+  margin: 16px 0 0;
+  max-width: 44ch;
+  font-size: clamp(17px, 1.4vw, 21px);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--tx-2);
+  text-wrap: balance;
+}

@@ -1,27 +1,25 @@
 import Link from "next/link";
-import type { WooSale } from "@/lib/growsearch/woo-sale";
 import { IMG } from "../_components/assets";
 import { ArrowIcon } from "../_components/icons";
-import { LINKS, REEL_COPY } from "./copy";
+import { LINKS } from "./copy";
 import Shot from "./Shot";
 import Slate from "./Slate";
 import a from "./home.module.css";
 
 /**
  * Scene 04, the cut to who made it. The credits: one studio, and its cast of
- * two, each a door to its own page. A third chair is left empty. `woo` is
- * whether WooCommerce stores can buy yet.
+ * two, each a door to its own page. A third chair is left empty.
  */
-export default function Studio({ woo }: { woo: WooSale["state"] }) {
+export default function Studio() {
   return (
     <section id="sc-studio" className={a.studio} data-em-tone="bone">
       <div className={`${a.wrap} ${a.studioIn}`}>
         <Shot className={`${a.studioCopy} ${a.cut}`}>
           <Slate n="04">Made by Growmerce</Slate>
           <h2 className={a.h2}>
-            We build the <em>staff.</em> You keep the shop.
+            Meet The <em>AI Staff</em> Behind A Smarter Ecommerce Store
           </h2>
-          <p className={a.body}>An AI studio for online stores. {REEL_COPY.setup.line[woo]}</p>
+          <p className={a.body}>From an AI shopping assistant to intelligent e-commerce search, Growmerce builds smart tools that help online stores create better shopping experiences.</p>
         </Shot>
         <Shot className={a.credits}>
           <Link href={LINKS.agent} className={`${a.credit} ${a.creditAgent}`}>

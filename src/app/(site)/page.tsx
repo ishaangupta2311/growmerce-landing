@@ -4,18 +4,20 @@ import { SHARED_OPEN_GRAPH } from "@/lib/page-metadata";
 import { serif } from "./_components/fonts";
 import AgentFilm from "./_home/AgentFilm";
 import Close from "./_home/Close";
+import Faq from "./_home/Faq";
 import Hero from "./_home/Hero";
 import Rail from "./_home/Rail";
 import Reels from "./_home/Reels";
 import SearchFilm from "./_home/SearchFilm";
 import SnapZone from "./_home/SnapZone";
+import Stores from "./_home/Stores";
 import Studio from "./_home/Studio";
 import { SunTravel } from "./_home/Sun";
 import a from "./_home/home.module.css";
 
-const TITLE = "Growmerce: AI staff for every online store";
+const TITLE = "Growmerce: Smarter AI For E-Commerce Stores";
 const DESCRIPTION =
-  "Growmerce is an AI studio that builds tools for online stores, so shoppers find the right thing and buy it. No hiring, no code. Growmerce Agent answers your shoppers. Growsearch understands how they type.";
+  "AI tools that help shoppers find what they’re looking for and help stores boost sales. Growmerce answers shoppers, finds products, and helps them check out.";
 
 /* The home page's title already says whose it is, so it skips the layout's suffix. The canonical is "/" on
    every host, which marks any copy served elsewhere as a duplicate. */
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
    01 Growmerce Agent and 02 Growsearch, each as its name and the problems it
    is for, one at a time (no fix shown; that is on the tool's own page),
    03 the showreel (four short reels of what the studio's work does), 04 who
-   made it, 05 the last frame. */
+   made it, 05 what stores see with it, 06 questions, 07 the last frame. */
 const SUN_SCENES = ["sc-title", "sc-agent", "sc-search"] as const;
 
 /* Whether WooCommerce stores can buy yet comes from the billing service. */
@@ -47,7 +49,9 @@ export default async function ReelHome() {
       <SearchFilm />
       <SnapZone />
       <Reels woo={woo} />
-      <Studio woo={woo} />
+      <Studio />
+      <Stores />
+      <Faq />
       <Close />
       <SunTravel scenes={SUN_SCENES} />
     </div>

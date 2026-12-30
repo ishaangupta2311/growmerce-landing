@@ -28,14 +28,15 @@ export type PricePlan = {
  * allowance first, then what else it gives; and the scene's
  * line heads the scene, at a size that leaves the prices to lead. `slate`
  * off leaves out the scene's small label (the rail still names it); `more`
- * is a last line under it all.
+ * is a last line under it all, and `sub` one under the heading.
  */
-export default function Price({ id, n, name, plans, title, facts = [], detail = false, slate = true, more }: { id?: string; n: string; name: string; plans: PricePlan[]; title: string; facts?: string[]; detail?: boolean; slate?: boolean; more?: ReactNode }) {
+export default function Price({ id, n, name, plans, title, sub, facts = [], detail = false, slate = true, more }: { id?: string; n: string; name: string; plans: PricePlan[]; title: string; sub?: string; facts?: string[]; detail?: boolean; slate?: boolean; more?: ReactNode }) {
   return (
     <Play id={id} className={`${t.scene} ${s.price}`}>
       <div className={`${t.wrap} ${s.priceIn}`} data-detail={detail || undefined}>
         {slate ? <Slate n={n}>{name}</Slate> : null}
         {detail ? <h2 className={s.lead}>{title}</h2> : null}
+        {sub ? <p className={s.sub}>{sub}</p> : null}
         <ul className={s.plans}>
           {plans.map((p, i) => (
             <li key={p.name} className={s.plan} style={{ "--k": i } as CSSProperties}>
@@ -47,7 +48,7 @@ export default function Price({ id, n, name, plans, title, facts = [], detail = 
                 <sup>$</sup>
                 {p.monthly}
               </span>
-              <span className={s.planPer}>a month</span>
+              <span className={s.planPer}>{detail ? "per month" : "a month"}</span>
               {detail ? (
                 <span className={s.more}>
                   {p.lines.map((l) => (
