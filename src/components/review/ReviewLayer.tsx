@@ -27,6 +27,20 @@ const LABEL = { new: "New", changed: "Changed", gone: "Taken off" } as const;
 /** On screen: rendered, and nothing round it is hidden or faded out. */
 const shown = (el: Element) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().width > 4;
 
+/** Puts an element back as the page had it. */
+const unmark = (el: Element) => {
+  el.removeAttribute("data-rev");
+  el.removeAttribute("data-rev-alt");
+  if (el instanceof HTMLElement) el.style.removeProperty("--rev-size");
+};
+
+/** Draws another wording over a heading, at the size the heading has now. */
+const reword = (el: HTMLElement, text: string) => {
+  el.removeAttribute("data-rev-alt");
+  el.style.setProperty("--rev-size", getComputedStyle(el).fontSize);
+  el.setAttribute("data-rev-alt", text);
+};
+
 /** Every place on the page each change stands, deepest element first. */
 function locate(changes: Change[]): Map<Element, number> {
   const found = new Map<Element, number>();
@@ -67,8 +81,13 @@ function locate(changes: Change[]): Map<Element, number> {
   return found;
 }
 
+/** One page's review at a time: its card, count and tried headings start over on the next page. */
 export default function ReviewLayer() {
   const path = usePathname();
+  return <Layer key={path} path={path} />;
+}
+
+function Layer({ path }: { path: string }) {
   const page = useMemo(() => PAGES.find((p) => p.path === path), [path]);
   const [on, setOn] = useState(true);
   const [list, setList] = useState(false);
@@ -90,13 +109,24 @@ export default function ReviewLayer() {
   const scan = useCallback(() => {
     if (!page) return;
     const next = locate(page.changes);
-    for (const el of marks.current.keys()) if (!next.has(el)) el.removeAttribute("data-rev");
+    for (const el of marks.current.keys()) if (!next.has(el)) unmark(el);
     for (const [el, i] of next) {
       const kind = kindOf(page.changes[i]);
       if (el.getAttribute("data-rev") !== kind) el.setAttribute("data-rev", kind);
     }
     marks.current = next;
   }, [page]);
+
+  useEffect(() => {
+    const resize = () => {
+      for (const el of marks.current.keys()) {
+        const text = el.getAttribute("data-rev-alt");
+        if (text && el instanceof HTMLElement) reword(el, text);
+      }
+    };
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
 
   useEffect(() => {
     if (!page || !on) return;
@@ -119,7 +149,7 @@ export default function ReviewLayer() {
     return () => {
       mo.disconnect();
       window.clearTimeout(timer);
-      for (const el of marks.current.keys()) el.removeAttribute("data-rev");
+      for (const el of marks.current.keys()) unmark(el);
       marks.current = new Map();
     };
   }, [page, on, scan]);
@@ -256,10 +286,8 @@ export default function ReviewLayer() {
   const attempt = (i: number, text: string) => {
     for (const [el, k] of marks.current) {
       if (k !== i || !(el instanceof HTMLElement)) continue;
-      if (text) {
-        if (!el.hasAttribute("data-rev-alt")) el.style.setProperty("--rev-size", getComputedStyle(el).fontSize);
-        el.setAttribute("data-rev-alt", text);
-      } else el.removeAttribute("data-rev-alt");
+      if (text) reword(el, text);
+      else el.removeAttribute("data-rev-alt");
     }
     setTried((t) => ({ ...t, [i]: text }));
   };
@@ -345,6 +373,7 @@ export default function ReviewLayer() {
           onClick={() => {
             setOn((v) => !v);
             setCard(null);
+            setTried({});
           }}
           aria-pressed={!on}
         >
