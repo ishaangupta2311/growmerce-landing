@@ -5,8 +5,9 @@ import { IMG } from "../../_components/assets";
 import { CheckIcon } from "../../_components/icons";
 import { useOnScreen, useReducedMotion, useScrollProgress } from "../../_components/hooks";
 import PhotoPhone from "../../_components/PhotoPhone";
+import EarlyAccess from "../../_tools/EarlyAccess";
 import { PLUSH, PillLink, Slate } from "../../_tools/bits";
-import { ASSISTANT, CAN, HERO, HERO_ASKS, SCENES } from "./copy";
+import { ASSISTANT, CAN, END, HERO, HERO_ASKS, SCENES } from "./copy";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
 
@@ -33,7 +34,8 @@ export default function Hero() {
           </h1>
           <p className={a.heroLede}>{HERO.line}</p>
           <div className={a.heroCtas}>
-            <PillLink href={`#${SCENES.tap.id}`}>{HERO.cta}</PillLink>
+            <EarlyAccess tool="Growmerce Agent" source="agent-early-access" store>{END.cta}</EarlyAccess>
+            <PillLink href={`#${SCENES.tap.id}`} className={a.heroSee}>{HERO.cta}</PillLink>
           </div>
         </div>
         <Shot live={live} />

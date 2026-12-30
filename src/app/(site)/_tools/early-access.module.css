@@ -1,7 +1,11 @@
 /* "Get early access": the page's dark pill as a button, and the site's modal
    (ember.module.css .modalBack/.modal) holding the waitlist form. */
-.eaBtn {
+button.eaBtn.eaBtn {
   border: 0;
+  /* The shell sets every button in the page's own type: this one is a pill like the links beside it. */
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
 /* A short phone, or one with the keyboard up: the panel scrolls rather than
    losing its top or bottom off screen. */
