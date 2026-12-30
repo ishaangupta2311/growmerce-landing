@@ -13,9 +13,9 @@ export default function Day() {
     <section className={g.section} id="day" data-em-tone="bone">
       <div className={`${g.wrap} ${g.split} ${g.flip}`}>
         <div className={g.say}>
-          <p className={g.eyebrow}>My Tasks and Inbox</p>
-          <h2>Everyone knows what’s theirs.</h2>
-          <p className={g.line}>My Tasks lists everything assigned to you, across every project. Inbox tells you what changed.</p>
+          <p className={g.eyebrow}>My Tasks &amp; Inbox</p>
+          <h2>Stay On Top Of Your Tasks &amp; Every Update</h2>
+          <p className={g.line}>See what’s assigned to you, what’s due next, and what your team has updated. My Tasks and Inbox keep the work that needs your attention in one place.</p>
         </div>
         <div className={g.dayUi}>
           <div className={g.goal}>

@@ -41,6 +41,7 @@ export default function Scattered() {
   return (
     <section className={g.scatter} data-em-tone="ink" data-tidy={on ? "" : undefined}>
       <div className={g.wrap}>
+        <p className={g.eyebrow}>{SCATTERED.eyebrow}</p>
         <div className={g.scatterHead}>
           <h2>
             <span>{SCATTERED.before}</span>

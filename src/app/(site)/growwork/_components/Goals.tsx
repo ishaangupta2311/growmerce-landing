@@ -18,8 +18,8 @@ export default function Goals() {
       <div className={`${g.wrap} ${g.split} ${g.even}`}>
         <div className={g.say}>
           <p className={g.eyebrow}>Goals</p>
-          <h2>Tie the work to the goal.</h2>
-          <p className={g.line}>Give a goal key results and link the projects behind it. Its progress is the average of its key results.</p>
+          <h2>Set Goals And Keep Them Moving</h2>
+          <p className={g.line}>Set measurable goals, track key results, and see completion percentages as your team makes progress.</p>
         </div>
         <div className={g.goal}>
           <div className={g.goalHead}>

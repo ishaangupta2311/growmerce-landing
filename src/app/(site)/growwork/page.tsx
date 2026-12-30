@@ -9,13 +9,16 @@ import Hero from "./_components/Hero";
 import Price from "./_components/Price";
 import { ProjectProvider } from "./_components/Project";
 import Scattered from "./_components/Scattered";
+import Teams from "./_components/Teams";
+import { GROWWORK_FAQ } from "@/lib/faqs";
+import Faq from "../_tools/Faq";
 import g from "./growwork.module.css";
 import t from "../_tools/tools.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Grow Work: free project management for small teams",
+  title: "Grow Work: Project Management Made Simple for Every Team",
   description:
-    "Grow Work keeps your team's tasks, projects and goals in one place. See work as a list, board, calendar or timeline. Free for up to 15 people. Get early access.",
+    "Grow Work brings tasks, deadlines, and projects into one place, making it easier to manage workflows and track progress. Free for up to 15 people.",
   path: "/growwork",
   image: { url: "/og/growwork.jpg", width: 1200, height: 630, alt: "Grow Work: everyone knows what’s next. Four plush teammates in front of a project board." },
 });
@@ -25,7 +28,8 @@ const MORE_ICON = { subtasks: ListChecks, comments: MessageSquare, templates: La
 /* Grow Work's front door: what it is, the app itself drawn in HTML and
    working (one project, shared by every picture of it down the page), the
    problem it answers, one person's day, a goal,
-   the rest of the app in a line each, the price, and the way in. */
+   the rest of the app in a line each, what each kind of team does with it,
+   the price, the questions, and the way in. */
 export default function GrowWork() {
   return (
     <div className={`${t.page} ${g.work}`}>
@@ -36,8 +40,7 @@ export default function GrowWork() {
       <Goals />
       <section className={g.section} id="more" data-em-tone="bone">
         <div className={g.wrap}>
-          <p className={g.eyebrow}>Also in the app</p>
-          <h2>The rest of the kit.</h2>
+          <h2>Get More Done With These Additional Features</h2>
           <ul className={g.kit}>
             {MORE.map(({ key, name, line }) => {
               const Icon = MORE_ICON[key];
@@ -52,12 +55,16 @@ export default function GrowWork() {
           </ul>
         </div>
       </section>
+      <Teams />
       <Price />
+      <div className={g.faq}>
+        <Faq id="questions" title="Frequently Asked Questions" items={GROWWORK_FAQ} />
+      </div>
       <section className={g.close} data-em-tone="bone">
         <div className={g.wrap}>
           <p className={g.eyebrow}>Early access</p>
-          <h2>Bring your team in early.</h2>
-          <p className={g.line}>Leave your email. We’ll write when your team can come in.</p>
+          <h2>Ready To Make Workflow Management Easier?</h2>
+          <p className={`${g.line} ${g.lineWide}`}>Join the Grow Work early-access list, and we’ll let you know when you can get started.</p>
           <EarlyAccess tool={TOOL} source={SOURCE}>{CTA}</EarlyAccess>
         </div>
       </section>

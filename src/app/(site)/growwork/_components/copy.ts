@@ -1,4 +1,5 @@
-/* Every word on the Grow Work page, and the project its pictures are of.
+/* Every word on the Grow Work page (the headings and lines are the owner's
+   document's, Dec 2026; its questions are in lib/faqs.ts), and the project its pictures are of.
 
    What it claims is what the app does: a project's tasks as a list, a board,
    a calendar or a timeline; goals whose progress is the average of their key
@@ -13,11 +14,15 @@ export const SOURCE = "growwork-early-access";
 export const CTA = "Get early access";
 
 export const HERO = {
-  title: "Free project management for small teams.",
-  line: "Tasks, projects and goals in one place.",
+  eyebrow: "A better way to run your team’s work",
+  title: "Project Management Made Simple for Every Team",
+  line: "Grow Work brings tasks, deadlines, and projects into one place, making it easier to manage workflows and track progress.",
   free: "Free for up to 15 people.",
   more: "See pricing",
 };
+
+/** Over the working app. */
+export const SPACE = { eyebrow: "One workspace", title: "Keep Work Moving Without Losing Track", line: "Keep every task, deadline, and project milestone in view." };
 
 export type Who = "maya" | "arjun" | "jo" | "lena";
 export const PEOPLE: Record<Who, string> = { maya: "Maya", arjun: "Arjun", jo: "Jo", lena: "Lena" };
@@ -53,10 +58,10 @@ export const TASKS: Task[] = [
 export const VIEWS = ["List", "Board", "Calendar", "Timeline"] as const;
 export type View = (typeof VIEWS)[number];
 export const VIEW_LINE: Record<View, string> = {
-  List: "Every task with its owner, due date and priority.",
-  Board: "Drag a task across the columns as it gets done.",
-  Calendar: "What is due, day by day.",
-  Timeline: "How long each task runs, and what overlaps.",
+  List: "All tasks, owners, deadlines, and priorities in one place.",
+  Board: "Move tasks along as your team gets things done.",
+  Calendar: "See what’s due and when, all in one calendar.",
+  Timeline: "Plan schedules, track progress, and spot overlapping tasks.",
 };
 
 /** A goal's progress is the average of its key results, as in the app. */
@@ -81,7 +86,7 @@ export const PLAN = { free: 15, pack: 50, price: 99, packs: 4 };
 export const STEPS = Array.from({ length: PLAN.packs + 1 }, (_, i) => PLAN.free + i * PLAN.pack);
 
 /** The problem and the answer, in one headline: the first half while the scraps lie about, the second once they are filed. */
-export const SCATTERED = { before: "Work slips when it is scattered.", after: "So put it in one place." };
+export const SCATTERED = { before: "Work slips when it is scattered.", after: "All Your Team’s Work In One Place", eyebrow: "Workflow Management for teams" };
 /** Five scraps of the launch, each of which is really one of the project's tasks. */
 export const SCRAPS: { task: string; kind: "note" | "chat" | "cells" | "mail" | "scrawl"; from?: string; text: string }[] = [
   { task: "photos", kind: "note", text: "Photos by the 9th!! ask Jo" },
@@ -106,10 +111,50 @@ export const INBOX: { who: Who; kind: string; did: string; what: string; when: s
 
 /** The rest of the app, a line each (the app's own sidebar and task drawer). */
 export const MORE = [
-  { key: "subtasks", name: "Subtasks", line: "Break a big task into smaller ones." },
-  { key: "comments", name: "Comments", line: "Talk about the work on the task itself." },
-  { key: "templates", name: "Templates", line: "Start a project with its sections and tasks already in." },
-  { key: "portfolios", name: "Portfolios", line: "Group related projects and see how each is doing." },
-  { key: "reports", name: "Reports", line: "Workload and project health, by team and by date." },
-  { key: "guests", name: "Guests", line: "Invite a client. They see only their own projects." },
+  { key: "subtasks", name: "Subtasks", line: "Break big tasks into smaller ones and track every detail." },
+  { key: "comments", name: "Comments", line: "Keep feedback and discussions right where the work happens." },
+  { key: "templates", name: "Templates", line: "Launch projects faster with ready-made tasks and sections." },
+  { key: "portfolios", name: "Portfolios", line: "Track multiple projects and their progress in one view." },
+  { key: "reports", name: "Reports", line: "See team workloads, project health, and progress at a glance." },
+  { key: "guests", name: "Guests", line: "Give clients access to their projects, without exposing the rest." },
 ] as const;
+
+/** What each kind of team does with it. `project` is the small project card's name; its rows are the team's three points. */
+export const TEAMS = {
+  title: "Every Team Has Work To Do. Make It Easier",
+  line: "Grow Work helps every team plan tasks, manage deadlines, and keep projects on track.",
+  list: [
+    {
+      key: "marketing",
+      name: "Marketing",
+      title: "Maximize Impact & Results",
+      text: "Efficient enough to keep creatives, content, and other marketing tasks in one dedicated workspace.",
+      project: "Marketing campaign",
+      points: ["Organize campaigns and content calendars", "Track creative tasks and approvals through comments", "Keep launch dates and deadlines in view"],
+    },
+    {
+      key: "agencies",
+      name: "Agencies",
+      title: "Keep Client Work Moving, Without Constant Follow-Ups",
+      text: "Manage multiple client projects, assign deliverables, and give clients visibility into their own work.",
+      project: "Client projects",
+      points: ["Track multiple projects with portfolios", "Keep feedback tied to individual tasks", "Invite clients as guests to specific projects"],
+    },
+    {
+      key: "startups",
+      name: "Startups",
+      title: "Keep Your Team Rowing In The Same Direction",
+      text: "Connect quarterly goals to projects and see how priorities are progressing.",
+      project: "Quarterly goals",
+      points: ["Assign responsibilities and deadlines", "Track measurable goals and key results", "See what each team member is working on"],
+    },
+    {
+      key: "product",
+      name: "Product",
+      title: "From Plan To Launch With Fewer Loose Ends",
+      text: "Plan a release, assign tasks, and review launch timelines.",
+      project: "Release plan",
+      points: ["Plan work across list, board, and timeline views", "Track tasks, owners, and milestones", "Monitor release progress and deadlines"],
+    },
+  ],
+} as const;
