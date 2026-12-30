@@ -105,6 +105,8 @@
   font-weight: 600;
   font-variation-settings: "wdth" 88;
   letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 .stat .from {
   margin-top: 8px;
@@ -166,6 +168,10 @@
   }
   .stat::after {
     width: 190px;
+  }
+  /* Both clear of the mascot, bottom right. */
+  .stat .what {
+    max-width: 15ch;
   }
   .stat .from {
     max-width: 17ch;

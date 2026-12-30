@@ -231,8 +231,10 @@ export const SEARCH_FILM = {
 
 /**
  * Scene 05: three stores, their number from Growsearch's own dashboard, and
- * what each says. Names, figures and quotes are the owner's document's
- * (Dec 2026), word for word.
+ * what each says. Names and quotes are the owner's document's (Dec 2026), word
+ * for word. Mitra9's and Kratomade's figures are from the live Growsearch
+ * database on 30 Dec 2026, counted per shopper: Mitra9 since 16 Oct, Kratomade
+ * since 1 Oct.
  */
 export const STORES = {
   slate: "Testimonials",
@@ -240,17 +242,17 @@ export const STORES = {
   list: [
     {
       name: "Mitra9",
-      number: "7.3%",
-      what: "Add-to-Cart Rate",
-      from: "96 searches tracked, with 7 leading to add-to-cart actions.",
+      number: "56%",
+      what: "of shoppers who search click a product",
+      from: "861 shoppers searched. 479\u00a0clicked a product.",
       quote: "We can now see what customers are searching for, which products they're clicking, and where we're missing opportunities. Having that information in one dashboard gives us a much clearer view of how shoppers interact with our store.",
       face: "role/owner-thumbs-up",
     },
     {
       name: "Kratomade",
-      number: "6.4%",
-      what: "Add-to-Cart Rate",
-      from: "376 searches tracked, with 24 leading to add-to-cart actions.",
+      number: "12.7%",
+      what: "of shoppers who search add to cart",
+      from: "181 shoppers searched. 23\u00a0added to cart.",
       quote: "What matters to us is knowing what shoppers actually look for. We can see which searches lead to product clicks and cart additions, but also where customers aren't finding what they want. That helps us identify what deserves attention.",
       face: "p-thumbs-up",
     },
