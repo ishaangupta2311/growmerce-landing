@@ -41,9 +41,6 @@ const nextConfig: NextConfig = {
      VERCEL_ENV is Vercel's, read when the build runs. */
   env: {
     SITE_LINK_ORIGIN: process.env.VERCEL_ENV === "production" ? SITE_ORIGIN : "",
-    /* The before-and-after layer (src/components/review), for the content
-       review only: on this branch's preview and in local builds, nowhere else. */
-    CONTENT_REVIEW: !process.env.VERCEL || (process.env.VERCEL_ENV !== "production" && process.env.VERCEL_GIT_COMMIT_REF === "t3/website-content-refresh") ? "1" : "",
   },
 
   // The iMac dev server is viewed from the MacBook over Tailscale. Next
