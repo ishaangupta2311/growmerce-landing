@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import dynamic from "next/dynamic";
 import SmoothScroll from "./SmoothScroll";
 import Nav from "./Nav";
 import Footer from "./Footer";
 import { DemoModalProvider } from "./DemoModal";
 import s from "./ember.module.css";
+
+/* Content review, preview only: see src/components/review/changes.ts. */
+const ReviewLayer = process.env.CONTENT_REVIEW ? dynamic(() => import("@/components/review/ReviewLayer")) : null;
 
 /* Archivo does everything: the variable file with its width axis, so the
    giant wordmark can sit at width 125 while the display stays at 100. */
@@ -68,6 +72,7 @@ export default function SiteShell({ here, children }: { here?: string; children:
         <Nav here={here} />
         <main>{children}</main>
         <Footer />
+        {ReviewLayer ? <ReviewLayer /> : null}
       </DemoModalProvider>
     </div>
   );
