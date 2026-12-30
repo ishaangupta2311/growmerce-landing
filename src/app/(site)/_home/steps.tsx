@@ -32,30 +32,31 @@ const two = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Who the scene is about, top left: the tool's own mark on a tile of glass,
- * and its name. `cutout` says the mark is a cutout, not a square icon.
+ * and its name. `cutout` says the mark is a cutout, not a square icon. `as`
+ * is "p" where the scene's own line is its heading.
  */
-export function Identity({ name, icon, cutout }: { name: string; icon: string; cutout?: boolean | "plush" }) {
+export function Identity({ name, icon, cutout, as: Name = "h2" }: { name: string; icon: string; cutout?: boolean | "plush"; as?: "h2" | "p" }) {
   return (
     <div className={p.id}>
       <span className={p.idArt} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={p.idIcon} src={icon} alt="" width={384} height={384} loading="lazy" data-cutout={cutout === "plush" ? "plush" : cutout ? "" : undefined} />
       </span>
-      <h2 className={p.tool}>{name}</h2>
+      <Name className={p.tool}>{name}</Name>
     </div>
   );
 }
 
 /**
- * The scene's count ("Problem 03 / 05"): one chip that stays where it is
- * while the problems change under it; only its number changes. It steps back
+ * The scene's count ("Problem 03 / 05", or whatever `word` its steps are): one chip that stays where it is
+ * while the steps change under it; only its number changes. It steps back
  * with the headline on the end card.
  */
-export function Count({ step, count }: { step: number; count: number }) {
+export function Count({ step, count, word = "Problem" }: { step: number; count: number; word?: string }) {
   return (
     <p className={`${p.count} ${p.fade}`} aria-hidden>
       <small>
-        Problem <b>{two(Math.min(step, count - 1) + 1)}</b> / {two(count)}
+        {word} <b>{two(Math.min(step, count - 1) + 1)}</b> / {two(count)}
       </small>
     </p>
   );

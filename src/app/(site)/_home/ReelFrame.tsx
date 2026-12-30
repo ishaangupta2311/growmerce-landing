@@ -1,14 +1,16 @@
 import type { CSSProperties, ReactNode } from "react";
 import GrowmerceMark from "@/components/proto/GrowmerceMark";
 import { IMG } from "../_components/assets";
-import { PLUSH, REELS, type ReelMeta } from "./copy";
+import { CheckIcon } from "../_components/icons";
+import { PLUSH, REELS, REEL_COPY, type ReelMeta } from "./copy";
 import r from "./reels.module.css";
 
 /**
  * One reel: a tall frame with the furniture of a short video. The segmented
  * progress bar on top (one segment per cut), the "account" row (who this reel
  * is about, its status and reel number), and two invisible tap
- * zones, left for back and right for on. The scene itself is the children.
+ * zones, left for back and right for on. The scene itself is the children, and
+ * the caption on the foot says what the cut has just shown.
  *
  * `cover` is an idle frame: it rests on its poster cut, its contents are
  * inert, and one button over the whole frame brings it into the spotlight.
@@ -88,6 +90,13 @@ export default function ReelFrame({
           </header>
 
           {children}
+
+          <p key={beat} className={r.cap}>
+            <i aria-hidden>
+              <CheckIcon />
+            </i>
+            {REEL_COPY[meta.key].caps[beat]}
+          </p>
 
           <button type="button" className={r.tapPrev} onClick={onPrev} aria-label="Back one cut" />
           <button type="button" className={r.tapNext} onClick={onNext} aria-label="Next cut" />

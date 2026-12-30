@@ -7,13 +7,14 @@
    name, look and instructions and reads every conversation.
 
    The shop and its products are the demo catalogue the Growsearch demo uses
-   (src/components/proto/catalog.ts). What the assistant says about a product
+   (src/components/proto/catalog.ts). The headlines and lines are the owner's
+   content document's (Dec 2026). What the assistant says about a product
    is that product's own blurb and price, nothing more. The offer in the
    owner's settings is the example the listing's own settings slide shows. */
 
 import { PRODUCTS, type Product } from "@/components/proto/catalog";
 
-/** The chat header and pill label. The mascot has no name; the owner gives it one (scene 6). */
+/** The chat header and pill label. The mascot has no name; the owner gives it one (scene 7). */
 export const ASSISTANT = "Shop assistant";
 
 const pick = (id: string): Product => {
@@ -30,7 +31,7 @@ export const EARBUDS = pick("earbuds-white");
 export const SHELF: Product[] = [HEADPHONES, pick("speaker-sand"), EARBUDS, pick("leather-backpack-tan"), pick("travel-tumbler-black"), pick("sunglasses-tortoise")];
 
 export const HERO = {
-  line: "Growmerce Agent is that someone.",
+  line: "It talks with every shopper on your site, in voice or text, at any hour, so nobody on your team has to.",
   cta: "See Growmerce Agent",
 };
 
@@ -63,21 +64,42 @@ export const COMPARE: { product: Product; facts: [string, string] }[] = [
 /** The listing's own example offer (settings slide, "Current offers"). */
 export const OFFER = { code: "FREESHIPPING", big: "Free shipping", small: "on orders over $100" };
 
-export type SceneKey = "tap" | "point" | "choice" | "cart" | "numbers" | "yours";
+/** The heading over the four steps of the visit. */
+export const HOW = "How Growmerce Agent Works";
 
-export const SCENES: Record<SceneKey, { id: string; name: string; title: string; line?: string; dark?: boolean }> = {
-  tap: { id: "scene-tap", name: "The tap", title: "One tap. Then they just ask.", line: "Out loud, or typed." },
-  point: { id: "scene-point", name: "The answer", title: "It points to the right ones.", line: "Right there on the page." },
-  choice: { id: "scene-choice", name: "The choice", title: "Stuck between two? It explains.", line: "In plain words, from your product details." },
-  cart: { id: "scene-cart", name: "The cart", title: "They say “add it”. It’s added." },
-  /* The listing's fifth feature: "See what shoppers asked for and what they added to their carts". */
-  numbers: { id: "scene-numbers", name: "Your side", title: "See what they asked for, and what they added.", dark: true },
-  yours: { id: "scene-yours", name: "Make it yours", title: "Its name. Its look. Your rules." },
+export type SceneKey = "tap" | "point" | "choice" | "cart" | "numbers" | "tongues" | "yours";
+
+/** The four steps of the visit (`sub` is their bold line), the owner's dashboard, then what makes it the store's own. */
+export const SCENES: Record<SceneKey, { id: string; name: string; title: string; sub?: string; line?: string; dark?: boolean }> = {
+  tap: { id: "scene-tap", name: "Ask", title: "Ask", sub: "Speak or type what you’re looking for", line: "Just like you talk to a salesperson" },
+  point: { id: "scene-point", name: "Discover", title: "Discover", sub: "Get relevant product suggestions", line: "Only from your catalog, so it never sends shoppers somewhere else" },
+  choice: { id: "scene-choice", name: "Compare", title: "Compare", sub: "Not sure what to choose?", line: "It explains the difference in plain words and points them to the better fit" },
+  cart: { id: "scene-cart", name: "Add To Cart", title: "Add To Cart", sub: "Ask the agent to add to cart", line: "Shoppers say ‘add it’ and keep talking. No tapping, no hunting for the button" },
+  numbers: { id: "scene-numbers", name: "Dashboard", title: "Growmerce: AI Shopping Assistant Dashboard", line: "No digging through data. It tells you what changed and what to look at", dark: true },
+  tongues: {
+    id: "scene-tongues",
+    name: "Languages",
+    title: "Speaks Every Shopper’s Language",
+    line: "A shopper starts in English and switches to Spanish halfway through. Agent switches with them, on the spot. It also mentions your current offers and suggests add-ons, the way a good salesperson would.",
+  },
+  yours: { id: "scene-yours", name: "Your way", title: "AI Shopping Assistant That Works Your Way", line: "Set its tone, look, and instructions once. It follows them in every conversation. Check the transcripts when you want to, not because you have to." },
 };
-export const ORDER: SceneKey[] = ["tap", "point", "choice", "cart", "numbers", "yours"];
+export const ORDER: SceneKey[] = ["tap", "point", "choice", "cart", "numbers", "tongues", "yours"];
 
-/** The price, after the scenes (the plans are in lib/pricing-plans). The line is the listing's own. */
-export const PRICE = { id: "price", name: "The price", title: "Choose the plan that best fits your business." };
+/** The parts of the owner's dashboard, one to a scroll. */
+export const DASHBOARD = ["Your Last 30 Days, All in One View", "Know What Needs Fixing Next", "See What Shoppers Are Adding to Cart", "Shown Often. But Why Aren’t They Buying?", "See When Customers Are Most Active"] as const;
+
+/** The conversation that changes language halfway. The product facts, the offer and the add-on are the same demo store's. */
+export const ADDON = pick("travel-tumbler-black");
+export const TONGUES = {
+  en: "I need headphones for the train.",
+  enSays: "These block out the noise. 30 hours on a charge.",
+  es: "¿Hay alguna oferta hoy?",
+  esSays: "Sí, envío gratis en pedidos de más de $100. ¿Añadimos un vaso térmico para el viaje?",
+};
+
+/** The price, after the scenes (the plans are in lib/pricing-plans). */
+export const PRICE = { id: "price", name: "The price", title: "Hire Your AI Shopping Assistant From $99 A Month", sub: "Less than a week of part-time help, for an assistant that works every day of the month" };
 
 /** Names the settings scene tries out, one per loop: the owner's choice, not the mascot's name. */
 export const NAMES = ["Mira", "Otto", "Juno"];
@@ -88,7 +110,7 @@ export const LOOKS = [
 ];
 export const INSTRUCTIONS = "Keep answers short and friendly.";
 
-export const END = { title: "Want it on your store?", cta: "Get early access" };
+export const END = { title: "Ready to Put Your AI Shopping Assistant to Work?", cta: "Get early access" };
 
 /** A scene's number as the rail shows it ("06"). */
 export const sceneNo = (k: SceneKey) => String(ORDER.indexOf(k) + 1).padStart(2, "0");

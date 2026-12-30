@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BarChart3, Briefcase, CalendarDays, CircleCheckBig, FolderKanban, GanttChart, Goal, Inbox, KanbanSquare, LayoutDashboard, LayoutTemplate, List, ListFilter, Plus, RotateCcw, Users } from "lucide-react";
 import EarlyAccess from "../../_tools/EarlyAccess";
-import { CREW, CTA, HERO, PROJECT, SOURCE, TASKS, TOOL, VIEWS, VIEW_LINE, type View } from "./copy";
+import { CREW, CTA, HERO, PROJECT, SOURCE, SPACE, TASKS, TOOL, VIEWS, VIEW_LINE, type View } from "./copy";
 import { Avatar, Board, Calendar, TaskList, Timeline, Toast, useProject } from "./Project";
 import g from "../growwork.module.css";
 
@@ -118,7 +118,7 @@ export default function Hero() {
           <p className={g.brand}>
             <Mark />
             {TOOL}
-            <span>Early access</span>
+            <span>{HERO.eyebrow}</span>
           </p>
           <h1>{HERO.title}</h1>
           <div className={g.heroSide}>
@@ -132,6 +132,11 @@ export default function Hero() {
           </div>
         </div>
         <div className={g.mat}>
+          <div className={g.space}>
+            <p className={g.eyebrow}>{SPACE.eyebrow}</p>
+            <h2>{SPACE.title}</h2>
+            <p className={`${g.line} ${g.lineWide}`}>{SPACE.line}</p>
+          </div>
           <p className={g.live}>
             <b>This one works</b>
             <span aria-live="polite">{all ? "All eight done. That is the whole job." : TRY[view]}</span>

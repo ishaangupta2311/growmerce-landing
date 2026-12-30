@@ -108,6 +108,17 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
+/* A phone: the reel's words come after its frame. */
+@media (max-width: 899px) {
+  .stage {
+    display: flex;
+    flex-direction: column;
+  }
+  .tells {
+    order: 2;
+    margin: 0 var(--gutter);
+  }
+}
 .row::-webkit-scrollbar {
   display: none;
 }
@@ -197,7 +208,7 @@
 }
 .title {
   margin: 10px 0 0;
-  font-size: clamp(30px, min(3vw, 4.6vh), 46px);
+  font-size: clamp(34px, min(3.6vw, 5.6vh), 56px);
   line-height: 1.02;
   letter-spacing: -0.025em;
   font-weight: 600;
@@ -292,29 +303,30 @@
     height: calc(100vh + 3 * 55vh);
   }
   .stage {
-    --k: 0.74; /* an idle frame's scale */
-    --gap: 24px;
-    --fh: max(380px, min(calc(100vh - var(--nav-h) - 172px), calc((100vw - 2 * var(--gutter) - 3 * var(--gap)) / (1 + 3 * var(--k)) * 16 / 9)));
+    --k: 0.56; /* an idle frame's scale */
+    --gap: 20px;
+    --tell: clamp(270px, 25vw, 380px); /* the words' column, and the air after it */
+    --air: clamp(32px, 4vw, 64px);
+    --fh: max(380px, min(calc(100vh - var(--nav-h) - 172px), calc((100vw - 2 * var(--gutter) - var(--tell) - var(--air) - 3 * var(--gap)) / (1 + 3 * var(--k)) * 16 / 9)));
     --fw: calc(var(--fh) * 9 / 16);
     position: sticky;
     top: 0;
     height: 100vh;
     min-height: 600px;
     display: grid;
+    grid-template-columns: var(--tell) calc(var(--fw) * (1 + 3 * var(--k)) + 3 * var(--gap));
     grid-template-rows: auto 1fr;
-    justify-items: center;
+    column-gap: var(--air);
+    justify-content: center;
     align-items: center;
     padding: calc(var(--nav-h) + 20px) 0 28px;
   }
   .sunlight::after {
     content: none;
   }
-  .intro,
-  .row {
-    width: calc(var(--fw) * (1 + 3 * var(--k)) + 3 * var(--gap));
-  }
   /* Words on the left, the tabs on the right, on one baseline. */
   .intro {
+    grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     margin: 0 0 28px;
@@ -548,38 +560,123 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Words: one headline, one line                                       */
+/* Words: beside the row on a laptop, under it on a phone               */
 /* ------------------------------------------------------------------ */
 
-.copy {
+.tells {
   position: relative;
-  padding: 5cqw 6cqw 0;
+  display: grid;
 }
-.h {
+.tell {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+}
+.tell[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.4s,
+    transform 0.6s var(--ease);
+}
+.tell h3 {
   margin: 0;
-  font-size: 10.8cqw;
-  line-height: 0.96;
+  font-size: clamp(30px, 2.7vw, 42px);
   font-weight: 600;
   font-variation-settings: "wdth" 84;
-  letter-spacing: -0.02em;
+  line-height: 1;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
-.h em {
-  font-style: normal;
-  color: var(--vermilion);
+.tell p,
+.tell ul {
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: rgba(42, 11, 18, 0.78);
+  text-wrap: pretty;
 }
-.line {
-  margin: 2.8cqw 0 0;
-  font-size: 4cqw;
-  line-height: 1.3;
-  letter-spacing: -0.005em;
-  opacity: 0.8;
-  text-wrap: balance;
+.tell h3 + p {
+  margin-top: 18px;
+  font-weight: 600;
+  color: var(--plum);
 }
-.slot[data-skin="orange"] .line {
-  color: var(--charcoal);
-  opacity: 0.92;
-  font-weight: 500;
+.tell ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+.tell li {
+  display: flex;
+  gap: 12px;
+}
+.tell li::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.5em;
+  border-radius: 50%;
+  background: var(--vermilion);
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  margin-top: 26px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bone);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.5s var(--ease);
+}
+.go svg {
+  width: 15px;
+  height: 15px;
+}
+.go:hover {
+  transform: translateY(-2px);
+}
+
+/* The caption on a frame's foot: what this cut shows. */
+.cap {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  height: 19cqw;
+  margin: 0;
+  padding: 0 5cqw 1cqw;
+  background: #14161b;
+  color: #fff;
+  font-size: 4.5cqw;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+.cap i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 7.6cqw;
+  height: 7.6cqw;
+  border-radius: 50%;
+  background: #1f9d55;
+}
+.cap svg {
+  width: 4.2cqw;
+  height: 4.2cqw;
 }
 
 .scene {
@@ -588,38 +685,6 @@
   min-height: 0;
 }
 
-/* The link out of a tool's reel, bottom left like a reel's own button. */
-.go {
-  position: absolute;
-  z-index: 3;
-  left: 5cqw;
-  bottom: 5cqw;
-  display: inline-flex;
-  align-items: center;
-  gap: 2.2cqw;
-  height: 11cqw;
-  padding: 0 4.8cqw;
-  border-radius: 99px;
-  background: var(--ink);
-  color: var(--bone);
-  font-size: 3.7cqw;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  white-space: nowrap;
-  box-shadow: 0 3.4cqw 6cqw -3cqw rgba(20, 16, 16, 0.6);
-  transition: transform 0.5s var(--ease);
-}
-.go svg {
-  width: 3.6cqw;
-  height: 3.6cqw;
-  transition: transform 0.5s var(--ease);
-}
-.go:hover {
-  transform: translateY(-1px);
-}
-.go:hover svg {
-  transform: translateX(3px);
-}
 /* The plush rising from the bottom edge. The close-ups are 9:16 with the
    face in the lower half, so the image is simply pinned to the floor. */
 .pop {
@@ -648,7 +713,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Reel 01 · Growmerce Agent: what else you can ask it for             */
+/* Reel 01 · Growmerce Agent: asked, answered, done                    */
 /* ------------------------------------------------------------------ */
 
 .ask {
@@ -670,7 +735,7 @@
   border-radius: 3.6cqw;
   background: #14161b;
   color: #fff;
-  font-size: 3.7cqw;
+  font-size: 4.5cqw;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.005em;
@@ -702,95 +767,155 @@
   }
 }
 
-@keyframes bump {
-  from {
-    transform: scale(0);
-  }
+.tag {
+  align-self: flex-start;
+  margin: 0;
+  padding: 1.6cqw 3.6cqw;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--charcoal);
+  font-size: 4cqw;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
-/* The three things, as a short list: the one being asked for is lit. */
-.does {
+.talk {
+  position: relative;
+  z-index: 1;
   display: grid;
-  gap: 2.2cqw;
-  margin: 4cqw 0 0;
-  padding: 0;
-  list-style: none;
+  gap: 3cqw;
+  justify-items: start;
 }
-.does li {
+.tag + .talk {
+  margin-top: 6cqw;
+}
+/* The Agent's answer and what it did sit to the right, as in a chat. */
+.answer {
+  justify-self: end;
+  max-width: 84%;
+  margin: 0;
+  padding: 3.2cqw 4.2cqw;
+  border-radius: 4.6cqw 4.6cqw 1.4cqw 4.6cqw;
+  background: #fff;
+  color: var(--charcoal);
+  font-size: 4.9cqw;
+  font-weight: 500;
+  line-height: 1.3;
+  box-shadow: 0 4cqw 8cqw -5cqw rgba(110, 24, 0, 0.6);
+}
+.slot[data-live] .answer {
+  animation: slideIn 0.5s var(--ease) 1.4s both;
+}
+.act {
+  justify-self: end;
+  width: 84%;
+  margin: 0;
+  border-radius: 4.6cqw;
+  background: #fff;
+  color: var(--charcoal);
+  box-shadow: 0 4cqw 8cqw -5cqw rgba(110, 24, 0, 0.6);
+}
+.slot[data-live] .act {
+  animation: slideIn 0.5s var(--ease) 2.1s both;
+}
+.item {
   display: flex;
   align-items: center;
   gap: 3cqw;
-  padding: 2.8cqw 3.4cqw;
-  border-radius: 4.4cqw;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  transition:
-    background-color 0.4s,
-    transform 0.6s var(--ease);
+  padding: 2.4cqw;
 }
-.does li[data-s="on"],
-.does li[data-s="done"] {
-  background: #fff;
-  color: var(--charcoal);
-  box-shadow: 0 4cqw 8cqw -4cqw rgba(110, 24, 0, 0.6);
-}
-.does li[data-s="on"] {
-  transform: scale(1.03);
-}
-.does i {
+.item img {
   flex: none;
+  width: 21cqw;
+  height: 21cqw;
+  border-radius: 3cqw;
+  object-fit: contain;
+  background: #f8f1e8;
+}
+.item > span {
+  display: grid;
+  gap: 0.8cqw;
+  font-size: 3.8cqw;
+  line-height: 1.2;
+}
+.item em {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  margin-top: 0.6cqw;
+  font-style: normal;
+  font-weight: 600;
+  color: #15753f;
+}
+.item em svg {
+  width: 3.8cqw;
+  height: 3.8cqw;
+}
+.code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3.4cqw 4cqw;
+  outline: 0.5cqw dashed rgba(253, 87, 30, 0.55);
+  outline-offset: -1.8cqw;
+}
+.code b {
+  font-family: var(--mono);
+  font-size: 4.6cqw;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.code span {
   display: grid;
   place-items: center;
   width: 7cqw;
   height: 7cqw;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.26);
-  font-family: var(--mono);
-  font-style: normal;
-  font-size: 2.9cqw;
-}
-.does li[data-s="on"] i,
-.does li[data-s="done"] i {
   background: #1f9d55;
   color: #fff;
 }
-.does svg {
+.code svg {
   width: 3.8cqw;
   height: 3.8cqw;
 }
-.slot[data-live] .does li[data-s="on"] i {
-  animation: bump 0.6s cubic-bezier(0.3, 1.8, 0.5, 1) 0.9s both;
-}
-.doesText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.trail {
+  display: grid;
+  gap: 2.6cqw;
+  padding: 4cqw 4.4cqw;
+  list-style: none;
+  font-size: 4cqw;
   line-height: 1.2;
 }
-.doesText b {
-  font-size: 4cqw;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.trail li {
+  display: flex;
+  align-items: center;
+  gap: 2.8cqw;
 }
-.doesText span {
-  margin-top: 0.6cqw;
-  font-family: var(--mono);
-  font-size: 2.5cqw;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.6;
+.trail li::before {
+  content: "";
+  width: 3cqw;
+  height: 3cqw;
+  border-radius: 50%;
+  background: #1f9d55;
+}
+.trail li[data-now] {
+  font-weight: 600;
+}
+.trail li[data-now]::before {
+  background: var(--orange);
+  box-shadow: 0 0 0 1cqw rgba(253, 87, 30, 0.22);
 }
 /* The pleased face comes up in the bottom right, clear of the button. */
 .popSide {
   z-index: 1;
   left: auto;
-  right: -18cqw;
-  bottom: -4cqw;
+  right: -14cqw;
+  bottom: 14cqw;
   width: 60cqw;
   margin-left: 0;
 }
 
 /* ------------------------------------------------------------------ */
-/* Reel 02 · Growsearch: the thing the shop does not sell              */
+/* Reel 02 · Growsearch: searches as people type them                  */
 /* ------------------------------------------------------------------ */
 
 .search {
@@ -921,7 +1046,7 @@
   position: absolute;
   z-index: 1;
   right: 4cqw;
-  bottom: 5cqw;
+  bottom: 23cqw;
   display: grid;
   gap: 1.8cqw;
   min-width: 36cqw;
@@ -1097,8 +1222,43 @@
   transform: rotate(-90deg);
 }
 
+/* The instructions as they are typed, and as the note the Agent keeps to. */
+.rule {
+  min-height: 34cqw;
+  margin: 0;
+  padding: 3.6cqw;
+  border-radius: 3cqw;
+  background: #f3f4f6;
+  font-size: 5cqw;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.rule .caret {
+  display: inline-block;
+  margin: 0;
+  vertical-align: -0.8cqw;
+  background: var(--orange);
+}
+.kept {
+  margin: 0 0 2cqw;
+  padding: 3.4cqw 4cqw;
+  border-radius: 4.6cqw;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.5cqw rgba(253, 87, 30, 0.4);
+  font-size: 4.1cqw;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.kept span {
+  display: block;
+  margin-bottom: 0.8cqw;
+  font-size: 3.6cqw;
+  font-weight: 600;
+  color: var(--deep);
+}
+
 /* ------------------------------------------------------------------ */
-/* Reel 04 · Setup: where it runs                                      */
+/* Reel 04 · Easy setup: where it runs, three steps, live              */
 /* ------------------------------------------------------------------ */
 
 .setup {
@@ -1163,7 +1323,7 @@
 .floor {
   position: absolute;
   left: 50%;
-  bottom: 5cqw;
+  bottom: 21cqw;
   width: 68cqw;
   height: 10cqw;
   margin-left: -34cqw;
@@ -1173,7 +1333,7 @@
 .stand {
   position: absolute;
   left: 50%;
-  bottom: -5cqw;
+  bottom: 11cqw;
   width: 100cqw;
   height: auto;
   margin-left: -50cqw;
@@ -1182,13 +1342,121 @@
 .slot[data-live] .stand {
   animation: popUp 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
-.slot[data-live] .stand[data-hop] {
-  animation: hop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+.pad {
+  padding: 6cqw 5cqw 0;
 }
-@keyframes hop {
+.steps {
+  display: grid;
+  gap: 3cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 3.4cqw;
+  padding: 4cqw;
+  border-radius: 4.6cqw;
+  background: #fff;
+  font-size: 4.5cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.slot[data-live] .steps li {
+  animation: slideIn 0.5s var(--ease) both;
+  animation-delay: calc(0.2s + var(--k) * 1.1s);
+}
+.steps i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 8.4cqw;
+  height: 8.4cqw;
+  border-radius: 50%;
+  background: #1f9d55;
+  color: #fff;
+}
+.steps svg {
+  width: 4.4cqw;
+  height: 4.4cqw;
+}
+.slot[data-live] .steps i {
+  animation: bump 0.6s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+  animation-delay: calc(0.7s + var(--k) * 1.1s);
+}
+@keyframes bump {
   from {
-    transform: translateY(10cqw);
+    transform: scale(0);
   }
+}
+/* The storefront, with the assistant in its corner. */
+.shop {
+  position: relative;
+  height: calc(100% - 23cqw);
+  padding: 4.6cqw;
+  border-radius: 5.4cqw;
+  background: #fffaf3;
+}
+.slot[data-live] .shop {
+  animation: slideIn 0.6s var(--ease) both;
+}
+.shop p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 4cqw;
+  font-size: 5cqw;
+  letter-spacing: -0.01em;
+}
+.shop p svg {
+  width: 5cqw;
+  height: 5cqw;
+}
+.shop ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.6cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shop li {
+  padding: 2cqw;
+  border-radius: 3.6cqw;
+  background: #f8f1e8;
+}
+.shop li img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.live {
+  position: absolute;
+  right: 4.6cqw;
+  bottom: 40cqw;
+  max-width: 60cqw;
+  padding: 3.4cqw 4.2cqw;
+  border-radius: 4.6cqw 4.6cqw 1.4cqw 4.6cqw;
+  background: var(--orange);
+  color: #180a05;
+  font-size: 4.6cqw;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.bubble {
+  position: absolute;
+  right: 2cqw;
+  bottom: 2cqw;
+  width: 38cqw;
+  height: auto;
+}
+.slot[data-live] .bubble {
+  animation: bump 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.6s both;
+}
+.slot[data-live] .live {
+  animation: slideIn 0.5s var(--ease) 1.2s both;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1198,7 +1466,8 @@
 @media (prefers-reduced-motion: reduce) {
   .slot,
   .slot *,
-  .slot *::after {
+  .slot *::after,
+  .tell {
     animation: none !important;
     transition: none !important;
   }

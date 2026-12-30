@@ -19,13 +19,12 @@ export type FeatureRowData = {
  * result layering, the analytics Growsearch actually tracks, trending
  * terms, and the ranked opportunities panel).
  *
- * Rows are grouped to back up the hero's "ten your shoppers feel / ten you
- * see" split: six shopper-facing rows, four merchant-facing ones.
+ * Eight titles, in the owner's content document's words and order (Dec 2026).
  */
 export const FEATURE_ROWS: FeatureRowData[] = [
   {
     eyebrow: "SMART FILTERING",
-    title: "Shop the way people actually talk.",
+    title: "Search the way you speak",
     bullets: [
       "Understands price, attributes, and intent in plain language",
       "Handles vague or loosely-worded queries",
@@ -36,7 +35,7 @@ export const FEATURE_ROWS: FeatureRowData[] = [
   },
   {
     eyebrow: "SMART FILTERING",
-    title: "One search, endless refinement.",
+    title: "Narrow your results, not options",
     bullets: [
       "Combine, remove, or reset filters without losing your place",
       "Ask a follow-up instead of starting a new search",
@@ -47,7 +46,7 @@ export const FEATURE_ROWS: FeatureRowData[] = [
   },
   {
     eyebrow: "SHOPPER EXPERIENCE",
-    title: "Never a dead end.",
+    title: "No exact match? Keep exploring",
     bullets: [
       "No typos, no gaps, no empty search bar. Shoppers always land on something they can buy",
       "Recovers from typos and out-of-stock automatically",
@@ -58,7 +57,7 @@ export const FEATURE_ROWS: FeatureRowData[] = [
   },
   {
     eyebrow: "BUYER EXPERIENCE",
-    title: "Close enough is still useful.",
+    title: "Find the next best match",
     bullets: [
       "When the exact product isn't there, shoppers see relevant alternatives, not a dead page",
       "Related products shown automatically",
@@ -69,7 +68,7 @@ export const FEATURE_ROWS: FeatureRowData[] = [
   },
   {
     eyebrow: "PERFORMANCE",
-    title: "Fast first, smart always.",
+    title: "Quick results and relevant matches",
     bullets: [
       "Native results appear instantly, before any AI runs",
       "Semantic ranking and AI matches layer in on top, never instead",
@@ -80,7 +79,7 @@ export const FEATURE_ROWS: FeatureRowData[] = [
   },
   {
     eyebrow: "SMART FILTERING",
-    title: "Let the assistant do the narrowing.",
+    title: "Let the assistant choose for you",
     bullets: [
       "Shoppers hand off the filtering to the assistant instead of clicking through menus",
       "“Only under $20” → results filtered live",
@@ -91,7 +90,7 @@ export const FEATURE_ROWS: FeatureRowData[] = [
   },
   {
     eyebrow: "MERCHANT INSIGHTS",
-    title: "Watch every search, step by step.",
+    title: "Reports what shoppers searched and clicked",
     bullets: [
       "See exactly what shoppers searched, what the AI said, and what they clicked, end to end",
       "Replays the exact sequence of queries, AI responses and product actions, timestamped",
@@ -102,29 +101,7 @@ export const FEATURE_ROWS: FeatureRowData[] = [
   },
   {
     eyebrow: "MERCHANT INSIGHTS",
-    title: "See exactly what shoppers want.",
-    bullets: [
-      "Searches, unique visitors, click-through and add-to-cart rate tracked automatically",
-      "Cart-to-purchase conversion and search-attributed checkouts via the Shopify Web Pixel",
-      "Zero-result rate and average response time surfaced by default",
-    ],
-    group: "see",
-    videoSrc: "/video/what-shoppers-want",
-  },
-  {
-    eyebrow: "MERCHANT INSIGHTS",
-    title: "Trends from real behavior, not guesses.",
-    bullets: [
-      "Every query ranked by volume, with visitors, zero-results, click rate, carts and purchases beside it",
-      "Sixty terms deep, including the questions shoppers put to the assistant",
-      "Filter to the searches that returned nothing, across 7, 30 or 90 days",
-    ],
-    group: "see",
-    videoSrc: "/video/top-searches",
-  },
-  {
-    eyebrow: "MERCHANT INSIGHTS",
-    title: "It tells you what to fix first.",
+    title: "Flags products shoppers want that you don’t carry",
     bullets: [
       "Missing products, skipped results and slow queries surfaced as ranked opportunities",
       "“strip” has no exact match, 2 searches; consider adding the product",

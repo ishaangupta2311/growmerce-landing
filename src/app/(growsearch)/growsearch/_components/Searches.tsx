@@ -36,7 +36,7 @@ export default function Searches() {
           <Play key={sc.key} id={sc.id} className={`${t.scene} ${i % 2 ? t.sand : ""} ${g[`scene_${sc.key}`]}`}>
             <div className={t.wrap}>
               <InView className={g.sceneHead} style={{ "--typed": `${typed}ms`, "--n": sc.query.length } as CSSProperties}>
-                <Slate n={`0${i + 1}`}>{sc.slate}</Slate>
+                <Slate n={`0${i + 1}`}>{sc.name}</Slate>
                 <Bar o={o} />
                 <ul className={g.notes} aria-label="What was understood">
                   {notes(o).map((n, k) => (
@@ -50,7 +50,12 @@ export default function Searches() {
               <InView className={g.sceneBody}>
                 <div className={g.sceneCopy}>
                   <h2 className={t.h2}>{sc.title}</h2>
-                  <p className={t.line}>{sc.line}</p>
+                  <p className={g.sceneSub}>{sc.sub}</p>
+                  {sc.lines.map((l) => (
+                    <p key={l} className={t.line}>
+                      {l}
+                    </p>
+                  ))}
                 </div>
                 <div className={g.sceneArt}>{ART[sc.key](o)}</div>
               </InView>

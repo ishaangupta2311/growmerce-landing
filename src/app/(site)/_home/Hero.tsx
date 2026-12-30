@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { memo, useEffect, useRef, useState } from "react";
 import { CATEGORY_LABEL, PRODUCTS, productThumb, type Category } from "@/components/proto/catalog";
-import { reelHref } from "../_components/reel";
 import { useOnScreen, useReducedMotion } from "../_components/hooks";
 import { SearchIcon } from "../_components/icons";
 import Mascot3D from "../_tools/Mascot3D";
@@ -61,15 +59,17 @@ export default function Hero() {
           <span>{HERO.slate}</span>
         </p>
         <h1 className={a.h1}>
-          AI staff for <em>every</em> online store.
+          AI Tools For <em>E-Commerce</em> Stores
         </h1>
-        <p className={a.lede}>{HERO.line}</p>
+        <p className={a.lede}>
+          <span>{HERO.line}</span> <span>{HERO.more}</span>
+        </p>
         <div className={a.ctas}>
-          <Link href={reelHref.agent} className={a.pill}>
-            See Growmerce Agent
-          </Link>
-          <a href="#sc-agent" className={a.cue}>
-            Play the reel <i aria-hidden>↓</i>
+          <a href="#sc-studio" className={a.pill}>
+            {HERO.meet}
+          </a>
+          <a href="#sc-reels" className={a.cue}>
+            {HERO.see} <i aria-hidden>↓</i>
           </a>
         </div>
       </div>

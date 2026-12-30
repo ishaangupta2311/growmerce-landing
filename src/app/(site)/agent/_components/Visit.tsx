@@ -4,7 +4,7 @@ import { productImage } from "@/components/proto/catalog";
 import { CheckIcon } from "../../_components/icons";
 import { PLUSH, Slate, Words } from "../../_tools/bits";
 import { useScene } from "../../_tools/hooks";
-import { ASKS, COMPARE, EARBUDS, HEADPHONES, SAYS, SCENES, type SceneKey } from "./copy";
+import { ADDON, ASKS, COMPARE, EARBUDS, HEADPHONES, HOW, SAYS, SCENES, TONGUES, sceneNo, type SceneKey } from "./copy";
 import { Bubble, ChatCard, PCard, Pill, Said, Store, Tick } from "./widget";
 import t from "../../_tools/tools.module.css";
 import a from "../agent.module.css";
@@ -15,13 +15,25 @@ import a from "../agent.module.css";
    last beat, the finished frame; the next scene's sheet peeks up under it
    (Sheet.tsx). */
 
+/** The heading the four steps stand under. */
+export function How() {
+  return (
+    <section className={a.how} data-em-tone="bone">
+      <div className={t.wrap}>
+        <h2 className={t.h1}>{HOW}</h2>
+      </div>
+    </section>
+  );
+}
+
 function Copy({ k, n }: { k: SceneKey; n: number }) {
   const sc = SCENES[k];
   return (
     <div className={t.copy}>
-      <Slate n={`0${n}`}>{sc.name}</Slate>
-      <h2 className={t.h2}>{sc.title}</h2>
-      {sc.line ? <p className={t.line}>{sc.line}</p> : null}
+      <p className={a.stepNo}>{n}</p>
+      <h3 className={`${t.h2} ${a.stepH}`}>{sc.title}</h3>
+      <p className={a.stepSub}>{sc.sub}</p>
+      <p className={t.line}>{sc.line}</p>
     </div>
   );
 }
@@ -118,6 +130,54 @@ export function Choice() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`${PLUSH}/e-happy.webp`} alt="" loading="lazy" width={900} height={900} data-on={answered ? "" : undefined} />
             </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* 06. Languages: asked and answered in English, then the same shopper in Spanish; it rests on the offer and the add-on. */
+const TONGUE_BEATS = [700, 2000, 1900, 2200, 3000] as const;
+export function Tongues() {
+  const { ref, beat, attrs } = useScene(TONGUE_BEATS);
+  const at = (n: number) => (beat >= n && beat <= 5 ? "" : undefined);
+  const sc = SCENES.tongues;
+  return (
+    <section ref={ref} className={`${t.scene} ${a.tongues}`} data-em-tone="bone" {...attrs}>
+      <div className={`${t.wrap} ${t.sceneIn}`}>
+        <div className={t.copy}>
+          <Slate n={sceneNo("tongues")}>{sc.name}</Slate>
+          <h2 className={t.h2}>{sc.title}</h2>
+          <p className={t.line}>{sc.line}</p>
+        </div>
+        <div className={t.art}>
+          <div className={a.tongueArt}>
+            <ChatCard mood={beat === 2 || beat >= 4 ? "talk" : "happy"} className={a.tongueCard}>
+              <p className={a.langs} aria-hidden>
+                <span data-on={at(3) === undefined ? "" : undefined}>English</span>
+                <span data-on={at(3)}>Español</span>
+              </p>
+              <div className={a.turnIn} data-on={at(1)}>
+                <Said text={TONGUES.en} live={beat === 1} />
+              </div>
+              <div className={a.turnIn} data-on={at(2)}>
+                <Bubble>{TONGUES.enSays}</Bubble>
+              </div>
+              <div className={a.turnIn} data-on={at(3)} lang="es">
+                <Said text={TONGUES.es} live={beat === 3} />
+              </div>
+              <div className={a.turnIn} data-on={at(4)} lang="es">
+                <Bubble>{TONGUES.esSays}</Bubble>
+              </div>
+              <div className={`${a.turnIn} ${a.addon}`} data-on={at(5)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={productImage(ADDON.id)} alt="" loading="lazy" width={512} height={512} />
+                <span>
+                  <b>{ADDON.name}</b>${ADDON.price}
+                </span>
+              </div>
+            </ChatCard>
           </div>
         </div>
       </div>

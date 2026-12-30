@@ -9,14 +9,14 @@ import Searches from "./_components/Searches";
 import t from "../../(site)/_tools/tools.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Growsearch: search that gets what shoppers mean",
+  title: "Growsearch: Search That Understands What Shoppers Mean",
   description:
-    "Growsearch is a search bar for online stores that understands how shoppers really type: typos, budgets, “not white”, plain words. For Shopify and WooCommerce.",
+    "Shoppers ask your search bar the way they’d ask your best salesperson. Now it answers like one. AI-powered e-commerce search for Shopify and WooCommerce.",
   path: GROWSEARCH_HOME,
   image: { url: "/og/growsearch.jpg", width: 1200, height: 630, alt: "Growsearch: search that gets what shoppers mean. A search for “skincare under $20” finds three products." },
 });
 
-const RAIL = [...SEARCHES.map((sc) => ({ id: sc.id, name: sc.slate })), { id: LEDGER.id, name: LEDGER.name, dark: true }, { id: FEATURES.id, name: FEATURES.name }, { id: COST.id, name: COST.name }];
+const RAIL = [...SEARCHES.map((sc) => ({ id: sc.id, name: sc.name })), { id: LEDGER.id, name: LEDGER.name, dark: true }, { id: FEATURES.id, name: FEATURES.name }, { id: COST.id, name: COST.name }];
 
 /* Growsearch, the live tool: the Search Reel cut down and brought into
    daylight. A glass search bar in front of the whole shelf, four real

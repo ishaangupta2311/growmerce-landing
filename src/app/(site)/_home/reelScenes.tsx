@@ -2,89 +2,112 @@
 
 import type { WooSale } from "@/lib/growsearch/woo-sale";
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { productThumb } from "@/components/proto/catalog";
 import { search } from "@/components/proto/search-engine";
-import { ArrowIcon, CheckIcon, ChevronIcon, SearchIcon } from "../_components/icons";
+import { CheckIcon, ChevronIcon, SearchIcon } from "../_components/icons";
 import { money } from "../_components/ui";
 import { notes } from "../_components/screen/reel";
 import { MicIcon } from "./bits";
-import { ASKS, INBOX, LINKS, PLATFORMS, PLUSH, REEL_COPY, REEL_QUERIES } from "./copy";
+import { ASKS, INBOX, PLATFORMS, PLUSH, REEL_JACKET, REEL_QUERIES, REEL_RULE, REEL_RULE_CHAT, REEL_STEPS, REEL_TAG } from "./copy";
 import r from "./reels.module.css";
 
 /* ------------------------------------------------------------------ */
-/* 01 · Growmerce Agent: what else you can ask it for                  */
+/* 01 · Growmerce Agent: asked, answered, done                         */
 /* ------------------------------------------------------------------ */
 
-const ASK_FACE = ["talk", "happy", "wink"] as const;
+const ASK_FACE = ["talk", "happy", "talk", "wink"] as const;
 
-/**
- * The Agent's film earlier on the page only showed the problem. This reel is
- * part of what the Agent does about it, one cut each: it shares the store's offers, looks up a signed-in customer's
- * order, and opens a page. The shopper's words are on the dark caption; the
- * list says what the Agent does about them. No answers are made up.
- */
-export function AskReel({ beat }: { beat: number }) {
-  const said = ASKS[beat]?.said ?? ASKS[0].said;
+/** One turn of a conversation: the shopper's words, the Agent's, then what it did. */
+function Turn({ said, answer, children }: { said: string; answer: string; children?: ReactNode }) {
   return (
     <>
-      <div className={r.copy}>
-        <h3 id="reel-ask-h" className={r.h}>
-          {REEL_COPY.ask.title}
-        </h3>
-      </div>
-      <div className={`${r.scene} ${r.ask}`}>
-        <p key={said} className={r.said}>
-          <i aria-hidden>
-            <MicIcon />
-          </i>
-          <span className={r.sr}>A shopper says: {said}</span>
-          <span aria-hidden>
-            “
-            {said.split(" ").map((w, k, all) => (
-              <span key={k} className={r.word} style={{ "--k": k } as CSSProperties}>
-                {w}
-                {k < all.length - 1 ? " " : ""}
-              </span>
-            ))}
-            ”
-          </span>
-        </p>
-        <ol className={r.does} aria-label="What the Agent does when asked">
-          {ASKS.map((a, k) => (
-            <li key={a.does} data-s={k < beat ? "done" : k === beat ? "on" : "todo"}>
-              <i aria-hidden>{k <= beat ? <CheckIcon /> : k + 1}</i>
-              <span className={r.doesText}>
-                <b>{a.does}</b>
-                {"note" in a ? <span>{a.note}</span> : null}
-              </span>
-            </li>
+      <p className={r.said}>
+        <i aria-hidden>
+          <MicIcon />
+        </i>
+        <span className={r.sr}>A shopper says: {said}</span>
+        <span aria-hidden>
+          {said.split(" ").map((w, k, all) => (
+            <span key={k} className={r.word} style={{ "--k": k } as CSSProperties}>
+              {w}
+              {k < all.length - 1 ? " " : ""}
+            </span>
           ))}
-        </ol>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={beat} className={`${r.pop} ${r.popSide}`} src={`${PLUSH}/close/closeup-${ASK_FACE[beat] ?? "happy"}.webp`} alt="The Agent's mascot, a white plush shop with a headset" width={720} height={1280} loading="lazy" />
-      </div>
-      <Link href={LINKS.agent} className={r.go}>
-        {REEL_COPY.ask.link}
-        <ArrowIcon />
-      </Link>
+        </span>
+      </p>
+      <p className={r.answer}>
+        <span className={r.sr}>The Agent answers: </span>
+        {answer}
+      </p>
+      {children}
     </>
   );
 }
 
+function JacketCard({ added }: { added?: boolean }) {
+  return (
+    <div className={`${r.act} ${r.item}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={productThumb(REEL_JACKET.id)} alt="" width={256} height={256} loading="lazy" />
+      <span>
+        <b>{REEL_JACKET.name}</b>
+        {money(REEL_JACKET.price)}
+        {added ? (
+          <em>
+            <CheckIcon />
+            Added to cart
+          </em>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
+/** A shopper asks, the Agent answers and takes the action, four times. The tag says who isn't in the picture. */
+export function AskReel({ beat }: { beat: number }) {
+  const a = ASKS[beat] ?? ASKS[0];
+  return (
+    <div className={`${r.scene} ${r.ask}`}>
+      <p className={r.tag}>{REEL_TAG}</p>
+      <div key={beat} className={r.talk}>
+        <Turn said={a.said} answer={a.answer}>
+          {beat === 0 ? <JacketCard /> : null}
+          {beat === 1 ? (
+            <div className={`${r.act} ${r.code}`}>
+              <b>FREESHIPPING</b>
+              <span>
+                <CheckIcon />
+              </span>
+            </div>
+          ) : null}
+          {beat === 2 ? (
+            <ol className={`${r.act} ${r.trail}`}>
+              <li>Ordered</li>
+              <li>Packed</li>
+              <li data-now="">On its way</li>
+            </ol>
+          ) : null}
+          {beat === 3 ? <JacketCard added /> : null}
+        </Turn>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img key={`f${beat}`} className={`${r.pop} ${r.popSide}`} src={`${PLUSH}/close/closeup-${ASK_FACE[beat] ?? "happy"}.webp`} alt="The Agent's mascot, a white plush shop with a headset" width={720} height={1280} loading="lazy" />
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
-/* 02 · Growsearch: the thing the shop does not sell                   */
+/* 02 · Growsearch: searches as people type them                      */
 /* ------------------------------------------------------------------ */
 
 const TYPE_MS = 52;
 const LEAD_MS = 420;
 
 /**
- * Growsearch's film earlier on the page showed a search that can't read a
- * typo, a budget or a "not". This reel shows what Growsearch does with two
- * more: a search for something the shop doesn't stock, then a "not". Each
- * cut is one sentence a shopper might really type; the answer is whatever
- * the demo engine returns for it, and the glass card says what was understood.
+ * Four searches a shopper might really type: a sentence, a typo, a budget,
+ * and a thing the shop doesn't stock. The answer is whatever the demo engine
+ * returns for it, and the glass card says what was understood.
  */
 export function SearchReel({ beat, live, still }: { beat: number; live: boolean; still: boolean }) {
   const q = REEL_QUERIES[beat] ?? REEL_QUERIES[0];
@@ -106,12 +129,6 @@ export function SearchReel({ beat, live, still }: { beat: number; live: boolean;
   const read = o ? notes(o) : [];
   return (
     <>
-      <div className={r.copy}>
-        <h3 id="reel-search-h" className={r.h}>
-          {REEL_COPY.search.title}
-        </h3>
-        <p className={r.line}>{REEL_COPY.search.line}</p>
-      </div>
       <div className={`${r.scene} ${r.search}`}>
         <i className={r.glow} aria-hidden />
         <div className={r.panel}>
@@ -156,113 +173,153 @@ export function SearchReel({ beat, live, still }: { beat: number; live: boolean;
           </ul>
         ) : null}
       </div>
-      <Link href={LINKS.growsearch} className={r.go}>
-        {REEL_COPY.search.link}
-        <ArrowIcon />
-      </Link>
     </>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 03 · The owner                                                      */
+/* 03 · Your control                                                   */
 /* ------------------------------------------------------------------ */
 
 /**
- * What the store's owner keeps: first the assistant's name, look and
- * instructions (theirs to choose), then every conversation, to read. The
- * lines in the inbox are the things shoppers say elsewhere on this page.
+ * The owner chooses the look and writes the instructions once; the next cut
+ * is the Agent keeping to them with a shopper, and the last is every
+ * conversation, there to read.
  */
 export function OwnerReel({ beat }: { beat: number }) {
   return (
-    <>
-      <div className={r.copy}>
-        <h3 id="reel-owner-h" className={r.h}>
-          {REEL_COPY.owner.title}
-        </h3>
-        <p className={r.line}>{REEL_COPY.owner.line}</p>
-      </div>
-      <div className={`${r.scene} ${r.owner}`}>
-        {beat === 0 ? (
-          <div key="settings" className={r.sheet}>
-            <p className={r.sheetK}>Your assistant</p>
-            <div className={r.field}>
-              <span>Name</span>
-              <b>
-                Shop assistant
-                <i className={r.caret} aria-hidden />
-              </b>
-            </div>
-            <div className={`${r.field} ${r.fieldRow}`}>
-              <span>Look</span>
-              <span className={r.looks} aria-hidden>
-                <i />
-                <i />
-                <i />
+    <div className={`${r.scene} ${r.owner}`}>
+      {beat === 0 ? (
+        <div key="look" className={r.sheet}>
+          <p className={r.sheetK}>Your assistant</p>
+          <div className={r.field}>
+            <span>Name</span>
+            <b>
+              Shop assistant
+              <i className={r.caret} aria-hidden />
+            </b>
+          </div>
+          <div className={`${r.field} ${r.fieldRow}`}>
+            <span>Color</span>
+            <span className={r.looks} aria-hidden>
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
+        </div>
+      ) : beat === 1 ? (
+        <div key="rules" className={r.sheet}>
+          <p className={r.sheetK}>
+            Instructions
+            <span>Set once</span>
+          </p>
+          <p className={r.rule}>
+            {REEL_RULE.split(" ").map((w, k) => (
+              <span key={k} className={r.word} style={{ "--k": k } as CSSProperties}>
+                {w}{" "}
               </span>
-            </div>
-            <div className={r.field}>
-              <span>Instructions</span>
-              <b>Keep answers short and friendly.</b>
-            </div>
-          </div>
-        ) : (
-          <div key="inbox" className={r.sheet}>
-            <p className={r.sheetK}>
-              Conversations
-              <span>Every one</span>
-            </p>
-            <ul className={r.inbox}>
-              {INBOX.map((t, k) => (
-                <li key={t} style={{ "--k": k } as CSSProperties}>
-                  <i aria-hidden>
-                    <MicIcon />
-                  </i>
-                  <span>{t}</span>
-                  <ChevronIcon />
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={beat} className={`${r.pop} ${r.popSide}`} src={`${PLUSH}/close/closeup-happy.webp`} alt="" width={720} height={1280} loading="lazy" />
-      </div>
-    </>
+            ))}
+            <i className={r.caret} aria-hidden />
+          </p>
+        </div>
+      ) : beat === 2 ? (
+        <div key="chat" className={r.talk}>
+          <p className={r.kept}>
+            <span>Your instructions</span>
+            {REEL_RULE}
+          </p>
+          <Turn said={REEL_RULE_CHAT.said} answer={REEL_RULE_CHAT.answer} />
+        </div>
+      ) : (
+        <div key="inbox" className={r.sheet}>
+          <p className={r.sheetK}>
+            Conversations
+            <span>Every one</span>
+          </p>
+          <ul className={r.inbox}>
+            {INBOX.map((t, k) => (
+              <li key={t} style={{ "--k": k } as CSSProperties}>
+                <i aria-hidden>
+                  <MicIcon />
+                </i>
+                <span>{t}</span>
+                <ChevronIcon />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img key={beat} className={`${r.pop} ${r.popSide}`} src={`${PLUSH}/close/closeup-${beat === 2 ? "talk" : "happy"}.webp`} alt="" width={720} height={1280} loading="lazy" />
+    </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 04 · Setup                                                          */
+/* 04 · Easy setup                                                     */
 /* ------------------------------------------------------------------ */
 
-/** The end card: no hiring, no code, and where it runs today. The plush waves, then hops. */
+const SHELF = ["shell-jacket-navy", "rain-jacket-yellow"] as const;
+
+/** Where it runs, the three steps on Shopify, and the storefront with the assistant on it. */
 export function SetupReel({ beat, woo }: { beat: number; woo: WooSale["state"] }) {
-  return (
-    <>
-      <div className={r.copy}>
-        <h3 id="reel-setup-h" className={r.h}>
-          {REEL_COPY.setup.title}
-        </h3>
-        <p className={r.line}>{REEL_COPY.setup.line[woo]}</p>
-      </div>
-      <div className={`${r.scene} ${r.setup}`}>
-        <ul className={r.plats} aria-label="Platforms">
-          {PLATFORMS.map((p) => ({ ...p, state: p.name === "Shopify" ? "open" : woo })).map((p) => (
-            <li key={p.name} data-now={p.state === "soon" ? undefined : ""}>
-              {/* The logo's ink silhouette (not yet) is the logo used as a mask, not a filter. */}
-              <Link href={p.href} aria-label={`Growsearch for ${p.name}`} className={r.platLogo} style={{ "--logo": `url(${p.logo})` } as CSSProperties}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.logo} alt="" width={p.w} height={p.h} loading="lazy" />
-              </Link>
-              {p.state === "unknown" ? null : <span>{p.state === "open" ? "Today" : "Next"}</span>}
+  if (beat === 1)
+    return (
+      <div className={`${r.scene} ${r.setup} ${r.pad}`}>
+        <ol key="steps" className={r.steps}>
+          {REEL_STEPS.map((t, k) => (
+            <li key={t} style={{ "--k": k } as CSSProperties}>
+              <i aria-hidden>
+                <CheckIcon />
+              </i>
+              {t}
             </li>
           ))}
-        </ul>
-        <i className={r.floor} aria-hidden />
+        </ol>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={beat} className={r.stand} data-hop={beat >= 1 ? "" : undefined} src={`${PLUSH}/${beat >= 1 ? "p-hop" : "p-wave"}.webp`} alt="The Growmerce plush, a little white shop wearing a headset" width={900} height={900} loading="lazy" />
+        <img className={`${r.pop} ${r.popSide}`} src={`${PLUSH}/close/closeup-happy.webp`} alt="" width={720} height={1280} loading="lazy" />
       </div>
-    </>
+    );
+  if (beat >= 2)
+    return (
+      <div className={`${r.scene} ${r.setup} ${r.pad}`}>
+        <div key="shop" className={r.shop}>
+          <p>
+            <b>Your store</b>
+            <SearchIcon />
+          </p>
+          <ul>
+            {SHELF.map((id) => (
+              <li key={id}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={productThumb(id)} alt="" width={256} height={256} loading="lazy" />
+              </li>
+            ))}
+          </ul>
+          <span className={r.live}>Hi! What are you looking for?</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={r.bubble} src={`${PLUSH}/p-front.webp`} alt="The assistant, live on the storefront" width={900} height={900} loading="lazy" />
+        </div>
+      </div>
+    );
+  return (
+    <div className={`${r.scene} ${r.setup}`}>
+      <ul className={r.plats} aria-label="Platforms">
+        {PLATFORMS.map((p) => ({ ...p, state: p.name === "Shopify" ? "open" : woo })).map((p) => (
+          <li key={p.name} data-now={p.state === "soon" ? undefined : ""}>
+            {/* The logo's ink silhouette (not yet) is the logo used as a mask, not a filter. */}
+            <Link href={p.href} aria-label={`Growsearch for ${p.name}`} className={r.platLogo} style={{ "--logo": `url(${p.logo})` } as CSSProperties}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.logo} alt="" width={p.w} height={p.h} loading="lazy" />
+            </Link>
+            {p.state === "unknown" ? null : <span>{p.state === "open" ? "Today" : "Next"}</span>}
+          </li>
+        ))}
+      </ul>
+      <i className={r.floor} aria-hidden />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={r.stand} src={`${PLUSH}/p-wave.webp`} alt="The Growmerce plush, a little white shop wearing a headset" width={900} height={900} loading="lazy" />
+    </div>
   );
 }

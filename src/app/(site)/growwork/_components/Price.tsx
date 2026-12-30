@@ -16,9 +16,9 @@ export default function Price() {
       <div className={`${g.wrap} ${g.split}`}>
         <div className={g.say}>
           <p className={g.eyebrow}>Pricing</p>
-          <h2>Free for up to {PLAN.free} people.</h2>
+          <h2>Your First {PLAN.free} Teammates Are On Us</h2>
           <p className={g.line}>
-            Then ${PLAN.price} a month for each {PLAN.pack} more.
+            As your team grows, add <b>{PLAN.pack}</b> more people for just <b>${PLAN.price}</b>/month.
           </p>
         </div>
         <div className={g.price}>

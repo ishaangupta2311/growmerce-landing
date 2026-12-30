@@ -42,7 +42,7 @@ export default function Hero() {
             Growsearch
           </Slate>
           <h1 className={t.h1}>
-            Search that gets what shoppers <em>mean.</em>
+            Search That Understands What Shoppers <em>Mean</em>
           </h1>
           <p className={t.lede}>{HERO.line}</p>
           <div className={t.ctas}>
@@ -50,6 +50,7 @@ export default function Hero() {
             <WooPill />
             <TextLink href={`#${COST.id}`}>From $49 a month on Shopify</TextLink>
           </div>
+          <p className={g.also}>{HERO.also}</p>
         </div>
       </div>
       <Shelf paused={!onScreen} />
