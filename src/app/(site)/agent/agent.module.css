@@ -684,8 +684,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 26px;
+  gap: 12px 16px;
   margin-top: 34px;
+}
+/* The second button: white, beside the dark one. */
+.heroCtas .heroSee {
+  background: #fffdfa;
+  color: var(--tx);
 }
 /* The way home. */
 .heroShot {
