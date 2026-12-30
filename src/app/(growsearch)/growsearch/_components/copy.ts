@@ -10,7 +10,7 @@ export type { SceneKey };
 
 export const HERO = {
   line: "Shoppers ask your search bar the way they’d ask your best salesperson. Now it answers like one.",
-  also: "Also on BigCommerce and WooCommerce",
+  also: "Also on WooCommerce. Coming soon on BigCommerce.",
   cue: "Four real searches",
 };
 
