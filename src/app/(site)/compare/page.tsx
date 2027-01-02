@@ -59,7 +59,7 @@ export default function ComparePage() {
             <Key />
           </div>
           <Matrix />
-          <p className={c.basis}>Based on what popular tools of each kind say on their own sites, January 2027.</p>
+          <p className={c.basis}>“Some do” and “Not usually” describe typical tools of each kind, going by their own sites. Checked 2 January 2027.</p>
         </div>
       </Play>
 
