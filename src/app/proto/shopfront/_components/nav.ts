@@ -28,7 +28,7 @@ export type NavItem = { label: string; href?: string; note?: string; demo?: bool
 export const GROWSEARCH_MENU: NavItem[] = [
   { label: "Overview", href: href.growsearch, note: "The search bar, explained" },
   { label: "Features", href: href.features, note: "What shoppers feel, what you see" },
-  { label: "Analytics", href: href.analytics, note: "Which searches became orders" },
+  { label: "Analytics", href: href.analytics, note: "Which searches led to a cart add" },
   { label: "Demo store", demo: true, note: "A live Shopify store running it" },
 ];
 

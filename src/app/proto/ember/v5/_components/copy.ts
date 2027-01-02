@@ -32,7 +32,7 @@ export const RULES = [
   { rule: "Nothing made up.", note: "Every result is a real product from your store, at its real price." },
   { rule: "Fits your store.", note: "It installs on the store you already run and matches its look." },
   { rule: "No waiting.", note: "Results show up right away." },
-  { rule: "Judged on sales.", note: "You see which searches ended in a sale." },
+  { rule: "Judged on results.", note: "You see which searches led to an add to cart." },
 ] as const;
 
 /** src/lib/faqs.ts "What does it cost, and can I try it first?" and "How long does setup take?". */

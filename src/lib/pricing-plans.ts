@@ -68,9 +68,9 @@ export const PLAN_GROUPS = [
   {
     name: "Insights and reporting",
     items: [
-      "Search-attributed checkouts captured through the Shopify Web Pixel",
-      "Click-through, add-to-cart and cart-to-purchase rates per query",
-      "Zero-result rate, trending terms and full query-to-purchase journey replay",
+      "Searches that led shoppers to add a product to cart",
+      "Click-through and add-to-cart rates from search",
+      "Zero-result rate, trending terms and full query-to-cart journey replay",
     ],
   },
   {

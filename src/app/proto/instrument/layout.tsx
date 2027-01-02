@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s · Growsearch (prototype B)",
   },
   description:
-    "Growsearch replaces your Shopify search with one that reads full sentences, never dead-ends, and shows you which searches became orders.",
+    "Growsearch replaces your Shopify search with one that reads full sentences, never dead-ends, and shows you which searches led to an add to cart.",
 };
 
 export default function InstrumentLayout({ children }: LayoutProps<"/proto/instrument">) {

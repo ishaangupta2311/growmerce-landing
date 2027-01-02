@@ -60,8 +60,8 @@ const ROWS: Row[] = [
     marks: { native: "part", recs: "no", plugins: "no", growmerce: "yes" },
   },
   {
-    capability: "Reports the revenue it earned",
-    detail: "Search-attributed checkouts, click-through, add-to-cart rate",
+    capability: "Replays searches step by step",
+    detail: "From the query to product clicks and add to cart",
     marks: { native: "no", recs: "part", plugins: "no", growmerce: "yes" },
   },
   {

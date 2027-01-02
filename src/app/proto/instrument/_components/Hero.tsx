@@ -131,7 +131,7 @@ export default function Hero() {
           </h1>
           <p className="rise mt-6 max-w-[48ch] text-[17px] leading-[1.6] text-(--text-2)" style={{ animationDelay: "160ms" }}>
             Shoppers type sentences. Growsearch reads the price, the colour, the “not white”, fixes the typo, and when you
-            don&apos;t stock it, offers the nearest thing you do. Then it shows you which searches became orders.
+            don&apos;t stock it, offers the nearest thing you do. Then it shows you which searches led to an add to cart.
           </p>
           <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
             <a href={SHOPIFY_APP_LISTING} target="_blank" rel="noopener noreferrer" className="btn btn-signal">

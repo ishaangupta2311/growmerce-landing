@@ -54,8 +54,8 @@ export default function ComparePage() {
                 style={{ animationDelay: "330ms" }}
               >
                 <span className="block">
-                  Growmerce connects intent, relevance, merchandising, shopper
-                  behavior, and revenue into one search experience that moves
+                  Growmerce connects intent, relevance, merchandising, and
+                  shopper behavior into one search experience that moves
                   customers closer to purchase.
                 </span>
               </p>
@@ -85,7 +85,7 @@ export default function ComparePage() {
             >
               <Image
                 src="/img/compare/hero-laptop.webp"
-                alt="A Growmerce storefront answering “summer dresses under $100” with four in-stock dresses, showing how it understands real shopper intent, ranks products by relevance, connects search to conversion, and turns behavior into insight"
+                alt="A Growmerce storefront answering “summer dresses under $100” with four in-stock dresses, showing how it understands real shopper intent, ranks products by relevance, connects the full journey, and turns behavior into insight"
                 width={1239}
                 height={1261}
                 priority
@@ -112,8 +112,8 @@ export default function ComparePage() {
               </h2>
               <p className="mx-auto mt-3 max-w-[56ch] text-center text-[clamp(1rem,1.6vw,1.25rem)] leading-relaxed text-body-mute">
                 Growsearch connects every step between shopper intent and
-                purchase, so better searches lead to better product discovery,
-                stronger cart activity, and measurable growth.
+                add to cart, so better searches lead to better product
+                discovery and stronger cart activity.
               </p>
             </Reveal>
 

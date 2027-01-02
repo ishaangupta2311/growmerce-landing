@@ -82,7 +82,7 @@ const GROWWORK_FAQ: FaqItem[] = [
 const HOME_FAQ: FaqItem[] = [
   {
     q: "What is Growsearch, and how is it different from Shopify's native search?",
-    a: "Growsearch replaces your store's default search bar with one that understands full sentences, not just keywords. Shoppers can ask for \"skincare under $10\" or \"warm but not bulky\" and get real, in-stock products back, something Shopify's built-in search can't do, and you get analytics showing exactly which searches turned into checkouts.",
+    a: "Growsearch replaces your store's default search bar with one that understands full sentences, not just keywords. Shoppers can ask for \"skincare under $10\" or \"warm but not bulky\" and get real, in-stock products back, something Shopify's built-in search can't do, and you get analytics showing which searches led shoppers to add a product to cart.",
   },
   {
     q: "What happens when a shopper searches for something you don't stock?",
@@ -101,8 +101,8 @@ const HOME_FAQ: FaqItem[] = [
     a: "Install from the Shopify App Store, and the search bar matches your existing theme automatically. There is nothing to design. Your catalog indexes itself from Shopify webhooks and stays current as products change. No replatforming, no developer, no six-week onboarding.",
   },
   {
-    q: "How do I know it's actually making me money?",
-    a: "Because it reports on itself. You see search-attributed checkouts, add-to-cart rate from results, click-through rate, zero-result rate, and full query-to-purchase journey replays, so the AI is judged on revenue.",
+    q: "How do I know it's actually working?",
+    a: "Because it reports on itself. You see add-to-cart rate from results, click-through rate, zero-result rate, and full query-to-cart journey replays, so the AI is judged on what shoppers do.",
   },
   {
     q: "How is Growsearch different from Klevu or Searchspring?",
@@ -128,8 +128,8 @@ const GROWSEARCH_FAQ: FaqItem[] = [
     a: "Yes. Shoppers can narrow, switch products or adjust filters through a short AI conversation instead of clicking through menus. “Only under $20” filters results live, on top of your existing catalogue.",
   },
   {
-    q: "How do I know search is actually making money?",
-    a: "Growsearch reports on itself: search-attributed checkouts, add-to-cart rate, click-through rate, zero-result rate, and full query-to-purchase journey replays, all in one dashboard.",
+    q: "How do I know search is actually working?",
+    a: "Growsearch reports on itself: add-to-cart rate, click-through rate, zero-result rate, and full query-to-cart journey replays, all in one dashboard.",
   },
   {
     q: "How long does installation take?",
@@ -152,11 +152,11 @@ const FEATURES_FAQ: FaqItem[] = [
   },
   {
     q: "What exactly do I see in the merchant dashboard?",
-    a: "Searches and unique visitors, click-through rate, add-to-cart rate, cart-to-purchase conversion, search-attributed checkouts via the Shopify Web Pixel, zero-result rate, average response time, and trending terms, updated continuously.",
+    a: "Searches and unique visitors, click-through rate, add-to-cart rate, zero-result rate, average response time, and trending terms, updated continuously.",
   },
   {
     q: "Is the “ten you see” side just vanity metrics?",
-    a: "No. Every number ties back to a step a shopper actually took, from search to click to cart to checkout, so you can judge the AI on revenue rather than on vibes.",
+    a: "No. Every number ties back to a step a shopper actually took, from search to click to cart, so you can judge the AI on what shoppers do rather than on vibes.",
   },
 ];
 
@@ -171,7 +171,7 @@ const SOLUTIONS_FAQ: FaqItem[] = [
   },
   {
     q: "How quickly would we see whether it helped?",
-    a: "Within days. Zero-result rate and search-attributed checkouts are visible from day one, so the comparison is against your own store's numbers rather than a case study.",
+    a: "Within days. Zero-result rate and add-to-cart rate are visible from day one, so the comparison is against your own store's numbers rather than a case study.",
   },
   {
     q: "What about stores with huge or messy catalogues?",
@@ -225,7 +225,7 @@ const ABOUT_FAQ: FaqItem[] = [
   },
   {
     q: "Does Growmerce sell or share shopper data?",
-    a: "No. Growmerce does not sell or share shopper data. Growsearch uses the information needed to make search work and report on its revenue, and your store's data stays tied to your store.",
+    a: "No. Growmerce does not sell or share shopper data. Growsearch uses the information needed to make search work and report on search activity, and your store's data stays tied to your store.",
   },
 ];
 
@@ -248,7 +248,7 @@ const FIT_FAQ: FaqItem[] = [
   },
   {
     q: "If we are a fit, how do we find out for certain?",
-    a: "Run a free trial on your own catalogue: 7 days on Compass or 14 on Atlas, on Shopify. Zero-result rate and search-attributed checkouts show up from day one, so the answer comes from your own store's numbers rather than from us.",
+    a: "Run a free trial on your own catalogue: 7 days on Compass or 14 on Atlas, on Shopify. Zero-result rate and add-to-cart rate show up from day one, so the answer comes from your own store's numbers rather than from us.",
   },
 ];
 
@@ -259,7 +259,7 @@ const COMPARE_FAQ: FaqItem[] = [
   },
   {
     q: "How is Growsearch different from an AI chatbot?",
-    a: "A chatbot usually sits beside the shopping experience. Growsearch works inside product discovery itself: understanding the query, ranking products, recovering failed searches, and connecting search activity to revenue.",
+    a: "A chatbot usually sits beside the shopping experience. Growsearch works inside product discovery itself: understanding the query, ranking products, recovering failed searches, and showing which searches lead to product clicks and cart additions.",
   },
   {
     q: "Recommendation apps already help increase AOV. Why add search?",
@@ -267,7 +267,7 @@ const COMPARE_FAQ: FaqItem[] = [
   },
   {
     q: "Can I compare Growsearch against my current search?",
-    a: "Yes. A free trial on Shopify, 7 days on Compass or 14 on Atlas, lets you test Growsearch on your own catalog and compare performance using metrics such as zero-result rate and search-attributed checkouts. That gives you a store-specific comparison rather than relying on generic benchmarks.",
+    a: "Yes. A free trial on Shopify, 7 days on Compass or 14 on Atlas, lets you test Growsearch on your own catalog and compare performance using metrics such as zero-result rate and add-to-cart rate. That gives you a store-specific comparison rather than relying on generic benchmarks.",
   },
   {
     q: "What if my product catalog is messy?",

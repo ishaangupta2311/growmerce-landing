@@ -23,7 +23,7 @@ export default function Hero() {
       </h1>
       <p className="lede rise mx-auto mt-5 max-w-[56ch]" style={{ animationDelay: "120ms" }}>
         Growsearch replaces your Shopify search with one that reads full sentences, offers the nearest thing when you
-        don&apos;t stock it, and shows you which searches turned into orders. Live in minutes. No developer.
+        don&apos;t stock it, and shows you which searches led to an add to cart. Live in minutes. No developer.
       </p>
       <div className="rise mt-8 flex justify-center gap-3 max-md:flex-col" style={{ animationDelay: "200ms" }}>
         <a href={SHOPIFY_APP_LISTING} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
