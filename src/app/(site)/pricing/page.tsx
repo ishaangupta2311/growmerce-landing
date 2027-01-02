@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { CSSProperties } from "react";
+import { ChartNoAxesColumn, LifeBuoy, MessageCircle, Palette, RefreshCw, SpellCheck } from "lucide-react";
 import { PRICING_FAQ } from "@/lib/faqs";
-import { PLANS, PLAN_GROUPS } from "@/lib/pricing-plans";
-import { InstallPill, WooPill } from "../_components/ui";
+import { PLANS, PLAN_BENEFITS } from "@/lib/pricing-plans";
+import { reelHref } from "../_components/reel";
+import { InstallPill, TextLink, WooPill } from "../_components/ui";
 import { serif } from "../_components/fonts";
 import { Slate } from "../_tools/bits";
 import ChoosePlan from "../_tools/ChoosePlan";
@@ -19,16 +21,8 @@ export const metadata: Metadata = pageMetadata({
   path: "/pricing",
 });
 
-/* What every plan carries: the live page's four groups (PLAN_GROUPS), each with its glyph and, in small type, what's in it. */
-const GLYPHS: Record<string, string> = {
-  "Search and discovery":
-    "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm5 11.5 4.5 4.5",
-  "Catalog understanding":
-    "M12 3 3.5 7.5 12 12l8.5-4.5L12 3Zm-8.5 9L12 16.5l8.5-4.5M3.5 16.5 12 21l8.5-4.5",
-  "Insights and reporting": "M4 20V10m5.3 10V4m5.4 16v-7M20 20V8",
-  "Setup and support":
-    "M12 3v4m0 10v4M3 12h4m10 0h4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
-};
+/* The glyph beside each benefit (PLAN_BENEFITS). */
+const ICONS = { talk: MessageCircle, typo: SpellCheck, sync: RefreshCw, report: ChartNoAxesColumn, theme: Palette, help: LifeBuoy };
 
 /* Growsearch's price, in the reel's daylight. One price on both platforms:
    a plan is picked first, then where the store is (ChoosePlan). The plans are the live page's own
@@ -86,36 +80,23 @@ export default function PricingReel() {
       <Play className={c.more}>
         <div className={`${t.wrap} ${c.moreIn}`}>
           <div className={c.incl}>
-            <h2 className={`${t.h2} ${c.moreH}`}>All plans on Shopify include:</h2>
-            <ul className={c.groups}>
-              {PLAN_GROUPS.map((g, i) => (
-                <li
-                  key={g.name}
-                  className={c.group}
-                  style={{ "--k": i } as CSSProperties}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden
-                  >
-                    <path d={GLYPHS[g.name]} />
-                  </svg>
-                  <span className={c.groupBody}>
-                    {g.name}
-                    <ul className={c.items}>
-                      {g.items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </span>
-                </li>
-              ))}
+            <h2 className={`${t.h2} ${c.moreH}`}>Every Shopify plan includes</h2>
+            <ul className={c.benefits}>
+              {PLAN_BENEFITS.map((b, i) => {
+                const Icon = ICONS[b.icon];
+                return (
+                  <li key={b.icon} className={c.benefit} style={{ "--k": i } as CSSProperties}>
+                    <span className={c.glyph}>
+                      <Icon aria-hidden />
+                    </span>
+                    {b.text}
+                  </li>
+                );
+              })}
             </ul>
+            <TextLink href={`${reelHref.help}#growsearch`} className={c.all}>
+              See the details in Help
+            </TextLink>
           </div>
           <div className={c.faq}>
             {PRICING_FAQ.map((f) => (

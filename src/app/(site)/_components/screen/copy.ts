@@ -71,6 +71,6 @@ export const PRICE = { from: 49, facts: ["No cut of your sales"] };
 export const QUESTIONS = [
   { q: "Does it replace my store’s search bar?", a: "Yes. Shoppers use the same search box as always. Your theme, checkout and products stay exactly as they are." },
   { q: "How long does set-up take?", a: "A few minutes. Install it from the Shopify App Store and it matches your store’s look. No developer needed." },
-  { q: "How do I know it’s working?", a: "It shows you which searches ended in a sale, so you can judge it by your own numbers." },
+  { q: "How do I know it’s working?", a: "It shows you which searches led shoppers to add a product to cart, so you can judge it by your own numbers." },
   { q: "What does it cost?", a: "Plans start at $49 a month. On Shopify, Compass comes with a 7-day free trial and Atlas with a 14-day one, and we never take a cut of your sales." },
 ];

@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     template: "%s · Growsearch (prototype A)",
   },
   description:
-    "Growsearch replaces your Shopify search with one that reads full sentences, offers the nearest thing when you don't stock it, and shows you which searches turned into orders.",
+    "Growsearch replaces your Shopify search with one that reads full sentences, offers the nearest thing when you don't stock it, and shows you which searches led to an add to cart.",
 };
 
 export default function ShopfrontLayout({ children }: { children: ReactNode }) {

@@ -47,41 +47,16 @@ export const PLANS: Plan[] = [
   },
 ];
 
-/* What every plan includes, grouped (the live "All plans include" panel). */
-export const PLAN_GROUPS = [
-  {
-    name: "Search and discovery",
-    items: [
-      "Natural-language queries: price, attributes and intent read from the sentence",
-      "Conversational refinement: combine, remove or reset filters mid-conversation",
-      "Never-zero-results recovery with typo correction and close alternatives",
-    ],
-  },
-  {
-    name: "Catalog understanding",
-    items: [
-      "Metafields and custom attributes indexed",
-      "Out-of-stock items ranked down, not hidden",
-      "Draft and archived products excluded",
-    ],
-  },
-  {
-    name: "Insights and reporting",
-    items: [
-      "Search-attributed checkouts captured through the Shopify Web Pixel",
-      "Click-through, add-to-cart and cart-to-purchase rates per query",
-      "Zero-result rate, trending terms and full query-to-purchase journey replay",
-    ],
-  },
-  {
-    name: "Setup and support",
-    items: [
-      "Install from the Shopify App Store. The search bar matches your theme automatically",
-      "Catalogue stays current from Shopify product webhooks, with no manual re-indexing",
-      "Deep theme-editor customisation, plus founder-led onboarding help",
-    ],
-  },
-];
+/* What every Shopify plan includes, one short line each. The details are in
+   the help centre (src/lib/faqs.ts). */
+export const PLAN_BENEFITS = [
+  { icon: "talk", text: "Understands how shoppers really talk" },
+  { icon: "typo", text: "Handles typos and suggests close matches" },
+  { icon: "sync", text: "Keeps up with your products automatically" },
+  { icon: "report", text: "Shows what shoppers search for and add to cart" },
+  { icon: "theme", text: "Matches your store’s theme" },
+  { icon: "help", text: "Setup help from the founders" },
+] as const;
 
 /* Growmerce Agent's plans, as its App Store listing has them. `minutes` is
    the plan's voice chat each month; `more` is what else sets the plan apart

@@ -4,11 +4,11 @@ import { useSearchLog, type LoggedSearch } from "@/components/proto/search-log";
 
 /* What the merchant's ledger would have printed in the last few minutes. */
 const SEEDED: string[] = [
-  `12:04:31  SEARCH “linen shirt but not white”  →  4 RESULTS  →  CLICK Linen Shirt, sage  →  ADD TO CART $34.00  →  CHECKOUT`,
+  `12:04:31  SEARCH “linen shirt but not white”  →  4 RESULTS  →  CLICK Linen Shirt, sage  →  ADD TO CART $34.00`,
   `12:05:02  SEARCH “kava drinks”  →  0 EXACT  →  NEAREST calming botanical drinks  →  ADD TO CART $4.00`,
   `12:05:40  SEARCH “gift for someone who loves coffee”  →  6 RESULTS  →  CLICK Hand Coffee Grinder`,
   `12:06:13  SEARCH “sunglases”  →  FIXED sunglasses  →  2 RESULTS  →  ADD TO CART $45.00`,
-  `12:06:58  SEARCH “something warm for a rainy commute”  →  3 RESULTS  →  ADD TO CART $129.00  →  CHECKOUT`,
+  `12:06:58  SEARCH “something warm for a rainy commute”  →  3 RESULTS  →  ADD TO CART $129.00`,
   `12:07:21  SEARCH “skincare under $20”  →  3 RESULTS  →  REFINE “cheapest first”  →  ADD TO CART $9.00`,
 ];
 
