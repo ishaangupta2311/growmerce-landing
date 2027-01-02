@@ -20,8 +20,9 @@ export const metadata: Metadata = pageMetadata({
   path: "/growsearch/woocommerce",
 });
 
-/* Whether checkout is open, and the plans, come from the billing service. */
-export const revalidate = 300;
+/* Whether checkout is open, and the plans, come from the billing service,
+   asked once an hour (sooner after no answer: src/lib/growsearch/woo-sale.ts). */
+export const revalidate = 3600;
 
 /* The demo is the site's demo shop: the products are the engine's answer, and
    the reply is worked out from their prices. The question is the one the

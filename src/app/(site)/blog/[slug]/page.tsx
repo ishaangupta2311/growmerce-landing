@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { fallbackExcerpt, getLivePost, relatedPosts } from "@/lib/blog/public";
+import { fallbackExcerpt, getLivePost, refreshForNextPost, relatedPosts } from "@/lib/blog/public";
 import { SLUG_PATTERN } from "@/lib/blog/slug";
 import { SITE_ORIGIN } from "@/lib/site-urls";
 import BlogArticle from "../_blog/BlogArticle";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 /* Rendered on first visit, then cached and revalidated — see /blog. */
 export function generateStaticParams() {
@@ -60,7 +60,9 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 }
 
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
-  const result = await load((await params).slug);
+  /* Before the 404: a post opened ahead of its time is a cached 404 that has
+     to give way when the post goes live. */
+  const [result] = await Promise.all([load((await params).slug), refreshForNextPost()]);
   if (!result) notFound();
 
   const { article, categoryId } = result;

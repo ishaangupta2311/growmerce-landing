@@ -2,8 +2,6 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { HOLD_DAYS } from "@/lib/affiliate/commission";
-import { optionalAdmin } from "@/lib/admin/session";
-import { optionalPartner } from "@/lib/affiliate/session";
 import OnboardingVideo from "@/components/affiliate/OnboardingVideo";
 import r from "@/components/affiliate/reel/reel.module.css";
 import { TUTORIAL_ANCHOR } from "@/lib/email/welcome-email";
@@ -63,13 +61,12 @@ const TERMS = [
  * cash, with two cards either side of it (best-in-class AI for clients, easy onboarding), how it works, the film of a
  * client being set up, and the terms.
  *
- * It reads the session cookie, so the page that renders it is dynamic: a
- * signed-in partner is offered their dashboard, a teammate the admin, and
- * everyone else the way to apply.
+ * `viewer` is worked out by the page: a signed-in partner is offered their
+ * dashboard, a teammate the admin, and everyone else the way to apply. This
+ * must not read the session itself, or the shared copy of /affiliates would
+ * stop being cacheable.
  */
-export default async function ProgramBody() {
-  const [admin, session] = await Promise.all([optionalAdmin(), optionalPartner()]);
-
+export default function ProgramBody({ viewer }: { viewer: "guest" | "partner" | "admin" }) {
   return (
     <div className={`${serif.variable} ${t.page} ${r.af}`}>
       <Play className={c.hero}>
@@ -81,12 +78,12 @@ export default async function ProgramBody() {
             </h1>
             <p className={c.lede}>For web-dev agencies that build and market Shopify stores, and creators who make content for them.</p>
             <div className={`${t.ctas} ${c.ctas}`}>
-              {admin ? (
+              {viewer === "admin" ? (
                 <Link href="/admin" className={r.btn}>
                   Open the admin
                   <ArrowIcon />
                 </Link>
-              ) : session ? (
+              ) : viewer === "partner" ? (
                 <Link href="/affiliates/dashboard" className={r.btn}>
                   Open my dashboard
                   <ArrowIcon />
@@ -173,7 +170,7 @@ export default async function ProgramBody() {
         </div>
       </Play>
 
-      {!session && !admin && (
+      {viewer === "guest" && (
         <Play className={`${t.end} ${c.end}`}>
           <div className={`${t.wrap} ${t.endIn}`}>
             <h2 className={`${t.h2} ${r.h}`}>

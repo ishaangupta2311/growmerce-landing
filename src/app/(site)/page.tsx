@@ -36,8 +36,9 @@ export const metadata: Metadata = {
    made it, 05 what stores see with it, 06 questions, 07 the last frame. */
 const SUN_SCENES = ["sc-title", "sc-agent", "sc-search"] as const;
 
-/* Whether WooCommerce stores can buy yet comes from the billing service. */
-export const revalidate = 300;
+/* Whether WooCommerce stores can buy yet comes from the billing service,
+   asked once an hour (sooner after no answer: src/lib/growsearch/woo-sale.ts). */
+export const revalidate = 3600;
 
 export default async function ReelHome() {
   const woo = (await wooSale()).state;

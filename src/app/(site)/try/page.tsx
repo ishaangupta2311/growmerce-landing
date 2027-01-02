@@ -63,8 +63,9 @@ const SKIN: TryFormSkin = {
 /* The free preview, in the reel's daylight: the form on a pane of warm glass
    in front of the studio's sun, then what the job does with a domain. Every
    word is the old page's. */
-/* Whether WooCommerce stores can buy yet comes from the billing service. */
-export const revalidate = 300;
+/* Whether WooCommerce stores can buy yet comes from the billing service,
+   asked once an hour (sooner after no answer: src/lib/growsearch/woo-sale.ts). */
+export const revalidate = 3600;
 
 export default async function ReelTry() {
   const woo = (await wooSale()).state;

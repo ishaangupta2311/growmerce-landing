@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import ProgramBody from "./ProgramBody";
 
-/* The programme page reads the session cookie: a partner who is already
-   signed in is shown the way to their dashboard instead of the way to apply. */
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Affiliate program",
   description: "Refer stores to Growmerce and get paid.",
@@ -13,9 +9,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/* The affiliate programme, in the site's shell. Apply and Sign in lead to the
-   pages in (door) beside this one; the dashboard has its own frame
-   (src/app/affiliates). */
+/* The affiliate programme, in the site's shell, as a signed-out visitor sees
+   it. Prerendered and shared by everyone, so nothing here may read the
+   session: src/proxy.ts sends a signed-in visitor to ./live instead. Apply and
+   Sign in lead to the pages in (door) beside this one; the dashboard has its
+   own frame (src/app/affiliates). */
 export default function ReelAffiliates() {
-  return <ProgramBody />;
+  return <ProgramBody viewer="guest" />;
 }
