@@ -133,7 +133,7 @@ const GROWSEARCH_FAQ: FaqItem[] = [
   },
   {
     q: "How long does installation take?",
-    a: "Install from the Shopify App Store and the search bar matches your theme automatically. Your catalogue indexes itself from Shopify webhooks and stays current as products change. No developer and no replatform.",
+    a: "Install from the Shopify App Store and the search bar matches your theme automatically. Your catalogue indexes itself from Shopify webhooks and stays current as products change. You can adjust the look in Shopify's theme editor, and the founders can help you set up. No developer and no replatform.",
   },
 ];
 
