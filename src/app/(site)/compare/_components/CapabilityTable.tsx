@@ -60,11 +60,6 @@ const ROWS: Row[] = [
     marks: { native: "part", recs: "no", plugins: "no", growmerce: "yes" },
   },
   {
-    capability: "Replays searches step by step",
-    detail: "From the query to product clicks and add to cart",
-    marks: { native: "no", recs: "part", plugins: "no", growmerce: "yes" },
-  },
-  {
     capability: "Tells you what you don’t stock",
     detail: "Every zero-result term, collected as a buying list",
     marks: { native: "no", recs: "no", plugins: "no", growmerce: "yes" },
